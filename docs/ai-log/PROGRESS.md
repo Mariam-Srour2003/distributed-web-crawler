@@ -1,6 +1,6 @@
 # Progress tracker
 
-Last updated: 2026-12-01 (prompt log entry #7).
+Last updated: 2026-12-01 (prompt log entry #8).
 
 Deadline: Friday 2026-12-04 (as stated by Mariam in entry #2).
 
@@ -26,31 +26,34 @@ below are numbered P0 to P11. Each has one issue and one pull request.
 
 ## Current phase
 
-**P1 — Theme and websites research.** Complete on its branch; the pull
-request waits for Mariam's review.
+**P1 — Theme and websites research.** Complete on its branch; pull
+request #4 waits for Mariam, who merges it herself.
 
-Chosen (decision D-013, replacing D-012): **T1, housing rentals in
-Lebanon by area.**
+Theme (D-013): **housing rentals in Lebanon by area.** Sites, final
+(D-014): iSOLD Real Estate (A, static), Confidence Real Estate (B,
+JavaScript), PBM Real Estate (C, 500+ pages).
 
-- Site A (static): iSOLD Real Estate, proposed; waits for Mariam's
-  confirmation.
-- Site B (JavaScript): Confidence Real Estate.
-- Site C (500+ pages): PBM Real Estate.
+Scope (D-015): rentals only, all property types; all 776 rentals on
+iSOLD, all 1,043 on PBM, up to 1,500 of the newest on Confidence; all
+of Lebanon; English, plus Arabic on PBM.
 
-Done:
+Commitments for later phases:
 
-- Rounds 1 and 2 on 13 themes; verification of the T13 sites.
-- Round 3 on housing rentals; re-verification of the housing sites.
-- `docs/research/websites.md` complete, with the final conclusion in
-  section 10.
+- **P2, data model:** rent period; original and monthly price; currency
+  (USD or LBP); property type; a "stated or inferred" marker on any
+  value that was inferred.
+- **Cleaning phase (P7):** remove phone numbers and e-mails from
+  cleaned documents and exports, in text and in links (`tel:`,
+  `mailto:`, WhatsApp, Telegram), with a test built from real examples.
+- **Exports:** never include raw HTML.
+- **Report (P11):** say openly that the three sites publish no terms of
+  use (D-016).
 
 Next:
 
-- Mariam confirms site A and answers the seven scope questions of
-  entry #7.
-- Mariam reviews and merges the P1 pull request.
-- Then: switch to `main`, pull, propose tag `v0.2.0`, present the plan
-  for P2 (architecture and data model).
+- Mariam merges pull request #4 and says so.
+- Then: switch to `main`, pull, keep the branch, propose tag `v0.2.0`,
+  present the plan for P2 (architecture and data model).
 
 ## Open risks
 
@@ -65,7 +68,10 @@ Next:
   JavaScript site that passed the rules; if it fails, slot B has no
   backup.
 - **No terms pages.** All three sites publish no terms of use; they
-  pass under reading rule 1 of D-011, still provisional.
+  pass under the rule confirmed in D-016, and the report must say so.
+- **Confidence rental filter unknown.** It is not yet known whether
+  rentals can be selected by URL; if not, rent or sale must be read
+  from each listing, or inferred and marked as inferred.
 - **Contact details.** Agents' phone numbers appear inside listing
   descriptions and must be stripped from cleaned documents and
   exports.

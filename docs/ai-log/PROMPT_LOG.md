@@ -859,3 +859,90 @@ for review.
 reviews and merges pull request #4. Then Claude switches to `main`,
 pulls, keeps the branch, proposes tag `v0.2.0`, and presents the plan
 for P2 (architecture and data model).
+
+---
+
+## Entry #8
+
+- **Date and time:** 2026-12-01 00:48 (UTC+02:00)
+- **Phase:** P1 — Theme and websites research (closing)
+- **Git branch:** `docs/theme-and-websites-research`
+- **Model:** session on Fable 5.2 (`claude-fable-5-2`). No sub-agents.
+
+**Message:**
+
+```text
+Accept all, with these additions:
+
+1. Site A: iSOLD Real Estate, confirmed.
+2. Rentals only, all property types, type stored. Confidence mixes sales and rentals: use its own rental filter if it has one, and only fall back to inferring rent or sale when the page does not say. Every inferred value must be marked as inferred, never presented as stated.
+3. Accepted: all 776 on iSOLD, all 1,043 on PBM, and up to 1,500 of the newest rentals on Confidence.
+4. Accepted: all of Lebanon.
+5. Accepted: English on all three, plus the Arabic pages of PBM.
+6. Accepted, and also: phone numbers and e-mails hidden inside links (tel:, mailto:, WhatsApp and Telegram links) must be removed too, not only those in visible text. Add a test with real examples once the cleaning code exists.
+7. Accepted, and say it openly in the report.
+
+Also plan for these from the start: prices given per year must be converted to per month before comparing, and the listing currency must be kept (USD or LBP).
+
+Record these answers in the pull request. When it is updated, I will merge it myself and tell you.
+```
+
+**Why I asked this:** To confirm site A, fix the crawl scope and the
+data rules (inferred values, contact details, price periods, currency)
+before the architecture is designed, and have them recorded in the P1
+pull request.
+
+**What Claude did:**
+
+- Recorded three decisions: D-014 (site A is iSOLD Real Estate), D-015
+  (crawl scope and data rules), D-016 (the rule on missing terms pages
+  is confirmed; D-011 is no longer provisional).
+- Added section 11 (crawl scope, and the technical points still to be
+  verified) to `docs/research/websites.md`; updated its status line and
+  section 10.
+- Updated `PROGRESS.md`: sites final, new commitments and risks.
+- Updated the body of pull request #4 with the confirmed site A and the
+  scope.
+- No requests to any website.
+
+**Questions asked and answers:** none new. The seven questions of entry
+#7 are answered above: all recommendations accepted, with Mariam's
+additions on inferred values, contact details inside links, the test
+with real examples, yearly to monthly prices, and currency.
+
+**Outcome:**
+
+- The three websites are final: iSOLD Real Estate (A), Confidence Real
+  Estate (B), PBM Real Estate (C).
+- The crawl scope is fixed (D-015).
+- Commitments carried to later phases:
+  - P2 (data model): rent period, original and monthly price, currency,
+    property type, and a "stated or inferred" marker.
+  - Cleaning phase: contact removal in text and in links, with a test
+    built from real examples.
+  - Report: say openly that the three sites publish no terms of use.
+- Not yet known, and to be verified in P2: whether Confidence has a
+  rental filter reachable by URL; whether any site lists prices in LBP;
+  the price period on Confidence.
+- P1 is complete on its branch. Pull request #4 waits for Mariam, who
+  merges it herself.
+
+**Files changed:**
+
+- `docs/research/websites.md`
+- `docs/ai-log/PROMPT_LOG.md`, `docs/ai-log/PROGRESS.md`,
+  `docs/ai-log/DECISIONS.md`
+
+**Commits:**
+
+- `088b765` docs(research): add the crawl scope for housing rentals
+- one more commit, `docs(ai-log): log entry #8 and scope decisions`,
+  which cannot list its own hash (see D-006)
+
+**Pull requests:** [#4](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/4)
+updated (body now records site A and the scope); open, mergeable,
+waiting for Mariam to merge.
+
+**Next step:** Mariam merges pull request #4 and says so. Claude then
+switches to `main`, pulls, keeps the branch, proposes tag `v0.2.0`, and
+presents the plan for P2 (architecture and data model).

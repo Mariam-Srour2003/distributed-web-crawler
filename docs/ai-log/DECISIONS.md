@@ -267,3 +267,79 @@ a decision that changes gets a new entry that refers to the old one.
   rules.
 - **Who decided:** Mariam.
 - **Prompt log entry:** #7 (research in #6; earlier choice in #5).
+
+## D-014 — Site A confirmed: iSOLD Real Estate
+
+- **Date:** 2026-12-01
+- **Question:** D-013 recorded site A as proposed only. Which static
+  site is site A?
+- **Options considered:** iSOLD Real Estate (776 rentals, a date on each
+  listing); The DAG Properties (447 properties, rent and sale).
+- **Choice:** iSOLD Real Estate, https://www.isoldrealestate.com. The
+  three websites are now final: iSOLD Real Estate (A), Confidence Real
+  Estate (B), PBM Real Estate (C).
+- **Reason:** More rentals than The DAG, and a date on each listing.
+- **Who decided:** Mariam (Claude recommended it).
+- **Prompt log entry:** #8.
+
+## D-015 — Crawl scope for housing rentals
+
+- **Date:** 2026-12-01
+- **Question:** What exactly is crawled on the three sites, and under
+  which data rules?
+- **Options considered:** rentals only or rentals and sales; homes only
+  or all property types; all listings or a limit per site; Beirut only
+  or all of Lebanon; English only or also Arabic; keeping or removing
+  contact details.
+- **Choice:**
+  1. **Listings:** rentals only, all property types, with the type
+     stored so that homes can be filtered from offices and shops. No
+     sales.
+  2. **Rent or sale on Confidence Real Estate:** use the site's own
+     rental filter if it has one. Infer rent or sale only when the page
+     does not state it. **Every inferred value is marked as inferred and
+     is never presented as stated.**
+  3. **Volume:** all 776 rentals on iSOLD, all 1,043 on PBM, and up to
+     1,500 of the newest rentals on Confidence.
+  4. **Regions:** all of Lebanon.
+  5. **Languages:** English on all three sites, plus the Arabic pages of
+     PBM.
+  6. **Contact details:** phone numbers and e-mail addresses are removed
+     by rule from cleaned documents and from exports. This covers
+     visible text **and** links: `tel:`, `mailto:`, WhatsApp and
+     Telegram links. Raw HTML stays in the database only and is never
+     exported. No agent names are stored. **A test with real examples
+     is added once the cleaning code exists.**
+  7. **Prices:** a price given per year is converted to a price per
+     month before any comparison; the original amount and period are
+     kept. The listing currency (USD or LBP) is kept; amounts in
+     different currencies are not mixed.
+- **Reason:** Rent by area is the purpose of the theme; the limits keep
+  the crawl feasible before the deadline of 2026-12-04; the contact
+  rule applies the project's ethics rule ("never store or export
+  personal contact details") to what the sites actually contain.
+- **Consequences for later phases:** the data model (P2) needs a rent
+  period, the original and the monthly price, a currency, a property
+  type, and a "stated or inferred" marker for the rent-or-sale field;
+  the cleaning phase (P7) needs the contact-removal rule and its test.
+- **Who decided:** Mariam (items 1, 3, 4, 5 and the base of 6 were
+  Claude's recommendations; the inference rule in 2, the link rule and
+  the test in 6, and item 7 are Mariam's additions).
+- **Prompt log entry:** #8 (questions in #7).
+
+## D-016 — Reading rule on missing terms pages confirmed
+
+- **Date:** 2026-12-01
+- **Question:** D-011 was provisional. Does a site that publishes no
+  terms of use pass the terms rule?
+- **Options considered:** treat it as passing; treat it as yellow.
+- **Choice:** It passes, and the report says so openly. All three chosen
+  sites depend on this rule: none of them publishes terms of use. This
+  confirms D-011, which is no longer provisional. Its second rule
+  (mixed sites are green for A and yellow for B) no longer matters for
+  the chosen sites.
+- **Reason:** The hard rule asks that the terms "do not forbid"
+  automated access; with no terms, nothing is forbidden. robots.txt is
+  still honoured, and the crawl stays polite and identified.
+- **Who decided:** Mariam (Claude recommended it).
+- **Prompt log entry:** #8.
