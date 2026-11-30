@@ -254,11 +254,11 @@ D-007. "By Friday" is read as Friday 2026-12-04.
 - `85dc5d0` docs(readme): add project readme
 - `1c40c0c` chore(github): add pull request and issue templates
 - `2ec769e` docs(claude): add working rules for the ai pair programmer
-- `HASH_PENDING` docs(ai-log): add prompt log, progress tracker and decisions record
+- `c734cd4` docs(ai-log): add prompt log, progress tracker and decisions record
 - one follow-up commit, `docs(ai-log): fill in commit hash for entry #2`,
   which cannot list its own hash (see D-006)
 
-**Pull requests:** PR_PENDING
+**Pull requests:** [#2](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/2) chore(repo): set up repository and working rules (open, closes #1)
 
 **Issues:** [#1](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/1)
 Set up repository and working rules
