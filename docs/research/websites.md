@@ -1,10 +1,11 @@
 # Theme and websites research
 
-Work phase P1. Status: **theme chosen.** Mariam chose T13, electronics
-and backup-power equipment, with EKT, TechStore Lebanon and Ayoub
-Computers (decision D-012). Sections 1 to 5 are the comparison as it
-stood before the choice; sections 6 to 8 hold the final verification,
-the product-matching notes and the conclusion.
+Work phase P1. Status: **choice reopened.** Mariam first chose T13,
+electronics and backup-power equipment (decision D-012). The final
+checks weakened her reasons, so she asked for a wider round on housing
+rentals (T1). Sections 1 to 5 are the first comparison; sections 6 to 8
+the T13 decision and its verification; section 9 the housing round and
+T1 next to T13. She has not yet chosen between them.
 
 - All checks were made on 2026-11-30, between 22:57 and 23:40 Beirut
   time (20:57 to 21:40 UTC).
@@ -51,6 +52,7 @@ shops overlap; it combines them.
 |---|-------|-----------|----------------|----------------|-----------------------------------|---------|
 | T5 | Supermarket and grocery prices | ✅ Clickomart | ✅ Le Charcutier | ✅ SoukCompare | Food prices move weekly with the exchange rate; comparing shops saves money | **All green.** But SoukCompare already does this comparison publicly |
 | T13 | Electronics and backup-power equipment prices (T3 + T11 combined) | ✅ EKT | ✅ TechStore Lebanon | ✅ Ayoub Computers | Batteries, inverters, UPS and devices are large purchases priced in USD | **All green.** Catalogues overlap only partly |
+| T1 | Housing rentals by area | ✅ iSOLD Real Estate | ✅ Confidence Real Estate | ✅ PBM Real Estate | Rent levels by area are hard to know, and no service compares them across agencies | **All green** after the wider round (section 9). Before it: A green, B red, C yellow |
 | T3 | Solar panels, batteries and backup power | ✅ Fakih Energy Plus | ✅ TechStore Lebanon | ⚠️ Active Tech Solutions | Households depend on solar and batteries because grid power is unreliable | Two green. C only just reaches 500 pages (547), about 200 of them solar |
 | T11 | Consumer electronics and phones | ✅ EKT | ⚠️ Ayoub Computers (listings only) | ✅ Ayoub Computers | Phone and laptop prices differ a lot between shops | Two green. No shop found whose product data needs a browser |
 | T9 | Events and cultural activities | ✅ Ticketing Box Office | ✅ Lebtivity | ⚠️ Beiruting | One place to see what is on, where, and for how much | Two green. The only 500+ site holds photo coverage of past events, not priced events |
@@ -58,10 +60,13 @@ shops overlap; it combines them.
 | T4 | Public tenders and procurement | ✅ʳ¹ Public Procurement Authority | ❌ none usable | ✅ʳ¹ Public Procurement Authority | Small firms miss tenders spread over many public sites | Two green, same site. The only JavaScript tender site forbids reuse in its terms |
 | T7 | Jobs, grants and scholarships | ✅ʳ¹ HireLebanese | ⚠️ For9a (regional, borderline) | ✅ʳ¹ HireLebanese | Job seekers must check many boards | Two green, same site. Daleel Madani and Bayt are red |
 | T8 | Universities, programs and courses | ✅ʳ¹ BAU | ⚠️ AUST | ⚠️ BAU | Compare programs, courses and credits across universities | One green. No pagination anywhere; LAU and NDU are red |
-| T1 | Housing rentals by area | ✅ʳ¹ The DAG Properties | ❌ realestate.com.lb | ⚠️ JSK Real Estate | Rent levels by area are hard to know | One green. The only JavaScript site forbids scraping |
 | T10 | Laws, decrees, official gazette | ⚠️ Council of Ministers (pcm.gov.lb) | ⚠️ Parliament (lp.gov.lb) | ❌ Lebanese University Legiliban | Free, searchable access to Lebanese law is limited | None green. Legiliban's robots.txt answers HTTP 500 |
 | T2 | Medicine and pharmacy prices | ⚠️ Ministry of Public Health | ❌ none found | ⚠️ Ministry of Public Health | Patients cannot easily compare with official prices | None green. Only one independent source; online "pharmacies" sell cosmetics |
 | T6 | Used and new car listings | ⚠️ AutoLebanon | ⚠️ Kassem Motors | ⚠️ OLX Lebanon | Car prices are opaque | None green. Big classifieds forbid scraping or hide their terms behind a challenge |
+
+**Update, 2026-12-01:** after the wider round of section 9, T1 also has
+all three slots green. The paragraph below describes the state before
+it.
 
 **Result: two themes have all three slots green (T5 and T13).** That
 meets the threshold of two, so no wider second round is proposed. Three
@@ -422,7 +427,7 @@ for UPS units, and price ranges for cameras by resolution. Exact-model
 matches are most likely between EKT and Ayoub (SonOff, GP, Sony,
 Raspberry Pi).
 
-## 8. Conclusion
+## 8. Conclusion (as of entry #5; reopened, see section 9)
 
 - **Theme:** T13, electronics and backup-power equipment prices in
   Lebanon.
@@ -440,3 +445,128 @@ Raspberry Pi).
   shops is small; EKT's and Ayoub's listings need JavaScript while their
   product pages do not; EKT's robots.txt forbids use for AI training;
   no site's real rate limit is known.
+
+## 9. Wider round on housing rentals (T1)
+
+Requested by Mariam in prompt log entry #6, after the two findings of
+section 6.4 weakened the reason for choosing T13. **The choice is open
+again: T1 and T13 are compared in section 9.6, and Mariam decides.**
+Decision D-012 stays as recorded until she replaces it.
+
+- Round 3 screening: three sub-agents (English and portals; Arabic;
+  French and agency directories), on 2026-11-30 from 23:51 to
+  2026-12-01 00:09 Beirut time. Notes: `notes/round3-housing-*.md`.
+- Re-verification by the main session: 2026-11-30 23:50 and 2026-12-01
+  00:10 to 00:20 Beirut time. Log:
+  [`notes/housing-check-fetch-log.tsv`](notes/housing-check-fetch-log.tsv),
+  plus browser rendering of Confidence Real Estate.
+- About 100 host names were probed in Round 3; 33 sites were examined
+  in detail.
+
+### 9.1 Why T1 was not green after Round 1
+
+**Slot B was red.** The only candidate was realestate.com.lb. Its terms
+page (`/en/terms-conditions-real-estate-lebanon`) forbids to "use any
+automated device, software process or means to access, retrieve,
+scrape" the site. A correction to the earlier wording: the site was
+never shown to be JavaScript-rendered. The sub-agent saw a Next.js
+homepage with embedded data and stopped once it had read the terms.
+
+**Slot C was yellow.** JSK Real Estate (jskre.com) passes every
+technical check: static pages, 192 rental list pages, about 1,919 rental
+listings, and a robots.txt that does not disallow them. The main session
+read its terms on 2026-11-30 at 23:50. They contain no clause on
+automated access, but they say that availabilities and prices "are
+highly confidential and cannot be disclosed to any third party" without
+the agency's consent. Showing its prices in our UI and export could
+breach that sentence, so JSK stays yellow, leaning red.
+
+### 9.2 Updated T1 result
+
+| Slot | Site | Colour |
+|------|------|--------|
+| A · static | iSOLD Real Estate, https://www.isoldrealestate.com | ✅ |
+| B · JavaScript | Confidence Real Estate, https://confidencerealestate.com | ✅ |
+| C · 500+ pages | PBM Real Estate, https://pbm-leb.com | ✅ |
+
+All three slots are now green, each verified by the main session.
+
+### 9.3 Detail table
+
+| Slot | Site and URL | Static or JS (evidence) | Approx. item pages and pagination | robots.txt verdict | Terms verdict (quote under 15 words) | Blockers | Data fields | Changes over time? |
+|------|--------------|-------------------------|-----------------------------------|--------------------|--------------------------------------|----------|-------------|--------------------|
+| B ✅ | Confidence Real Estate, https://confidencerealestate.com (same app as mearealestate.com) | JavaScript. Plain HTTP: `/all-properties?page=1&sortValue=2` and `/property/52101` both return the same 1,864 B shell, `<div id="root"></div>`, with no "USD", no "m²", no reference. Rendered: "8625 Property found", 9 listings with price, bedrooms, bathrooms, m² and district | 8,625 listings, sale and rent mixed; 9 per page with First / Previous / Next / Last, so about 959 list pages. Rent-only count not measured (3 of the 9 on page 1 were rentals) | `Allow: /all-properties`, `Allow: /property/`; only account pages disallowed (`/login`, `/profile`, `/add-property`…) | No terms page. `/privacy-policy` read in the browser: nothing on automated access | Request budget reached (20). Descriptions can contain an agent's phone number, which must be removed. Has "Add a Property", so private ads are possible | Price in USD, sale or rental, type, bedrooms, bathrooms, m², town and district, listed date, condition, furnished, reference, description (English and Arabic) | Yes: "Listed" date on each item; sorted by newly listed |
+| C ✅ | PBM Real Estate, https://pbm-leb.com (English, French, Arabic) | Static. `/en/rent` → 200, 115,490 B, with "US$12,000 / Yearly", bedrooms, bathrooms and m² in raw HTML | `/en/rent?page=N`, 10 per page. `?page=105` fetched: 3 listings. So **105 list pages and 1,043 rental listings**. The sitemap holds 3,691 property URLs per language (R3) | `User-agent: *` / `Disallow: /app_dev.php` | `/en/legal-notice` scanned: cookie and privacy text, nothing on automated access or reuse | Rentals include offices and shops; share of apartments not measured. Agency phone shown on each card | Price in USD per year, type, bedrooms, bathrooms, m², district, property ID, furnished, air conditioning | Yes: listings come and go; no date on items |
+| A ✅ | iSOLD Real Estate, https://www.isoldrealestate.com | Static. `/real-estate/lebanon/for-rent?page=33` → 200, 24,999 B, 8 listings in raw HTML | "776 listings" for rent, 24 per page, page 33 is the last (32 × 24 + 8 = 776). Sitemap: 4,376 property URLs (R3) | `Allow: /` / `Disallow: /Backend/` | No terms page; only a privacy page (R3) | 14 of 20 requests used. Item page checked by the sub-agent only | Price per month, reference, "updated" date, m², bedrooms, bathrooms, floor, parking, furnished, town | Yes: "updated" date on each item |
+| A ✅ʳ¹ | The DAG Properties, https://www.thedag.co | Static: `/city/hazmieh/` → 200, "$1,700/mo" in raw HTML (re-checked) | 447 property pages, rent and sale (R1) | `Disallow: /wp-admin/` only (re-checked) | Terms page is placeholder text | Under 500 pages | Price with period, m², beds, baths, area, district, ID | Yes: sitemap dates |
+| A/C ✅ʳ³ | Terra Casa Real Estate, https://terracasarealestate.com | Static WordPress | 102 apartment list pages, about 1,625 apartments, sale and rent; some in Spain and Cyprus | `Disallow: /*?` (use `/page/N/` paths) | None published | Rent-only filter is disallowed by robots.txt | Price per year, m², bedrooms, bathrooms, age of listing | Yes |
+| A ✅ʳ³ | REVERA Realty (Tripoli and the North), https://www.reverarealty.com | Server-rendered; data in raw HTML | About 200 rentals; 2,168 properties in the sitemap | `Allow: /`; disallows `/saved/`, `/api/`, `/*view=list` | Terms forbid "commercial distribution" of protected content; nothing on automated access | Only the first rentals are linked in plain HTML | Price, bedrooms, baths, m², floor, district, reference, posted date | Yes |
+| A ✅ʳ³ | AtaBuild, Chaar Real Estate, S-Gestion, ICAR Wakim | Static | 423 rentals; 372 items; 164 rental apartments; 1,357 items (several countries) | Open; Chaar sets `Crawl-Delay: 20` | None found, or no clause on automated access | Small, or mixed with sales | Price, m², rooms, district | Yes |
+| C ⚠️ | JSK Real Estate, https://www.jskre.com | Static | 192 list pages, about 1,919 rentals | Allowed | Prices "are highly confidential and cannot be disclosed to any third party" | Terms sentence | Price per year, rooms, m², district, reference | Yes |
+| ❌ | DoorEast, Vivadoo, Reflb, BaitIQ, Zlivv, Lebstate, BeiTeck, Beytona, 3akarat.ai, realestate.com.lb, Mourjan | Mostly server-rendered; BeiTeck, Beytona and Lebstate are true JavaScript apps | DoorEast has 6,869 rentals; Vivadoo 2,282 | Mostly allowed | Each forbids scraping, extraction or automated access in its terms. DoorEast: "Users must not attempt to hack, extract, or misuse platform data." | Terms | — | — |
+| ❌ | lilbai3, leb-ad, wseetk, shof3qar, tskeen, realtor.com.lb | — | — | 403, Cloudflare challenge, or `Disallow: /` | — | Blocked | — | — |
+
+"R3" and ✅ʳ³ mean the fact comes from a Round 3 sub-agent and was not
+re-checked by the main session.
+
+### 9.4 Does a public service already compare rents across sites?
+
+**No aggregator of rents across Lebanese listing sites was found.** What
+exists is partial:
+
+| Service | What it covers | Why it is not the same thing |
+|---------|----------------|------------------------------|
+| DoorEast Market Insights (dooreast.com/market-insights) | Price per m² and listing counts per neighbourhood | Built from DoorEast's own listings only; the view seen was for sales; a rent view was not verified |
+| REAL syndicate indices (real.org.lb/indices) | Quarterly residential index per district | An index, not rent levels |
+| City of Tenants (Beirut Urban Lab, AUB) | Tenant-reported rents on a map, about 1,800 points | Data from 2021 and 2022; its own page was not fetched |
+| Public Works Studio report | A 2021 survey of the rental market | One report, not a service |
+| Numbeo | City-wide crowd estimates | No neighbourhoods |
+
+This was checked by one sub-agent's searches and single fetches, not by
+the main session. A service that the searches did not surface could
+still exist.
+
+### 9.5 What could not be verified for T1
+
+- **Confidence:** how many of its 8,625 listings are rentals (the filter
+  did not respond in the browser pane); whether it carries private
+  owners' ads. The site reached the 20-request limit, because two
+  sub-agents both found it.
+- **PBM:** how many of the 1,043 rentals are homes and not offices or
+  shops; one listing page was checked by the sub-agents only.
+- **iSOLD:** a listing page, and the absence of a terms page, were
+  checked by the sub-agent only.
+- **Duplicates:** whether the same apartment is listed by more than one
+  of these agencies. It is likely, and was not measured.
+- **Real rents.** All three sites show asking prices, not agreed rents.
+- **Politeness slips in Round 3:** two requests to isoldrealestate.com
+  were one second apart, and one duplicate request went to
+  reverarealty.com.
+
+### 9.6 T1 next to T13
+
+| | T1 — Housing rentals by area | T13 — Electronics and backup-power equipment |
+|---|---|---|
+| Site A (static) | iSOLD Real Estate: 776 rentals, fully static including pagination | EKT: about 10,000 items; product pages static, category listings JavaScript |
+| Site B (JavaScript) | Confidence Real Estate: true single-page app, 8,625 listings, about 959 list pages | TechStore Lebanon: true single-page app, 257 products |
+| Site C (500+ pages) | PBM Real Estate: 105 list pages, 1,043 rentals, real `?page=N` pagination | Ayoub Computers: 1,843 list pages, at least 39,865 products, "show more" by JavaScript |
+| All hard rules verified by the main session | Yes | Yes |
+| Same kind of thing on all three sites | Yes: each listing has price, m², bedrooms, bathrooms and district | Partly: the catalogues share categories but rarely the same model |
+| Cross-site questions | Direct: rent per m² by district, by size, by agency | By category and specification only |
+| Already done by a public service | Not found (section 9.4) | Yes: SoukCompare compares 54 electronics shops |
+| Changes over time | New and removed listings, price changes; listing dates on two sites | Prices and stock; no dates on pages |
+| Languages | English, French and Arabic (PBM); Arabic in descriptions (Confidence) | English; Arabic on EKT and TechStore |
+| Structured fields for the schema | Price, period, m², rooms, floor, district, reference, date | Price, SKU, brand, stock |
+| Main risks | Agency phone numbers inside descriptions must be stripped; possible private ads on Confidence; duplicates across agencies; yearly and monthly prices must be normalised; asking rents only | Small overlap; existing competitor; EKT forbids AI training use; heavy pages on Ayoub; needs category limits |
+| Size of a sensible crawl | About 800 + 1,000 + a chosen part of 8,625 | About 1,500 + 257 + 3,000 |
+
+**Three example questions for T1**, each needing all three sites:
+
+1. What is the median asking rent per m² for a two-bedroom apartment in
+   Achrafieh, Hamra and Jounieh, and how does it differ by agency?
+2. Which districts gained or lost the most rental listings this month,
+   and did asking rents there move?
+3. Is the same apartment (same district, size and rooms) offered by more
+   than one agency, and at different prices?
+
+No recommendation is made here: the choice is Mariam's.
