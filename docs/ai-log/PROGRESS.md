@@ -1,6 +1,6 @@
 # Progress tracker
 
-Last updated: 2026-11-30 (prompt log entry #2).
+Last updated: 2026-11-30 (prompt log entry #3).
 
 Deadline: Friday 2026-12-04 (as stated by Mariam in entry #2).
 
@@ -11,7 +11,7 @@ below are numbered P0 to P11. Each has one issue and one pull request.
 
 | #   | Phase | Brief | Status | Issue | Pull request |
 |-----|-------|-------|--------|-------|--------------|
-| P0  | Repository setup and working rules | — | in progress (PR open, waiting for review) | [#1](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/1) | [#2](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/2) |
+| P0  | Repository setup and working rules | — | done (merged 2026-11-30) | [#1](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/1) | [#2](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/2) |
 | P1  | Theme and websites research (three sites, compliance checks) | Sites, Compliance | not started | | |
 | P2  | Architecture and data model (language, database, queue, storage, versioning) | Tasks 1.1, 3.1, 4 | not started | | |
 | P3  | Skeleton: containers, compose, env config, linter, test setup, CI | Task 1 | not started | | |
@@ -26,21 +26,20 @@ below are numbered P0 to P11. Each has one issue and one pull request.
 
 ## Current phase
 
-**P0 — Repository setup and working rules.**
+**P1 — Theme and websites research.** Not started: the plan was
+presented in entry #3 and waits for Mariam's "go".
 
 Done:
 
-- `main` created on GitHub with one empty bootstrap commit (decision D-001).
-- Labels `feature`, `docs`, `chore` and milestone "Phase 1" created.
-- Issue #1 opened.
-- Repository basics, `CLAUDE.md` and the AI log written on
-  `chore/project-setup`; pull request #2 opened.
+- P0 merged into `main` through pull request #2 (merge commit
+  `392d032`); issue #1 closed.
+- Rule change: branches are kept after their merge (decision D-008).
 
 Next:
 
-- Mariam reviews and merges pull request #2 (merge commit).
-- Then: switch to `main`, pull, delete the local branch, and present the
-  plan for P1 (theme and websites research).
+- Mariam answers the P1 questions and gives her "go".
+- Then: open the P1 issue, cut the branch, commit the pending log and
+  rule changes, and do the research.
 
 ## Open risks
 

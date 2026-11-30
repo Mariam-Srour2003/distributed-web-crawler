@@ -266,3 +266,88 @@ Set up repository and working rules
 **Next step:** Mariam reviews and merges the pull request with a merge
 commit. Then Claude switches to `main`, pulls, deletes the local branch
 and presents the plan for P1 (theme and websites research).
+
+---
+
+## Entry #3
+
+- **Date and time:** 2026-11-30 22:43 (UTC+02:00)
+- **Phase:** P0 closed; P1 — Theme and websites research (planning)
+- **Git branch:** `main` (changes left uncommitted, see D-006)
+- **Model:** session on Fable 5.2 (`claude-fable-5-2`). No sub-agents.
+
+**Message:**
+
+```text
+Merged, continue.
+
+One change to the rules: I want to keep every branch, both on GitHub and locally. After a merge, switch to main and pull, but do not delete the branch. Update CLAUDE.md, record it in DECISIONS.md, and include it in the next pull request.
+```
+
+**Why I asked this:** To confirm the merge of the setup, change the
+branch rule so that the branch history stays visible, and move on to
+the next phase.
+
+**What Claude did:**
+
+- `git switch main` and `git pull` (fast-forward to merge commit
+  `392d032`); checked with `gh` that pull request #2 is merged and
+  issue #1 is closed.
+- Kept `chore/project-setup` locally and on GitHub (both still exist).
+- Changed the after-merge rule in `CLAUDE.md`: keep every branch.
+- Added decision D-008 to `DECISIONS.md`.
+- Updated `PROGRESS.md`: P0 done, P1 current (not started).
+- Presented the plan for P1 and asked 7 questions. Did not start P1:
+  no issue, no branch, no research yet.
+
+**Plan presented for P1:**
+
+1. Open the P1 issue (label `docs`, milestone "Phase 1") and cut the
+   branch; first commit carries the rule change and this entry.
+2. Research three candidate themes in parallel, one Fable sub-agent per
+   theme: candidate sites for A (static), B (JavaScript), C (500+
+   paginated pages), with robots.txt, terms of use, rendering, page
+   counts and structured fields.
+3. Claude verifies the finalists itself by fetching: robots.txt, terms,
+   raw HTML against the rendered page, pagination size, `ETag` and
+   `Last-Modified` headers.
+4. Comparison and recommendation; Mariam chooses; decisions recorded.
+5. Write the research document with a compliance table per site, update
+   the log, open the pull request, stop.
+
+**Questions asked** (answers will be in the next entry):
+
+1. Theme: compare three candidates (book catalogs, open-source
+   software documentation, university course catalogs), or does Mariam
+   have one in mind? (Recommended: compare the three.)
+2. Scraping sandbox: allowed for at most one site, only if no real site
+   meets a requirement? (Recommended: yes.)
+3. English-language sites only? (Recommended: yes.)
+4. Contact in the User-Agent: the repository URL instead of an e-mail
+   address? (Recommended: yes.)
+5. Research request budget: at most 20 requests per candidate site, one
+   request every 2 seconds? (Recommended: yes.)
+6. Names: branch `docs/theme-and-websites-research`, document
+   `docs/research/websites.md`, label `docs`? (Recommended: yes.)
+7. Tag `v0.1.0` on the merge commit of P0 now? (Recommended: yes.)
+
+**Outcome:**
+
+- `main` contains the setup (merge commit `392d032`); P0 is done.
+- The rule change, D-008, the progress update and this entry are
+  written but not committed, because commits on `main` are forbidden.
+  They go into the first commit of the P1 branch.
+- P1 waits for Mariam's answers and "go".
+
+**Files changed (uncommitted):**
+
+- `CLAUDE.md`
+- `docs/ai-log/DECISIONS.md`, `docs/ai-log/PROGRESS.md`,
+  `docs/ai-log/PROMPT_LOG.md`
+
+**Commits and pull requests:** none in this entry. Merged by Mariam:
+pull request [#2](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/2),
+merge commit `392d032`. The changes of this entry will be committed on
+the P1 branch; the hash will be filled in here afterwards.
+
+**Next step:** Mariam answers the 7 questions and says "go" for P1.
