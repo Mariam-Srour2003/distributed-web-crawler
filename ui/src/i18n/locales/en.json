@@ -1,0 +1,21 @@
+{
+  "app": {
+    "title": "Lebanon rentals crawler",
+    "switchLanguage": "العربية"
+  },
+  "placeholder": {
+    "heading": "The system is running",
+    "body": "This page is a placeholder. The dashboard, the search and the document pages are built in a later phase."
+  },
+  "health": {
+    "heading": "System health",
+    "loading": "Checking…",
+    "unreachable": "The API cannot be reached.",
+    "status": "Status",
+    "statusOk": "OK",
+    "statusDegraded": "Degraded",
+    "workers": "Active workers",
+    "queueLength": "Jobs waiting",
+    "unknown": "Unknown"
+  }
+}
