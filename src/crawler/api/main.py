@@ -1,0 +1,74 @@
+"""The HTTP API. In this phase it has one endpoint: GET /health."""
+
+import logging
+from contextlib import asynccontextmanager
+
+from fastapi import Depends, FastAPI
+from pydantic import BaseModel
+
+from crawler import __version__
+from crawler.core import health
+from crawler.core.settings import Settings, get_settings
+from crawler.core.sites import load_sites
+
+logger = logging.getLogger("crawler.api")
+
+
+class DependencyStatus(BaseModel):
+    ok: bool
+    error: str | None = None
+
+
+class HealthResponse(BaseModel):
+    status: str
+    version: str
+    checks: dict[str, DependencyStatus]
+    queue_length: int | None
+    queues: dict[str, int]
+    active_workers: int
+    workers: list[str]
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    settings = get_settings()
+    if settings.dev_only_values:
+        logger.warning(
+            "Development-only defaults are in use for: %s. Replace them outside a local demo.",
+            ", ".join(settings.dev_only_values),
+        )
+    yield
+
+
+app = FastAPI(
+    title="Lebanon rentals crawler",
+    version=__version__,
+    description="Crawls rental listings from three Lebanese real-estate websites.",
+    lifespan=lifespan,
+)
+
+
+@app.get("/health", response_model=HealthResponse, tags=["health"])
+def get_health(settings: Settings = Depends(get_settings)) -> HealthResponse:  # noqa: B008
+    """Health of the system, queue length and active workers. Public."""
+    queue_names = load_sites(settings.sites_file).queue_names
+
+    postgres_ok, postgres_error = health.check_postgres(settings)
+    redis_ok, redis_error = health.check_redis(settings)
+    queues = health.check_queues(settings, queue_names)
+    workers = health.active_workers(settings) if queues.ok else []
+
+    checks = {
+        "postgres": DependencyStatus(ok=postgres_ok, error=postgres_error),
+        "redis": DependencyStatus(ok=redis_ok, error=redis_error),
+        "rabbitmq": DependencyStatus(ok=queues.ok, error=queues.error),
+    }
+    return HealthResponse(
+        status="ok" if all(check.ok for check in checks.values()) else "degraded",
+        version=__version__,
+        checks=checks,
+        queue_length=queues.total,
+        queues=queues.lengths,
+        active_workers=len(workers),
+        workers=workers,
+    )
