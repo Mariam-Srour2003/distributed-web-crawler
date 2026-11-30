@@ -1,6 +1,6 @@
 # Progress tracker
 
-Last updated: 2026-12-01 (prompt log entry #12).
+Last updated: 2026-12-01 (prompt log entry #13).
 
 Deadline: Friday 2026-12-04 (as stated by Mariam in entry #2).
 
@@ -81,13 +81,18 @@ Design commitments that later phases must keep:
 
 Next:
 
-- Mariam reviews and merges the P3 pull request.
+- **Mariam merges the P3 pull request (#8).** On 2026-12-01 at 01:57 it
+  was still open, with all three checks green, although the message of
+  entry #13 said it was merged.
 - **Mariam adds the CI checks to the `protect-main` ruleset**
-  ("Require status checks to pass"): "Backend (lint and unit
-  tests)", "UI (tokens, languages, types, build)" and "Containers
-  (build and start)".
-- Then: switch to `main`, pull, propose tag `v0.4.0`, and decide
-  together which later phases to merge, as agreed in entry #10.
+  ("Require status checks to pass"): "Backend (lint and unit tests)",
+  "UI (tokens, languages, types, build)" and "Containers (build and
+  start)". At 01:57 the list was still empty.
+- Mariam decides on the proposal of entry #13: six phases instead of
+  eight for the rest of the work. The phase table above changes only
+  when she accepts it.
+- Then: switch to `main`, pull, create tag `v0.4.0` if approved, and
+  present the plan of the next phase.
 
 ## Open risks
 
