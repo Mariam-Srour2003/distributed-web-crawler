@@ -652,3 +652,128 @@ three websites (open, closes #3)
 the seven scope questions. Then Claude switches to `main`, pulls, keeps
 the branch, proposes tag `v0.2.0`, and presents the plan for P2
 (architecture and data model).
+
+---
+
+## Entry #6
+
+- **Date and time:** 2026-11-30 23:49 (UTC+02:00); the work ended on
+  2026-12-01 at about 00:35
+- **Phase:** P1 — Theme and websites research (reopened)
+- **Git branch:** `docs/theme-and-websites-research`
+- **Model:** session on Fable 5.2 (`claude-fable-5-2`). Three
+  sub-agents, all on Fable (`model: "fable"`), run in parallel:
+
+  | Sub-agent | Angle | Notes file |
+  |-----------|-------|------------|
+  | 1 | English searches; portals and listing platforms; existing rent-comparison services | `round3-housing-english-portals.md` |
+  | 2 | Arabic searches; regional platforms; agencies outside Beirut | `round3-housing-arabic.md` |
+  | 3 | French searches; agency directories and agencies' own sites | `round3-housing-french-agencies.md` |
+
+  The explanation of the earlier colours, the re-verification of the
+  finalists, the rendering in a browser and the comparison were done by
+  the main session.
+
+**Message:**
+
+```text
+Don't merge yet. Your two findings change my choice: SoukCompare already compares electronics, which is the same reason I rejected groceries, and with so little overlap the three shops can only be compared by category. So before deciding, run the wider round on T1 Housing rentals, on this same branch.
+
+1. Explain T1's non-green cells first: which site was the JavaScript candidate and the exact terms sentence that forbids scraping, and why JSK Real Estate is yellow. Quote the evidence.
+2. Search wider for the B (JavaScript) and C (500+ pages) slots. Do not stop at the big portals and classifieds: many Lebanese real-estate agencies run their own websites. Find at least 8 more agency or portal sites with rental listings, using searches in English, Arabic and French (for example "apartment for rent Beirut", "شقة للإيجار بيروت", "appartement à louer Beyrouth") and agency directories. Use parallel sub-agents on Fable.
+3. Same checks and same tables as before. For B, prove the listing data (price, area, rooms) is missing from the plain HTTP response and present after rendering. For C, count the list pages and listing pages actually reachable. Also check whether any public service already compares rents across these sites.
+4. Re-verify the final candidates yourself, update the T1 row and its detail table, and show me T1 next to T13 so I can choose. If T1 wins, I will record a new decision that replaces D-012 in this same pull request.
+
+Do not choose for me.
+```
+
+**Why I asked this:** The two findings of entry #5 removed her reasons
+for T13, so she wants housing rentals examined properly before she
+decides, instead of accepting a weak choice.
+
+**What Claude did:**
+
+- Explained the earlier colours from the Round 1 notes, and read JSK
+  Real Estate's terms itself (2 requests).
+- Started three Fable sub-agents (table above) with the hard rules, a
+  limit of 12 requests per site, the list of sites already screened and
+  the output format. They probed about 100 host names and examined 33
+  sites; their notes list every request.
+- Rendered Confidence Real Estate in the built-in browser: the listing
+  page, one listing and the privacy policy (4 page loads; a fifth
+  attempt to use the rental filter gave nothing).
+- Re-verified the finalists with 11 plain HTTP requests (robots.txt,
+  list pages, last pages, legal notice), logged in
+  `docs/research/notes/housing-check-fetch-log.tsv`.
+- Added section 9 to `docs/research/websites.md`: why T1 was not green,
+  the updated result, the detail table, existing rent services, what
+  could not be verified, and T1 next to T13. Updated the T1 row of the
+  overview.
+- Updated `PROGRESS.md`; marked the pull request as not ready to merge.
+
+**Result:**
+
+- T1 now has all three slots green, each verified by the main session:
+  - A: iSOLD Real Estate, static, 776 rentals, 33 list pages.
+  - B: Confidence Real Estate, a true single-page app. Plain HTTP
+    returns a 1,864-byte empty shell; rendered, it shows "8625 Property
+    found" with price, rooms, m² and district.
+  - C: PBM Real Estate, static, 105 rental list pages, 1,043 rentals.
+- More than 20 further sites with rental listings were examined (the
+  request was for at least 8). Ten of them pass the hard rules; 11
+  portals are red because their terms forbid scraping or automated
+  access.
+- No public service that compares rents across Lebanese listing sites
+  was found; partial ones exist (DoorEast's own insights, the REAL
+  index, the 2021 City of Tenants map).
+
+**Limits and slips, stated plainly:**
+
+- Confidence Real Estate reached the 20-request limit, because two
+  sub-agents found it independently (6 and 7 requests) before the main
+  session's 7. Its rental-only count is not known.
+- iSOLD's listing page and PBM's listing page were checked by
+  sub-agents only.
+- A sub-agent sent two requests to isoldrealestate.com one second
+  apart, and one duplicate request to reverarealty.com.
+- The "existing service" answer rests on one sub-agent's searches.
+- In entry #4 Claude wrote that realestate.com.lb was the JavaScript
+  candidate; it was never shown to be JavaScript-rendered. Corrected in
+  section 9.1 of the document.
+
+**Questions asked** (answers will be in the next entry):
+
+1. T1 (iSOLD, Confidence, PBM) or T13 (EKT, TechStore, Ayoub)?
+   (No recommendation: Mariam asked Claude not to choose.)
+2. If T1: which site for slot A, iSOLD or The DAG? (Recommended:
+   iSOLD, because it has more rentals and a date on each listing.)
+
+**Outcome:**
+
+- The choice between T1 and T13 is open. D-012 stays as recorded until
+  Mariam replaces it.
+- Pull request #4 stays open and must not be merged yet.
+- The scope questions of entry #5 are on hold; they depend on the
+  theme.
+
+**Files changed:**
+
+- `docs/research/websites.md`
+- `docs/research/notes/round3-housing-*.md` (three files, written by
+  sub-agents)
+- `docs/research/notes/housing-check-fetch-log.tsv`
+- `docs/ai-log/PROMPT_LOG.md`, `docs/ai-log/PROGRESS.md`
+
+**Commits:**
+
+- `f242101` docs(research): add notes of the wider housing rentals round
+- `1f250c3` docs(research): compare housing rentals with the chosen theme
+- one more commit, `docs(ai-log): log entry #6 and reopen the theme choice`,
+  which cannot list its own hash (see D-006)
+
+**Pull requests:** [#4](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/4)
+updated with these commits; still open, not to be merged yet.
+
+**Next step:** Mariam chooses between T1 and T13. Claude then records
+the decision (replacing D-012 if T1 wins), asks the scope questions for
+the chosen theme, and updates the pull request for review.
