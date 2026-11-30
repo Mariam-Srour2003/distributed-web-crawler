@@ -777,3 +777,85 @@ updated with these commits; still open, not to be merged yet.
 **Next step:** Mariam chooses between T1 and T13. Claude then records
 the decision (replacing D-012 if T1 wins), asks the scope questions for
 the chosen theme, and updates the pull request for review.
+
+---
+
+## Entry #7
+
+- **Date and time:** 2026-12-01 00:38 (UTC+02:00)
+- **Phase:** P1 — Theme and websites research (closing)
+- **Git branch:** `docs/theme-and-websites-research`
+- **Model:** session on Fable 5.2 (`claude-fable-5-2`). No sub-agents.
+
+**Message:**
+
+```text
+T1 Housing rentals
+```
+
+**Why I asked this:** To choose the theme after seeing T1 next to T13
+(she answered the question of entry #6 with the button for T1).
+
+**What Claude did:**
+
+- Recorded decision D-013, which replaces D-012: theme T1, housing
+  rentals in Lebanon by area, with Confidence Real Estate (B) and PBM
+  Real Estate (C).
+- Site A was not named in the answer. Recorded iSOLD Real Estate as
+  proposed (Claude's recommendation) and asked for confirmation instead
+  of assuming it.
+- Added section 10 (final conclusion and compliance summary) to
+  `docs/research/websites.md` and updated its status line.
+- Updated `PROGRESS.md` and the body of pull request #4.
+- No new requests to any website.
+
+**Questions asked** (answers will be in the next entry):
+
+1. Site A: iSOLD Real Estate or The DAG Properties? (Recommended:
+   iSOLD.)
+2. Which listings: rentals only, or sales too; homes only, or offices
+   and shops too? (Recommended: rentals only; all property types, with
+   the type stored so that homes can be filtered.)
+3. How many listings per site? (Recommended: all 776 on iSOLD, all
+   1,043 on PBM, the newest 1,500 or so on Confidence.)
+4. Regions: all of Lebanon, or Beirut only? (Recommended: all of
+   Lebanon.)
+5. Languages. (Recommended: English on all three, plus the Arabic
+   pages of PBM.)
+6. Contact details in listings: how to treat agency phone numbers and
+   e-mails? (Recommended: remove them by rule from cleaned documents
+   and exports; keep raw HTML in the database only, never exported;
+   store no agent names.)
+7. Reading rule 1 of D-011, "no terms page counts as passing". All
+   three chosen sites depend on it. (Recommended: accept, and say so in
+   the report.)
+
+**Outcome:**
+
+- Theme and sites B and C are decided (D-013). Site A waits for
+  confirmation.
+- P1 is complete on its branch except for that confirmation; pull
+  request #4 is ready for review.
+- The scope questions of entry #5 were about T13 and are void; the
+  seven questions above replace them.
+
+**Files changed:**
+
+- `docs/research/websites.md`
+- `docs/ai-log/PROMPT_LOG.md`, `docs/ai-log/PROGRESS.md`,
+  `docs/ai-log/DECISIONS.md`
+
+**Commits:**
+
+- `a6f763e` docs(research): record housing rentals as the final theme
+- one more commit, `docs(ai-log): log entry #7 and decision d-013`,
+  which cannot list its own hash (see D-006)
+
+**Pull requests:** [#4](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/4)
+updated (title and body now describe the T1 decision); open, waiting
+for review.
+
+**Next step:** Mariam confirms site A, answers the scope questions, and
+reviews and merges pull request #4. Then Claude switches to `main`,
+pulls, keeps the branch, proposes tag `v0.2.0`, and presents the plan
+for P2 (architecture and data model).

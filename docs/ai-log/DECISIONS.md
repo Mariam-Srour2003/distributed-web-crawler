@@ -223,3 +223,47 @@ a decision that changes gets a new entry that refers to the old one.
     choice or the framing, a new decision entry will record it.
 - **Who decided:** Mariam.
 - **Prompt log entry:** #5 (research in #4).
+
+## D-013 — Theme changed to housing rentals (replaces D-012)
+
+- **Date:** 2026-12-01
+- **Question:** After the final checks on T13 and the wider round on
+  housing, which theme and which three websites does the project crawl?
+- **Options considered:**
+  1. Keep T13, electronics and backup-power equipment (EKT, TechStore
+     Lebanon, Ayoub Computers), as recorded in D-012.
+  2. T1, housing rentals by area: a static agency site (iSOLD Real
+     Estate or The DAG Properties), Confidence Real Estate (JavaScript)
+     and PBM Real Estate (500+ pages).
+  Both had all three slots verified green by the main session
+  (`docs/research/websites.md`, section 9.6).
+- **Choice:** T1, housing rentals in Lebanon by area. **D-012 is
+  replaced.**
+  - Site B (JavaScript): Confidence Real Estate,
+    https://confidencerealestate.com
+  - Site C (500+ pages): PBM Real Estate, https://pbm-leb.com
+  - Site A (static): **iSOLD Real Estate**,
+    https://www.isoldrealestate.com, as recommended by Claude. Mariam
+    chose the theme without naming site A, so this site is recorded as
+    proposed and waits for her confirmation (asked in entry #7). The
+    alternative is The DAG Properties, https://www.thedag.co.
+  - Backups if a site fails later: for A, The DAG Properties, Terra
+    Casa or REVERA Realty; for C, iSOLD or Terra Casa; for B, none was
+    found, so a failure of Confidence Real Estate would reopen the
+    theme. Backup themes: T13, then T5 grocery prices.
+- **Reason (Mariam's, entry #6):** The two findings of the T13 check
+  changed her choice. SoukCompare already compares electronics, "which
+  is the same reason I rejected groceries", and with so little overlap
+  the three shops "can only be compared by category". She asked for the
+  wider housing round and chose T1 once it had all three slots green.
+- **Facts behind the choice (from the research):** the three housing
+  sites describe the same kind of thing (price, m², bedrooms, district),
+  so they can be compared directly; no public service that compares
+  rents across Lebanese listing sites was found.
+- **Known risks accepted with it:** phone numbers inside listing
+  descriptions must be stripped; Confidence may carry private ads; the
+  same apartment may appear on several sites; prices are yearly on some
+  sites and monthly on others; only one JavaScript site passed the
+  rules.
+- **Who decided:** Mariam.
+- **Prompt log entry:** #7 (research in #6; earlier choice in #5).

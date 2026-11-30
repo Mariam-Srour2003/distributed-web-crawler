@@ -1,6 +1,6 @@
 # Progress tracker
 
-Last updated: 2026-12-01 (prompt log entry #6).
+Last updated: 2026-12-01 (prompt log entry #7).
 
 Deadline: Friday 2026-12-04 (as stated by Mariam in entry #2).
 
@@ -12,7 +12,7 @@ below are numbered P0 to P11. Each has one issue and one pull request.
 | #   | Phase | Brief | Status | Issue | Pull request |
 |-----|-------|-------|--------|-------|--------------|
 | P0  | Repository setup and working rules | — | done (merged 2026-11-30) | [#1](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/1) | [#2](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/2) |
-| P1  | Theme and websites research (three sites, compliance checks) | Sites, Compliance | in progress (PR open, not to be merged yet: theme choice reopened) | [#3](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/3) | [#4](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/4) |
+| P1  | Theme and websites research (three sites, compliance checks) | Sites, Compliance | in progress (PR open, waiting for review) | [#3](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/3) | [#4](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/4) |
 | P2  | Architecture and data model (language, database, queue, storage, versioning) | Tasks 1.1, 3.1, 4 | not started | | |
 | P3  | Skeleton: containers, compose, env config, linter, test setup, CI | Task 1 | not started | | |
 | P4  | Crawl core: URL normalization, robots.txt, static fetcher, parser, limits | Task 2.1 | not started | | |
@@ -26,30 +26,31 @@ below are numbered P0 to P11. Each has one issue and one pull request.
 
 ## Current phase
 
-**P1 — Theme and websites research.** Reopened. The pull request is
-open but must not be merged yet.
+**P1 — Theme and websites research.** Complete on its branch; the pull
+request waits for Mariam's review.
 
-The choice is between two themes, both with all three slots verified
-green by the main session:
+Chosen (decision D-013, replacing D-012): **T1, housing rentals in
+Lebanon by area.**
 
-- **T13**, electronics and backup-power equipment: EKT, TechStore
-  Lebanon, Ayoub Computers. Recorded as decision D-012, which stays
-  until Mariam replaces it.
-- **T1**, housing rentals by area: iSOLD Real Estate, Confidence Real
-  Estate, PBM Real Estate. Found in the wider round of entry #6.
+- Site A (static): iSOLD Real Estate, proposed; waits for Mariam's
+  confirmation.
+- Site B (JavaScript): Confidence Real Estate.
+- Site C (500+ pages): PBM Real Estate.
 
 Done:
 
-- Rounds 1 and 2 on 13 themes; final verification of the T13 sites.
-- Round 3 on housing rentals by three sub-agents; re-verification of
-  the housing finalists by the main session.
-- `docs/research/websites.md` section 9: T1 next to T13.
+- Rounds 1 and 2 on 13 themes; verification of the T13 sites.
+- Round 3 on housing rentals; re-verification of the housing sites.
+- `docs/research/websites.md` complete, with the final conclusion in
+  section 10.
 
 Next:
 
-- Mariam chooses between T1 and T13.
-- Then: record the decision (replacing D-012 if T1 wins), ask the scope
-  questions for the chosen theme, update the pull request for review.
+- Mariam confirms site A and answers the seven scope questions of
+  entry #7.
+- Mariam reviews and merges the P1 pull request.
+- Then: switch to `main`, pull, propose tag `v0.2.0`, present the plan
+  for P2 (architecture and data model).
 
 ## Open risks
 
@@ -60,14 +61,16 @@ Next:
   must be redacted before they reach the log.
 - **Ruleset.** "Require status checks" is on with an empty list. The CI
   checks must be added to it once CI exists (P3).
-- **Theme not final.** Every later phase depends on it, and the
-  deadline is Friday 2026-12-04.
-- **If T13:** SoukCompare already compares electronics prices; the
-  three shops rarely stock the same model; EKT's and Ayoub's listings
-  need JavaScript; Ayoub is very large and heavy.
-- **If T1:** agents' phone numbers appear inside listing
-  descriptions and must be stripped; Confidence may carry private
-  ads; the same apartment may appear on several sites; prices are
-  yearly on some sites and monthly on others.
+- **One JavaScript site only.** Confidence Real Estate is the only
+  JavaScript site that passed the rules; if it fails, slot B has no
+  backup.
+- **No terms pages.** All three sites publish no terms of use; they
+  pass under reading rule 1 of D-011, still provisional.
+- **Contact details.** Agents' phone numbers appear inside listing
+  descriptions and must be stripped from cleaned documents and
+  exports.
+- **Data quality.** The same apartment may appear on several sites;
+  prices are yearly on some sites and monthly on others; they are
+  asking rents.
 - **Unknown rate limits.** No site was tested beyond 20 requests;
   Confidence Real Estate has already had 20.
