@@ -128,3 +128,58 @@ a decision that changes gets a new entry that refers to the old one.
   step of the workflow rules given in entry #1.
 - **Who decided:** Mariam.
 - **Prompt log entry:** #3.
+
+## D-009 — Rules for the website research
+
+- **Date:** 2026-11-30
+- **Question:** Under which rules are candidate websites researched?
+- **Options considered:** Claude's proposal (three general themes,
+  English only) against Mariam's method.
+- **Choice:**
+  - Themes: Mariam's ten Lebanon-focused themes, plus up to three added
+    by Claude (added: consumer electronics, books, and electronics
+    combined with backup-power equipment).
+  - Languages: Arabic and/or English; both is a plus.
+  - Scraping sandbox: only if no real site meets a requirement;
+    preferably none.
+  - User-Agent contact: the repository URL. A real contact e-mail may be
+    set later through `.env` only and is never committed.
+  - Budget: at most 20 requests per candidate site, one every 2 seconds.
+  - Colours: green only if verified by a fetch in the session; yellow if
+    plausible or borderline; red if a hard rule fails.
+- **Reason:** The project should solve a real problem in Lebanon, and
+  the choice must rest on verified facts.
+- **Who decided:** Mariam.
+- **Prompt log entry:** #4.
+
+## D-010 — Tag v0.1.0 for the repository setup
+
+- **Date:** 2026-11-30
+- **Question:** Should P0 be tagged?
+- **Options considered:** tag `v0.1.0` on merge commit `392d032`; no tag
+  until project code exists.
+- **Choice:** Annotated tag `v0.1.0` on `392d032`.
+- **Reason:** Every completed and merged phase gets a tag, as set in the
+  workflow rules.
+- **Who decided:** Mariam (Claude proposed it).
+- **Prompt log entry:** #4.
+
+## D-011 — Two reading rules for the research colours (provisional)
+
+- **Date:** 2026-11-30
+- **Question:** How is a site coloured when (1) it publishes no terms of
+  use at all, and (2) its product pages are static but its listings need
+  JavaScript?
+- **Options considered:**
+  1. Treat "no terms page" as yellow (the sub-agents' reading), or as
+     passing because nothing is forbidden.
+  2. Treat a mixed site as green for slot B, or as yellow.
+- **Choice:** (1) A site with no terms page passes, and the table says
+  "none published". (2) A mixed site is green for slot A and yellow for
+  slot B.
+- **Reason:** The hard rule asks that the terms "do not forbid"
+  automated access; and slot B asks that the data itself needs a
+  browser.
+- **Who decided:** Claude, applied provisionally; waiting for Mariam's
+  approval (asked in entry #4).
+- **Prompt log entry:** #4.

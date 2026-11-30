@@ -1,6 +1,6 @@
 # Progress tracker
 
-Last updated: 2026-11-30 (prompt log entry #3).
+Last updated: 2026-11-30 (prompt log entry #4).
 
 Deadline: Friday 2026-12-04 (as stated by Mariam in entry #2).
 
@@ -12,7 +12,7 @@ below are numbered P0 to P11. Each has one issue and one pull request.
 | #   | Phase | Brief | Status | Issue | Pull request |
 |-----|-------|-------|--------|-------|--------------|
 | P0  | Repository setup and working rules | — | done (merged 2026-11-30) | [#1](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/1) | [#2](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/2) |
-| P1  | Theme and websites research (three sites, compliance checks) | Sites, Compliance | not started | | |
+| P1  | Theme and websites research (three sites, compliance checks) | Sites, Compliance | in progress (research done, waiting for Mariam's choice) | [#3](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/3) | |
 | P2  | Architecture and data model (language, database, queue, storage, versioning) | Tasks 1.1, 3.1, 4 | not started | | |
 | P3  | Skeleton: containers, compose, env config, linter, test setup, CI | Task 1 | not started | | |
 | P4  | Crawl core: URL normalization, robots.txt, static fetcher, parser, limits | Task 2.1 | not started | | |
@@ -26,20 +26,24 @@ below are numbered P0 to P11. Each has one issue and one pull request.
 
 ## Current phase
 
-**P1 — Theme and websites research.** Not started: the plan was
-presented in entry #3 and waits for Mariam's "go".
+**P1 — Theme and websites research.** In progress.
 
 Done:
 
-- P0 merged into `main` through pull request #2 (merge commit
-  `392d032`); issue #1 closed.
-- Rule change: branches are kept after their merge (decision D-008).
+- Tag `v0.1.0` created on `392d032` (P0).
+- Issue #3 opened; branch `docs/theme-and-websites-research` cut.
+- Round 1 screening of 12 themes by six sub-agents; Round 2
+  verification of five themes by the main session.
+- `docs/research/websites.md` written. Two themes have all three slots
+  green: grocery prices (T5) and electronics with backup-power
+  equipment (T13).
 
 Next:
 
-- Mariam answers the P1 questions and gives her "go".
-- Then: open the P1 issue, cut the branch, commit the pending log and
-  rule changes, and do the research.
+- Mariam chooses the theme and the three sites, and approves or changes
+  the two reading rules (decision D-011).
+- Then: record the decision, complete the compliance table for the
+  chosen sites, open the pull request for P1.
 
 ## Open risks
 
@@ -50,5 +54,8 @@ Next:
   must be redacted before they reach the log.
 - **Ruleset.** "Require status checks" is on with an empty list. The CI
   checks must be added to it once CI exists (P3).
-- **Site choice.** The three sites must allow crawling in robots.txt and
-  terms of use, and one must have 500+ paginated pages; not yet checked.
+- **Site choice.** Not made yet. No site's real rate limit is known,
+  and several sizes were counted by sub-agents only (see section 4 of
+  `docs/research/websites.md`).
+- **Existing service.** SoukCompare already compares prices across 191
+  Lebanese shops; a price theme risks repeating it.

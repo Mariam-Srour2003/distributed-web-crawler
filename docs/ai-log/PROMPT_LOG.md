@@ -349,5 +349,172 @@ the next phase.
 pull request [#2](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/2),
 merge commit `392d032`. The changes of this entry will be committed on
 the P1 branch; the hash will be filled in here afterwards.
+Filled in: `83663aa` docs(claude): keep every branch after its merge;
+`1f00063` docs(ai-log): log entry #3 and mark p0 as done.
 
 **Next step:** Mariam answers the 7 questions and says "go" for P1.
+
+---
+
+## Entry #4
+
+- **Date and time:** 2026-11-30 22:54 (UTC+02:00)
+- **Phase:** P1 — Theme and websites research
+- **Git branch:** `main` (tag only), then `docs/theme-and-websites-research`
+- **Model:** session on Fable 5.2 (`claude-fable-5-2`). Six sub-agents,
+  all on Fable (`model: "fable"`), run in parallel for Round 1:
+
+  | Sub-agent | Themes screened | Notes file |
+  |-----------|-----------------|------------|
+  | 1 | T1 housing rentals; T6 cars | `round1-housing-cars.md` |
+  | 2 | T2 medicine prices; T5 grocery prices | `round1-medicine-grocery.md` |
+  | 3 | T3 solar and backup power; T11 consumer electronics (added by Claude) | `round1-solar-electronics.md` |
+  | 4 | T4 public tenders; T10 laws and official gazette | `round1-tenders-laws.md` |
+  | 5 | T7 jobs, grants, scholarships; T8 universities | `round1-jobs-universities.md` |
+  | 6 | T9 events; T12 books (added by Claude) | `round1-events-books.md` |
+
+  Round 2, the document and all decisions on colours were done by the
+  main session.
+
+**Message:**
+
+```text
+Go, with changes. Answers:
+1. No fixed theme, but do not use your three themes. Evaluate the themes listed below instead.
+2. Accepted: a sandbox only if no real site meets a requirement. I prefer zero.
+3. Changed: Arabic and/or English. Lebanese sites often mix both; both is a plus, not a problem.
+4. Accepted: the repository URL in the User-Agent by default. A real contact e-mail may be set later through .env only, never committed.
+5. Accepted: at most 20 requests per candidate site, one every 2 seconds.
+6. Accepted: branch docs/theme-and-websites-research, document docs/research/websites.md. Put raw notes in docs/research/notes/.
+7. Accepted: create v0.1.0 on 392d032.
+
+Replace step 2 of your plan with the research below. Keep the rest of the plan (issue, first commit with the rule change, the final PR).
+
+WHAT THE THREE WEBSITES MUST MEET (hard rules; a site that fails any of them is red):
+- All three websites share one theme and describe the same kind of things, so that a later phase can answer questions by combining data from all three.
+- Site A: mostly static HTML. The data is present in the plain HTTP response.
+- Site B: content rendered by JavaScript. The data is missing from the plain HTTP response and needs a headless browser.
+- Site C: pagination or infinite scroll with 500 or more pages reachable.
+- robots.txt allows the paths we would crawl; the terms of use do not forbid crawling, scraping or automated access.
+- No login, paywall or CAPTCHA, and no bot challenge (a Cloudflare "checking your browser" page means red). We never bypass any of these, and never use private or key-protected APIs.
+
+WHAT MAKES A THEME GOOD (preferences, used to rank):
+- It solves a real problem for people in Lebanon, using Lebanese websites.
+- The data changes over time (prices, availability, new items), so re-crawls produce meaningful new versions.
+- The combined data supports useful questions later (comparisons across sites, trends, by region).
+- It is not already done well by an existing public service.
+
+THEMES TO EVALUATE, with equal weight, in no particular order:
+- housing rentals and rent levels by area;
+- medicine and pharmacy prices (compared with official prices);
+- solar panels, batteries and backup-power equipment prices;
+- public tenders and procurement notices;
+- supermarket and grocery prices;
+- used and new car listings;
+- jobs, grants and scholarships;
+- universities, programs and course catalogues;
+- events and cultural activities;
+- laws, decrees and the official gazette.
+Add up to three more themes of your own if you think they could work.
+
+METHOD:
+1. Round 1, screening: for every theme, find two or three real candidate websites for each slot (A, B, C). Use parallel sub-agents on Fable, one per theme or per group of themes. Give each sub-agent the hard rules above and the output format below. Each sub-agent reports only facts it verified by fetching. List in the prompt log which sub-agent covered which themes.
+2. Round 2, verification of every theme that could have all three slots green: fetch the homepage, /robots.txt and the terms page; fetch one or two content pages with plain HTTP and check whether the real item data is in the raw response (static versus JavaScript); estimate the item pages and how pagination works; note any blocker. Re-check the key facts yourself before marking a site green.
+3. A site is green only if verified by an actual fetch in this session. Yellow means plausible but unverified or borderline (for example an unclear sentence in the terms). Red means it fails a hard rule. Never present a guess as a fact.
+
+OUTPUT, in docs/research/websites.md and summarised in your reply:
+1. Overview table, one row per theme:
+   | # | Theme | A · static | B · JavaScript | C · 500+ pages | Useful in Lebanon (why, one line) | Verdict |
+   Each slot cell shows ✅ / ⚠️ / ❌ and the best site's name. Themes with all three green come first.
+2. For every theme with at least two green slots, a detail table per candidate site:
+   | Slot | Site and URL | Static or JS (evidence) | Approx. item pages and pagination | robots.txt verdict | Terms verdict (quote under 15 words) | Blockers | Data fields | Changes over time? |
+3. The two or three best complete trios, each with why it is useful in Lebanon, the risks, and three example questions a later phase could answer by combining the three sites.
+4. What you could not verify, and why.
+
+If fewer than two themes have all three slots green, say so and propose a second, wider round, but do not start it until I say so. Do not choose the theme for me: show the comparison and ask me.
+```
+
+**Why I asked this:** To start the website research with her own list of
+Lebanon-focused themes, strict hard rules and a verification method, so
+the theme is chosen on verified facts and not on guesses.
+
+**What Claude did:**
+
+- Created the annotated tag `v0.1.0` on `392d032` and pushed it.
+- Opened issue #3 (label `docs`, milestone "Phase 1"), cut the branch
+  and committed the pending rule change and entry #3 first.
+- Round 1: started six Fable sub-agents (table above), each with the
+  hard rules, the colour definitions, the request budget and the output
+  format. They made about 590 requests in total, at most 14 to any one
+  site, and wrote their notes to `docs/research/notes/`.
+- Round 2, done by the main session on five themes (grocery, events,
+  electronics, solar, laws): 44 plain HTTP requests to 15 hosts, logged
+  in `docs/research/notes/round2-fetch-log.tsv`, to re-check
+  robots.txt, terms, static versus JavaScript and sizes. Opened four
+  JavaScript sites in the built-in browser (Lebtivity, TechStore,
+  Le Charcutier, Ayoub Computers; five page loads) to confirm that
+  their content appears only after scripts run, and to read TechStore's
+  terms.
+- Added three themes: T11 consumer electronics, T12 books, and T13
+  (electronics and backup-power equipment combined), the last one after
+  Round 1 showed that the solar and electronics shops overlap.
+- Wrote `docs/research/websites.md`: overview table, detail tables,
+  three trios with example questions, what could not be verified, and
+  the incidents.
+- Scanned the notes for e-mail addresses and phone numbers: none found.
+
+**Problems, reported as they happened:**
+
+- The first version of the Round 2 logging script wrote `/t` instead of
+  tabs (path conversion in Git Bash). The script and the affected log
+  lines were corrected.
+- One long shell command that was to write this entry failed on quoting
+  before running anything; the entry was then written through files.
+- A sub-agent sent two requests to `pcm.gov.lb` in the same second.
+- A sub-agent called the Parliament site's own open web service once.
+- Some robots.txt files contain text asking AI agents to install a
+  "skill"; it was ignored.
+
+**Questions asked** (answers will be in the next entry):
+
+1. Which theme and trio does Mariam choose?
+2. Does she accept the two reading rules used for colours ("no terms
+   page" passes; mixed sites are green for A and yellow for B)?
+
+**Outcome:**
+
+- Two themes have all three slots green: T5 grocery prices (Clickomart,
+  Le Charcutier, SoukCompare) and T13 electronics and backup-power
+  equipment (EKT, TechStore Lebanon, Ayoub Computers).
+- Three themes are one slot short: T3 solar, T11 electronics, T9 events.
+- Finding: SoukCompare already compares prices across 191 Lebanese
+  shops for groceries, electronics, medicines and books.
+- No theme is chosen. No pull request yet: P1 ends when Mariam has
+  chosen and the decision is recorded.
+
+**Files changed:**
+
+- `docs/research/websites.md`
+- `docs/research/notes/round1-*.md` (six files, written by sub-agents)
+- `docs/research/notes/round2-fetch-log.tsv`
+- `docs/ai-log/PROMPT_LOG.md`, `docs/ai-log/PROGRESS.md`,
+  `docs/ai-log/DECISIONS.md`
+
+**Commits:**
+
+- `83663aa` docs(claude): keep every branch after its merge
+- `1f00063` docs(ai-log): log entry #3 and mark p0 as done
+- `d8339f0` docs(research): add raw notes of the website screening
+- `2344f37` docs(research): compare themes and candidate websites
+- one more commit, `docs(ai-log): log entry #4 and research decisions`,
+  which cannot list its own hash (see D-006)
+
+**Tags:** `v0.1.0` on `392d032`.
+
+**Issues and pull requests:** issue
+[#3](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/3)
+opened; no pull request yet.
+
+**Next step:** Mariam chooses the theme and the three sites. Claude then
+records the decision, completes the compliance table for the chosen
+sites and opens the pull request for P1.
