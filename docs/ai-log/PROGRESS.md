@@ -1,6 +1,6 @@
 # Progress tracker
 
-Last updated: 2026-12-01 (prompt log entry #8).
+Last updated: 2026-12-01 (prompt log entry #9).
 
 Deadline: Friday 2026-12-04 (as stated by Mariam in entry #2).
 
@@ -12,7 +12,7 @@ below are numbered P0 to P11. Each has one issue and one pull request.
 | #   | Phase | Brief | Status | Issue | Pull request |
 |-----|-------|-------|--------|-------|--------------|
 | P0  | Repository setup and working rules | — | done (merged 2026-11-30) | [#1](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/1) | [#2](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/2) |
-| P1  | Theme and websites research (three sites, compliance checks) | Sites, Compliance | in progress (PR open, waiting for review) | [#3](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/3) | [#4](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/4) |
+| P1  | Theme and websites research (three sites, compliance checks) | Sites, Compliance | done (merged 2026-12-01) | [#3](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/3) | [#4](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/4) |
 | P2  | Architecture and data model (language, database, queue, storage, versioning) | Tasks 1.1, 3.1, 4 | not started | | |
 | P3  | Skeleton: containers, compose, env config, linter, test setup, CI | Task 1 | not started | | |
 | P4  | Crawl core: URL normalization, robots.txt, static fetcher, parser, limits | Task 2.1 | not started | | |
@@ -26,8 +26,11 @@ below are numbered P0 to P11. Each has one issue and one pull request.
 
 ## Current phase
 
-**P1 — Theme and websites research.** Complete on its branch; pull
-request #4 waits for Mariam, who merges it herself.
+**P2 — Architecture and data model.** Not started: the plan was
+presented in entry #9 and waits for Mariam's answers and "go".
+
+P1 is merged into `main` through pull request #4 (merge commit
+`ee8e5c5`); issue #3 is closed. Tag `v0.2.0` is proposed, not created.
 
 Theme (D-013): **housing rentals in Lebanon by area.** Sites, final
 (D-014): iSOLD Real Estate (A, static), Confidence Real Estate (B,
@@ -51,9 +54,10 @@ Commitments for later phases:
 
 Next:
 
-- Mariam merges pull request #4 and says so.
-- Then: switch to `main`, pull, keep the branch, propose tag `v0.2.0`,
-  present the plan for P2 (architecture and data model).
+- Mariam answers the 10 questions of entry #9 and says "go".
+- Then: open the P2 issue, cut the branch, commit the pending log
+  changes, verify the open technical points, write the architecture and
+  data model documents.
 
 ## Open risks
 

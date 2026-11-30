@@ -946,3 +946,95 @@ waiting for Mariam to merge.
 **Next step:** Mariam merges pull request #4 and says so. Claude then
 switches to `main`, pulls, keeps the branch, proposes tag `v0.2.0`, and
 presents the plan for P2 (architecture and data model).
+
+---
+
+## Entry #9
+
+- **Date and time:** 2026-12-01 00:57 (UTC+02:00)
+- **Phase:** P1 closed; P2 — Architecture and data model (planning)
+- **Git branch:** `main` (changes left uncommitted, see D-006)
+- **Model:** session on Fable 5.2 (`claude-fable-5-2`). No sub-agents.
+
+**Message:**
+
+```text
+Merged, continue
+```
+
+**Why I asked this:** To confirm the merge of P1 and move on to the
+next phase.
+
+**What Claude did:**
+
+- `git switch main` and `git pull` (fast-forward to merge commit
+  `ee8e5c5`); checked with `gh` that pull request #4 is merged and
+  issue #3 is closed.
+- Kept both earlier branches, locally and on GitHub (D-008).
+- Updated `PROGRESS.md`: P1 done, P2 current (not started).
+- Proposed tag `v0.2.0` on `ee8e5c5`; did not create it.
+- Presented the plan for P2 and asked 10 questions. Did not start P2:
+  no issue, no branch, no requests to any website.
+
+**Plan presented for P2:**
+
+1. Open the P2 issue (label `docs`, milestone "Phase 1") and cut the
+   branch `docs/architecture-and-data-model`; the first commit carries
+   this entry and the progress update.
+2. Verify the open technical points on the three sites with a small,
+   agreed number of requests: Confidence's rental filter and
+   pagination URLs, price period and currency on each site, the form of
+   contact links, HTML tables, and `ETag` / `Last-Modified` headers.
+3. Write `docs/architecture/architecture.md`: components and
+   containers, an architecture diagram, the flowchart of a URL's life
+   with retries, the sequence diagram of a worker crash and recovery,
+   the shared rate limiter, the seen set, the dead-letter queue, and
+   per-site crawl configuration.
+4. Write `docs/architecture/data-model.md`: tables, keys, versioning,
+   removed pages, links, idempotent writes, the listing fields of
+   D-015, full-text search.
+5. Add a table that maps every requirement of the brief to a component
+   and a later phase.
+6. Record each technology choice in `DECISIONS.md` with the rejected
+   alternative; one independent review by a Fable sub-agent.
+7. Update the log, open the pull request, stop.
+
+**Questions asked** (answers will be in the next entry):
+
+1. Tag `v0.2.0` on `ee8e5c5`? (Recommended: yes.)
+2. Language. (Recommended: Python; alternative TypeScript on Node.)
+3. Job queue. (Recommended: Celery with RabbitMQ as broker;
+   alternative Celery with Redis as broker.)
+4. Database and search. (Recommended: PostgreSQL for everything,
+   including full-text search; alternative MongoDB plus a search
+   engine.)
+5. Cache, seen set and rate limiter. (Recommended: Redis.)
+6. Raw HTML storage. (Recommended: in PostgreSQL; alternative an
+   object store such as MinIO.)
+7. API and UI. (Recommended: FastAPI, and a small React app built
+   with Vite; alternative server-rendered pages.)
+8. Extra content type. (Recommended: tables, to be confirmed by the
+   site checks; alternative linked PDFs.)
+9. Local test site container for versioning, failure injection and the
+   benchmark. (Recommended: yes.)
+10. Request budget for the P2 checks. (Recommended: up to 15 more
+    requests per site, one every 3 seconds, Confidence included.)
+
+**Outcome:**
+
+- `main` contains P1 (merge commit `ee8e5c5`); P1 is done.
+- The progress update and this entry are written but not committed,
+  because commits on `main` are forbidden; they go into the first
+  commit of the P2 branch.
+- P2 waits for Mariam's answers and "go".
+
+**Files changed (uncommitted):**
+
+- `docs/ai-log/PROGRESS.md`, `docs/ai-log/PROMPT_LOG.md`
+
+**Commits and pull requests:** none in this entry. Merged by Mariam:
+pull request [#4](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/4),
+merge commit `ee8e5c5`. The changes of this entry will be committed on
+the P2 branch; the hash will be filled in here afterwards.
+
+**Next step:** Mariam answers the 10 questions and says "go" for P2.
