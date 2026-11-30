@@ -2,7 +2,8 @@
 
 Work phase P1. Status: **theme chosen: T1, housing rentals in Lebanon
 by area** (decision D-013, which replaces D-012). The final conclusion
-is in section 10. The document keeps the whole path: sections 1 to 5
+is in section 10 and the crawl scope in section 11. The document keeps
+the whole path: sections 1 to 5
 are the first comparison of 13 themes; sections 6 to 8 the earlier
 choice of T13 and its verification; section 9 the wider round on
 housing and T1 next to T13.
@@ -580,7 +581,7 @@ prompt log entry #7, 2026-12-01). It replaces the earlier choice of T13
 
 | Slot | Site | URL | Verified size |
 |------|------|-----|---------------|
-| A · static | iSOLD Real Estate (proposed, to be confirmed by Mariam) | https://www.isoldrealestate.com | 776 rentals, 33 list pages |
+| A · static | iSOLD Real Estate (confirmed in D-014) | https://www.isoldrealestate.com | 776 rentals, 33 list pages |
 | B · JavaScript | Confidence Real Estate | https://confidencerealestate.com | 8,625 listings (sale and rent), about 959 list pages |
 | C · 500+ pages | PBM Real Estate | https://pbm-leb.com | 1,043 rentals, 105 list pages |
 
@@ -611,8 +612,7 @@ limit per site; the value is a decision for the architecture phase.
 ### What the report must say openly
 
 - All three sites publish no terms of use. They pass under reading rule
-  1 (section "How to read the colours"), which is recorded as
-  provisional in D-011.
+  1 (section "How to read the colours"), confirmed by Mariam in D-016.
 - Only one JavaScript site passed the hard rules. If Confidence Real
   Estate becomes unavailable, slot B has no backup.
 - Prices are asking rents, not agreed rents.
@@ -627,3 +627,43 @@ limit per site; the value is a decision for the architecture phase.
 - For slot C: iSOLD Real Estate, Terra Casa.
 - Backup themes: T13 (EKT, TechStore Lebanon, Ayoub Computers), then T5
   grocery prices.
+
+## 11. Crawl scope
+
+Decided by Mariam on 2026-12-01 (decisions D-014, D-015 and D-016,
+prompt log entry #8).
+
+**Sites, final:** iSOLD Real Estate (A), Confidence Real Estate (B),
+PBM Real Estate (C).
+
+| Topic | Decision |
+|-------|----------|
+| Listings | Rentals only; all property types, with the type stored; no sales |
+| Rent or sale on Confidence | Use the site's own rental filter if it has one; infer only when the page does not say; mark every inferred value as inferred |
+| Volume | iSOLD: all 776 rentals. PBM: all 1,043 rentals. Confidence: up to 1,500 of the newest rentals |
+| Regions | All of Lebanon |
+| Languages | English on all three; also the Arabic pages of PBM |
+| Contact details | Phone numbers and e-mails removed from cleaned documents and exports, in visible text and in links (`tel:`, `mailto:`, WhatsApp, Telegram). Raw HTML stays in the database and is never exported. No agent names stored. A test with real examples follows once the cleaning code exists |
+| Prices | Yearly prices converted to monthly before comparing; original amount and period kept; currency kept (USD or LBP) |
+| Sites without terms of use | They pass the terms rule; the report says so openly |
+
+Expected size: about 3,300 listing pages and about 300 list pages, plus
+the Arabic pages of PBM.
+
+### Open technical points, for the architecture phase
+
+These were not checked in P1 and must be verified before the crawler is
+built:
+
+- Whether Confidence Real Estate has a rental filter that can be reached
+  by URL, and how its pagination URLs behave. The filter did not respond
+  in the research browser, and the site has reached its research request
+  limit.
+- Whether any of the three sites shows prices in LBP. Only USD was seen
+  on the pages checked.
+- Which period each site uses: PBM showed yearly prices, iSOLD monthly;
+  Confidence showed a price without a period on the pages checked.
+- The exact form of contact links on each site. PBM cards showed call,
+  e-mail and WhatsApp buttons; Confidence showed "Call" and "Whatsapp"
+  buttons and phone numbers inside descriptions.
+- A request rate per site. None of the three states a crawl delay.
