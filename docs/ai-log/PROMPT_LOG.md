@@ -946,3 +946,369 @@ waiting for Mariam to merge.
 **Next step:** Mariam merges pull request #4 and says so. Claude then
 switches to `main`, pulls, keeps the branch, proposes tag `v0.2.0`, and
 presents the plan for P2 (architecture and data model).
+
+---
+
+## Entry #9
+
+- **Date and time:** 2026-12-01 00:57 (UTC+02:00)
+- **Phase:** P1 closed; P2 — Architecture and data model (planning)
+- **Git branch:** `main` (changes left uncommitted, see D-006)
+- **Model:** session on Fable 5.2 (`claude-fable-5-2`). No sub-agents.
+
+**Message:**
+
+```text
+Merged, continue
+```
+
+**Why I asked this:** To confirm the merge of P1 and move on to the
+next phase.
+
+**What Claude did:**
+
+- `git switch main` and `git pull` (fast-forward to merge commit
+  `ee8e5c5`); checked with `gh` that pull request #4 is merged and
+  issue #3 is closed.
+- Kept both earlier branches, locally and on GitHub (D-008).
+- Updated `PROGRESS.md`: P1 done, P2 current (not started).
+- Proposed tag `v0.2.0` on `ee8e5c5`; did not create it.
+- Presented the plan for P2 and asked 10 questions. Did not start P2:
+  no issue, no branch, no requests to any website.
+
+**Plan presented for P2:**
+
+1. Open the P2 issue (label `docs`, milestone "Phase 1") and cut the
+   branch `docs/architecture-and-data-model`; the first commit carries
+   this entry and the progress update.
+2. Verify the open technical points on the three sites with a small,
+   agreed number of requests: Confidence's rental filter and
+   pagination URLs, price period and currency on each site, the form of
+   contact links, HTML tables, and `ETag` / `Last-Modified` headers.
+3. Write `docs/architecture/architecture.md`: components and
+   containers, an architecture diagram, the flowchart of a URL's life
+   with retries, the sequence diagram of a worker crash and recovery,
+   the shared rate limiter, the seen set, the dead-letter queue, and
+   per-site crawl configuration.
+4. Write `docs/architecture/data-model.md`: tables, keys, versioning,
+   removed pages, links, idempotent writes, the listing fields of
+   D-015, full-text search.
+5. Add a table that maps every requirement of the brief to a component
+   and a later phase.
+6. Record each technology choice in `DECISIONS.md` with the rejected
+   alternative; one independent review by a Fable sub-agent.
+7. Update the log, open the pull request, stop.
+
+**Questions asked** (answers will be in the next entry):
+
+1. Tag `v0.2.0` on `ee8e5c5`? (Recommended: yes.)
+2. Language. (Recommended: Python; alternative TypeScript on Node.)
+3. Job queue. (Recommended: Celery with RabbitMQ as broker;
+   alternative Celery with Redis as broker.)
+4. Database and search. (Recommended: PostgreSQL for everything,
+   including full-text search; alternative MongoDB plus a search
+   engine.)
+5. Cache, seen set and rate limiter. (Recommended: Redis.)
+6. Raw HTML storage. (Recommended: in PostgreSQL; alternative an
+   object store such as MinIO.)
+7. API and UI. (Recommended: FastAPI, and a small React app built
+   with Vite; alternative server-rendered pages.)
+8. Extra content type. (Recommended: tables, to be confirmed by the
+   site checks; alternative linked PDFs.)
+9. Local test site container for versioning, failure injection and the
+   benchmark. (Recommended: yes.)
+10. Request budget for the P2 checks. (Recommended: up to 15 more
+    requests per site, one every 3 seconds, Confidence included.)
+
+**Outcome:**
+
+- `main` contains P1 (merge commit `ee8e5c5`); P1 is done.
+- The progress update and this entry are written but not committed,
+  because commits on `main` are forbidden; they go into the first
+  commit of the P2 branch.
+- P2 waits for Mariam's answers and "go".
+
+**Files changed (uncommitted):**
+
+- `docs/ai-log/PROGRESS.md`, `docs/ai-log/PROMPT_LOG.md`
+
+**Commits and pull requests:** none in this entry. Merged by Mariam:
+pull request [#4](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/4),
+merge commit `ee8e5c5`. The changes of this entry will be committed on
+the P2 branch; the hash will be filled in here afterwards.
+Filled in: `1026e4d` docs(ai-log): log entry #9 and mark p1 as done.
+
+**Next step:** Mariam answers the 10 questions and says "go" for P2.
+
+---
+
+## Entry #10
+
+- **Date and time:** 2026-12-01 01:03 (UTC+02:00)
+- **Phase:** P2 — Architecture and data model
+- **Git branch:** `main` (tag only), then
+  `docs/architecture-and-data-model`
+- **Model:** session on Fable 5.2 (`claude-fable-5-2`). One sub-agent on
+  Fable (`model: "fable"`): an independent review of the first draft of
+  the two design documents against the brief. It read the brief, the
+  two documents, decisions D-013 to D-016 and sections 9 to 11 of the
+  research document; it edited nothing and fetched nothing. The design,
+  the site checks and the revision were done by the main session.
+
+**Message:**
+
+```text
+Go, accept all 10, with these additions to the design. Put each one in the architecture or data model document, and record the non-obvious ones in DECISIONS.md:
+
+Queue and workers
+- Celery with acks_late, reject_on_worker_lost and prefetch 1, so a killed worker's job is redelivered and never lost.
+- Mark a URL as seen only after its result is committed to the database, so a crash cannot make a URL "seen but never stored".
+- A periodic sweeper that re-queues jobs stuck in progress too long.
+- A redelivery counter per job: a job that keeps crashing workers goes to the dead-letter queue instead of looping.
+
+Politeness
+- The shared rate limiter is a token bucket in Redis, atomic (Lua script) and based on Redis's clock, not each worker's clock, with a small safety margin below the configured rate. Use the slower of our rate and the site's Crawl-delay.
+- Retry-After pauses the whole host for every worker, with a cap.
+- A per-host circuit breaker: a host that keeps failing is paused for all workers.
+- 401 and 403 are never retried.
+
+Fetching and pages
+- Conditional requests (ETag / Last-Modified) only for static sites; for JavaScript sites, the validators describe the empty shell, not the content.
+- For the JavaScript site, wait for a selector that proves the content rendered (per page type), not a fixed delay, and treat a page without it as a failure to retry.
+- Per-site configuration in one YAML file: start URLs, allowed hosts, fetcher type, rate, limits, which pages links are followed from (so the crawl does not wander through "similar listings" links), how pagination works, and the selectors.
+- Recognise noindex pages, canonical duplicates and "not found" pages served with status 200.
+
+Data
+- Raw HTML stored once per distinct body (keyed by its hash); every fetch recorded with status, headers and time.
+- A listing is marked removed only after it is missing from several crawls in a row, never deleted, and comes back if it reappears.
+- A places table for Lebanon (governorate, district, locality) with English and Arabic names and the spellings sites use, so rents can be compared by area. Listings are matched to it, and re-matched when the table improves, without crawling again.
+- Full-text search with both the 'english' configuration and the 'simple' one, because PostgreSQL has no Arabic stemmer.
+- Plan a way to re-run extraction on stored raw HTML, so a better extractor can fix stored data without re-crawling.
+
+Delivery
+- docker compose with an explicit project name; the whole system starts from a clean checkout with one command.
+- The UI keeps every visual value in one theme tokens file and every visible text in language files (English and Arabic, right-to-left), with checks in CI that enforce both.
+
+On time: agreed, keep the phases through P3, then we decide which later phases to merge.
+```
+
+**Why I asked this:** To approve the technology choices and add the
+design rules she wants fixed before any code exists: that jobs are
+never lost, that sites are never overloaded, and that stored data can
+be corrected and explained.
+
+**What Claude did:**
+
+- Created the annotated tag `v0.2.0` on `ee8e5c5` and pushed it; opened
+  issue #5; cut the branch; committed entry #9 and the progress update.
+- **Site checks** (4 plain HTTP requests and 3 browser page loads, one
+  every 3 seconds or slower; logged in
+  `docs/research/notes/p2-check-fetch-log.tsv`):
+  - Confidence Real Estate has a rental filter that works by URL
+    (`saleOrRental=14`): 1,466 rentals, 9 per page, 163 list pages.
+    Pagination works by URL. The list card states "Rental" or "Sale";
+    the listing page does not. No price period is stated anywhere.
+  - Neither iSOLD nor PBM sends `ETag` or `Last-Modified`.
+  - iSOLD and PBM embed structured data (JSON-LD) with price, currency
+    and dates; PBM also gives coordinates. PBM prices are per year;
+    some say "Price on request".
+  - iSOLD's rental list contains listings "for sale, also for rent".
+  - `tel:` and WhatsApp links exist on all three sites; `mailto:` on
+    two.
+  - No HTML table and no PDF link on any page examined.
+  - Only USD prices were seen.
+- Wrote `docs/architecture/architecture.md` and
+  `docs/architecture/data-model.md` (first draft), with Mermaid
+  diagrams: architecture, life of a URL, worker crash sequence, page to
+  document, and the entity diagram.
+- Had the draft reviewed by a Fable sub-agent. It reported 24 findings.
+  Claude accepted all of them, in full or in a smaller form, and
+  rewrote both documents (decision D-034; architecture, section 17).
+- Checked that all five diagrams render, with Mermaid 10.9.1 in the
+  built-in browser: no errors.
+- Recorded decisions D-017 to D-034.
+
+**Where Mariam's additions are:**
+
+| Addition | Document and section |
+|----------|----------------------|
+| `acks_late`, `reject_on_worker_lost`, prefetch 1 | architecture 4.4 |
+| Seen only after commit | architecture 4.7 |
+| Sweeper | architecture 4.6 |
+| Redelivery counter and dead-letter list | architecture 4.5, 4.8 |
+| Token bucket, Lua, Redis clock, margin, Crawl-delay | architecture 7.2 |
+| Retry-After pauses the host, with a cap | architecture 7.3 |
+| Circuit breaker | architecture 7.4 |
+| 401 and 403 never retried | architecture 7.3 |
+| Conditional requests only for static sites | architecture 8.2 |
+| Render-proof selector | architecture 8.3 |
+| One YAML file; which links are followed | architecture 8.6 |
+| noindex, canonical, soft 404 | architecture 8.5 |
+| Raw body once per hash; every fetch recorded | data model 3 |
+| Removal after several crawls; reappearance | data model 6 |
+| Places table and re-matching | data model 8 |
+| Search in `english` and `simple` | data model 9 |
+| Re-running extraction | data model 9 |
+| Explicit project name; one command | architecture 12 |
+| Theme tokens, language files, CI checks | architecture 11 |
+
+**Things Mariam should know, stated plainly:**
+
+- **One of her premises is not accurate.** PostgreSQL has shipped an
+  Arabic stemmer (`arabic` configuration) since version 12. Her design
+  (both `english` and `simple`) is kept, with the reasons that do hold;
+  the built-in configuration will be compared in P8 (D-030).
+- **The first draft had real defects,** found by the review and not by
+  Claude: a redelivery counter that would have sent a whole crawl to the
+  dead-letter list after a few host pauses; duplicate messages that
+  could run a task twice; tasks that could be stored and never
+  published; a dead-letter retry that could not work; unchanged list
+  pages that would have hidden their listings.
+- **Changes to what she approved in entry #9:** broker-level
+  dead-lettering is not used (the dead-letter list is in the database);
+  each worker container runs one Celery process; there is one queue per
+  site. These are Claude's calls after the review and are open to her
+  review.
+- **The review's claims about Celery and RabbitMQ were not tested.**
+  They are listed to prove in P5.
+- **Nothing in the design has been run.** Section 15 of the
+  architecture lists what must be proven by test, and in which phase.
+
+**Questions asked** (answers will be in the next entry):
+
+1. Extra content type (D-033): no tables and no PDFs were found.
+   (Recommended: store the "property details" label and value lists as
+   rows and columns, support real `<table>` elements too, and say so
+   openly in the report.)
+2. One worker image that contains Chromium (D-021), one Celery process
+   per container and one queue per site (D-018). (Recommended: accept.)
+3. Arabic search (D-030): keep `english` plus `simple` and compare the
+   built-in `arabic` configuration in P8. (Recommended: yes.)
+
+**Outcome:**
+
+- The design is written, reviewed once and revised. It is not proven:
+  no code exists.
+- The three open technical points of P1 are settled: the rental filter
+  exists; only USD was seen; the price period on Confidence must be
+  inferred and marked.
+- Pull request opened for P2; waiting for Mariam's review.
+
+**Files changed:**
+
+- `docs/architecture/architecture.md`, `docs/architecture/data-model.md`
+- `docs/research/notes/p2-check-fetch-log.tsv`
+- `docs/ai-log/PROMPT_LOG.md`, `docs/ai-log/PROGRESS.md`,
+  `docs/ai-log/DECISIONS.md`
+
+**Commits:**
+
+- `1026e4d` docs(ai-log): log entry #9 and mark p1 as done
+- `1ae687c` docs(research): add request log of the architecture checks
+- `17b546b` docs(architecture): describe components, job flow and politeness
+- `04be34b` docs(architecture): describe the data model
+- `4768edf` docs(architecture): revise job handling and fetching after review
+- `73e3e07` docs(architecture): revise the data model after review
+- one more commit, `docs(ai-log): log entry #10 and design decisions`,
+  which cannot list its own hash (see D-006)
+
+**Tags:** `v0.2.0` on `ee8e5c5`.
+
+**Issues and pull requests:** issue
+[#5](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/5);
+pull request [#6](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/6) docs(architecture): design the system
+and the data model (open, closes #5)
+
+**Next step:** Mariam reviews the pull request and answers the three
+questions. After the merge: switch to `main`, pull, keep the branch,
+propose tag `v0.3.0`, and present the plan for P3 (skeleton:
+containers, compose, configuration, linter, tests, CI).
+
+---
+
+## Entry #11
+
+- **Date and time:** 2026-12-01 01:25 (UTC+02:00)
+- **Phase:** P2 — Architecture and data model (closing); P3 planning
+- **Git branch:** `main` (checked only), then
+  `docs/architecture-and-data-model`
+- **Model:** session on Fable 5.2 (`claude-fable-5-2`). No sub-agents.
+
+**Message:**
+
+```text
+Accept all three, merged.
+
+For question 1, also add a page with a real HTML <table> to the local test site, so table handling is proven on real table markup and not only on the label/value lists. No PDFs.
+
+For Confidence's price period: plan to infer "month" when the site states none, mark it as inferred, and show it as inferred in the UI and exports. If a price is clearly a yearly or sale amount, keep it out of the monthly comparisons instead of guessing.
+```
+
+**Why I asked this:** To answer the three open design questions, add a
+real table to the test site, fix the rule for Confidence's price
+period, and move on after the merge.
+
+**What Claude did:**
+
+- Switched to `main` and pulled: "Already up to date". Checked GitHub:
+  **pull request #6 is still open, not merged** (state `OPEN`,
+  mergeable, clean), and issue #5 is open. `main` is still at
+  `ee8e5c5`. The merge did not happen, so the after-merge steps were
+  not done.
+- Because #6 is still open, switched back to its branch and recorded
+  the answers there, so they are part of the P2 pull request:
+  - D-035: tables, no PDFs; a page with a real HTML `<table>` on the
+    test site (closes D-033).
+  - D-036: the price-period rule for Confidence Real Estate.
+  - D-037: the post-review choices and the Arabic search plan are
+    confirmed.
+  - Updated `architecture.md` (sections 13 and 16) and `data-model.md`
+    (sections 4 and 5) to match.
+- Checked the tools on this computer for P3: Docker 28.4.0 with
+  Compose v2.39.2, Python 3.12.7, Node 22.19.0, npm 11.12.1, uv 0.8.17.
+- Presented the plan for P3 and asked 8 questions. Did not start P3.
+
+**Questions asked** (answers will be in the next entry):
+
+1. Tag `v0.3.0` on the merge commit of P2, once it exists?
+   (Recommended: yes.)
+2. Python 3.12, with uv for dependencies and a lock file?
+   (Recommended: yes; alternative pip with requirements files.)
+3. Linting with ruff (lint and format)? (Recommended: yes.)
+4. Layout: one Python package `crawler` with `api`, `worker`,
+   `scheduler` and `core` parts, one backend image; `ui/`; `testsite/`;
+   `config/sites.yaml`? (Recommended: yes.)
+5. Names: compose project `lebanon-rentals`; Python package `crawler`?
+   (Recommended: yes.)
+6. Host ports: API 8000, UI 8080, RabbitMQ management 15672; database
+   and Redis not exposed? (Recommended: yes.)
+7. UI in P3: scaffold only (React, TypeScript, Vite, tokens file,
+   language files, a placeholder page)? (Recommended: yes.)
+8. The thresholds of D-036 (10,000 USD for homes, 25,000 USD for
+   commercial property)? (Recommended: accept as a start; they are
+   configuration.)
+
+**Outcome:**
+
+- The three design questions are answered and recorded on the P2
+  branch; pull request #6 now contains them.
+- **Pull request #6 is not merged.** It waits for Mariam.
+- P3 waits for the merge, the answers and "go".
+
+**Files changed:**
+
+- `docs/architecture/architecture.md`, `docs/architecture/data-model.md`
+- `docs/ai-log/PROMPT_LOG.md`, `docs/ai-log/PROGRESS.md`,
+  `docs/ai-log/DECISIONS.md`
+
+**Commits:**
+
+- `6601719` docs(architecture): settle tables and the price period rule
+- one more commit, `docs(ai-log): log entry #11 and decisions d-035 to d-037`,
+  which cannot list its own hash (see D-006)
+
+**Pull requests:** [#6](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/6)
+updated with these commits; still open.
+
+**Next step:** Mariam merges pull request #6, answers the 8 questions
+and says "go" for P3.

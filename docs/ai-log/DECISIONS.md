@@ -343,3 +343,490 @@ a decision that changes gets a new entry that refers to the old one.
   still honoured, and the crawl stays polite and identified.
 - **Who decided:** Mariam (Claude recommended it).
 - **Prompt log entry:** #8.
+
+## D-017 — Language: Python
+
+- **Date:** 2026-12-01
+- **Question:** Which language is the system written in?
+- **Options considered:** Python; TypeScript on Node.
+- **Choice:** Python for every backend component. The UI is TypeScript,
+  because it runs in the browser.
+- **Reason:** One language has mature libraries for every part: HTML
+  parsing, a headless browser, schema validation, a task queue and an
+  API framework that writes its own OpenAPI document. TypeScript on
+  Node would match it for the browser and the queue, but its parsing
+  and validation stack is split over more libraries, and the crawler
+  and the data pipeline would not share models as directly.
+- **Who decided:** Mariam (Claude recommended it).
+- **Prompt log entry:** #10 (question in #9).
+
+## D-018 — Job queue: Celery with RabbitMQ
+
+- **Date:** 2026-12-01
+- **Question:** Which job queue distributes crawl tasks, and how is it
+  set up so that a killed worker loses nothing?
+- **Options considered:** Celery with RabbitMQ; Celery with Redis as
+  the broker; BullMQ (needs Node).
+- **Choice:** Celery with RabbitMQ, with `acks_late`,
+  `reject_on_worker_lost`, a prefetch of 1 and **one process per worker
+  container**. One durable queue per site; every worker consumes all of
+  them. Publisher confirms on; no result backend.
+- **Reason:** RabbitMQ requeues an unacknowledged message as soon as
+  the dead worker's connection drops; with Redis as broker it comes
+  back only after a visibility timeout. Late acknowledgement means a
+  job is confirmed after its work. A prefetch of 1 and one process mean
+  a crash can affect one job only, and that "four workers" really means
+  four containers. One queue per site stops a slow site from holding up
+  the others.
+- **Changed from Claude's recommendation in entry #9:** that
+  recommendation named RabbitMQ's built-in dead-letter queues as a
+  reason. After the review the dead-letter list is kept in the database
+  (D-022), and broker-level dead-lettering is not used; it added a
+  version risk without adding protection.
+- **Who decided:** Mariam chose the queue and broker and required the
+  three Celery settings. One process per container and one queue per
+  site are Claude's additions after the review, open to her review in
+  the pull request.
+- **Prompt log entry:** #10.
+
+## D-019 — Storage: PostgreSQL and Redis; raw HTML in PostgreSQL
+
+- **Date:** 2026-12-01
+- **Question:** Where do the data, the search index, the shared state
+  and the raw pages live?
+- **Options considered:** PostgreSQL for data and search, or MongoDB
+  with a separate search engine; Redis or in-process memory for shared
+  state; raw HTML in PostgreSQL or in an object store such as MinIO.
+- **Choice:** PostgreSQL for all durable data, including full-text
+  search and raw HTML. Redis for the rate limiter, the seen set, the
+  robots.txt cache, host pauses, circuit breakers and heartbeats.
+- **Reason:** Unique constraints and transactions are what make writes
+  idempotent, and PostgreSQL has a real full-text index with snippets.
+  A second database and a search engine would add containers and
+  failure modes for about 4,000 pages. Raw bodies in the same database
+  are written in the same transaction as the fetch record. Redis is
+  shared by all worker containers; in-process state would break the
+  rate limit.
+- **Who decided:** Mariam (Claude recommended it).
+- **Prompt log entry:** #10.
+
+## D-020 — API: FastAPI; UI: React with Vite
+
+- **Date:** 2026-12-01
+- **Question:** Which frameworks serve the API and the UI?
+- **Options considered:** FastAPI or Flask; React with Vite or
+  server-rendered pages.
+- **Choice:** FastAPI, and a React application built with Vite, served
+  by nginx in its own container.
+- **Reason:** FastAPI produces the OpenAPI document the brief asks for
+  and validates requests with the same models as the pipeline. A
+  separate UI keeps "one component per container" clean and makes the
+  two languages and right-to-left layout straightforward.
+- **Who decided:** Mariam (Claude recommended it).
+- **Prompt log entry:** #10.
+
+## D-021 — Libraries, and one worker image for both fetchers
+
+- **Date:** 2026-12-01
+- **Question:** Which libraries fetch, render, parse and validate, and
+  does the JavaScript site need its own worker service?
+- **Options considered:** httpx or requests; Playwright or Selenium;
+  BeautifulSoup with lxml or another parser; Pydantic or database
+  constraints alone; Alembic or hand-written SQL; one worker image or
+  two worker services.
+- **Choice:** httpx, Playwright with Chromium, BeautifulSoup with lxml,
+  Pydantic, SQLAlchemy with Alembic. One worker image that contains
+  Chromium; a worker starts the browser only for a job whose site is
+  configured as `browser`.
+- **Reason:** Playwright waits for selectors natively and can observe a
+  page's own requests, which D-025 needs. Pydantic validates documents,
+  API payloads and the site configuration with one kind of model. One
+  worker service is what `docker compose up --scale worker=4` scales.
+  The cost is a larger worker image.
+- **Who decided:** Claude, within the stack Mariam approved; open to
+  her review in the pull request.
+- **Prompt log entry:** #10.
+
+## D-022 — Job state lives in the database; the queue only transports
+
+- **Date:** 2026-12-01
+- **Question:** Where is the truth about a job: in the queue message or
+  in the database?
+- **Options considered:**
+  1. The message is the job; retries use the queue's delay features;
+     the broker counts deliveries and dead-letters.
+  2. Every URL is a row in `crawl_tasks`; the message carries only its
+     id.
+- **Choice:** Option 2, with:
+  - **Only the scheduler publishes.** New tasks start as `pending`,
+    written in the same transaction as the result that discovered them.
+  - **A claim** by one conditional update (only `queued` becomes
+    `in_progress`) that hands out a lock token; the result transaction
+    checks the token under a row lock.
+  - **A sweeper** every 5 seconds that re-queues tasks whose worker has
+    no heartbeat or that passed the hard time limit, publishes due
+    retries, and republishes tasks whose message was lost.
+  - **A redelivery counter** (`unfinished_deliveries`): increased by
+    each claim, reset on every controlled exit. At the limit the task
+    goes to the dead-letter list.
+  - **The dead-letter list in the database**; an admin retry resets the
+    same task.
+- **Reason:** A delayed retry held in a worker's memory is lost when
+  the worker dies. With the state in the database, retries survive
+  crashes, a duplicate message cannot run a task twice, and a job that
+  keeps killing workers is counted although it never reaches the code
+  that counts failed attempts. Resetting the counter on controlled
+  exits is essential: without it, a host pause would count as a crash
+  and send a whole crawl to the dead-letter list.
+- **Who decided:** Mariam required the sweeper and the redelivery
+  counter. Keeping the job state in the database is Claude's way of
+  providing them; the scheduler-only publishing, the lock token and the
+  counter reset came from the independent review (D-034).
+- **Prompt log entry:** #10.
+
+## D-023 — "Seen" only after commit
+
+- **Date:** 2026-12-01
+- **Question:** When is a URL marked as seen?
+- **Options considered:** when it is queued; when a worker starts it;
+  after its result is committed.
+- **Choice:** After the database commit. The seen set is a Redis set per
+  crawl, used as a fast filter before inserting tasks. Duplicates are
+  prevented by the unique key `(crawl_id, url_hash)`. "Being fetched
+  now" is the task's `in_progress` state and lock token, not a Redis
+  key.
+- **Reason:** Marking a URL seen earlier creates a state "seen but
+  never stored" when a worker dies between fetching and saving.
+- **Who decided:** Mariam.
+- **Prompt log entry:** #10.
+
+## D-024 — Politeness: shared token bucket, host pauses, circuit breaker
+
+- **Date:** 2026-12-01
+- **Question:** How is a site protected from too many requests when
+  several workers run?
+- **Options considered:** a delay inside each worker (does not limit
+  the total); a shared counter per second; a shared token bucket.
+- **Choice:**
+  - A token bucket per host in Redis, updated by one atomic Lua script
+    that uses the Redis server's clock, refilled at 90% of the
+    configured rate, holding one token.
+  - The rate is the slower of our configured rate and the site's
+    `Crawl-delay`. Default for the real sites: one page every 3
+    seconds.
+  - `Retry-After` pauses the host for all workers, capped at 10
+    minutes.
+  - A circuit breaker per host with a fixed cool-down and a single
+    probe; after repeated openings the crawl is failed, not left
+    waiting.
+  - 401 and 403 are never retried; the task goes to the dead-letter
+    list.
+  - A robots.txt that cannot be fetched stops the host for 5 minutes at
+    a time; tasks wait, they are not skipped for good.
+- **Reason:** Only shared state makes the total rate independent of the
+  number of workers. Worker clocks differ, so the script uses one
+  clock. The margin absorbs rounding and network delay. Retrying a 403
+  would be trying to get past a refusal.
+- **Limit stated openly:** for the browser fetcher one token is one
+  page load, which causes several requests.
+- **Who decided:** Mariam (the numbers 90%, one token, 3 seconds, 10
+  minutes and 5 minutes are Claude's proposals, all configurable).
+- **Prompt log entry:** #10.
+
+## D-025 — Conditional requests for static listing pages only; proof of rendering
+
+- **Date:** 2026-12-01
+- **Question:** When may the crawler trust "not modified", and when is
+  a rendered page complete?
+- **Options considered:** conditional requests everywhere or only where
+  they mean something; a fixed wait or a selector that proves the
+  content rendered.
+- **Choice:** `ETag` and `Last-Modified` are used only for listing pages
+  of sites fetched by plain HTTP. Never for the JavaScript site, and
+  never for list pages. The browser waits for a content selector or a
+  "not found" selector per page type, whichever comes first; with
+  neither, the fetch fails and is retried. The browser fetcher also
+  watches the page's own requests and treats their 429, 503, 401 and
+  403 like the page's.
+- **Reason:** On a JavaScript site the validators describe the empty
+  shell. A list page must always be read, or its listings are not
+  seen. A fixed delay is either too short or wasteful: the P2 checks
+  saw one list page take more than 7 seconds.
+- **Finding:** neither iSOLD nor PBM sends `ETag` or `Last-Modified`;
+  the real sites rely on the content hash, and conditional requests are
+  demonstrated on the local test site.
+- **Who decided:** Mariam (the "not found" selector, the list-page
+  exclusion and the request listener came from the review).
+- **Prompt log entry:** #10.
+
+## D-026 — One YAML file for all site knowledge; links followed only from list pages
+
+- **Date:** 2026-12-01
+- **Question:** Where do start URLs, limits, pagination and selectors
+  live, and which links does the crawl follow?
+- **Options considered:** site logic in code; one configuration file.
+- **Choice:** One YAML file, validated at start-up. Links are followed
+  only from list pages, through named selectors. Links on listing pages
+  are stored, never followed, with one named exception: `hreflang`
+  variants in an allowed language. Redirects are not followed
+  automatically; the target becomes a new task. `noindex` suppresses
+  the document; only `nofollow` stops link following.
+- **Reason:** Listing pages show "similar properties", some for sale;
+  following them would leave the rental scope. Keeping site knowledge
+  out of code means a fourth site is a configuration change. A redirect
+  target must pass the host, robots.txt and rate checks like any URL.
+- **Who decided:** Mariam.
+- **Prompt log entry:** #10.
+
+## D-027 — Raw bodies stored once; every fetch recorded; extraction can be re-run
+
+- **Date:** 2026-12-01
+- **Question:** How are raw pages stored, and can stored data be fixed
+  when the extractor improves?
+- **Options considered:** one raw copy per fetch; one per distinct
+  body. Re-crawl to fix data; re-run extraction on stored bodies.
+- **Choice:** `raw_bodies` holds each distinct body once, keyed by its
+  SHA-256. `fetches` holds every request with status, headers and
+  time, and a copy of the values carried from the list card.
+  Extraction is a pure function of the raw body, the carried values,
+  the site configuration and its own version; a command-line job
+  re-runs it on stored data and writes a new version marked
+  `change_source = extractor` when the result differs.
+- **Reason:** Most re-crawled static pages are unchanged. Recording
+  every fetch keeps the audit trail. A wrong selector can be corrected
+  without one request to the sites, and the history shows which changes
+  came from the site and which from our code.
+- **Who decided:** Mariam.
+- **Prompt log entry:** #10.
+
+## D-028 — A listing is removed only after three missing crawls
+
+- **Date:** 2026-12-01
+- **Question:** When is a listing marked removed?
+- **Options considered:** the first time it is missing; after several
+  complete crawls in a row.
+- **Choice:** After it is missing from 3 full, complete crawls in a row
+  (configurable). "Missing" needs positive evidence: a 404, a 410, the
+  site's "not found" marker, or absence from every list page of a
+  complete, uncapped crawl. A validation reject, a failed fetch or an
+  incremental crawl never counts. It is never deleted and becomes
+  active again if it reappears.
+- **Reason:** One failed list page, or one broken selector, would
+  otherwise mark live listings as removed.
+- **Who decided:** Mariam (the number 3 and the definition of "missing"
+  are Claude's proposals; the definition was tightened by the review).
+- **Prompt log entry:** #10.
+
+## D-029 — A places table for Lebanon
+
+- **Date:** 2026-12-01
+- **Question:** How are listings compared by area when each site
+  spells areas differently, in two languages?
+- **Options considered:** compare the sites' location texts directly; a
+  table of places with aliases.
+- **Choice:** `places` (governorate, district, locality; English and
+  Arabic names) and `place_aliases` (the spellings sites use). Each
+  listing keeps its original location text, and is matched by a
+  repeatable job that can be re-run when the table improves, without
+  crawling. Phase 1 matches by alias and by parts of the text.
+- **Reason:** Rent by area is the purpose of the theme.
+- **Open point:** the source and licence of the seed data are recorded
+  when the seed file is created.
+- **Who decided:** Mariam.
+- **Prompt log entry:** #10.
+
+## D-030 — Full-text search in two configurations
+
+- **Date:** 2026-12-01
+- **Question:** How is text in English and Arabic searched in
+  PostgreSQL?
+- **Options considered:** `english` only; `simple` only; both;
+  PostgreSQL's own `arabic` configuration.
+- **Choice:** Two vectors per version: `english`, and `simple` over
+  normalized text. A query runs against both.
+- **Reason, corrected:** the instruction for this phase gave as its
+  reason that PostgreSQL has no Arabic stemmer. The review pointed out
+  that PostgreSQL has shipped an `arabic` configuration since version
+  12, and Claude agrees. The two-configuration design is kept for the
+  reasons that do hold: listings mix both languages in one text,
+  references and place names must match exactly, and our own
+  normalization is predictable. The built-in `arabic` configuration is
+  compared in P8, and the report will give the true reason.
+- **Who decided:** Mariam chose the two configurations; the correction
+  of the reason is reported to her in entry #10.
+- **Prompt log entry:** #10.
+
+## D-031 — A local test site container
+
+- **Date:** 2026-12-01
+- **Question:** How are failures, versioning and the benchmark shown
+  without stressing the real sites?
+- **Options considered:** use the real sites; a local test site.
+- **Choice:** A `testsite` container reachable under four host names:
+  saved copies of real pages with invented contact details and editable
+  pages with validators; a JavaScript section; a generated catalogue of
+  more than 500 pages; failure endpoints.
+- **Reason:** The brief suggests it. Separate host names keep one
+  scenario's pause or open circuit from stalling the others.
+- **Who decided:** Mariam (Claude recommended it).
+- **Prompt log entry:** #10.
+
+## D-032 — Delivery and UI rules
+
+- **Date:** 2026-12-01
+- **Question:** How does the system start, and how is the UI kept
+  consistent in two languages?
+- **Options considered:** not applicable; these are requirements.
+- **Choice:** `docker-compose.yml` sets an explicit project name; every
+  setting has a default so that `docker compose up` works from a clean
+  checkout with no `.env` file. Development defaults for the password
+  and the signing key are named as development-only and trigger a
+  warning. The UI keeps every visual value in one theme tokens file and
+  every visible text in English and Arabic language files, with
+  right-to-left layout for Arabic. Two CI checks enforce the tokens
+  rule and the translation rule.
+- **Reason:** An explicit project name makes container and volume names
+  independent of the folder. The CI checks keep the rules true as the
+  UI grows.
+- **Who decided:** Mariam.
+- **Prompt log entry:** #10.
+
+## D-033 — Extra content type: open
+
+- **Date:** 2026-12-01
+- **Question:** The brief asks for tables or linked PDFs besides text.
+  Mariam accepted "tables, to be confirmed by the site checks". The
+  checks found **no HTML table and no PDF link** on the list and
+  listing pages examined on any of the three sites.
+- **Options considered:**
+  1. Tables: the extractor handles real `<table>` elements, tested on
+     the test site and on any real page that has one; and the "property
+     details" lists of the three sites (label and value pairs) are
+     stored as rows and columns.
+  2. PDFs: none were found, so there would be nothing real to show.
+  3. Look for tables or PDFs elsewhere on the three sites (for example
+     brochures or floor plans), with a few more requests.
+- **Choice:** none yet. The design includes block types `table` and
+  `key_value` so that option 1 is possible. Claude recommends option 1,
+  stated openly in the report.
+- **Who decided:** open; asked to Mariam in entry #10. Decided in
+  D-035 (entry #11).
+- **Prompt log entry:** #10.
+
+## D-034 — Outcome of the independent design review
+
+- **Date:** 2026-12-01
+- **Question:** A Fable sub-agent that had not written the design
+  reviewed the first draft against the brief and reported 24 findings.
+  Which are accepted?
+- **Options considered:** for each finding: accept, accept in part,
+  reject.
+- **Choice:** All 24 were accepted, in full or in a smaller form. The
+  ones that changed the design:
+  1. The redelivery counter is reset on controlled exits.
+  2. Tasks are claimed by a conditional update with a lock token.
+  3. Only the scheduler publishes; new tasks start as `pending`.
+  4. A dead-letter retry resets the same task.
+  5. One Celery process per worker container.
+  6. List pages always yield their links and are never fetched
+     conditionally; links are stored for every page.
+  7. "Missing" needs positive evidence; rejects never count.
+  8. Incremental crawls are defined.
+  9. Every outcome has a task state; a blocked host fails the crawl.
+  10. Two selectors for the browser fetcher; the page's own requests
+      are observed; the limit is stated per page load.
+  11. (The extra content type stays open: D-033.)
+  12. Redirects become new tasks.
+  13. `noindex` and canonical handling narrowed.
+  14. A robots.txt failure is cached for 5 minutes, not 24 hours.
+  15. One queue per site.
+  16. The test site uses separate host names.
+  17. Carried values are a stored input of extraction.
+  18. Language variants are a named exception to the follow rule.
+  19. Missing columns and keys added.
+  20. The statement about Arabic stemming corrected (D-030).
+  21. Time limits are caught inside the job; wording corrected.
+  22. to 24. Operational notes for P3 and P5, wider contact removal,
+      and smaller clarifications.
+- **Also adopted from the review's "could be cut" list:** the Redis
+  claim key (replaced by the database claim); broker-level
+  dead-lettering and quorum queues (the database does the same job);
+  matching places by nearest coordinates (later). Items Mariam required
+  were kept.
+- **Not verified:** the review's statements about Celery and RabbitMQ
+  behaviour were made from knowledge, not from a test. They are listed
+  to prove in P5 (architecture, section 15).
+- **Reason:** The findings were concrete and several described real
+  ways to lose or duplicate work. Finding them now costs a rewrite of
+  two documents; finding them in P5 would have cost code.
+- **Who decided:** Claude, reported to Mariam in entry #10 and open to
+  her review in the pull request.
+- **Prompt log entry:** #10.
+
+## D-035 — Extra content type: tables (closes D-033)
+
+- **Date:** 2026-12-01
+- **Question:** D-033 was open: the brief asks for tables or PDFs, and
+  the three sites have neither on the pages examined.
+- **Options considered:** tables through the "property details" lists
+  and real `<table>` elements; PDFs; searching the sites for more.
+- **Choice:** Tables. No PDFs.
+  - Each listing's "property details" (label and value pairs) is stored
+    as a `table` block with rows and columns.
+  - Real HTML `<table>` elements are extracted into the same block type,
+    with header cells kept.
+  - The local test site gets a page with a real HTML `<table>`, so that
+    table handling is proven on real table markup and not only on the
+    label and value lists.
+  - The report says openly that the real sites use lists, not table
+    markup.
+- **Reason:** It is the content the sites actually have; the test page
+  proves the general case.
+- **Who decided:** Mariam (Claude recommended the first two points; the
+  test page with a real table and "no PDFs" are hers).
+- **Prompt log entry:** #11.
+
+## D-036 — Price period on Confidence Real Estate
+
+- **Date:** 2026-12-01
+- **Question:** Confidence Real Estate states a rental price with no
+  period. How is it stored and compared?
+- **Options considered:** leave every such price as `unknown`; infer
+  `month` for all; infer `month` unless the price is clearly something
+  else.
+- **Choice:** When the site states no period, infer `month`, mark the
+  value as **inferred**, and show it as inferred in the UI and in
+  exports. If the price is clearly a yearly amount or a sale amount, do
+  not guess: the period stays `unknown` and the listing is kept out of
+  the monthly comparisons.
+- **How "clearly" is decided (Claude's proposal, to confirm before the
+  extractor is built):**
+  1. If the listing's own text states a period ("per year", "yearly",
+     "annually", "سنوي", "per month", "شهري"), that is used and marked
+     as stated.
+  2. Otherwise, if the amount is at or above a configurable threshold
+     for its property type, the period is `unknown`. Proposed
+     thresholds: 10,000 USD for homes, 25,000 USD for commercial
+     property.
+  3. Otherwise the period is `month`, marked `inferred`.
+- **Reason:** Most rental prices without a period are monthly, so
+  inferring is useful; a wrong guess on a yearly or sale amount would
+  distort every comparison, so those are left out instead.
+- **Who decided:** Mariam (the three-step rule and the thresholds are
+  Claude's proposal and not yet confirmed).
+- **Prompt log entry:** #11.
+
+## D-037 — Post-review choices and Arabic search confirmed
+
+- **Date:** 2026-12-01
+- **Question:** Entry #10 asked Mariam to confirm three choices made
+  after the review, and the plan for Arabic search.
+- **Options considered:** accept; change.
+- **Choice:** Accepted: one worker image that contains Chromium; one
+  Celery process per worker container; one queue per site (D-018,
+  D-021). Accepted: search with `english` and `simple`, and a
+  comparison with PostgreSQL's own `arabic` configuration in P8
+  (D-030).
+- **Reason:** As recorded in D-018, D-021 and D-030.
+- **Who decided:** Mariam.
+- **Prompt log entry:** #11.
