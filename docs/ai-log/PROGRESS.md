@@ -1,6 +1,6 @@
 # Progress tracker
 
-Last updated: 2026-11-30 (prompt log entry #2).
+Last updated: 2026-12-01 (prompt log entry #8).
 
 Deadline: Friday 2026-12-04 (as stated by Mariam in entry #2).
 
@@ -11,8 +11,8 @@ below are numbered P0 to P11. Each has one issue and one pull request.
 
 | #   | Phase | Brief | Status | Issue | Pull request |
 |-----|-------|-------|--------|-------|--------------|
-| P0  | Repository setup and working rules | — | in progress (PR open, waiting for review) | [#1](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/1) | [#2](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/2) |
-| P1  | Theme and websites research (three sites, compliance checks) | Sites, Compliance | not started | | |
+| P0  | Repository setup and working rules | — | done (merged 2026-11-30) | [#1](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/1) | [#2](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/2) |
+| P1  | Theme and websites research (three sites, compliance checks) | Sites, Compliance | in progress (PR open, waiting for review) | [#3](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/3) | [#4](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/4) |
 | P2  | Architecture and data model (language, database, queue, storage, versioning) | Tasks 1.1, 3.1, 4 | not started | | |
 | P3  | Skeleton: containers, compose, env config, linter, test setup, CI | Task 1 | not started | | |
 | P4  | Crawl core: URL normalization, robots.txt, static fetcher, parser, limits | Task 2.1 | not started | | |
@@ -26,21 +26,34 @@ below are numbered P0 to P11. Each has one issue and one pull request.
 
 ## Current phase
 
-**P0 — Repository setup and working rules.**
+**P1 — Theme and websites research.** Complete on its branch; pull
+request #4 waits for Mariam, who merges it herself.
 
-Done:
+Theme (D-013): **housing rentals in Lebanon by area.** Sites, final
+(D-014): iSOLD Real Estate (A, static), Confidence Real Estate (B,
+JavaScript), PBM Real Estate (C, 500+ pages).
 
-- `main` created on GitHub with one empty bootstrap commit (decision D-001).
-- Labels `feature`, `docs`, `chore` and milestone "Phase 1" created.
-- Issue #1 opened.
-- Repository basics, `CLAUDE.md` and the AI log written on
-  `chore/project-setup`; pull request #2 opened.
+Scope (D-015): rentals only, all property types; all 776 rentals on
+iSOLD, all 1,043 on PBM, up to 1,500 of the newest on Confidence; all
+of Lebanon; English, plus Arabic on PBM.
+
+Commitments for later phases:
+
+- **P2, data model:** rent period; original and monthly price; currency
+  (USD or LBP); property type; a "stated or inferred" marker on any
+  value that was inferred.
+- **Cleaning phase (P7):** remove phone numbers and e-mails from
+  cleaned documents and exports, in text and in links (`tel:`,
+  `mailto:`, WhatsApp, Telegram), with a test built from real examples.
+- **Exports:** never include raw HTML.
+- **Report (P11):** say openly that the three sites publish no terms of
+  use (D-016).
 
 Next:
 
-- Mariam reviews and merges pull request #2 (merge commit).
-- Then: switch to `main`, pull, delete the local branch, and present the
-  plan for P1 (theme and websites research).
+- Mariam merges pull request #4 and says so.
+- Then: switch to `main`, pull, keep the branch, propose tag `v0.2.0`,
+  present the plan for P2 (architecture and data model).
 
 ## Open risks
 
@@ -51,5 +64,19 @@ Next:
   must be redacted before they reach the log.
 - **Ruleset.** "Require status checks" is on with an empty list. The CI
   checks must be added to it once CI exists (P3).
-- **Site choice.** The three sites must allow crawling in robots.txt and
-  terms of use, and one must have 500+ paginated pages; not yet checked.
+- **One JavaScript site only.** Confidence Real Estate is the only
+  JavaScript site that passed the rules; if it fails, slot B has no
+  backup.
+- **No terms pages.** All three sites publish no terms of use; they
+  pass under the rule confirmed in D-016, and the report must say so.
+- **Confidence rental filter unknown.** It is not yet known whether
+  rentals can be selected by URL; if not, rent or sale must be read
+  from each listing, or inferred and marked as inferred.
+- **Contact details.** Agents' phone numbers appear inside listing
+  descriptions and must be stripped from cleaned documents and
+  exports.
+- **Data quality.** The same apartment may appear on several sites;
+  prices are yearly on some sites and monthly on others; they are
+  asking rents.
+- **Unknown rate limits.** No site was tested beyond 20 requests;
+  Confidence Real Estate has already had 20.

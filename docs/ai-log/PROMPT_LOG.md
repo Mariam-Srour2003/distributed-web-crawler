@@ -266,3 +266,683 @@ Set up repository and working rules
 **Next step:** Mariam reviews and merges the pull request with a merge
 commit. Then Claude switches to `main`, pulls, deletes the local branch
 and presents the plan for P1 (theme and websites research).
+
+---
+
+## Entry #3
+
+- **Date and time:** 2026-11-30 22:43 (UTC+02:00)
+- **Phase:** P0 closed; P1 — Theme and websites research (planning)
+- **Git branch:** `main` (changes left uncommitted, see D-006)
+- **Model:** session on Fable 5.2 (`claude-fable-5-2`). No sub-agents.
+
+**Message:**
+
+```text
+Merged, continue.
+
+One change to the rules: I want to keep every branch, both on GitHub and locally. After a merge, switch to main and pull, but do not delete the branch. Update CLAUDE.md, record it in DECISIONS.md, and include it in the next pull request.
+```
+
+**Why I asked this:** To confirm the merge of the setup, change the
+branch rule so that the branch history stays visible, and move on to
+the next phase.
+
+**What Claude did:**
+
+- `git switch main` and `git pull` (fast-forward to merge commit
+  `392d032`); checked with `gh` that pull request #2 is merged and
+  issue #1 is closed.
+- Kept `chore/project-setup` locally and on GitHub (both still exist).
+- Changed the after-merge rule in `CLAUDE.md`: keep every branch.
+- Added decision D-008 to `DECISIONS.md`.
+- Updated `PROGRESS.md`: P0 done, P1 current (not started).
+- Presented the plan for P1 and asked 7 questions. Did not start P1:
+  no issue, no branch, no research yet.
+
+**Plan presented for P1:**
+
+1. Open the P1 issue (label `docs`, milestone "Phase 1") and cut the
+   branch; first commit carries the rule change and this entry.
+2. Research three candidate themes in parallel, one Fable sub-agent per
+   theme: candidate sites for A (static), B (JavaScript), C (500+
+   paginated pages), with robots.txt, terms of use, rendering, page
+   counts and structured fields.
+3. Claude verifies the finalists itself by fetching: robots.txt, terms,
+   raw HTML against the rendered page, pagination size, `ETag` and
+   `Last-Modified` headers.
+4. Comparison and recommendation; Mariam chooses; decisions recorded.
+5. Write the research document with a compliance table per site, update
+   the log, open the pull request, stop.
+
+**Questions asked** (answers will be in the next entry):
+
+1. Theme: compare three candidates (book catalogs, open-source
+   software documentation, university course catalogs), or does Mariam
+   have one in mind? (Recommended: compare the three.)
+2. Scraping sandbox: allowed for at most one site, only if no real site
+   meets a requirement? (Recommended: yes.)
+3. English-language sites only? (Recommended: yes.)
+4. Contact in the User-Agent: the repository URL instead of an e-mail
+   address? (Recommended: yes.)
+5. Research request budget: at most 20 requests per candidate site, one
+   request every 2 seconds? (Recommended: yes.)
+6. Names: branch `docs/theme-and-websites-research`, document
+   `docs/research/websites.md`, label `docs`? (Recommended: yes.)
+7. Tag `v0.1.0` on the merge commit of P0 now? (Recommended: yes.)
+
+**Outcome:**
+
+- `main` contains the setup (merge commit `392d032`); P0 is done.
+- The rule change, D-008, the progress update and this entry are
+  written but not committed, because commits on `main` are forbidden.
+  They go into the first commit of the P1 branch.
+- P1 waits for Mariam's answers and "go".
+
+**Files changed (uncommitted):**
+
+- `CLAUDE.md`
+- `docs/ai-log/DECISIONS.md`, `docs/ai-log/PROGRESS.md`,
+  `docs/ai-log/PROMPT_LOG.md`
+
+**Commits and pull requests:** none in this entry. Merged by Mariam:
+pull request [#2](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/2),
+merge commit `392d032`. The changes of this entry will be committed on
+the P1 branch; the hash will be filled in here afterwards.
+Filled in: `83663aa` docs(claude): keep every branch after its merge;
+`1f00063` docs(ai-log): log entry #3 and mark p0 as done.
+
+**Next step:** Mariam answers the 7 questions and says "go" for P1.
+
+---
+
+## Entry #4
+
+- **Date and time:** 2026-11-30 22:54 (UTC+02:00)
+- **Phase:** P1 — Theme and websites research
+- **Git branch:** `main` (tag only), then `docs/theme-and-websites-research`
+- **Model:** session on Fable 5.2 (`claude-fable-5-2`). Six sub-agents,
+  all on Fable (`model: "fable"`), run in parallel for Round 1:
+
+  | Sub-agent | Themes screened | Notes file |
+  |-----------|-----------------|------------|
+  | 1 | T1 housing rentals; T6 cars | `round1-housing-cars.md` |
+  | 2 | T2 medicine prices; T5 grocery prices | `round1-medicine-grocery.md` |
+  | 3 | T3 solar and backup power; T11 consumer electronics (added by Claude) | `round1-solar-electronics.md` |
+  | 4 | T4 public tenders; T10 laws and official gazette | `round1-tenders-laws.md` |
+  | 5 | T7 jobs, grants, scholarships; T8 universities | `round1-jobs-universities.md` |
+  | 6 | T9 events; T12 books (added by Claude) | `round1-events-books.md` |
+
+  Round 2, the document and all decisions on colours were done by the
+  main session.
+
+**Message:**
+
+```text
+Go, with changes. Answers:
+1. No fixed theme, but do not use your three themes. Evaluate the themes listed below instead.
+2. Accepted: a sandbox only if no real site meets a requirement. I prefer zero.
+3. Changed: Arabic and/or English. Lebanese sites often mix both; both is a plus, not a problem.
+4. Accepted: the repository URL in the User-Agent by default. A real contact e-mail may be set later through .env only, never committed.
+5. Accepted: at most 20 requests per candidate site, one every 2 seconds.
+6. Accepted: branch docs/theme-and-websites-research, document docs/research/websites.md. Put raw notes in docs/research/notes/.
+7. Accepted: create v0.1.0 on 392d032.
+
+Replace step 2 of your plan with the research below. Keep the rest of the plan (issue, first commit with the rule change, the final PR).
+
+WHAT THE THREE WEBSITES MUST MEET (hard rules; a site that fails any of them is red):
+- All three websites share one theme and describe the same kind of things, so that a later phase can answer questions by combining data from all three.
+- Site A: mostly static HTML. The data is present in the plain HTTP response.
+- Site B: content rendered by JavaScript. The data is missing from the plain HTTP response and needs a headless browser.
+- Site C: pagination or infinite scroll with 500 or more pages reachable.
+- robots.txt allows the paths we would crawl; the terms of use do not forbid crawling, scraping or automated access.
+- No login, paywall or CAPTCHA, and no bot challenge (a Cloudflare "checking your browser" page means red). We never bypass any of these, and never use private or key-protected APIs.
+
+WHAT MAKES A THEME GOOD (preferences, used to rank):
+- It solves a real problem for people in Lebanon, using Lebanese websites.
+- The data changes over time (prices, availability, new items), so re-crawls produce meaningful new versions.
+- The combined data supports useful questions later (comparisons across sites, trends, by region).
+- It is not already done well by an existing public service.
+
+THEMES TO EVALUATE, with equal weight, in no particular order:
+- housing rentals and rent levels by area;
+- medicine and pharmacy prices (compared with official prices);
+- solar panels, batteries and backup-power equipment prices;
+- public tenders and procurement notices;
+- supermarket and grocery prices;
+- used and new car listings;
+- jobs, grants and scholarships;
+- universities, programs and course catalogues;
+- events and cultural activities;
+- laws, decrees and the official gazette.
+Add up to three more themes of your own if you think they could work.
+
+METHOD:
+1. Round 1, screening: for every theme, find two or three real candidate websites for each slot (A, B, C). Use parallel sub-agents on Fable, one per theme or per group of themes. Give each sub-agent the hard rules above and the output format below. Each sub-agent reports only facts it verified by fetching. List in the prompt log which sub-agent covered which themes.
+2. Round 2, verification of every theme that could have all three slots green: fetch the homepage, /robots.txt and the terms page; fetch one or two content pages with plain HTTP and check whether the real item data is in the raw response (static versus JavaScript); estimate the item pages and how pagination works; note any blocker. Re-check the key facts yourself before marking a site green.
+3. A site is green only if verified by an actual fetch in this session. Yellow means plausible but unverified or borderline (for example an unclear sentence in the terms). Red means it fails a hard rule. Never present a guess as a fact.
+
+OUTPUT, in docs/research/websites.md and summarised in your reply:
+1. Overview table, one row per theme:
+   | # | Theme | A · static | B · JavaScript | C · 500+ pages | Useful in Lebanon (why, one line) | Verdict |
+   Each slot cell shows ✅ / ⚠️ / ❌ and the best site's name. Themes with all three green come first.
+2. For every theme with at least two green slots, a detail table per candidate site:
+   | Slot | Site and URL | Static or JS (evidence) | Approx. item pages and pagination | robots.txt verdict | Terms verdict (quote under 15 words) | Blockers | Data fields | Changes over time? |
+3. The two or three best complete trios, each with why it is useful in Lebanon, the risks, and three example questions a later phase could answer by combining the three sites.
+4. What you could not verify, and why.
+
+If fewer than two themes have all three slots green, say so and propose a second, wider round, but do not start it until I say so. Do not choose the theme for me: show the comparison and ask me.
+```
+
+**Why I asked this:** To start the website research with her own list of
+Lebanon-focused themes, strict hard rules and a verification method, so
+the theme is chosen on verified facts and not on guesses.
+
+**What Claude did:**
+
+- Created the annotated tag `v0.1.0` on `392d032` and pushed it.
+- Opened issue #3 (label `docs`, milestone "Phase 1"), cut the branch
+  and committed the pending rule change and entry #3 first.
+- Round 1: started six Fable sub-agents (table above), each with the
+  hard rules, the colour definitions, the request budget and the output
+  format. They made about 590 requests in total, at most 14 to any one
+  site, and wrote their notes to `docs/research/notes/`.
+- Round 2, done by the main session on five themes (grocery, events,
+  electronics, solar, laws): 44 plain HTTP requests to 15 hosts, logged
+  in `docs/research/notes/round2-fetch-log.tsv`, to re-check
+  robots.txt, terms, static versus JavaScript and sizes. Opened four
+  JavaScript sites in the built-in browser (Lebtivity, TechStore,
+  Le Charcutier, Ayoub Computers; five page loads) to confirm that
+  their content appears only after scripts run, and to read TechStore's
+  terms.
+- Added three themes: T11 consumer electronics, T12 books, and T13
+  (electronics and backup-power equipment combined), the last one after
+  Round 1 showed that the solar and electronics shops overlap.
+- Wrote `docs/research/websites.md`: overview table, detail tables,
+  three trios with example questions, what could not be verified, and
+  the incidents.
+- Scanned the notes for e-mail addresses and phone numbers: none found.
+
+**Problems, reported as they happened:**
+
+- The first version of the Round 2 logging script wrote `/t` instead of
+  tabs (path conversion in Git Bash). The script and the affected log
+  lines were corrected.
+- One long shell command that was to write this entry failed on quoting
+  before running anything; the entry was then written through files.
+- A sub-agent sent two requests to `pcm.gov.lb` in the same second.
+- A sub-agent called the Parliament site's own open web service once.
+- Some robots.txt files contain text asking AI agents to install a
+  "skill"; it was ignored.
+
+**Questions asked** (answers will be in the next entry):
+
+1. Which theme and trio does Mariam choose?
+2. Does she accept the two reading rules used for colours ("no terms
+   page" passes; mixed sites are green for A and yellow for B)?
+
+**Outcome:**
+
+- Two themes have all three slots green: T5 grocery prices (Clickomart,
+  Le Charcutier, SoukCompare) and T13 electronics and backup-power
+  equipment (EKT, TechStore Lebanon, Ayoub Computers).
+- Three themes are one slot short: T3 solar, T11 electronics, T9 events.
+- Finding: SoukCompare already compares prices across 191 Lebanese
+  shops for groceries, electronics, medicines and books.
+- No theme is chosen. No pull request yet: P1 ends when Mariam has
+  chosen and the decision is recorded.
+
+**Files changed:**
+
+- `docs/research/websites.md`
+- `docs/research/notes/round1-*.md` (six files, written by sub-agents)
+- `docs/research/notes/round2-fetch-log.tsv`
+- `docs/ai-log/PROMPT_LOG.md`, `docs/ai-log/PROGRESS.md`,
+  `docs/ai-log/DECISIONS.md`
+
+**Commits:**
+
+- `83663aa` docs(claude): keep every branch after its merge
+- `1f00063` docs(ai-log): log entry #3 and mark p0 as done
+- `d8339f0` docs(research): add raw notes of the website screening
+- `2344f37` docs(research): compare themes and candidate websites
+- one more commit, `docs(ai-log): log entry #4 and research decisions`,
+  which cannot list its own hash (see D-006)
+
+**Tags:** `v0.1.0` on `392d032`.
+
+**Issues and pull requests:** issue
+[#3](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/3)
+opened; no pull request yet.
+
+**Next step:** Mariam chooses the theme and the three sites. Claude then
+records the decision, completes the compliance table for the chosen
+sites and opens the pull request for P1.
+
+---
+
+## Entry #5
+
+- **Date and time:** 2026-11-30 23:38 (UTC+02:00)
+- **Phase:** P1 — Theme and websites research (closing)
+- **Git branch:** `docs/theme-and-websites-research`
+- **Model:** session on Fable 5.2 (`claude-fable-5-2`). No sub-agents
+  (Mariam asked for the re-verification to be done without them).
+
+**Message:**
+
+```text
+I choose T13, Electronics and backup-power equipment, with these sites:
+- A, static: EKT
+- B, JavaScript: TechStore Lebanon
+- C, 500+ pages: Ayoub Computers
+
+Why: I buy from Ayoub and several other stores myself, and comparing the same product across Lebanese shops (price, availability, price changes over time) is a real need. Nobody does it today, unlike groceries (SoukCompare already exists). Housing rentals stay out because the JavaScript slot failed in round 1.
+
+Before closing P1:
+1. Re-verify the three chosen sites yourself, now, without sub-agents: robots.txt (quote the rules that matter), the terms of use (quote the relevant sentence, or say there is none), one listing page and one product page with plain HTTP. For B, show the product data is missing from the raw response and present after rendering. For C, count the list pages and product pages actually reachable. Record the date of each check.
+2. Ask me your questions about the scope, each with a recommended answer: which product categories to crawl (computers, phones, accessories, UPS, inverters, batteries, solar panels…), and how many products per site.
+3. The catalogues overlap only partly. Add a short section on how the same product could be matched across the three shops (brand, model number, specs), and the categories where all three overlap most. This matters for comparing prices later.
+4. Record the decision in DECISIONS.md: the theme, the three sites, the options that were considered, my reasons, and the backups (T5 Grocery prices, T3 Solar).
+5. Update the conclusion of docs/research/websites.md, PROGRESS.md and the prompt log. Then push, open the pull request (Closes the P1 issue), and stop for my review.
+```
+
+**Why I asked this:** To fix the theme and the three websites, have the
+choice re-verified by the main session before it is recorded, and close
+P1 with a pull request.
+
+**What Claude did:**
+
+- Re-verified the three sites itself. 13 new plain HTTP requests
+  (logged in `docs/research/notes/final-check-fetch-log.tsv`) plus one
+  browser page load, added to its own Round 2 requests of the same
+  evening. Totals over all rounds: EKT 19, Ayoub 19, TechStore 16
+  requests, all within the limit of 20.
+  - EKT: robots.txt, homepage (no terms page), one product page (data
+    in raw HTML), one category page (0 product links in raw HTML).
+  - TechStore: robots.txt, terms read in the browser, product page and
+    shop page both empty in raw HTML and complete after rendering,
+    sitemap with 257 products.
+  - Ayoub: robots.txt, terms keyword scan, product page (data in raw
+    HTML), listing page (empty in raw HTML, "Show more" after
+    rendering), category sitemap (1,843 list pages), product sitemap
+    pages 1 to 4 (39,865 distinct product URLs).
+- Fetched SoukCompare's electronics page once to check the claim that
+  nobody compares these prices.
+- Measured catalogue overlap from the downloaded sitemaps (brand and
+  keyword counts in product URLs).
+- Added sections 6 (decision and final verification), 7 (matching
+  products) and 8 (conclusion) to `docs/research/websites.md`.
+- Recorded decision D-012; updated `PROGRESS.md`.
+- Pushed the branch and opened the pull request for P1.
+
+**Findings that differ from what was assumed:**
+
+- **SoukCompare does compare electronics:** 105,608 products across 54
+  Lebanese electronics shops, daily, including a "Solar & backup power"
+  category (794 products). Mariam's reason "nobody does it today" does
+  not hold as stated. Reported to her; the decision is recorded as she
+  made it, with this note.
+- **Exact-model overlap is small:** TechStore's main brands (Uniview,
+  Welion, Sofar, Somfy) appear zero times in the 39,865 Ayoub product
+  URLs counted. Comparison by category and specification is realistic;
+  same-model comparison across all three shops is not.
+- **Ayoub is far larger than Round 1 reported:** at least 39,865
+  products (4 of 9 sitemap pages), not 11,891.
+- **EKT's category pages are filled by JavaScript.** Its product pages
+  are static, so it stays green for slot A, but products must be found
+  through the sitemap.
+
+**Limits, stated plainly:**
+
+- Ayoub's product sitemap pages 5 to 8 were not fetched, to respect the
+  20-request budget; the product count is a lower bound.
+- EKT's size (at least 9,947 items) was not re-counted for the same
+  reason; it comes from the sub-agent.
+- Ayoub's terms were keyword-scanned, not read in full.
+- Browser check times in the document are approximate.
+
+**Questions asked** (answers will be in the next entry):
+
+1. Categories to crawl. (Recommended: backup power and energy,
+   security cameras and recorders, smart home and networking; nothing
+   else from Ayoub.)
+2. Products per site. (Recommended: all 257 on TechStore; about 1,500
+   on EKT; about 3,000 on Ayoub.)
+3. Product discovery on Ayoub. (Recommended: follow "Show more" on the
+   chosen category pages with the headless browser; fetch product pages
+   with plain HTTP.)
+4. Product discovery on EKT. (Recommended: sitemap, plain HTTP; keep
+   EKT as site A.)
+5. Languages. (Recommended: English on all three, plus Arabic on
+   TechStore.)
+6. Framing, given the two findings above. (Recommended: keep T13 and
+   the sites; frame the project as comparison by category and
+   specification, with exact-model matches where they exist; name
+   SoukCompare in the report.)
+7. The two reading rules of D-011. (Recommended: accept.)
+
+**Outcome:**
+
+- Theme and sites are chosen and recorded (D-012): T13 with EKT,
+  TechStore Lebanon and Ayoub Computers; backups T5, then T3.
+- All three sites pass every hard rule in a check made by the main
+  session on 2026-11-30.
+- P1 is complete on its branch and waits for review in the pull
+  request. The scope questions are open and belong to P2.
+
+**Files changed:**
+
+- `docs/research/websites.md`
+- `docs/research/notes/final-check-fetch-log.tsv`
+- `docs/ai-log/PROMPT_LOG.md`, `docs/ai-log/PROGRESS.md`,
+  `docs/ai-log/DECISIONS.md`
+
+**Commits:**
+
+- `551ffab` docs(research): add request log of the final site verification
+- `15296d3` docs(research): record chosen sites and final verification
+- one more commit, `docs(ai-log): log entry #5 and the site decision`,
+  which cannot list its own hash (see D-006)
+
+**Pull requests:** [#4](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/4) docs(research): choose theme and
+three websites (open, closes #3)
+
+**Next step:** Mariam reviews and merges the pull request and answers
+the seven scope questions. Then Claude switches to `main`, pulls, keeps
+the branch, proposes tag `v0.2.0`, and presents the plan for P2
+(architecture and data model).
+
+---
+
+## Entry #6
+
+- **Date and time:** 2026-11-30 23:49 (UTC+02:00); the work ended on
+  2026-12-01 at about 00:35
+- **Phase:** P1 — Theme and websites research (reopened)
+- **Git branch:** `docs/theme-and-websites-research`
+- **Model:** session on Fable 5.2 (`claude-fable-5-2`). Three
+  sub-agents, all on Fable (`model: "fable"`), run in parallel:
+
+  | Sub-agent | Angle | Notes file |
+  |-----------|-------|------------|
+  | 1 | English searches; portals and listing platforms; existing rent-comparison services | `round3-housing-english-portals.md` |
+  | 2 | Arabic searches; regional platforms; agencies outside Beirut | `round3-housing-arabic.md` |
+  | 3 | French searches; agency directories and agencies' own sites | `round3-housing-french-agencies.md` |
+
+  The explanation of the earlier colours, the re-verification of the
+  finalists, the rendering in a browser and the comparison were done by
+  the main session.
+
+**Message:**
+
+```text
+Don't merge yet. Your two findings change my choice: SoukCompare already compares electronics, which is the same reason I rejected groceries, and with so little overlap the three shops can only be compared by category. So before deciding, run the wider round on T1 Housing rentals, on this same branch.
+
+1. Explain T1's non-green cells first: which site was the JavaScript candidate and the exact terms sentence that forbids scraping, and why JSK Real Estate is yellow. Quote the evidence.
+2. Search wider for the B (JavaScript) and C (500+ pages) slots. Do not stop at the big portals and classifieds: many Lebanese real-estate agencies run their own websites. Find at least 8 more agency or portal sites with rental listings, using searches in English, Arabic and French (for example "apartment for rent Beirut", "شقة للإيجار بيروت", "appartement à louer Beyrouth") and agency directories. Use parallel sub-agents on Fable.
+3. Same checks and same tables as before. For B, prove the listing data (price, area, rooms) is missing from the plain HTTP response and present after rendering. For C, count the list pages and listing pages actually reachable. Also check whether any public service already compares rents across these sites.
+4. Re-verify the final candidates yourself, update the T1 row and its detail table, and show me T1 next to T13 so I can choose. If T1 wins, I will record a new decision that replaces D-012 in this same pull request.
+
+Do not choose for me.
+```
+
+**Why I asked this:** The two findings of entry #5 removed her reasons
+for T13, so she wants housing rentals examined properly before she
+decides, instead of accepting a weak choice.
+
+**What Claude did:**
+
+- Explained the earlier colours from the Round 1 notes, and read JSK
+  Real Estate's terms itself (2 requests).
+- Started three Fable sub-agents (table above) with the hard rules, a
+  limit of 12 requests per site, the list of sites already screened and
+  the output format. They probed about 100 host names and examined 33
+  sites; their notes list every request.
+- Rendered Confidence Real Estate in the built-in browser: the listing
+  page, one listing and the privacy policy (4 page loads; a fifth
+  attempt to use the rental filter gave nothing).
+- Re-verified the finalists with 11 plain HTTP requests (robots.txt,
+  list pages, last pages, legal notice), logged in
+  `docs/research/notes/housing-check-fetch-log.tsv`.
+- Added section 9 to `docs/research/websites.md`: why T1 was not green,
+  the updated result, the detail table, existing rent services, what
+  could not be verified, and T1 next to T13. Updated the T1 row of the
+  overview.
+- Updated `PROGRESS.md`; marked the pull request as not ready to merge.
+
+**Result:**
+
+- T1 now has all three slots green, each verified by the main session:
+  - A: iSOLD Real Estate, static, 776 rentals, 33 list pages.
+  - B: Confidence Real Estate, a true single-page app. Plain HTTP
+    returns a 1,864-byte empty shell; rendered, it shows "8625 Property
+    found" with price, rooms, m² and district.
+  - C: PBM Real Estate, static, 105 rental list pages, 1,043 rentals.
+- More than 20 further sites with rental listings were examined (the
+  request was for at least 8). Ten of them pass the hard rules; 11
+  portals are red because their terms forbid scraping or automated
+  access.
+- No public service that compares rents across Lebanese listing sites
+  was found; partial ones exist (DoorEast's own insights, the REAL
+  index, the 2021 City of Tenants map).
+
+**Limits and slips, stated plainly:**
+
+- Confidence Real Estate reached the 20-request limit, because two
+  sub-agents found it independently (6 and 7 requests) before the main
+  session's 7. Its rental-only count is not known.
+- iSOLD's listing page and PBM's listing page were checked by
+  sub-agents only.
+- A sub-agent sent two requests to isoldrealestate.com one second
+  apart, and one duplicate request to reverarealty.com.
+- The "existing service" answer rests on one sub-agent's searches.
+- In entry #4 Claude wrote that realestate.com.lb was the JavaScript
+  candidate; it was never shown to be JavaScript-rendered. Corrected in
+  section 9.1 of the document.
+
+**Questions asked** (answers will be in the next entry):
+
+1. T1 (iSOLD, Confidence, PBM) or T13 (EKT, TechStore, Ayoub)?
+   (No recommendation: Mariam asked Claude not to choose.)
+2. If T1: which site for slot A, iSOLD or The DAG? (Recommended:
+   iSOLD, because it has more rentals and a date on each listing.)
+
+**Outcome:**
+
+- The choice between T1 and T13 is open. D-012 stays as recorded until
+  Mariam replaces it.
+- Pull request #4 stays open and must not be merged yet.
+- The scope questions of entry #5 are on hold; they depend on the
+  theme.
+
+**Files changed:**
+
+- `docs/research/websites.md`
+- `docs/research/notes/round3-housing-*.md` (three files, written by
+  sub-agents)
+- `docs/research/notes/housing-check-fetch-log.tsv`
+- `docs/ai-log/PROMPT_LOG.md`, `docs/ai-log/PROGRESS.md`
+
+**Commits:**
+
+- `f242101` docs(research): add notes of the wider housing rentals round
+- `1f250c3` docs(research): compare housing rentals with the chosen theme
+- one more commit, `docs(ai-log): log entry #6 and reopen the theme choice`,
+  which cannot list its own hash (see D-006)
+
+**Pull requests:** [#4](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/4)
+updated with these commits; still open, not to be merged yet.
+
+**Next step:** Mariam chooses between T1 and T13. Claude then records
+the decision (replacing D-012 if T1 wins), asks the scope questions for
+the chosen theme, and updates the pull request for review.
+
+---
+
+## Entry #7
+
+- **Date and time:** 2026-12-01 00:38 (UTC+02:00)
+- **Phase:** P1 — Theme and websites research (closing)
+- **Git branch:** `docs/theme-and-websites-research`
+- **Model:** session on Fable 5.2 (`claude-fable-5-2`). No sub-agents.
+
+**Message:**
+
+```text
+T1 Housing rentals
+```
+
+**Why I asked this:** To choose the theme after seeing T1 next to T13
+(she answered the question of entry #6 with the button for T1).
+
+**What Claude did:**
+
+- Recorded decision D-013, which replaces D-012: theme T1, housing
+  rentals in Lebanon by area, with Confidence Real Estate (B) and PBM
+  Real Estate (C).
+- Site A was not named in the answer. Recorded iSOLD Real Estate as
+  proposed (Claude's recommendation) and asked for confirmation instead
+  of assuming it.
+- Added section 10 (final conclusion and compliance summary) to
+  `docs/research/websites.md` and updated its status line.
+- Updated `PROGRESS.md` and the body of pull request #4.
+- No new requests to any website.
+
+**Questions asked** (answers will be in the next entry):
+
+1. Site A: iSOLD Real Estate or The DAG Properties? (Recommended:
+   iSOLD.)
+2. Which listings: rentals only, or sales too; homes only, or offices
+   and shops too? (Recommended: rentals only; all property types, with
+   the type stored so that homes can be filtered.)
+3. How many listings per site? (Recommended: all 776 on iSOLD, all
+   1,043 on PBM, the newest 1,500 or so on Confidence.)
+4. Regions: all of Lebanon, or Beirut only? (Recommended: all of
+   Lebanon.)
+5. Languages. (Recommended: English on all three, plus the Arabic
+   pages of PBM.)
+6. Contact details in listings: how to treat agency phone numbers and
+   e-mails? (Recommended: remove them by rule from cleaned documents
+   and exports; keep raw HTML in the database only, never exported;
+   store no agent names.)
+7. Reading rule 1 of D-011, "no terms page counts as passing". All
+   three chosen sites depend on it. (Recommended: accept, and say so in
+   the report.)
+
+**Outcome:**
+
+- Theme and sites B and C are decided (D-013). Site A waits for
+  confirmation.
+- P1 is complete on its branch except for that confirmation; pull
+  request #4 is ready for review.
+- The scope questions of entry #5 were about T13 and are void; the
+  seven questions above replace them.
+
+**Files changed:**
+
+- `docs/research/websites.md`
+- `docs/ai-log/PROMPT_LOG.md`, `docs/ai-log/PROGRESS.md`,
+  `docs/ai-log/DECISIONS.md`
+
+**Commits:**
+
+- `a6f763e` docs(research): record housing rentals as the final theme
+- one more commit, `docs(ai-log): log entry #7 and decision d-013`,
+  which cannot list its own hash (see D-006)
+
+**Pull requests:** [#4](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/4)
+updated (title and body now describe the T1 decision); open, waiting
+for review.
+
+**Next step:** Mariam confirms site A, answers the scope questions, and
+reviews and merges pull request #4. Then Claude switches to `main`,
+pulls, keeps the branch, proposes tag `v0.2.0`, and presents the plan
+for P2 (architecture and data model).
+
+---
+
+## Entry #8
+
+- **Date and time:** 2026-12-01 00:48 (UTC+02:00)
+- **Phase:** P1 — Theme and websites research (closing)
+- **Git branch:** `docs/theme-and-websites-research`
+- **Model:** session on Fable 5.2 (`claude-fable-5-2`). No sub-agents.
+
+**Message:**
+
+```text
+Accept all, with these additions:
+
+1. Site A: iSOLD Real Estate, confirmed.
+2. Rentals only, all property types, type stored. Confidence mixes sales and rentals: use its own rental filter if it has one, and only fall back to inferring rent or sale when the page does not say. Every inferred value must be marked as inferred, never presented as stated.
+3. Accepted: all 776 on iSOLD, all 1,043 on PBM, and up to 1,500 of the newest rentals on Confidence.
+4. Accepted: all of Lebanon.
+5. Accepted: English on all three, plus the Arabic pages of PBM.
+6. Accepted, and also: phone numbers and e-mails hidden inside links (tel:, mailto:, WhatsApp and Telegram links) must be removed too, not only those in visible text. Add a test with real examples once the cleaning code exists.
+7. Accepted, and say it openly in the report.
+
+Also plan for these from the start: prices given per year must be converted to per month before comparing, and the listing currency must be kept (USD or LBP).
+
+Record these answers in the pull request. When it is updated, I will merge it myself and tell you.
+```
+
+**Why I asked this:** To confirm site A, fix the crawl scope and the
+data rules (inferred values, contact details, price periods, currency)
+before the architecture is designed, and have them recorded in the P1
+pull request.
+
+**What Claude did:**
+
+- Recorded three decisions: D-014 (site A is iSOLD Real Estate), D-015
+  (crawl scope and data rules), D-016 (the rule on missing terms pages
+  is confirmed; D-011 is no longer provisional).
+- Added section 11 (crawl scope, and the technical points still to be
+  verified) to `docs/research/websites.md`; updated its status line and
+  section 10.
+- Updated `PROGRESS.md`: sites final, new commitments and risks.
+- Updated the body of pull request #4 with the confirmed site A and the
+  scope.
+- No requests to any website.
+
+**Questions asked and answers:** none new. The seven questions of entry
+#7 are answered above: all recommendations accepted, with Mariam's
+additions on inferred values, contact details inside links, the test
+with real examples, yearly to monthly prices, and currency.
+
+**Outcome:**
+
+- The three websites are final: iSOLD Real Estate (A), Confidence Real
+  Estate (B), PBM Real Estate (C).
+- The crawl scope is fixed (D-015).
+- Commitments carried to later phases:
+  - P2 (data model): rent period, original and monthly price, currency,
+    property type, and a "stated or inferred" marker.
+  - Cleaning phase: contact removal in text and in links, with a test
+    built from real examples.
+  - Report: say openly that the three sites publish no terms of use.
+- Not yet known, and to be verified in P2: whether Confidence has a
+  rental filter reachable by URL; whether any site lists prices in LBP;
+  the price period on Confidence.
+- P1 is complete on its branch. Pull request #4 waits for Mariam, who
+  merges it herself.
+
+**Files changed:**
+
+- `docs/research/websites.md`
+- `docs/ai-log/PROMPT_LOG.md`, `docs/ai-log/PROGRESS.md`,
+  `docs/ai-log/DECISIONS.md`
+
+**Commits:**
+
+- `088b765` docs(research): add the crawl scope for housing rentals
+- one more commit, `docs(ai-log): log entry #8 and scope decisions`,
+  which cannot list its own hash (see D-006)
+
+**Pull requests:** [#4](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/4)
+updated (body now records site A and the scope); open, mergeable,
+waiting for Mariam to merge.
+
+**Next step:** Mariam merges pull request #4 and says so. Claude then
+switches to `main`, pulls, keeps the branch, proposes tag `v0.2.0`, and
+presents the plan for P2 (architecture and data model).
