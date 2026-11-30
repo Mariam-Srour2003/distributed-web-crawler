@@ -709,7 +709,8 @@ a decision that changes gets a new entry that refers to the old one.
 - **Choice:** none yet. The design includes block types `table` and
   `key_value` so that option 1 is possible. Claude recommends option 1,
   stated openly in the report.
-- **Who decided:** open; asked to Mariam in entry #10.
+- **Who decided:** open; asked to Mariam in entry #10. Decided in
+  D-035 (entry #11).
 - **Prompt log entry:** #10.
 
 ## D-034 — Outcome of the independent design review
@@ -761,3 +762,71 @@ a decision that changes gets a new entry that refers to the old one.
 - **Who decided:** Claude, reported to Mariam in entry #10 and open to
   her review in the pull request.
 - **Prompt log entry:** #10.
+
+## D-035 — Extra content type: tables (closes D-033)
+
+- **Date:** 2026-12-01
+- **Question:** D-033 was open: the brief asks for tables or PDFs, and
+  the three sites have neither on the pages examined.
+- **Options considered:** tables through the "property details" lists
+  and real `<table>` elements; PDFs; searching the sites for more.
+- **Choice:** Tables. No PDFs.
+  - Each listing's "property details" (label and value pairs) is stored
+    as a `table` block with rows and columns.
+  - Real HTML `<table>` elements are extracted into the same block type,
+    with header cells kept.
+  - The local test site gets a page with a real HTML `<table>`, so that
+    table handling is proven on real table markup and not only on the
+    label and value lists.
+  - The report says openly that the real sites use lists, not table
+    markup.
+- **Reason:** It is the content the sites actually have; the test page
+  proves the general case.
+- **Who decided:** Mariam (Claude recommended the first two points; the
+  test page with a real table and "no PDFs" are hers).
+- **Prompt log entry:** #11.
+
+## D-036 — Price period on Confidence Real Estate
+
+- **Date:** 2026-12-01
+- **Question:** Confidence Real Estate states a rental price with no
+  period. How is it stored and compared?
+- **Options considered:** leave every such price as `unknown`; infer
+  `month` for all; infer `month` unless the price is clearly something
+  else.
+- **Choice:** When the site states no period, infer `month`, mark the
+  value as **inferred**, and show it as inferred in the UI and in
+  exports. If the price is clearly a yearly amount or a sale amount, do
+  not guess: the period stays `unknown` and the listing is kept out of
+  the monthly comparisons.
+- **How "clearly" is decided (Claude's proposal, to confirm before the
+  extractor is built):**
+  1. If the listing's own text states a period ("per year", "yearly",
+     "annually", "سنوي", "per month", "شهري"), that is used and marked
+     as stated.
+  2. Otherwise, if the amount is at or above a configurable threshold
+     for its property type, the period is `unknown`. Proposed
+     thresholds: 10,000 USD for homes, 25,000 USD for commercial
+     property.
+  3. Otherwise the period is `month`, marked `inferred`.
+- **Reason:** Most rental prices without a period are monthly, so
+  inferring is useful; a wrong guess on a yearly or sale amount would
+  distort every comparison, so those are left out instead.
+- **Who decided:** Mariam (the three-step rule and the thresholds are
+  Claude's proposal and not yet confirmed).
+- **Prompt log entry:** #11.
+
+## D-037 — Post-review choices and Arabic search confirmed
+
+- **Date:** 2026-12-01
+- **Question:** Entry #10 asked Mariam to confirm three choices made
+  after the review, and the plan for Arabic search.
+- **Options considered:** accept; change.
+- **Choice:** Accepted: one worker image that contains Chromium; one
+  Celery process per worker container; one queue per site (D-018,
+  D-021). Accepted: search with `english` and `simple`, and a
+  comparison with PostgreSQL's own `arabic` configuration in P8
+  (D-030).
+- **Reason:** As recorded in D-018, D-021 and D-030.
+- **Who decided:** Mariam.
+- **Prompt log entry:** #11.

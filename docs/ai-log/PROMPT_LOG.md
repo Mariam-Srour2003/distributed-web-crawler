@@ -1223,3 +1223,92 @@ and the data model (open, closes #5)
 questions. After the merge: switch to `main`, pull, keep the branch,
 propose tag `v0.3.0`, and present the plan for P3 (skeleton:
 containers, compose, configuration, linter, tests, CI).
+
+---
+
+## Entry #11
+
+- **Date and time:** 2026-12-01 01:25 (UTC+02:00)
+- **Phase:** P2 — Architecture and data model (closing); P3 planning
+- **Git branch:** `main` (checked only), then
+  `docs/architecture-and-data-model`
+- **Model:** session on Fable 5.2 (`claude-fable-5-2`). No sub-agents.
+
+**Message:**
+
+```text
+Accept all three, merged.
+
+For question 1, also add a page with a real HTML <table> to the local test site, so table handling is proven on real table markup and not only on the label/value lists. No PDFs.
+
+For Confidence's price period: plan to infer "month" when the site states none, mark it as inferred, and show it as inferred in the UI and exports. If a price is clearly a yearly or sale amount, keep it out of the monthly comparisons instead of guessing.
+```
+
+**Why I asked this:** To answer the three open design questions, add a
+real table to the test site, fix the rule for Confidence's price
+period, and move on after the merge.
+
+**What Claude did:**
+
+- Switched to `main` and pulled: "Already up to date". Checked GitHub:
+  **pull request #6 is still open, not merged** (state `OPEN`,
+  mergeable, clean), and issue #5 is open. `main` is still at
+  `ee8e5c5`. The merge did not happen, so the after-merge steps were
+  not done.
+- Because #6 is still open, switched back to its branch and recorded
+  the answers there, so they are part of the P2 pull request:
+  - D-035: tables, no PDFs; a page with a real HTML `<table>` on the
+    test site (closes D-033).
+  - D-036: the price-period rule for Confidence Real Estate.
+  - D-037: the post-review choices and the Arabic search plan are
+    confirmed.
+  - Updated `architecture.md` (sections 13 and 16) and `data-model.md`
+    (sections 4 and 5) to match.
+- Checked the tools on this computer for P3: Docker 28.4.0 with
+  Compose v2.39.2, Python 3.12.7, Node 22.19.0, npm 11.12.1, uv 0.8.17.
+- Presented the plan for P3 and asked 8 questions. Did not start P3.
+
+**Questions asked** (answers will be in the next entry):
+
+1. Tag `v0.3.0` on the merge commit of P2, once it exists?
+   (Recommended: yes.)
+2. Python 3.12, with uv for dependencies and a lock file?
+   (Recommended: yes; alternative pip with requirements files.)
+3. Linting with ruff (lint and format)? (Recommended: yes.)
+4. Layout: one Python package `crawler` with `api`, `worker`,
+   `scheduler` and `core` parts, one backend image; `ui/`; `testsite/`;
+   `config/sites.yaml`? (Recommended: yes.)
+5. Names: compose project `lebanon-rentals`; Python package `crawler`?
+   (Recommended: yes.)
+6. Host ports: API 8000, UI 8080, RabbitMQ management 15672; database
+   and Redis not exposed? (Recommended: yes.)
+7. UI in P3: scaffold only (React, TypeScript, Vite, tokens file,
+   language files, a placeholder page)? (Recommended: yes.)
+8. The thresholds of D-036 (10,000 USD for homes, 25,000 USD for
+   commercial property)? (Recommended: accept as a start; they are
+   configuration.)
+
+**Outcome:**
+
+- The three design questions are answered and recorded on the P2
+  branch; pull request #6 now contains them.
+- **Pull request #6 is not merged.** It waits for Mariam.
+- P3 waits for the merge, the answers and "go".
+
+**Files changed:**
+
+- `docs/architecture/architecture.md`, `docs/architecture/data-model.md`
+- `docs/ai-log/PROMPT_LOG.md`, `docs/ai-log/PROGRESS.md`,
+  `docs/ai-log/DECISIONS.md`
+
+**Commits:**
+
+- `6601719` docs(architecture): settle tables and the price period rule
+- one more commit, `docs(ai-log): log entry #11 and decisions d-035 to d-037`,
+  which cannot list its own hash (see D-006)
+
+**Pull requests:** [#6](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/6)
+updated with these commits; still open.
+
+**Next step:** Mariam merges pull request #6, answers the 8 questions
+and says "go" for P3.

@@ -1,6 +1,6 @@
 # Progress tracker
 
-Last updated: 2026-12-01 (prompt log entry #10).
+Last updated: 2026-12-01 (prompt log entry #11).
 
 Deadline: Friday 2026-12-04 (as stated by Mariam in entry #2).
 
@@ -69,16 +69,19 @@ Design commitments that later phases must keep:
   token on the JavaScript site; raw HTML endpoint shows contact
   details; asking rents only.
 
-Open questions (entry #10): the extra content type (D-033); one worker
-image, one process per container, one queue per site; Arabic search.
+The questions of entry #10 are answered (D-035 to D-037): tables with a
+real HTML table on the test site, no PDFs; the price-period rule for
+Confidence; the post-review choices and the Arabic search plan
+confirmed.
 
 Next:
 
-- Mariam reviews and merges the P2 pull request and answers the three
-  questions.
-- Then: switch to `main`, pull, propose tag `v0.3.0`, present the plan
-  for P3 (skeleton: containers, compose, configuration, linter, tests,
-  CI). After P3, decide which later phases to merge.
+- **Mariam merges pull request #6.** On 2026-12-01 at 01:25 it was
+  still open, although the message of entry #11 said it was merged.
+- Mariam answers the 8 questions of entry #11 and says "go" for P3.
+- Then: switch to `main`, pull, create tag `v0.3.0` if approved, open
+  the P3 issue and start the skeleton. After P3, decide which later
+  phases to merge.
 
 ## Open risks
 
@@ -93,8 +96,9 @@ Next:
   architecture lists what must be shown by test. The statements
   about Celery and RabbitMQ behaviour come from knowledge, not from
   a run.
-- **Extra content type.** No table and no PDF was found on the three
-  sites; the brief asks for one of them (D-033, open).
+- **Extra content type.** The real sites have no table markup; tables
+  are shown through their detail lists and a real table on the test
+  site (D-035). A grader could still find this thin.
 - **Scope against time.** The design is thorough and the deadline is
   2026-12-04. After P3 the later phases must be merged or trimmed.
 - **One JavaScript site only.** Confidence Real Estate is the only
