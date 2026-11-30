@@ -6,6 +6,8 @@ that can be rebuilt (section 12).
 
 Column lists show what matters for the design; exact types, indexes and
 names are fixed by the migrations in the phase that builds each part.
+This version includes the changes that followed the independent review
+(architecture, section 17).
 
 ## 1. Overview
 
@@ -19,15 +21,14 @@ erDiagram
     pages ||--o{ fetches : "fetched as"
     pages ||--o| documents : "becomes"
     pages ||--o{ page_events : "history"
+    pages ||--o{ links : "source of"
     documents ||--o{ document_versions : "has"
     raw_bodies ||--o{ document_versions : "extracted from"
     documents ||--o| listings : "current fields"
-    document_versions ||--o{ links : "contains"
-    pages ||--o{ links : "target of"
     places ||--o{ places : "parent of"
     places ||--o{ place_aliases : "also written as"
     places ||--o{ listings : "located in"
-    crawl_tasks ||--o| dead_letters : "failed as"
+    crawl_tasks ||--o{ dead_letters : "failed as"
     fetches ||--o{ extraction_rejects : "rejected"
     users ||--o{ crawls : "started"
 ```
@@ -46,20 +47,30 @@ erDiagram
 
 ### `sites`
 
-One row per configured site: `id`, `key` (`isold`, `confidence`, `pbm`,
-`testsite`), `name`, `base_url`, `fetcher`, `config_hash` (hash of the
-site's configuration, so a crawl records which configuration it used).
+One row per configured site entry: `id`, `key` (`isold`, `confidence`,
+`pbm`, and one per test-site host), `name`, `base_url`, `fetcher`.
 
 ### `crawls`
 
-One row per crawl run: `id`, `site_id`, `mode` (`full` or
-`incremental`), `status` (`pending`, `running`, `completed`, `failed`,
-`cancelled`), `started_at`, `finished_at`, `started_by` (user),
-`limits` (depth, page count), `config_hash`, `complete` (true only if
-every list page was fetched successfully; section 6 depends on it).
+One row per crawl run.
 
-Progress is not stored as counters. It is counted from `crawl_tasks` by
-state, so it cannot drift.
+| Column | Purpose |
+|--------|---------|
+| `id`, `site_id` | |
+| `mode` | `full` or `incremental` (architecture, section 8.7) |
+| `status` | `pending`, `running`, `completed`, `failed`, `cancelled` |
+| `started_at`, `finished_at`, `started_by` | |
+| `max_pages` | The limit in force |
+| `capped` | True if the page limit was reached |
+| `complete` | True only if the crawl finished, was not capped, and every list page ended as `done` with content |
+| `failure_reason` | For example "host refused requests" |
+
+- **One running crawl per site.** A partial unique index allows at most
+  one crawl in `pending` or `running` per site.
+- **The scheduler sets the status.** A crawl is `completed` when no task
+  is left in `pending`, `queued`, `in_progress` or `retry_wait`.
+- **Progress is not stored as counters.** It is counted from
+  `crawl_tasks` by state, so it cannot drift.
 
 ### `crawl_tasks`
 
@@ -70,14 +81,18 @@ The frontier: one row per URL per crawl (architecture, section 4).
 | `id` | Carried in the queue message |
 | `crawl_id`, `site_id` | |
 | `url`, `url_hash` | Normalized URL and its hash |
-| `kind` | `list` or `listing` |
-| `depth`, `discovered_from` | For the depth limit and for explaining the crawl |
-| `carried` | Values the list card stated for this URL, such as the offer type |
-| `state` | `queued`, `in_progress`, `retry_wait`, `done`, `skipped`, `dead` |
-| `attempts` | Fetch attempts that ended in a retryable error |
-| `deliveries` | Times the message was handed to a worker |
+| `kind` | `list`, `listing` or `robots` |
+| `depth`, `discovered_from` | For the depth rule and for explaining the crawl |
+| `carried` | Values the list card stated for this URL: the offer type, the card's hash |
+| `state` | `pending`, `queued`, `in_progress`, `retry_wait`, `done`, `dead`, `skipped`, `cancelled` |
+| `outcome` | For `done`: `stored`, `unchanged`, `not_modified`, `missing`, `no_document`, `alias`, `rejected`, `redirected` |
+| `state_changed_at`, `created_at` | For the sweeper and for timing the benchmark |
+| `lock_token`, `locked_by` | Set by the claim; checked by the result transaction |
+| `attempts` | Fetch attempts that ended in a retryable error; reset by an admin retry |
+| `unfinished_deliveries` | Claims that never came back; reset on every controlled exit |
+| `fetch_seq` | Counts every fetch of this task; **never reset** |
+| `times_dead` | How often the task reached `dead` |
 | `next_attempt_at` | When a `retry_wait` task is due |
-| `locked_by`, `locked_at` | Which worker has it, since when |
 | `last_error`, `skip_reason` | |
 
 **Unique:** `(crawl_id, url_hash)`. Inserting a task uses "insert, on
@@ -85,12 +100,19 @@ conflict do nothing", so a URL found twice is one task.
 
 ### `dead_letters`
 
-One row per task that ended as `dead`: `task_id` (unique), `crawl_id`,
-`url`, `last_error`, `attempts`, `deliveries`, `failed_at`, `status`
-(`open`, `retried`), `retried_at`, `retried_by`.
+One row each time a task reaches `dead`: `task_id`, `death_no` (the
+task's `times_dead` at that moment), `crawl_id`, `url`, `last_error`,
+`attempts`, `unfinished_deliveries`, `failed_at`, `status` (`open`,
+`retried`), `retried_at`, `retried_by`.
 
-Retrying creates a fresh task for the same URL and marks the row
-`retried`. The row is kept as history.
+**Unique:** `(task_id, death_no)`.
+
+**Retry** does not create a new task, because the URL already has one in
+its crawl. It sets the same task back to `pending`, with `attempts` and
+`unfinished_deliveries` at zero, and marks the dead-letter row
+`retried`. If the task dies again, a second row records it. `fetch_seq`
+keeps counting, so the fetch records of the retry do not collide with
+the earlier ones.
 
 ## 3. Raw data
 
@@ -105,29 +127,36 @@ Retrying creates a fresh task for the same URL and marks the row
 For a JavaScript page the body is the rendered HTML after the
 render-proof selector appeared.
 
-A page that returns the same bytes on ten crawls costs one row here.
-Inserting uses "on conflict do nothing".
+A static page that returns the same bytes on ten crawls costs one row
+here. Rendered pages rarely repeat byte for byte, so on the JavaScript
+site there is little saving; that is accepted.
 
 ### `fetches` — every request recorded
 
 | Column | Purpose |
 |--------|---------|
 | `id` | |
-| `task_id`, `crawl_id`, `page_id` | |
-| `attempt` | Attempt number within the task |
-| `url`, `final_url` | Requested and after redirects |
+| `task_id`, `fetch_seq` | The task and its running fetch number |
+| `crawl_id` | |
+| `page_id` | Empty for failures before a page is known, and for robots.txt |
+| `url`, `final_url` | Requested and, for the browser, where it ended |
 | `fetcher` | `http` or `browser` |
 | `status_code` | Including 304, 404, 429 |
 | `request_headers`, `response_headers` | As JSON; includes validators and `Retry-After` |
 | `fetched_at`, `duration_ms` | |
 | `body_hash` | Reference to `raw_bodies`; empty for 304 and for failures |
-| `error` | Timeout, connection error, render-proof missing |
+| `carried` | Copy of the task's carried values, so extraction can be repeated without the task |
+| `error` | Timeout, connection error, render proof missing |
 
-**Unique:** `(task_id, attempt)`. A job that runs twice for the same
-attempt writes one row.
+**Unique:** `(task_id, fetch_seq)`.
 
 This table answers the brief's "raw HTML, status code and fetch time",
-and it is the audit trail: what was asked of each site, and when.
+and it is the audit trail of what was asked of each site, and when.
+
+**What it does not hold.** A fetch whose worker died before committing
+leaves no row: the request happened, and only the web server knows it.
+This cannot be avoided without writing before every request, and it is
+accepted; the redelivered job fetches again.
 
 ## 4. Pages, documents and versions
 
@@ -140,29 +169,42 @@ One row per URL per site, across all crawls.
 | `id`, `site_id` | |
 | `url`, `url_hash` | **Unique** `(site_id, url_hash)` |
 | `kind`, `lang` | `list` or `listing`; language |
-| `canonical_page_id` | Set when the page declares another page as canonical |
+| `variant_of` | For a language variant: the page it is a variant of |
+| `canonical_page_id` | Set when the page declares another known page as canonical |
 | `first_seen_at`, `last_seen_at`, `last_fetch_id` | |
-| `etag`, `last_modified` | Validators for the next conditional request (static sites only) |
+| `last_body_hash` | The latest body actually received; a 304 does not change it |
+| `card_hash` | Hash of the listing's card on the list page, for incremental crawls |
+| `etag`, `last_modified` | Validators for the next conditional request |
 | `state` | `active` or `removed` |
 | `missing_count`, `removed_at` | Section 6 |
 
+`GET /pages/{id}/raw` serves `last_body_hash`, so it works after a 304
+too.
+
 ### `documents`
 
-One per listing page that produced valid content: `id`, `page_id`
-(unique), `site_id`, `site_ref` (the site's own reference, such as
-`IH143115`), `current_version`, `created_at`.
+One per listing page that produced valid content.
 
-Language variants of one listing (PBM in English and Arabic) are
-separate documents with the same `site_ref`, linked by `variant_group`.
+| Column | Purpose |
+|--------|---------|
+| `id`, `page_id` | `page_id` is unique |
+| `site_id` | |
+| `site_ref` | The site's own reference, such as `IH143115` |
+| `variant_group` | Shared by the language variants of one listing |
+| `current_version`, `created_at` | |
+
+List pages get no document. Their links are stored (section 7), and
+their raw bodies and fetches are kept.
 
 ### `document_versions`
 
 | Column | Purpose |
 |--------|---------|
 | `id`, `document_id`, `version` | **Unique** `(document_id, version)`; versions count 1, 2, 3 |
-| `content_hash` | Hash of the cleaned content and fields |
+| `content_hash` | Hash of the cleaned content and the stable fields |
 | `title` | |
 | `blocks` | The cleaned content as an ordered list of blocks (JSON) |
+| `text` | The same content as plain text, for search and snippets |
 | `fields` | The listing fields of this version, with their sources (JSON) |
 | `lang` | |
 | `crawl_id`, `fetch_id` | Where it came from |
@@ -180,6 +222,12 @@ A new version is created only when `content_hash` differs from the
 current version's. Old versions are never changed or deleted. If a
 listing changes from A to B and back to A, that is three versions: the
 history shows what the site showed at each time.
+
+**What the hash covers.** The cleaned blocks and the stable fields.
+Values that change without the listing changing are left out: relative
+ages ("listed 3 days ago"), view counters, and the site's
+"last modified" stamp. They are stored, and they do not create
+versions.
 
 **Blocks.** Each block has a type and content:
 
@@ -206,8 +254,11 @@ between sensible bounds).
 
 A document that fails validation is not stored. A row records
 `fetch_id`, `page_id`, `reason` (which rule failed), `details`,
-`extractor_version`, `created_at`. The reason is also logged. The raw
+`extractor_version`, `created_at`. **Unique:**
+`(fetch_id, extractor_version)`. The reason is also logged. The raw
 body stays, so the page can be extracted again later.
+
+A reject is never counted as a missing listing (section 6).
 
 ## 5. Listing fields
 
@@ -228,8 +279,8 @@ filtering and comparing. It can always be rebuilt from
 | `price_period` | `month`, `year` or `unknown` |
 | `price_monthly` | Derived: `price_amount` for `month`, `price_amount / 12` for `year`, empty for `unknown` |
 | `bedrooms`, `bathrooms`, `area_m2`, `floor`, `furnished` | |
-| `site_ref`, `date_posted`, `date_modified` | As stated by the site |
-| `location_text` | The location exactly as the site wrote it |
+| `date_posted`, `date_modified` | As stated by the site |
+| `location_text` | The location as the site wrote it, after contact removal |
 | `latitude`, `longitude` | When the site gives them (PBM does) |
 | `place_id`, `place_match_method`, `place_match_score`, `place_matched_at` | Section 8 |
 | `field_sources` | For each field: `stated` or `inferred`, and how (JSON) |
@@ -266,22 +317,41 @@ left out of rent comparisons instead of being compared wrongly.
 ## 6. Removed listings (D-028)
 
 A listing that is gone is **marked removed, never deleted**, and it is
-marked only when there is good evidence.
+marked only when there is positive evidence.
 
-A listing counts as missing in a crawl when the crawl was a **complete**
-full crawl of its site (every list page fetched successfully) and
-either the listing was not on any list page, or its own URL answered
-404, 410 or a soft 404.
+### When a listing counts as missing
+
+Only in a crawl that is **full and complete** (`crawls.complete`: it
+finished, it was not capped by the page limit, and every list page was
+fetched with content). Then a listing page is missing if either:
+
+- its own fetch ended as `done: missing` (404, 410, or the site's
+  "not found" marker); or
+- the crawl has no task for its URL at all, which means no list page
+  showed it.
+
+These do **not** count as missing: a validation reject, a failed fetch,
+a task in the dead-letter list, a capped or failed crawl, an incremental
+crawl.
+
+A language variant is not found through list pages. It follows the page
+it is a variant of: it is missing when that page is.
+
+### The rule
 
 | Event | Effect |
 |-------|--------|
-| Missing in a complete crawl | `missing_count + 1` |
-| Seen in any crawl | `missing_count = 0`; if it was `removed`, it becomes `active` again |
+| Missing in a full, complete crawl | `missing_count + 1` |
+| Fetched with content in any crawl | `missing_count = 0`; if it was `removed`, it becomes `active` again |
 | `missing_count` reaches 3 | `state = removed`, `removed_at` set |
-| Crawl failed, was cancelled or was incomplete | No change for any page |
+| Any other crawl | No change |
 
-Three is a configuration value. One missing crawl proves little: a
-single failed list page would otherwise "remove" 24 listings.
+Three is a configuration value. One missing crawl proves little.
+
+The scheduler applies the rule once, when a full crawl completes. The
+count is increased in the same transaction that inserts the
+`page_events` row for that page and crawl, and only if that insert
+happened; running the check twice counts once.
 
 A removed listing keeps its documents and versions. It is still found
 by ID and in history; searches exclude it unless asked.
@@ -290,27 +360,31 @@ by ID and in history; searches exclude it unless asked.
 
 One row per change of fate: `page_id`, `crawl_id`, `event` (`first_seen`,
 `missing`, `removed`, `reappeared`), `at`. **Unique:**
-`(page_id, crawl_id, event)`. It lets the UI show when a listing
-disappeared and came back, and it is the trend data for a later phase.
+`(page_id, crawl_id, event)`.
 
 ## 7. Links
 
 ### `links`
 
-For each document version, the links the page contained.
+The links each page contains, for list pages and listing pages alike.
 
 | Column | Purpose |
 |--------|---------|
-| `source_version_id` | The version the link was found in |
-| `source_page_id` | For "which pages link to which" without joining through versions |
-| `position` | Order on the page |
+| `source_page_id` | The page the link is on |
 | `target_url`, `target_url_hash` | Normalized |
 | `target_page_id` | Filled when the target is a known page |
-| `link_text` | |
+| `link_text` | After contact removal |
 | `kind` | `internal`, `external` |
-| `followed` | Whether the crawl followed it (architecture, section 8.6) |
+| `followed` | Whether the crawl follows this kind of link (architecture, section 8.6) |
+| `first_seen_at`, `last_seen_at`, `last_seen_crawl_id` | When the link was first and last present |
+| `present` | False once a later fetch of the page no longer shows it |
 
-**Unique:** `(source_version_id, position)`.
+**Unique:** `(source_page_id, target_url_hash)`. Storing the links of a
+page is an upsert, so a job that runs twice changes nothing.
+
+This gives the current link graph ("which pages link to which") and its
+history by first and last sighting, without tying links to document
+versions, which list pages do not have.
 
 Links whose target is a phone number, an e-mail address, WhatsApp or
 Telegram are **not stored at all**.
@@ -343,21 +417,22 @@ places makes them one.
 
 ### Matching
 
-Each listing keeps `location_text` exactly as written. Matching is a
-separate, repeatable step:
+Each listing keeps `location_text` as written. Matching is a separate,
+repeatable step:
 
 1. Exact match of the normalized text against the aliases.
 2. Match of the parts of the text (locality, then district), using the
    tree to resolve names that exist in two districts.
-3. Nearest place by coordinates, when the site gives them.
-4. No match: `place_id` stays empty, and the unmatched spelling is
+3. No match: `place_id` stays empty, and the unmatched spelling is
    listed for review.
 
-The listing stores the place, the method and a score.
+The listing stores the place, the method and a score. Matching by
+nearest coordinates is possible later for sites that give them; it is
+not planned for Phase 1.
 
 **Re-matching without crawling.** When aliases or places are added, a
 job runs matching again over all listings from their stored
-`location_text` and coordinates. No request to any site is needed.
+`location_text`. No request to any site is needed.
 
 The table is seeded by the `migrate` service from a file in the
 repository. Governorates and districts are a fixed, small set;
@@ -369,9 +444,7 @@ created.
 
 ### Full-text search in two configurations (D-030)
 
-PostgreSQL has no Arabic stemmer. A single `english` index would stem
-English well and treat Arabic poorly; a single `simple` index would not
-stem English at all. So each version has two vectors:
+Each version has two vectors, built from `title` and `text`:
 
 | Column | Configuration | Good for |
 |--------|---------------|----------|
@@ -383,49 +456,64 @@ diacritics and elongation marks removed, forms of alef, yaa and taa
 marbuta unified. The same normalization is applied to the query.
 
 A search runs against both vectors and combines the ranks. Snippets with
-highlighted terms come from PostgreSQL's headline function. Both columns
-have a GIN index. This is a real full-text index, not a `LIKE` search.
+highlighted terms come from PostgreSQL's headline function over `text`.
+Both columns have a GIN index. This is a real full-text index, not a
+`LIKE` search.
+
+**A correction.** The plan for this phase said that PostgreSQL has no
+Arabic stemmer. That is not accurate: since version 12 it ships an
+`arabic` configuration. The two-configuration design above is kept, as
+Mariam asked, and for a real reason: listings mix English and Arabic in
+one text, references and place names must match exactly, and our own
+normalization behaves predictably. Whether the built-in `arabic`
+configuration finds more of what users type is tested in P8
+(architecture, section 15), and the report will state the true reason.
 
 ### Re-running extraction on stored bodies (D-027)
 
-Because extraction reads only the raw body, the site configuration and
-its own code, it can be run again at any time on what is already
-stored.
+Extraction reads four things: the raw body, the carried values, the
+site configuration and its own code. The first two are stored with each
+fetch, so extraction can be run again at any time.
 
 - Every version records `raw_body_hash` and `extractor_version`.
-- A re-extraction job takes each document's latest raw body, runs the
-  current extractor, validates, and compares hashes.
+- A re-extraction job, run from the command line, takes each document's
+  latest fetch, runs the current extractor on its body and carried
+  values, validates, and compares hashes.
 - If the result differs, it writes a new version with
   `change_source = extractor`. The earlier version stays.
-- Pages that were rejected (`extraction_rejects`) are tried again too;
-  a better extractor can turn a reject into a document.
 
 So a wrong selector or a new field is fixed in the stored data without
 one new request to the sites. Version history stays honest, because a
 change made by the extractor is labelled differently from a change made
 by the site.
 
+Running it over rejected pages too is a small extension, left for when
+it is needed.
+
 ## 10. Idempotent writes
 
 Jobs can run more than once. Every write has a key that makes the
 second run a no-op.
 
-| Write | Key | Second run |
-|-------|-----|------------|
+| Write | Key or guard | Second run |
+|-------|--------------|------------|
+| Claim a task | Conditional update: only `queued` becomes `in_progress` | No row changes; the message is dropped |
 | New task | `(crawl_id, url_hash)` | Nothing inserted |
-| Fetch record | `(task_id, attempt)` | Nothing inserted |
+| Fetch record | `(task_id, fetch_seq)` | Nothing inserted |
 | Raw body | `hash` | Nothing inserted |
 | Page | `(site_id, url_hash)` | Row updated to the same values |
 | Document | `page_id` | Nothing inserted |
 | Version | `(document_id, fetch_id, extractor_version)`, under a row lock on the document | Nothing inserted |
-| Links | `(source_version_id, position)` | Nothing inserted |
-| Page event | `(page_id, crawl_id, event)` | Nothing inserted |
-| Dead letter | `task_id` | Nothing inserted |
-| Task finished | State check: only `in_progress` becomes `done` | Nothing changes |
+| Reject | `(fetch_id, extractor_version)` | Nothing inserted |
+| Link | `(source_page_id, target_url_hash)` | Row updated to the same values |
+| Page event and `missing_count` | `(page_id, crawl_id, event)`; the count changes only if the event was inserted | Nothing changes |
+| Dead letter | `(task_id, death_no)` | Nothing inserted |
+| Task result | Lock token checked under a row lock | Rolled back if the token changed |
 
-The fetch record, the raw body, the page, the version, its links and the
-task's final state are written in **one transaction**. Either all of it
-exists or none of it does.
+The fetch record, the raw body, the page, the version, the links, the
+new `pending` tasks and the task's final state are written in **one
+transaction**, which begins by locking the task row and checking its
+lock token. Either all of it exists or none of it does.
 
 ## 11. Access and export
 
@@ -447,10 +535,9 @@ None of this is a source of truth; all of it can be lost and rebuilt.
 
 | Key | Purpose | If lost |
 |-----|---------|---------|
-| Token bucket per host | Rate limit | Refills; at most one extra request |
-| Pause per host | `Retry-After` and backoff pauses | The next 429 sets it again |
-| Circuit breaker per host | Failure window and state | Starts closed; reopens on new failures |
-| robots.txt per host | Cached rules | Fetched again |
-| Claim per URL | "Being fetched now" | A URL might be fetched twice; the writes are idempotent |
-| Seen set per crawl | "Result stored" | Rebuilt from tasks in state `done` |
-| Worker heartbeats | Who is alive, for `/health` and for taking over claims | Workers write them again within seconds |
+| Token bucket per host | Rate limit | Starts full; at most one extra request |
+| Pause per host | `Retry-After` and backoff pauses | The host may be asked once early; the next 429 sets the pause again |
+| Circuit breaker per host | Failure window, state, probe permit | Starts closed; reopens on new failures |
+| robots.txt per host | Cached rules, or a short-lived failure mark | Fetched again |
+| Seen set per crawl | "Result stored"; a fast filter before inserting tasks | Rebuilt from tasks in state `done`; the database key still prevents duplicates |
+| Worker heartbeats | Who is alive, for `/health` and the sweeper | Written again within seconds. Meanwhile the sweeper may hand a running task to another worker; the lock token makes that safe |
