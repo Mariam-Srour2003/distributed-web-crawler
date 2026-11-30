@@ -1,0 +1,65 @@
+from pathlib import Path
+
+import pytest
+from pydantic import ValidationError
+
+from crawler.core.sites import SitesConfig, load_sites
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+
+
+def test_the_shipped_configuration_is_valid():
+    config = load_sites(REPO_ROOT / "config" / "sites.yaml")
+
+    assert set(config.sites) == {"isold", "confidence", "pbm", "testsite"}
+    assert config.sites["confidence"].fetcher == "browser"
+    assert config.sites["isold"].fetcher == "http"
+
+
+def test_each_site_gets_its_own_queue():
+    config = load_sites(REPO_ROOT / "config" / "sites.yaml")
+
+    assert config.queue_names == [
+        "site.confidence",
+        "site.isold",
+        "site.pbm",
+        "site.testsite",
+    ]
+
+
+def test_an_unknown_fetcher_is_rejected():
+    with pytest.raises(ValidationError):
+        SitesConfig.model_validate(
+            {"sites": {"x": {"name": "X", "fetcher": "magic", "allowed_hosts": ["x.test"]}}}
+        )
+
+
+def test_an_unknown_key_is_rejected_so_typos_do_not_pass_silently():
+    with pytest.raises(ValidationError):
+        SitesConfig.model_validate(
+            {
+                "sites": {
+                    "x": {
+                        "name": "X",
+                        "fetcher": "http",
+                        "allowed_hosts": ["x.test"],
+                        "alowed_hosts": ["typo.test"],
+                    }
+                }
+            }
+        )
+
+
+@pytest.mark.parametrize("key", ["Has-Dash", "UPPER", "with space"])
+def test_site_keys_must_be_simple(key):
+    with pytest.raises(ValidationError):
+        SitesConfig.model_validate(
+            {"sites": {key: {"name": "X", "fetcher": "http", "allowed_hosts": ["x.test"]}}}
+        )
+
+
+def test_a_site_needs_at_least_one_host():
+    with pytest.raises(ValidationError):
+        SitesConfig.model_validate(
+            {"sites": {"x": {"name": "X", "fetcher": "http", "allowed_hosts": []}}}
+        )

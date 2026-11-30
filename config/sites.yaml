@@ -1,0 +1,26 @@
+# The websites the crawler knows. One queue is created per site.
+#
+# In this phase only the name, the fetcher and the hosts are set. Start
+# URLs, limits, pagination and selectors are added when the crawl core
+# is built (see docs/architecture/architecture.md, section 8.6).
+
+sites:
+  isold:
+    name: iSOLD Real Estate
+    fetcher: http
+    allowed_hosts: [www.isoldrealestate.com]
+
+  confidence:
+    name: Confidence Real Estate
+    fetcher: browser
+    allowed_hosts: [confidencerealestate.com]
+
+  pbm:
+    name: PBM Real Estate
+    fetcher: http
+    allowed_hosts: [pbm-leb.com]
+
+  testsite:
+    name: Local test site
+    fetcher: http
+    allowed_hosts: [testsite]
