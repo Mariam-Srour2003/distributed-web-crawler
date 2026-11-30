@@ -1,0 +1,164 @@
+# Start everything:        docker compose up --build
+# Start with four workers: docker compose up --build --scale worker=4
+#
+# No .env file is needed: every variable has a default below. The
+# defaults that start with "dev-only-" protect nothing but a local demo;
+# replace them through a .env file anywhere else (see .env.example).
+
+name: lebanon-rentals
+
+x-backend-environment: &backend-environment
+  ENVIRONMENT: ${ENVIRONMENT:-development}
+  DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-crawler}:${POSTGRES_PASSWORD:-dev-only-postgres}@postgres:5432/${POSTGRES_DB:-crawler}
+  REDIS_URL: redis://redis:6379/0
+  BROKER_URL: amqp://${RABBITMQ_USER:-crawler}:${RABBITMQ_PASSWORD:-dev-only-rabbitmq}@rabbitmq:5672//
+  SITES_FILE: config/sites.yaml
+  CRAWLER_CONTACT: ${CRAWLER_CONTACT:-https://github.com/Mariam-Srour2003/distributed-web-crawler}
+  JWT_SECRET: ${JWT_SECRET:-dev-only-jwt-secret}
+  ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+  ADMIN_PASSWORD: ${ADMIN_PASSWORD:-dev-only-admin}
+  VIEWER_USERNAME: ${VIEWER_USERNAME:-viewer}
+  VIEWER_PASSWORD: ${VIEWER_PASSWORD:-dev-only-viewer}
+
+x-backend: &backend
+  image: lebanon-rentals-backend
+  build:
+    context: .
+    dockerfile: docker/backend.Dockerfile
+    target: runtime
+  environment: *backend-environment
+  restart: unless-stopped
+
+x-after-migration: &after-migration
+  migrate:
+    condition: service_completed_successfully
+  redis:
+    condition: service_healthy
+  rabbitmq:
+    condition: service_healthy
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-crawler}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dev-only-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-crawler}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    # RabbitMQ names its data directory after the host name. A fixed name
+    # and a volume keep the queues when the container is recreated.
+    hostname: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-crawler}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-dev-only-rabbitmq}
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    ports:
+      - "127.0.0.1:${RABBITMQ_MANAGEMENT_PORT:-15672}:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 10s
+      retries: 20
+      start_period: 20s
+    restart: unless-stopped
+
+  migrate:
+    <<: *backend
+    command: ["alembic", "upgrade", "head"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    <<: *backend
+    command: ["uvicorn", "crawler.api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    depends_on: *after-migration
+    ports:
+      - "${API_PORT:-8000}:8000"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/openapi.json', timeout=3)"
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  worker:
+    <<: *backend
+    # One process per container: "four workers" means four containers.
+    # No container_name here, so that the service can be scaled.
+    command: ["python", "-m", "crawler.worker"]
+    # An init process reaps child processes, so that a killed worker
+    # leaves no orphans (it will matter once workers start a browser).
+    init: true
+    depends_on: *after-migration
+
+  scheduler:
+    <<: *backend
+    command: ["python", "-m", "crawler.scheduler.main"]
+    depends_on: *after-migration
+
+  testsite:
+    <<: *backend
+    command: ["uvicorn", "crawler.testsite.app:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment: {}
+
+  ui:
+    image: lebanon-rentals-ui
+    build:
+      context: .
+      dockerfile: docker/ui.Dockerfile
+      target: runtime
+    depends_on:
+      - api
+    ports:
+      - "${UI_PORT:-8080}:80"
+    restart: unless-stopped
+
+  # Runs the linter and the unit tests inside a container. Not started
+  # by "docker compose up"; use:  docker compose run --rm tests
+  tests:
+    profiles: ["tools"]
+    image: lebanon-rentals-backend-test
+    build:
+      context: .
+      dockerfile: docker/backend.Dockerfile
+      target: test
+    environment: {}
+
+  # Runs the UI checks inside a container:  docker compose run --rm ui-checks
+  ui-checks:
+    profiles: ["tools"]
+    image: lebanon-rentals-ui-check
+    build:
+      context: .
+      dockerfile: docker/ui.Dockerfile
+      target: check
+
+volumes:
+  postgres-data:
+  rabbitmq-data:
