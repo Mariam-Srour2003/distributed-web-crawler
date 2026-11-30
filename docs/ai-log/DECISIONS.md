@@ -183,3 +183,43 @@ a decision that changes gets a new entry that refers to the old one.
 - **Who decided:** Claude, applied provisionally; waiting for Mariam's
   approval (asked in entry #4).
 - **Prompt log entry:** #4.
+
+## D-012 — Theme and the three websites
+
+- **Date:** 2026-11-30
+- **Question:** Which theme and which three websites does the project
+  crawl?
+- **Options considered:** thirteen themes were researched
+  (`docs/research/websites.md`). The realistic options were:
+  1. T13, electronics and backup-power equipment: EKT, TechStore
+     Lebanon, Ayoub Computers. All three slots green.
+  2. T5, grocery prices: Clickomart, Le Charcutier, SoukCompare. All
+     three slots green, but SoukCompare already offers this comparison
+     and is itself one of the three sites.
+  3. T3, solar and backup power: Fakih Energy Plus, TechStore Lebanon,
+     Active Tech Solutions. Slot C only just reaches 500 pages.
+  4. T11 electronics alone and T9 events: one slot short each.
+  5. The other eight themes failed at least one slot; housing rentals
+     (T1) had no usable JavaScript site.
+- **Choice:** T13, electronics and backup-power equipment prices in
+  Lebanon.
+  - Site A (static): EKT, https://ekt1.com
+  - Site B (JavaScript): TechStore Lebanon, https://techstorelb.com
+  - Site C (500+ pages): Ayoub Computers, https://ayoubcomputers.com
+  - Backups, in order: T5 grocery prices, then T3 solar.
+- **Reason (Mariam's):** She buys from Ayoub and several other stores
+  herself, and comparing the same product across Lebanese shops (price,
+  availability, price changes over time) is a real need. She judged
+  that nobody does this today, unlike groceries, where SoukCompare
+  exists. Housing rentals stay out because the JavaScript slot failed
+  in Round 1.
+- **Notes from the final verification (Claude's, for the record):**
+  - SoukCompare does also compare electronics: 105,608 products across
+    54 Lebanese shops, including a "Solar & backup power" category. The
+    need is real, but it is not unserved.
+  - Exact-model overlap between the three chosen shops is small;
+    comparison by category and specification is the realistic goal.
+  - Both points were reported to Mariam in entry #5. If she changes the
+    choice or the framing, a new decision entry will record it.
+- **Who decided:** Mariam.
+- **Prompt log entry:** #5 (research in #4).

@@ -518,3 +518,137 @@ opened; no pull request yet.
 **Next step:** Mariam chooses the theme and the three sites. Claude then
 records the decision, completes the compliance table for the chosen
 sites and opens the pull request for P1.
+
+---
+
+## Entry #5
+
+- **Date and time:** 2026-11-30 23:38 (UTC+02:00)
+- **Phase:** P1 — Theme and websites research (closing)
+- **Git branch:** `docs/theme-and-websites-research`
+- **Model:** session on Fable 5.2 (`claude-fable-5-2`). No sub-agents
+  (Mariam asked for the re-verification to be done without them).
+
+**Message:**
+
+```text
+I choose T13, Electronics and backup-power equipment, with these sites:
+- A, static: EKT
+- B, JavaScript: TechStore Lebanon
+- C, 500+ pages: Ayoub Computers
+
+Why: I buy from Ayoub and several other stores myself, and comparing the same product across Lebanese shops (price, availability, price changes over time) is a real need. Nobody does it today, unlike groceries (SoukCompare already exists). Housing rentals stay out because the JavaScript slot failed in round 1.
+
+Before closing P1:
+1. Re-verify the three chosen sites yourself, now, without sub-agents: robots.txt (quote the rules that matter), the terms of use (quote the relevant sentence, or say there is none), one listing page and one product page with plain HTTP. For B, show the product data is missing from the raw response and present after rendering. For C, count the list pages and product pages actually reachable. Record the date of each check.
+2. Ask me your questions about the scope, each with a recommended answer: which product categories to crawl (computers, phones, accessories, UPS, inverters, batteries, solar panels…), and how many products per site.
+3. The catalogues overlap only partly. Add a short section on how the same product could be matched across the three shops (brand, model number, specs), and the categories where all three overlap most. This matters for comparing prices later.
+4. Record the decision in DECISIONS.md: the theme, the three sites, the options that were considered, my reasons, and the backups (T5 Grocery prices, T3 Solar).
+5. Update the conclusion of docs/research/websites.md, PROGRESS.md and the prompt log. Then push, open the pull request (Closes the P1 issue), and stop for my review.
+```
+
+**Why I asked this:** To fix the theme and the three websites, have the
+choice re-verified by the main session before it is recorded, and close
+P1 with a pull request.
+
+**What Claude did:**
+
+- Re-verified the three sites itself. 13 new plain HTTP requests
+  (logged in `docs/research/notes/final-check-fetch-log.tsv`) plus one
+  browser page load, added to its own Round 2 requests of the same
+  evening. Totals over all rounds: EKT 19, Ayoub 19, TechStore 16
+  requests, all within the limit of 20.
+  - EKT: robots.txt, homepage (no terms page), one product page (data
+    in raw HTML), one category page (0 product links in raw HTML).
+  - TechStore: robots.txt, terms read in the browser, product page and
+    shop page both empty in raw HTML and complete after rendering,
+    sitemap with 257 products.
+  - Ayoub: robots.txt, terms keyword scan, product page (data in raw
+    HTML), listing page (empty in raw HTML, "Show more" after
+    rendering), category sitemap (1,843 list pages), product sitemap
+    pages 1 to 4 (39,865 distinct product URLs).
+- Fetched SoukCompare's electronics page once to check the claim that
+  nobody compares these prices.
+- Measured catalogue overlap from the downloaded sitemaps (brand and
+  keyword counts in product URLs).
+- Added sections 6 (decision and final verification), 7 (matching
+  products) and 8 (conclusion) to `docs/research/websites.md`.
+- Recorded decision D-012; updated `PROGRESS.md`.
+- Pushed the branch and opened the pull request for P1.
+
+**Findings that differ from what was assumed:**
+
+- **SoukCompare does compare electronics:** 105,608 products across 54
+  Lebanese electronics shops, daily, including a "Solar & backup power"
+  category (794 products). Mariam's reason "nobody does it today" does
+  not hold as stated. Reported to her; the decision is recorded as she
+  made it, with this note.
+- **Exact-model overlap is small:** TechStore's main brands (Uniview,
+  Welion, Sofar, Somfy) appear zero times in the 39,865 Ayoub product
+  URLs counted. Comparison by category and specification is realistic;
+  same-model comparison across all three shops is not.
+- **Ayoub is far larger than Round 1 reported:** at least 39,865
+  products (4 of 9 sitemap pages), not 11,891.
+- **EKT's category pages are filled by JavaScript.** Its product pages
+  are static, so it stays green for slot A, but products must be found
+  through the sitemap.
+
+**Limits, stated plainly:**
+
+- Ayoub's product sitemap pages 5 to 8 were not fetched, to respect the
+  20-request budget; the product count is a lower bound.
+- EKT's size (at least 9,947 items) was not re-counted for the same
+  reason; it comes from the sub-agent.
+- Ayoub's terms were keyword-scanned, not read in full.
+- Browser check times in the document are approximate.
+
+**Questions asked** (answers will be in the next entry):
+
+1. Categories to crawl. (Recommended: backup power and energy,
+   security cameras and recorders, smart home and networking; nothing
+   else from Ayoub.)
+2. Products per site. (Recommended: all 257 on TechStore; about 1,500
+   on EKT; about 3,000 on Ayoub.)
+3. Product discovery on Ayoub. (Recommended: follow "Show more" on the
+   chosen category pages with the headless browser; fetch product pages
+   with plain HTTP.)
+4. Product discovery on EKT. (Recommended: sitemap, plain HTTP; keep
+   EKT as site A.)
+5. Languages. (Recommended: English on all three, plus Arabic on
+   TechStore.)
+6. Framing, given the two findings above. (Recommended: keep T13 and
+   the sites; frame the project as comparison by category and
+   specification, with exact-model matches where they exist; name
+   SoukCompare in the report.)
+7. The two reading rules of D-011. (Recommended: accept.)
+
+**Outcome:**
+
+- Theme and sites are chosen and recorded (D-012): T13 with EKT,
+  TechStore Lebanon and Ayoub Computers; backups T5, then T3.
+- All three sites pass every hard rule in a check made by the main
+  session on 2026-11-30.
+- P1 is complete on its branch and waits for review in the pull
+  request. The scope questions are open and belong to P2.
+
+**Files changed:**
+
+- `docs/research/websites.md`
+- `docs/research/notes/final-check-fetch-log.tsv`
+- `docs/ai-log/PROMPT_LOG.md`, `docs/ai-log/PROGRESS.md`,
+  `docs/ai-log/DECISIONS.md`
+
+**Commits:**
+
+- `551ffab` docs(research): add request log of the final site verification
+- `15296d3` docs(research): record chosen sites and final verification
+- one more commit, `docs(ai-log): log entry #5 and the site decision`,
+  which cannot list its own hash (see D-006)
+
+**Pull requests:** [#4](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/4) docs(research): choose theme and
+three websites (open, closes #3)
+
+**Next step:** Mariam reviews and merges the pull request and answers
+the seven scope questions. Then Claude switches to `main`, pulls, keeps
+the branch, proposes tag `v0.2.0`, and presents the plan for P2
+(architecture and data model).
