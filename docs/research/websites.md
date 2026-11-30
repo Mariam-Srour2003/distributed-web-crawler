@@ -1,11 +1,11 @@
 # Theme and websites research
 
-Work phase P1. Status: **choice reopened.** Mariam first chose T13,
-electronics and backup-power equipment (decision D-012). The final
-checks weakened her reasons, so she asked for a wider round on housing
-rentals (T1). Sections 1 to 5 are the first comparison; sections 6 to 8
-the T13 decision and its verification; section 9 the housing round and
-T1 next to T13. She has not yet chosen between them.
+Work phase P1. Status: **theme chosen: T1, housing rentals in Lebanon
+by area** (decision D-013, which replaces D-012). The final conclusion
+is in section 10. The document keeps the whole path: sections 1 to 5
+are the first comparison of 13 themes; sections 6 to 8 the earlier
+choice of T13 and its verification; section 9 the wider round on
+housing and T1 next to T13.
 
 - All checks were made on 2026-11-30, between 22:57 and 23:40 Beirut
   time (20:57 to 21:40 UTC).
@@ -569,4 +569,61 @@ still exist.
 3. Is the same apartment (same district, size and rooms) offered by more
    than one agency, and at different prices?
 
-No recommendation is made here: the choice is Mariam's.
+No recommendation was made here; the choice was Mariam's. She chose T1
+(section 10).
+
+## 10. Final conclusion
+
+**Mariam chose T1, housing rentals in Lebanon by area** (decision D-013,
+prompt log entry #7, 2026-12-01). It replaces the earlier choice of T13
+(D-012).
+
+| Slot | Site | URL | Verified size |
+|------|------|-----|---------------|
+| A · static | iSOLD Real Estate (proposed, to be confirmed by Mariam) | https://www.isoldrealestate.com | 776 rentals, 33 list pages |
+| B · JavaScript | Confidence Real Estate | https://confidencerealestate.com | 8,625 listings (sale and rent), about 959 list pages |
+| C · 500+ pages | PBM Real Estate | https://pbm-leb.com | 1,043 rentals, 105 list pages |
+
+### Compliance summary of the chosen sites
+
+Checked by the main session on 2026-12-01 between 00:10 and 00:20
+Beirut time (details in section 9.3).
+
+| Site | robots.txt (for `User-agent: *`) | Terms of use | Login, CAPTCHA, challenge | Crawl-delay |
+|------|----------------------------------|--------------|---------------------------|-------------|
+| iSOLD Real Estate | `Allow: /` / `Disallow: /Backend/` | None published; only a privacy page | None seen | None stated |
+| Confidence Real Estate | `Allow: /all-properties` / `Allow: /property/`; account pages disallowed | None published; the privacy policy says nothing on automated access | None seen; listings are public without signing in | None stated |
+| PBM Real Estate | `Disallow: /app_dev.php` | Legal notice: nothing on automated access or reuse | None seen | None stated |
+
+No site states a rate limit. The crawler will apply its own conservative
+limit per site; the value is a decision for the architecture phase.
+
+### Why this theme
+
+- The three sites describe the same kind of thing: each listing has a
+  price, a size in m², bedrooms, bathrooms and a district. They can be
+  compared directly, which was not true of the three electronics shops.
+- No public service that compares rents across Lebanese listing sites
+  was found.
+- The data changes: listings appear and disappear, and two of the three
+  sites show a date on each listing.
+
+### What the report must say openly
+
+- All three sites publish no terms of use. They pass under reading rule
+  1 (section "How to read the colours"), which is recorded as
+  provisional in D-011.
+- Only one JavaScript site passed the hard rules. If Confidence Real
+  Estate becomes unavailable, slot B has no backup.
+- Prices are asking rents, not agreed rents.
+- Agents' phone numbers appear inside listing descriptions; they must
+  not reach the cleaned documents or the export.
+- Confidence Real Estate has already received 20 research requests;
+  its rental-only count is not known.
+
+### Backups
+
+- For slot A: The DAG Properties, Terra Casa, REVERA Realty.
+- For slot C: iSOLD Real Estate, Terra Casa.
+- Backup themes: T13 (EKT, TechStore Lebanon, Ayoub Computers), then T5
+  grocery prices.
