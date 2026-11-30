@@ -100,7 +100,8 @@ Read `docs/ai-log/PROGRESS.md` and the last entries of
     `Closes #<n>`. No AI attribution line.
   - Then STOP and ask Mariam to review. She merges, with a merge
     commit. Never merge a pull request.
-  - After the merge: switch to `main`, pull, delete the local branch.
+  - After the merge: switch to `main` and pull. Keep every branch, on
+    GitHub and locally; never delete a branch.
 - **CI.** Once CI exists, remind Mariam to add its checks to "Require
   status checks to pass" in the `protect-main` ruleset.
 - **Tags.** When a phase is complete and merged, propose a tag

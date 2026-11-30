@@ -113,3 +113,18 @@ a decision that changes gets a new entry that refers to the old one.
   in `docs/ai-log/`; the trailers would add noise without information.
 - **Who decided:** Mariam.
 - **Prompt log entry:** #1 (rule), #2 (pull request line).
+
+## D-008 — Keep every branch after its merge
+
+- **Date:** 2026-11-30
+- **Question:** After a pull request is merged, should its branch be
+  deleted (the rule in entry #1) or kept?
+- **Options considered:** delete the local branch after each merge
+  (original rule); keep every branch, on GitHub and locally.
+- **Choice:** Keep every branch, on GitHub and locally. After a merge,
+  only switch to `main` and pull.
+- **Reason:** Mariam's choice; the branches stay visible as a record of
+  how each phase was built. This replaces the "delete the local branch"
+  step of the workflow rules given in entry #1.
+- **Who decided:** Mariam.
+- **Prompt log entry:** #3.
