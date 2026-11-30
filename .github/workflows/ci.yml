@@ -1,0 +1,109 @@
+name: CI
+
+# Runs on every push to every branch. The checks attach to the commit, so
+# they also show on the pull request of that branch.
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (lint and unit tests)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.8.17"
+          enable-cache: true
+
+      - name: Install dependencies from the lock file
+        run: uv sync --frozen
+
+      - name: Lint
+        run: uv run ruff check .
+
+      - name: Check formatting
+        run: uv run ruff format --check .
+
+      - name: Unit tests
+        run: uv run pytest
+
+  ui:
+    name: UI (tokens, languages, types, build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ui
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: ui/package-lock.json
+
+      - name: Install dependencies from the lock file
+        run: npm ci --no-audit --no-fund
+
+      - name: No raw visual values outside the theme tokens file
+        run: npm run check:tokens
+
+      - name: English and Arabic language files have the same keys
+        run: npm run check:i18n
+
+      - name: Tests of the two checks
+        run: npm run test:checks
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Build
+        run: npm run build
+
+  containers:
+    name: Containers (build and start)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build every image
+        run: docker compose --profile tools build
+
+      - name: Start the system with two workers, from a clean checkout and no .env file
+        run: docker compose up -d --wait --scale worker=2
+
+      - name: The health endpoint reports two workers
+        run: |
+          for attempt in 1 2 3 4 5 6; do
+            body="$(curl -fsS http://localhost:8000/health || true)"
+            echo "$body"
+            if echo "$body" | python3 -c 'import json,sys; d=json.load(sys.stdin); sys.exit(0 if d["status"]=="ok" and d["active_workers"]==2 else 1)'; then
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "The health endpoint did not report status ok with two workers."
+          exit 1
+
+      - name: The UI answers and reaches the API
+        run: |
+          curl -fsS -o /dev/null http://localhost:8080/
+          curl -fsS http://localhost:8080/api/health > /dev/null
+
+      - name: Show logs if something failed
+        if: failure()
+        run: docker compose logs --no-color --tail 100
+
+      - name: Stop and remove everything
+        if: always()
+        run: docker compose --profile tools down -v --remove-orphans
