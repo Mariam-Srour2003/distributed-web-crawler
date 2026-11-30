@@ -3,11 +3,12 @@
 Work phase P2. This document describes the system before any code is
 written. The data model is in [`data-model.md`](data-model.md); every
 choice named here has an entry in
-[`../ai-log/DECISIONS.md`](../ai-log/DECISIONS.md) (D-017 to D-033).
+[`../ai-log/DECISIONS.md`](../ai-log/DECISIONS.md) (D-017 to D-034).
 
 Nothing in this document has been run yet. Where a behaviour depends on
 a library or a broker feature that still has to be proven, it is listed
-in section 15, "To prove by test".
+in section 15, "To prove by test". The first draft was reviewed
+independently; section 17 lists what the review changed.
 
 ## 1. What the system does
 
@@ -25,8 +26,9 @@ API and a small web UI.
 Design goals, in order:
 
 1. **Nothing is lost and nothing is duplicated** when a worker dies.
-2. **A site never gets more requests than its limit,** however many
-   workers run.
+2. **A site never gets more page fetches than its limit,** however many
+   workers run. For the browser fetcher the limit counts page loads;
+   one page load causes several requests (section 8.3).
 3. **Stored data can always be explained:** every value is either
    stated by the page or marked as inferred, and every document version
    points to the exact bytes it came from.
@@ -37,17 +39,17 @@ Design goals, in order:
 | Area | Choice | Rejected alternative | Why | Decision |
 |------|--------|----------------------|-----|----------|
 | Language | Python | TypeScript on Node | Mature libraries for parsing, validation, headless browsing and task queues in one language | D-017 |
-| Job queue | Celery | BullMQ (Node only) | Works with the chosen language; late acknowledgement and worker-loss rejection are built in | D-018 |
-| Broker | RabbitMQ | Redis as broker | A dead worker's job is redelivered as soon as its connection drops; dead-letter queues and a delivery limit are broker features | D-018 |
-| Database | PostgreSQL | MongoDB plus a search engine | Constraints make writes idempotent; JSONB holds content blocks; full-text search with snippets is built in | D-019 |
-| Cache and coordination | Redis | In-process memory | Shared by all workers: rate limiter, claims, seen set, robots.txt cache, host pauses | D-019 |
+| Job queue | Celery | BullMQ (Node only) | Works with the chosen language; late acknowledgement is built in | D-018 |
+| Broker | RabbitMQ | Redis as broker | A dead worker's unacknowledged message is requeued as soon as its connection drops, not after a timeout | D-018 |
+| Database | PostgreSQL | MongoDB plus a search engine | Constraints and transactions make writes idempotent; JSONB holds content blocks; full-text search with snippets is built in | D-019 |
+| Cache and coordination | Redis | In-process memory | Shared by all workers: rate limiter, seen set, robots.txt cache, host pauses, heartbeats | D-019 |
 | Raw HTML | PostgreSQL, one row per distinct body | Object store (MinIO) | About 4,000 pages; one fewer container; same transaction as the fetch record | D-019 |
-| API | FastAPI | Flask | Generates the OpenAPI document; request and response validation with the same models as the pipeline | D-020 |
+| API | FastAPI | Flask | Generates the OpenAPI document; validates with the same models as the pipeline | D-020 |
 | UI | React with Vite | Server-rendered pages | Clean split between API and UI; simple language switching and right-to-left layout | D-020 |
-| HTTP client | httpx | requests | Timeouts and HTTP/2 in one client; same API for sync and async | D-021 |
-| Headless browser | Playwright (Chromium) | Selenium | Waits for selectors natively; official container image | D-021 |
+| HTTP client | httpx | requests | Explicit timeouts; redirects off by default | D-021 |
+| Headless browser | Playwright (Chromium) | Selenium | Waits for selectors natively; can observe the page's own requests | D-021 |
 | HTML parser | BeautifulSoup with lxml | Regular expressions (forbidden by the brief) | Tolerant parsing; CSS selectors | D-021 |
-| Validation | Pydantic | Database constraints alone | One schema validates documents, API payloads and site configuration | D-021 |
+| Validation | Pydantic | Database constraints alone | One kind of model validates documents, API payloads and site configuration | D-021 |
 | Migrations | Alembic | Hand-written SQL | Repeatable schema from a clean checkout | D-021 |
 
 Library versions are pinned in P3, when the dependency files are
@@ -61,23 +63,31 @@ of them; `docker compose up --scale worker=4` adds workers.
 | Service | Image | Role | Scales |
 |---------|-------|------|--------|
 | `postgres` | PostgreSQL | All durable data | no |
-| `redis` | Redis | Rate limiter, claims, seen set, robots cache, host pauses, circuit breakers, worker heartbeats | no |
-| `rabbitmq` | RabbitMQ | Job transport, dead-letter queue | no |
+| `redis` | Redis | Rate limiter, seen set, robots cache, host pauses, circuit breakers, worker heartbeats | no |
+| `rabbitmq` | RabbitMQ, with a fixed host name and a volume | Job transport | no |
 | `migrate` | project image | Runs the database migrations and seeds the places table, then exits | one-shot |
 | `api` | project image | REST API, authentication, OpenAPI | no |
-| `worker` | project image with Chromium | Fetches, extracts, validates, stores. Stateless | **yes** |
-| `scheduler` | project image | Starts crawls, moves due retries back to the queue, sweeps stuck jobs, records dead letters, runs removal checks | no (single instance) |
+| `worker` | project image with Chromium | Fetches, extracts, validates, stores. Stateless. **One Celery process per container** | **yes** |
+| `scheduler` | project image | The only publisher of jobs; runs the sweeper, the retry clock, crawl completion and removal checks | no (single instance) |
 | `ui` | nginx serving the built React app | Web UI | no |
 | `testsite` | project image | Local website for tests, failure injection, versioning and the benchmark | no |
 | `autoscaler` | project image | Bonus: scales `worker` on queue length. Off by default | no |
 
-One worker image handles both fetchers. A worker starts Chromium only
-when it receives a job for a JavaScript site, so static pages are never
-rendered in a browser (D-021). The alternative, two worker services, was
-rejected because the brief asks for `--scale worker=4` on one service.
-
-Workers share nothing but the queue, the database and Redis. They keep
-no state between jobs: no local files, no in-memory caches that matter.
+- **One process per worker container.** Celery starts one process per
+  CPU core by default. Each worker is started with a concurrency of 1,
+  so "four workers" means four containers doing one job each. Processes
+  inside one container do not count as distribution in the brief, and
+  they would falsify the benchmark.
+- **One worker image for both fetchers.** A worker starts Chromium only
+  when it receives a job for a JavaScript site, so static pages are
+  never rendered in a browser (D-021). Two worker services were
+  rejected because the brief asks for `--scale worker=4` on one
+  service.
+- **Workers share nothing** but the queue, the database and Redis. They
+  keep no state between jobs.
+- **The scheduler is a single instance.** If it stops, no new jobs are
+  published and no retries are released, but nothing is lost: all of it
+  is rows in the database, and it resumes when the scheduler restarts.
 
 ```mermaid
 flowchart LR
@@ -85,9 +95,8 @@ flowchart LR
     ui --> api["api (FastAPI)"]
     api --> pg[("postgres")]
     api --> redis[("redis")]
-    api --> mq[["rabbitmq"]]
 
-    sched["scheduler"] --> mq
+    sched["scheduler"] -- "publishes job ids" --> mq[["rabbitmq"]]
     sched --> pg
     sched --> redis
 
@@ -107,7 +116,6 @@ flowchart LR
     w1 --> test["testsite"]
     wn --> test
 
-    mq -. "dead-lettered messages" .-> sched
     auto["autoscaler (bonus)"] -. "queue length" .-> mq
     auto -. "scale" .-> wn
 ```
@@ -115,144 +123,216 @@ flowchart LR
 ## 4. Jobs: the database is the truth, the queue is transport
 
 A naive design keeps the job only as a message in the queue. Then a
-retry with a delay lives in a worker's memory, and a crash loses the
+delayed retry lives in a worker's memory, and a crash loses the
 knowledge of how often the job has failed.
 
 Here, every URL to fetch is a row in the `crawl_tasks` table (D-022).
-The row carries the state, the attempt count, the last error and the
-time of the next attempt. A queue message holds only the row's id.
+The row carries the state, the counters, the last error and the time of
+the next attempt. A queue message holds only the row's id.
 
-| State | Meaning |
-|-------|---------|
-| `queued` | A message for it is in RabbitMQ |
-| `in_progress` | A worker claimed it; `locked_by` and `locked_at` are set |
-| `retry_wait` | It failed with a retryable error; `next_attempt_at` is in the future |
-| `done` | Its result is committed |
-| `skipped` | Disallowed by robots.txt, outside the limits, or a duplicate |
-| `dead` | It used up its attempts or its deliveries; it is in the dead-letter list |
+### 4.1 Task states
 
-Consequences:
+| State | Meaning | Who moves it on |
+|-------|---------|-----------------|
+| `pending` | The row exists; no message has been published yet | scheduler |
+| `queued` | A message was published and confirmed by RabbitMQ | a worker, by claiming it |
+| `in_progress` | One worker holds it, with a lock token | that worker, or the sweeper |
+| `retry_wait` | It failed with a retryable error, or its host is paused; `next_attempt_at` is set | scheduler, when due |
+| `done` | Finished; the `outcome` column says how | final |
+| `dead` | Out of attempts, crashed workers too often, or refused (401, 403). In the dead-letter list | an admin, by retrying |
+| `skipped` | Disallowed by robots.txt, outside the limits | final |
+| `cancelled` | Its crawl was failed or cancelled | final |
 
-- **Delayed retries survive crashes.** A retry is a row with
-  `next_attempt_at`. The scheduler queues it when the time comes.
-- **Running a job twice is harmless.** A worker starts by reading the
-  row. If the state is `done`, `skipped` or `dead`, it acknowledges the
-  message and stops.
-- **Enqueuing twice is harmless.** `(crawl_id, url_hash)` is unique, so
-  a URL discovered by two workers becomes one row.
+Outcomes of `done`: `stored` (new version), `unchanged`, `not_modified`
+(304), `missing` (404, 410 or a "not found" page), `no_document`
+(noindex), `alias` (canonical elsewhere), `rejected` (failed
+validation), `redirected` (a new task was created for the target).
 
-### 4.1 Celery settings
+Every path in the flowchart of section 5 ends in one of these.
+
+### 4.2 Only the scheduler publishes
+
+Workers never publish. A worker that discovers links inserts `pending`
+rows in the same transaction as its result. The scheduler's dispatcher
+loop publishes `pending` rows and marks them `queued` once RabbitMQ has
+confirmed the message.
+
+This removes two failure windows:
+
+- **Publish before commit:** a worker could receive a message for a row
+  that does not exist yet. Now the row is always committed first. A
+  message whose row is missing is acknowledged and dropped.
+- **Commit, then die before publishing:** the rows would exist with no
+  message. Now publishing is not the worker's job; the dispatcher
+  publishes every `pending` row it finds, however old.
+
+The dispatcher also enforces the page limit exactly: it stops
+publishing for a crawl once the limit is reached, marks the remaining
+`pending` tasks `skipped`, and flags the crawl as capped.
+
+### 4.3 Claiming a task
+
+A worker that receives a message runs one conditional update: set the
+task to `in_progress`, with a new lock token and its own name, **only if
+the state is `queued`**. If the update changes no row, the message is
+acknowledged and dropped. That covers every duplicate:
+
+| The message arrives when the task is | Result |
+|--------------------------------------|--------|
+| `queued` | Claimed; the job runs |
+| `in_progress` (another worker has it) | Dropped |
+| `retry_wait` (not yet due) | Dropped; the backoff is respected |
+| `done`, `dead`, `skipped`, `cancelled` | Dropped |
+| Missing | Dropped |
+
+The result is written in one transaction that begins by locking the
+task row and checking that the lock token is still the worker's own. If
+the sweeper has given the task to someone else in the meantime, the
+transaction is rolled back and nothing is written. Two workers can
+therefore never both store a result for one task.
+
+### 4.4 Celery settings
 
 | Setting | Value | Effect |
 |---------|-------|--------|
-| `task_acks_late` | true | The message is acknowledged after the job finishes, not when it starts |
-| `task_reject_on_worker_lost` | true | If the worker process dies, the message is rejected and requeued |
-| `worker_prefetch_multiplier` | 1 | A worker holds one message at a time, so a crash can affect only one job |
-| Queue type | quorum queue with a delivery limit | RabbitMQ counts deliveries; a message over the limit goes to the dead-letter exchange |
-| Soft and hard time limits | per fetcher type | A hung job is stopped and treated as a failure |
-| Publisher confirms | on | A queued job is not marked `queued` unless RabbitMQ confirmed it |
+| Concurrency | 1 process per container | One job at a time per worker |
+| `worker_prefetch_multiplier` | 1 | A worker holds one message at a time |
+| `task_acks_late` | true | The message is acknowledged after the job, not before. If the container is killed, the connection drops and RabbitMQ requeues the message |
+| `task_reject_on_worker_lost` | true | If the job's process dies inside a running container, the message is rejected and requeued |
+| Soft time limit | per fetcher type | Caught inside the job, which records the failure itself |
+| Hard time limit | above the soft limit | Last resort; the sweeper recovers the task |
+| Publisher confirms | on | The dispatcher marks a task `queued` only after confirmation |
+| Result backend | off | Results live in the database |
+| Queues | one durable queue per site; every worker consumes all | One slow site cannot hold up the others |
 
-### 4.2 Two counters, two questions
+### 4.5 Counting failures and crashes
 
 - **`attempts`** counts fetch attempts that ended in a retryable error.
-  The worker increases it. At `MAX_ATTEMPTS` the task becomes `dead`.
-- **`deliveries`** counts how often the message was handed to a worker.
-  The worker increases it in the database at the very start of the job,
-  in its own short transaction, before any risky work. RabbitMQ's
-  delivery limit counts the same thing independently.
+  At `MAX_ATTEMPTS` the task becomes `dead`.
+- **`unfinished_deliveries`** counts how often a worker claimed the task
+  and never came back. It is increased by the claim itself and **reset
+  to zero on every controlled exit**: done, retry, deferral for a
+  paused host. So it grows only when workers die or freeze on the task.
+  At `MAX_UNFINISHED` the next claim marks the task `dead` without
+  fetching.
 
 A URL that crashes every worker that touches it never reaches the code
-that increases `attempts`. `deliveries` catches it: at
-`MAX_DELIVERIES` the next worker marks the task `dead` without fetching,
-and if even that is impossible the broker's delivery limit sends the
-message to the dead-letter queue, where the scheduler records it.
+that increases `attempts`; `unfinished_deliveries` catches it. Waiting
+for a paused host is a controlled exit, so a long pause can never push a
+task into the dead-letter list.
 
-### 4.3 The sweeper
+### 4.6 The sweeper
 
-The scheduler runs a sweeper every 30 seconds (D-022). It handles the
-cases that redelivery alone does not:
+The scheduler runs it every 5 seconds (D-022).
 
-- `in_progress` longer than the hard time limit plus a margin: the task
-  goes back to `queued` and a new message is published. This covers a
-  worker that is frozen, not dead, and a message lost between the
-  database and the broker.
-- `queued` for a long time with an empty queue: the message was lost;
-  publish it again.
-- `retry_wait` with `next_attempt_at` in the past: publish it.
+| It finds | It does |
+|----------|---------|
+| `in_progress`, and the worker's heartbeat is gone, or the hard time limit plus a margin has passed | Sets it back to `queued` with no lock token and publishes a message |
+| `retry_wait` with `next_attempt_at` in the past | Sets it to `queued` and publishes |
+| `queued` for longer than a threshold | Publishes again; the message was lost |
+| `pending` | Publishes (the dispatcher) |
 
-Publishing twice is safe because of the state check at the start of
-every job.
+Publishing twice is safe because of the claim in 4.3. Each worker writes
+a heartbeat key in Redis every few seconds, with a short expiry.
 
-### 4.4 Claims and the seen set
+After `docker kill` on a worker, the task is back in `queued` within
+about 20 seconds: the heartbeat expires, the sweeper notices, another
+worker claims it.
 
-Two different things are often called "seen" (D-023):
+### 4.7 The seen set
 
-- A **claim** says "someone is fetching this URL now". It is a Redis key
-  with an expiry, set when a worker starts. It stops two workers from
-  fetching the same URL at the same moment. If the worker dies, the
-  claim expires by itself.
-- The **seen set** says "this URL's result is stored". It is a Redis set
-  per crawl. A URL is added **only after the database transaction that
-  stores its result has committed.**
+The brief asks for a "seen" set shared by all workers. It is a Redis set
+per crawl, and a URL is added **only after the database transaction
+that stores its result has committed** (D-023).
 
-So a crash between fetching and committing leaves the URL claimed for a
-short time and not seen. After redelivery it is fetched again. There is
-no state "seen but never stored".
+- A worker consults it before inserting a task for a discovered link, as
+  a fast filter.
+- The real guard against duplicates is the unique key
+  `(crawl_id, url_hash)` in the database.
+- A crash between fetching and committing leaves the URL **not** seen.
+  It is fetched again. There is no state "seen but never stored".
+- If Redis is emptied, the set is rebuilt from the tasks in state
+  `done`.
 
-Redis is a cache of this knowledge, not its source. If Redis is emptied,
-the unique constraint on `crawl_tasks` still prevents duplicates, and
-the seen set can be rebuilt from the tasks in state `done`.
+"Being fetched now" is not in Redis at all: it is the `in_progress`
+state and the lock token of 4.3.
+
+### 4.8 Dead letters
+
+The dead-letter queue of the brief is the set of tasks in state `dead`,
+shown through the `dead_letters` table with the URL, the last error and
+the counters. An admin retry resets the same task to `pending` with
+fresh counters; the history stays (data model, section 2).
 
 ## 5. The life of a URL
 
 ```mermaid
 flowchart TD
     A["URL discovered or seeded"] --> B["Normalize URL"]
-    B --> C{"Allowed host, depth and page limit?"}
-    C -- no --> S1["skipped"]
+    B --> C{"Allowed host and depth?"}
+    C -- no --> S1["not inserted"]
     C -- yes --> D{"Already a task in this crawl?"}
     D -- yes --> S2["nothing to do"]
-    D -- no --> E["Insert task: queued, publish message"]
-    E --> F["Worker receives message"]
-    F --> G{"Task state done, skipped or dead?"}
-    G -- yes --> ACK1["ack and stop"]
-    G -- no --> H["deliveries + 1"]
-    H --> I{"deliveries over the limit?"}
-    I -- yes --> DEAD["dead: recorded in dead-letter list"]
-    I -- no --> J{"robots.txt allows it?"}
-    J -- no --> S3["skipped: robots"]
-    J -- yes --> K{"Host paused or circuit open?"}
-    K -- yes --> R1["retry_wait until the pause ends (attempts unchanged)"]
-    K -- no --> L["Take a token from the host's bucket"]
-    L --> M["Fetch: HTTP or browser, per site configuration"]
-    M --> N{"Result"}
-    N -- "200 with content" --> O["Store fetch and raw body"]
-    N -- "304 not modified" --> P["Store fetch, mark page seen, no new version"]
-    N -- "429 or 503" --> Q["Pause the host (Retry-After, capped)"]
-    N -- "timeout or connection error" --> T["attempts + 1"]
-    N -- "401 or 403" --> U["no retry: failed, counts toward the circuit breaker"]
-    N -- "404 or 410" --> V["Page missing: counts toward removal"]
-    Q --> T
-    T --> W{"attempts over the limit?"}
-    W -- yes --> DEAD
-    W -- no --> R2["retry_wait: exponential backoff with jitter"]
-    R1 --> X["Scheduler queues it when due"]
-    R2 --> X
-    X --> F
-    O --> Y{"Soft 404, noindex or canonical elsewhere?"}
-    Y -- yes --> V2["Recorded, no document"]
-    Y -- no --> Z["Extract, clean, validate"]
-    Z --> AA{"Valid?"}
-    AA -- no --> REJ["Rejected with a logged reason"]
-    AA -- yes --> AB{"Content changed?"}
-    AB -- no --> AC["Mark page seen, no new version"]
-    AB -- yes --> AD["New document version, links, place match"]
-    AD --> AE["Insert tasks for followed links"]
-    AC --> COMMIT["Commit, then add URL to the seen set"]
-    AE --> COMMIT
-    P --> COMMIT
-    COMMIT --> ACK2["ack: done"]
+    D -- no --> E["Insert task: pending"]
+    E --> F{"Page limit reached?"}
+    F -- yes --> SK1["skipped: limit"]
+    F -- no --> G["Scheduler publishes: queued"]
+    G --> H["Worker receives the message"]
+    H --> I{"Claim succeeds? (state was queued)"}
+    I -- no --> ACK1["ack and drop"]
+    I -- yes --> J{"unfinished_deliveries over the limit?"}
+    J -- yes --> DEAD["dead: in the dead-letter list"]
+    J -- no --> K{"robots.txt known?"}
+    K -- "fetch failed" --> R0["retry_wait: robots unavailable"]
+    K -- yes --> L{"robots.txt allows the URL?"}
+    L -- no --> SK2["skipped: robots"]
+    L -- yes --> M{"Host paused or circuit open?"}
+    M -- yes --> R1["retry_wait until the pause ends (a controlled exit)"]
+    M -- no --> N["Wait for a token from the host's bucket"]
+    N --> O["Fetch: HTTP or browser, per site configuration"]
+    O --> P{"Result"}
+    P -- "200 with content" --> Q["Check page: not found marker, noindex, canonical"]
+    P -- "304 not modified" --> D1["done: not_modified"]
+    P -- "301, 302, 307, 308" --> D2["done: redirected + new pending task for the target"]
+    P -- "404 or 410" --> D3["done: missing"]
+    P -- "401 or 403" --> DEAD2["dead: refused, never retried; counts toward the circuit breaker"]
+    P -- "429 or 503" --> T["Pause the host for all workers (Retry-After, capped)"]
+    P -- "timeout, connection error, 5xx, render proof missing" --> U["attempts + 1"]
+    T --> U
+    U --> V{"attempts over the limit?"}
+    V -- yes --> DEAD
+    V -- no --> R2["retry_wait: exponential backoff with jitter"]
+    R0 --> W["Scheduler publishes when due"]
+    R1 --> W
+    R2 --> W
+    W --> H
+    Q -- "not found marker" --> D3
+    Q -- "noindex" --> D4["done: no_document"]
+    Q -- "canonical is another known URL" --> D5["done: alias"]
+    Q -- ok --> X["Extract, clean, validate"]
+    X -- invalid --> D6["done: rejected, reason logged"]
+    X -- valid --> Y{"Content hash changed?"}
+    Y -- no --> D7["done: unchanged"]
+    Y -- yes --> D8["done: stored (new version)"]
+    D7 --> Z["If a list page: insert pending tasks for its links"]
+    D8 --> Z
+    Z --> COMMIT["One transaction commits; then the URL joins the seen set"]
+    D1 --> COMMIT
+    D2 --> COMMIT
+    D3 --> COMMIT
+    D4 --> COMMIT
+    D5 --> COMMIT
+    D6 --> COMMIT
+    COMMIT --> ACK2["ack"]
 ```
+
+Two things the chart makes explicit:
+
+- **A list page always yields its links**, whether or not its content
+  changed. Otherwise an unchanged list page would hide its listings from
+  the crawl.
+- **List pages are never fetched conditionally**, so a 304 can only
+  occur for a listing page of a static site.
 
 ## 6. A worker crashes mid-job
 
@@ -265,42 +345,54 @@ sequenceDiagram
     participant R as redis
     participant D as postgres
 
-    S->>D: insert task 42 (queued)
-    S->>Q: publish message {task 42}
+    S->>D: task 42 is pending
+    S->>Q: publish {task 42}, confirmed
+    S->>D: task 42 becomes queued
     Q->>W1: deliver (not acknowledged)
-    W1->>D: task 42: in_progress, deliveries = 1
-    W1->>R: claim URL (expires by itself)
+    W1->>D: claim: queued to in_progress, token A, unfinished_deliveries = 1
     W1->>R: take a token for the host
     W1->>W1: fetching...
     Note over W1: docker kill worker 1
     Q-->>Q: connection lost, message requeued
     Q->>W2: deliver again
-    W2->>D: read task 42: in_progress, locked by worker 1
-    W2->>R: worker 1 heartbeat missing, take over the claim
-    W2->>D: task 42: in_progress, deliveries = 2
+    W2->>D: claim fails: state is in_progress
+    W2->>Q: ack and drop
+    Note over R: worker 1's heartbeat expires
+    S->>R: sweeper: worker 1 has no heartbeat
+    S->>D: task 42 back to queued, token cleared
+    S->>Q: publish {task 42}
+    Q->>W2: deliver
+    W2->>D: claim: queued to in_progress, token B, unfinished_deliveries = 2
     W2->>R: take a token for the host
     W2->>W2: fetch, extract, validate
-    W2->>D: one transaction: fetch, raw body, version, links, task 42 done
+    W2->>D: one transaction: check token B, fetch, raw body, version, links, task done, unfinished_deliveries = 0
     W2->>R: add URL to the seen set
-    W2->>Q: acknowledge
+    W2->>Q: ack
     Note over D: one fetch record, one version: nothing lost, nothing duplicated
 ```
 
-If worker 1 had died **after** its commit and before its acknowledgement,
-worker 2 would read task 42 as `done`, acknowledge and stop. That is why
-the commit and the state change are one transaction.
+Two variants:
+
+- **Worker 1 died after its commit, before its acknowledgement.** The
+  redelivered message finds task 42 `done` and is dropped.
+- **Worker 1 was frozen, not dead, and wakes up after the sweeper gave
+  the task to worker 2.** Its transaction checks token A, finds token
+  B, and rolls back. Only worker 2's result is stored.
 
 ## 7. Politeness
 
 ### 7.1 robots.txt
 
 - Fetched once per host and cached in Redis for 24 hours, so all workers
-  use the same copy.
+  use the same copy. The fetch is made by one worker at a time (a lock)
+  and takes a token from the host's bucket like any request. It is
+  recorded in `fetches`.
 - Checked for **every** URL before it is fetched, with our own
-  User-Agent.
+  User-Agent, including the target of a redirect.
 - No robots.txt (404): everything is allowed.
-- Server error (5xx) or timeout on robots.txt: the host is treated as
-  disallowed until the next check.
+- Server error (5xx) or timeout on robots.txt: nothing is fetched from
+  the host. The failure is cached for 5 minutes only, and the tasks wait
+  in `retry_wait`; they are not skipped for good.
 - 401 or 403 on robots.txt: treated as disallowed (conservative).
 - A `Crawl-delay` for our agent or for `*` is read and used (7.2).
 
@@ -320,26 +412,31 @@ A token bucket per host lives in Redis.
 - **Slower of the two:** the effective rate is the slower of the site's
   configured rate and its `Crawl-delay`.
 - A worker that gets no token waits for the time the script returns,
-  then asks again. It keeps its message; it does not fetch.
+  then asks again. It does not fetch.
 
 With 8 workers and a limit of 1 request per second, the host gets at
-most 1 request per second in total.
+most 1 request per second in total. Because each site has its own queue
+and workers take from all queues, a worker waiting for one host's token
+does not stop the other sites.
 
-Default for the real sites: one request every 3 seconds per host. No
-site states a limit, so this is our own conservative choice.
+Default for the real sites: one page every 3 seconds per host. No site
+states a limit, so this is our own conservative choice.
+
+If Redis is emptied, a bucket starts full: at most one extra request.
+A pause (7.3) is lost too; the next 429 sets it again.
 
 ### 7.3 Backoff and Retry-After
 
 | Response | Action |
 |----------|--------|
 | 429, 503 | Retry. If `Retry-After` is present, **pause the whole host for every worker** for that time, capped at 10 minutes. Without it, pause for the backoff delay |
-| Timeout, connection error, other 5xx | Retry with exponential backoff and full jitter: a random delay between 0 and `base × 2^attempts`, capped |
-| 401, 403 | **Never retried.** The task fails; the event counts toward the circuit breaker |
-| 404, 410 | Not retried. The page is recorded as missing (data model, section 6) |
-| Other 4xx | Not retried |
+| Timeout, connection error, other 5xx, render proof missing | Retry with exponential backoff and full jitter: a random delay between 0 and `base × 2^attempts`, capped |
+| 401, 403 | **Never retried.** The task goes to the dead-letter list with the reason; an admin may retry it by hand. The event counts toward the circuit breaker |
+| 404, 410 | Not retried. `done: missing` |
+| Other 4xx | Not retried. Dead-letter list |
 
 A host pause is a Redis key with an expiry. Every worker checks it
-before taking a token.
+before asking for a token.
 
 ### 7.4 Circuit breaker per host (D-024)
 
@@ -347,52 +444,81 @@ Failures per host are counted in Redis over a sliding window.
 
 - **Closed:** normal.
 - **Open:** after too many failures in the window (connection errors,
-  5xx, 401, 403), the host is paused for all workers for a cool-down.
-  Tasks for it wait in `retry_wait` without using up attempts.
-- **Half-open:** after the cool-down one request is let through. Success
-  closes the circuit; failure opens it again for longer.
-
-This stops eight workers from hammering a site that is down, and it
-stops a blocked crawl (403) from continuing at all.
+  5xx, 401, 403), the host is paused for all workers for a fixed
+  cool-down. Its tasks wait in `retry_wait`; that is a controlled exit,
+  so no counter grows.
+- **Probe:** after the cool-down, one request is allowed. The permit is
+  taken atomically, so only one worker probes. Success closes the
+  circuit; failure opens it again.
+- **Giving up:** after a set number of openings in a row, the scheduler
+  marks the crawl `failed` with the reason and its remaining tasks
+  `cancelled`. A blocked crawl ends; it does not wait for ever.
 
 ## 8. Fetching
 
 ### 8.1 Two fetchers, chosen per site
 
-- **HTTP fetcher** for static sites.
+- **HTTP fetcher** for static sites. It does not follow redirects by
+  itself.
 - **Browser fetcher** for JavaScript sites. It blocks images, fonts and
   media to keep the load on the site low.
 
 The site configuration names the fetcher. A page of a static site is
 never opened in a browser.
 
-### 8.2 Conditional requests only for static sites (D-025)
+### 8.2 Conditional requests: static sites, listing pages only (D-025)
 
-For a static page, the stored `ETag` and `Last-Modified` are sent as
-`If-None-Match` and `If-Modified-Since`. A 304 means "unchanged": no
-download, no new version.
+For a listing page of a static site, the stored `ETag` and
+`Last-Modified` are sent as `If-None-Match` and `If-Modified-Since`. A
+304 means "unchanged": no download, no new version.
 
-For a JavaScript site this is **not** done. The validators describe the
-empty application shell, which stays the same while the listings behind
-it change. A 304 there would say "unchanged" about the wrong thing.
-JavaScript pages are always rendered and compared by content hash.
+This is **not** done:
+
+- for a JavaScript site, because the validators describe the empty
+  application shell, which stays the same while the listings behind it
+  change;
+- for list pages, because the crawl must always read which listings a
+  list page shows.
 
 Finding of the P2 checks: neither iSOLD nor PBM sends `ETag` or
 `Last-Modified`. On the real sites every re-crawl therefore relies on
 the content hash. Conditional requests are still built and are shown
 working against the local test site, which sends both headers.
 
-### 8.3 Proof of rendering (D-025)
+### 8.3 The browser fetcher (D-025)
 
-The browser fetcher does not wait a fixed time. For each page type the
-configuration names a selector that exists only when the content has
-rendered: a listing card on a list page, the reference field on a
-listing page. The fetcher waits for it up to a timeout.
+**Proof of rendering.** The fetcher does not wait a fixed time. For each
+page type the configuration names two selectors: one that exists only
+when the content has rendered (a listing card; the reference field of a
+listing), and one that the site shows for a listing that no longer
+exists. The fetcher waits for whichever appears first, up to a timeout.
 
-If the selector does not appear, the fetch **fails** and is retried. An
-empty shell is never stored as if it were content. The P2 checks showed
-why: one list page of Confidence Real Estate needed more than 7 seconds
-before its listings appeared.
+| What appears | Result |
+|--------------|--------|
+| The content selector | The rendered HTML is stored |
+| The "not found" selector | `done: missing` |
+| Neither, before the timeout | The fetch **fails** and is retried. An empty shell is never stored as content |
+
+The P2 checks showed why a fixed delay is wrong: one list page of
+Confidence Real Estate needed more than 7 seconds before its listings
+appeared.
+
+**The page's own requests.** A rendered page loads its data with
+requests of its own, to its own back end. The fetcher listens to their
+responses. A 429, a 503, a 401 or a 403 on one of them is treated
+exactly like the same status on the page itself: host pause,
+`Retry-After`, circuit breaker.
+
+**What the rate limit means here.** One token buys one page load. A page
+load causes several requests (the shell, scripts, data). So for site B
+the limit is "one page every 3 seconds", not "one request". The report
+must say this plainly.
+
+**Hosts.** The research found that the application reads its data from
+a second host name of the same operator. We never call that host
+ourselves; the page does, as it would for any visitor. Its robots.txt
+is checked like any host's before the first crawl, and it is listed in
+the site's configuration.
 
 ### 8.4 URL normalization
 
@@ -406,17 +532,24 @@ normalized URL is the URL's identity everywhere.
 
 | Case | How it is recognised | What happens |
 |------|----------------------|--------------|
-| Soft 404 | Status 200 with a per-site "not found" selector or text, or a listing page without its required fields | Treated as missing, like a 404 |
-| `noindex` | `<meta name="robots">` or `X-Robots-Tag` with `noindex` | Fetch recorded; no document; links not followed |
-| Canonical duplicate | `<link rel="canonical">` points to another URL of the same site | Recorded as an alias of the canonical page; no second document |
-| Redirect | 3xx to another URL | The final URL is normalized and checked like a new URL (host, robots) |
-| Language variant | `hreflang` alternates | Linked to the same listing; a separate document per language |
+| Soft 404 | Status 200 **and** the site's "not found" marker (a selector or text named in the configuration) | `done: missing` |
+| Missing required fields | A listing page without a price block, title or reference, and no "not found" marker | A validation **reject**, never "missing". A broken selector must not look like a removed listing |
+| `noindex` | `<meta name="robots">` or `X-Robots-Tag` with `noindex` | No document. Links are still followed unless `nofollow` is also present |
+| `nofollow` | The same sources, with `nofollow` | Links are not followed |
+| Canonical elsewhere | `<link rel="canonical">`, after normalization, is a **different known URL in the same language** | `done: alias`; no second document |
+| Canonical unknown, or in another language | | Ignored; the page is treated as its own canonical |
+| Redirect | 301, 302, 307, 308 | `done: redirected`; a new task is created for the target, which passes the host, robots.txt and rate checks like any URL. Chains are limited |
+| Language variant | `hreflang` alternates | Section 8.6 |
+
+Checked on the saved pages: iSOLD and PBM declare themselves as
+canonical and carry no robots meta tag; Confidence declares
+`index, follow` and no canonical.
 
 ### 8.6 Per-site configuration in one file (D-026)
 
 All site knowledge lives in one YAML file, validated at start-up. Code
-contains no site names and no selectors. Shape (values for selectors are
-set in the phase that builds each extractor, from saved pages):
+contains no site names and no selectors. Shape (selector values are set
+in the phase that builds each extractor, from saved pages):
 
 ```yaml
 sites:
@@ -427,25 +560,20 @@ sites:
     start_urls:
       - https://www.isoldrealestate.com/real-estate/lebanon/for-rent
     rate:
-      requests_per_second: 0.33
+      pages_per_second: 0.33
     limits:
-      max_depth: 2
-      max_pages: 900
-    conditional_requests: true
+      max_pages: 1200          # above the expected 809, so a normal crawl is never capped
+    conditional_requests: listing_only
     pagination:
       type: query_param
       param: page
-      last_page_from: selector
     follow:
       list:
-        - selector: <listing card link>
-          to: listing
-        - selector: <pagination link>
-          to: list
-      listing: []            # links are stored, never followed
+        - { selector: <listing card link>, to: listing }
+        - { selector: <pagination link>,   to: list }
+      listing: []              # links are stored, never followed
     languages: [en]
-    not_found:
-      selector: <per site>
+    not_found: { selector: <per site> }
     extract:
       listing:
         prefer_json_ld: true
@@ -455,17 +583,17 @@ sites:
     name: Confidence Real Estate
     fetcher: browser
     allowed_hosts: [confidencerealestate.com]
+    page_request_hosts: [<the application's data host>]
     start_urls:
       - https://confidencerealestate.com/all-properties?page=1&sortValue=2&saleOrRental=14
     keep_query_params: [page, sortValue, saleOrRental]
-    conditional_requests: false
+    conditional_requests: never
     render:
-      list:    { wait_for: <listing card>, timeout_s: 30 }
-      listing: { wait_for: <reference field>, timeout_s: 30 }
+      list:    { wait_for: <listing card>,     not_found: <per site>, timeout_s: 30 }
+      listing: { wait_for: <reference field>,  not_found: <per site>, timeout_s: 30 }
     limits:
-      max_pages: 1700
-    carry_from_list:          # values the card states and the page does not
-      - offer_type
+      max_pages: 2000
+    carry_from_list: [offer_type]   # the card states it; the page does not
     ...
 
   pbm:
@@ -475,26 +603,55 @@ sites:
     start_urls:
       - https://pbm-leb.com/en/rent
     languages: [en, ar]
-    language_variants: hreflang
+    language_variants:
+      from: hreflang
+      allow: [ar]              # French is ignored
     ...
 ```
 
-`follow` is the rule that keeps the crawl from wandering: links are
-followed **only from list pages, and only those matched by the named
-selectors**. A listing page shows "similar properties", some of them for
-sale; those links are stored in the links table and never followed.
+**Which links are followed.** Only links on list pages, and only those
+matched by the named selectors. A listing page shows "similar
+properties", some of them for sale; those links are stored and never
+followed.
+
+**The one exception: language variants.** For a site with
+`language_variants`, a listing page's `hreflang` alternate in an allowed
+language becomes a task. Nothing else is followed from a listing page.
+
+**Depth.** Start URLs are depth 0. A pagination link keeps the depth. A
+link from a list page to a listing adds 1. A language variant keeps its
+listing's depth. So the crawl is two levels deep by construction, and
+the page limit is what bounds it.
+
+**Limits and completeness.** `max_pages` is set above the expected size.
+A crawl that reaches it is flagged as capped and counts as incomplete
+(data model, section 6).
 
 Facts from the P2 checks that the configuration must handle:
 
 - **iSOLD:** the rental list contains listings titled "for sale" that
   are also for rent ("also for rent: $1,700 / month"). A listing can
   carry two offers.
-- **Confidence:** the list card states "Rental" or "Sale"; the listing
-  page does not. The value is carried from the card, and from the
-  filter in the URL. No price period is stated anywhere.
+- **Confidence:** the rental filter works by URL (`saleOrRental=14`,
+  1,466 results, 9 per page). The list card states "Rental" or "Sale";
+  the listing page does not. No price period is stated anywhere.
 - **PBM:** prices are per year; some listings say "Price on request";
   listings have Arabic and French variants; the structured data includes
   coordinates.
+
+### 8.7 Full and incremental crawls
+
+| | Full crawl | Incremental crawl |
+|---|-----------|-------------------|
+| List pages | All fetched | All fetched (this is how new and vanished listings are noticed) |
+| Listing pages | All fetched | Fetched only if the listing is **new**, or its **card changed** since the last crawl, or it has not been fetched for a set number of days. On a static site with validators, a conditional request is sent |
+| Feeds removal counting | Yes, if complete | No |
+| Cost on the real sites | About 4,000 page fetches | About 300 list pages plus the changed listings |
+
+"Card changed" compares a hash of the text of the listing's card on the
+list page (title, price, size) with the hash stored at the last crawl.
+This is how "re-crawls of changed pages only" works on sites that send
+no validators.
 
 ## 9. From page to document
 
@@ -511,9 +668,10 @@ flowchart LR
     H -- yes --> J["New version + links + place match"]
 ```
 
-- **Extraction is a pure function** of the raw body, the site
-  configuration and the extractor version. It reads nothing else. This
-  is what makes re-extraction possible (data model, section 9).
+- **Extraction is a pure function of four inputs:** the raw body, the
+  values carried from the list card, the site configuration and the
+  extractor version. All four are stored with the fetch, so extraction
+  can be repeated later (data model, section 9).
 - **Order of trust for a field:** structured data in the page
   (JSON-LD), then a labelled field in the page, then a value carried
   from the list card. All three are "stated". Only when none exists may
@@ -521,13 +679,18 @@ flowchart LR
   the rule's name (D-015).
 - **No AI** is used anywhere in extraction or cleaning; only selectors,
   parsers and rules.
-- **Contact details** are removed during cleaning: phone numbers and
-  e-mail addresses in text, and links with `tel:`, `mailto:`, WhatsApp
-  or Telegram targets. Those links are not stored in the links table
-  either. The P2 checks found `tel:` and WhatsApp links on all three
-  sites and `mailto:` links on two.
-- **Change detection** hashes the cleaned content, not the raw bytes, so
-  a changed advertisement or timestamp does not create a version.
+- **Contact details** are removed during cleaning from **every stored
+  text**: blocks, title, location text, link text, and values copied
+  from structured data (which carries `telephone` and `email` keys).
+  Phone numbers are recognised in Western and Arabic-Indic digits.
+  Links with `tel:`, `mailto:`, WhatsApp or Telegram targets are
+  dropped and are not stored in the links table. The P2 checks found
+  `tel:` and WhatsApp links on all three sites and `mailto:` links on
+  two.
+- **Change detection** hashes the cleaned content and the stable fields.
+  Raw bytes are not compared, and volatile values such as "listed 3 days
+  ago" or a view counter are left out of the hash, so they do not create
+  a version on every crawl.
 
 ## 10. API
 
@@ -538,9 +701,9 @@ do everything a viewer can.
 | Endpoint | Role | Purpose |
 |----------|------|---------|
 | `POST /auth/login` | public | Returns a signed token |
-| `POST /crawls` | admin | Start a crawl of a site, full or incremental |
+| `POST /crawls` | admin | Start a crawl of a site, `full` or `incremental`. Refused while that site has a crawl running |
 | `GET /crawls`, `GET /crawls/{id}` | viewer | Progress, counts by task state, errors |
-| `GET /pages/{id}/raw` | viewer | Raw HTML and fetch details |
+| `GET /pages/{id}/raw` | viewer | Raw HTML and fetch details of the page's latest body |
 | `GET /documents`, `GET /documents/{id}` | viewer | Cleaned documents; filters by site, place, type, price; paginated |
 | `GET /documents/{id}/versions` | viewer | Version history |
 | `GET /search?q=` | viewer | Full-text search with highlighted snippets and a site filter |
@@ -548,8 +711,12 @@ do everything a viewer can.
 | `GET /health` | public | Health, queue length, active workers |
 
 Passwords are stored hashed. The first admin and viewer accounts are
-created from environment variables at start-up; `.env.example` holds
-safe development defaults.
+created from environment variables at start-up.
+
+`GET /pages/{id}/raw` returns the page as the site served it, so it
+contains the agency's contact details. The brief requires this endpoint.
+It needs a login, raw HTML is never part of an export, and the report
+states this.
 
 ## 11. Web UI
 
@@ -574,47 +741,54 @@ React with Vite, built into static files and served by nginx.
 - `docker-compose.yml` sets an explicit project name with the top-level
   `name:` key, so container, network and volume names do not depend on
   the folder name.
-- Every setting comes from an environment variable with a safe default
-  in the compose file. A clean checkout runs with **one command**,
-  `docker compose up`, and no `.env` file. `.env.example` documents the
-  variables.
+- Every setting comes from an environment variable. A clean checkout
+  runs with **one command**, `docker compose up`, and no `.env` file,
+  because the compose file gives each variable a default.
+- Those defaults include a development password and a development
+  signing key. They are named as such (`dev-only-…`), documented in
+  `.env.example` as values that must be replaced outside a local demo,
+  and the API logs a warning at start-up while they are in use. They
+  are not secrets: they protect nothing but a local demo.
 - Start order is enforced with health checks: `postgres`, `redis` and
   `rabbitmq` become healthy, `migrate` runs and exits, then `api`,
   `worker`, `scheduler` and `ui` start.
-- The contact address in the User-Agent defaults to the repository URL.
-  A real contact e-mail can be set through `.env` only (D-009).
+- RabbitMQ gets a fixed host name and a volume, so its queues survive a
+  restart of the container. Workers run with an init process, so a
+  killed worker leaves no orphan browser processes.
+- The contact address in the User-Agent defaults to the repository URL,
+  which is public. A contact e-mail can be set through `.env` only
+  (D-009).
 
 ## 13. Local test site
 
-A small web application in its own container (D-031). It serves:
+A small web application in its own container (D-031). It is reachable
+under several host names, so that one scenario cannot pause another:
 
-- **Saved copies of real pages** from the three sites, with contact
-  details replaced by invented ones, for extractor tests and for a full
-  crawl without touching the real sites.
-- **A generated catalogue** of more than 500 listing pages with
-  pagination, for the scaling benchmark.
-- **A JavaScript section** that renders its listings in the browser, to
-  test the browser fetcher.
-- **Failure endpoints:** a fixed delay, a 429 with `Retry-After`, a 503,
-  a page that fails N times then succeeds, a page that always fails.
-- **Editable pages** with `ETag` and `Last-Modified`, to show 304
-  handling and new versions between two crawls.
-- **Its own robots.txt** with disallowed paths and a `Crawl-delay`.
+| Host name | Serves | Site entry |
+|-----------|--------|------------|
+| `static.testsite` | Saved copies of real pages, with contact details replaced by invented ones; editable pages with `ETag` and `Last-Modified`; its own robots.txt with a disallowed path and a `Crawl-delay` | static, HTTP fetcher |
+| `js.testsite` | A section that renders its listings in the browser | JavaScript, browser fetcher |
+| `bench.testsite` | A generated catalogue of more than 500 listing pages with pagination, and a small fixed delay per page | static, high rate limit |
+| `fail.testsite` | A fixed delay; a 429 with a short `Retry-After`; a 503; a page that fails N times then succeeds; a page that always fails; a page that returns 403 | static |
 
 All failure scenarios of the brief are demonstrated against it, never
 against the real sites.
 
 ## 14. Scaling
 
-- **Benchmark (P10):** the same 500+ pages of the test site with 1, 2
-  and 4 workers; time and pages per minute per run. With the rate limit
-  raised for the test site, the expected ceiling is the database and the
-  per-host limit itself, which is the point of the explanation the brief
-  asks for.
+- **Benchmark (P10):** the same 500+ pages of `bench.testsite` with 1, 2
+  and 4 workers; time and pages per minute per run. The crawl data is
+  reset between runs, so each run does the same work. Each page costs a
+  small fixed delay, so there is work to share out. The rate limit for
+  the benchmark host is set above what four workers can do, and then the
+  expected ceilings are the scheduler's publishing loop and the
+  database. A second series with the limit set low shows the other
+  ceiling: the per-host limit itself, where more workers change
+  nothing. Explaining both is what the brief asks for.
 - **Autoscaling (bonus):** the `autoscaler` service reads the queue
   length from RabbitMQ and scales the `worker` service between a minimum
   and a maximum, with a cool-down. It is off by default, because it
-  needs access to the Docker socket.
+  needs access to the Docker socket. It is built last.
 
 ## 15. To prove by test
 
@@ -623,13 +797,16 @@ phase named.
 
 | Point | Risk | Phase |
 |-------|------|-------|
-| Celery with RabbitMQ quorum queues and a delivery limit | The exact Celery and broker settings must be confirmed on the pinned versions. Fallback: classic durable queues, with the `deliveries` counter in the database doing the same job | P5 |
-| A killed worker's job is redelivered within seconds | Depends on the settings above | P5 |
-| Rate limit holds with 8 workers | The Lua script must be measured, not assumed | P5 |
-| Render-proof selectors for Confidence Real Estate | Selectors are not chosen yet; they come from saved rendered pages | P6 |
-| Soft-404 detection per site | Each site's "not found" page has not been seen yet | P4 |
+| Celery settings behave as section 4.4 says on the pinned versions | In particular what Celery does with a message when a job hits its time limit; the design does not depend on it, because the sweeper recovers the task, but the wording must match reality | P5 |
+| A killed worker's task is running again within about 20 seconds | Heartbeat expiry and sweeper interval | P5 |
+| Rate limit holds with several workers | The Lua script must be measured, not assumed | P5 |
+| Two workers never store one task twice | The lock-token check | P5 |
+| Render-proof and "not found" selectors for Confidence Real Estate | Not chosen yet; they come from saved rendered pages. How the site shows a removed listing has not been seen | P6 |
+| Observing the page's own requests in the browser fetcher | Which statuses the data host returns under load is unknown | P6 |
+| "Not found" marker per static site | Each site's page for a removed listing has not been seen yet | P4 |
 | Removal after several missing crawls | Needs several crawls; shown on the test site | P7 |
-| Arabic search quality with the `simple` configuration | No stemming; normalization rules must be tested on real Arabic listings | P8 |
+| Arabic search: `simple` with our normalization, against PostgreSQL's own `arabic` configuration | Which finds more of what users type | P8 |
+| Highlighted snippets for Arabic terms that matched after normalization | The headline function works on the original text | P8 |
 
 ## 16. Requirements of the brief, mapped
 
@@ -644,33 +821,61 @@ phase named.
 | 1.2 | Meaningful Git history | Workflow in `CLAUDE.md` | all |
 | 1.3 | CI: linter, unit tests, container builds | CI workflow | P3 |
 | 1.4 | One container per component; `--scale worker=4`; settings from environment | Sections 3, 12 | P3 |
-| 1.5 | Unit tests on saved HTML: URL normalization, robots, change detection, cleaning | Sections 8.4, 7.1, 9; test site fixtures | P4, P7 |
+| 1.5 | Unit tests on saved HTML: URL normalization, robots, change detection, cleaning | Sections 8.4, 7.1, 9, 13 | P4, P7 |
 | 2.1 | HTTP and headless fetching, chosen per site | Section 8.1 | P4, P6 |
 | 2.1 | HTML parsing library | Section 2 | P4 |
-| 2.1 | URL normalization, shared seen set, limits | Sections 8.4, 4.4, 8.6 | P4, P5 |
+| 2.1 | URL normalization, shared seen set, limits | Sections 8.4, 4.7, 4.2, 8.6 | P4, P5 |
 | 2.2 | robots.txt before every fetch | Section 7.1 | P4 |
 | 2.2 | Per-domain rate limit shared by workers | Section 7.2 | P5 |
 | 2.2 | Backoff with jitter; `Retry-After` | Section 7.3 | P5 |
-| 2.3 | Content hash; skip known content | Section 9; data model 3 | P7 |
-| 2.3 | Only changed pages create versions; `ETag` / `Last-Modified` | Sections 8.2, 9 | P7 |
+| 2.3 | Content hash; skip known content | Section 9; data model 3, 4 | P7 |
+| 2.3 | Only changed pages create versions; `ETag` / `Last-Modified` | Sections 8.2, 8.7, 9 | P7 |
 | 3.1 | Job queue justified | Section 2, D-018 | P2, P5 |
 | 3.1 | Stateless worker containers | Section 3 | P5 |
-| 3.1 | Idempotent writes | Section 4; data model 10 | P5, P7 |
+| 3.1 | Idempotent writes | Sections 4.3; data model 10 | P5, P7 |
 | 3.2 | Worker killed mid-task | Section 6 | P5, P10 |
 | 3.2 | Network timeout | Section 7.3 | P5, P10 |
 | 3.2 | Throttling (429) | Section 7.3 | P5, P10 |
-| 3.2 | URL that always fails goes to the dead-letter queue | Section 4.2 | P5, P10 |
-| 3.2 | Dead-letter queue with URL, error, attempts; admin retry | Section 4; data model 8 | P5, P8 |
+| 3.2 | URL that always fails goes to the dead-letter queue | Sections 4.5, 4.8 | P5, P10 |
+| 3.2 | Dead-letter queue with URL, error, attempts; admin retry | Section 4.8; data model 2 | P5, P8 |
 | 3.3 | Benchmark with 1, 2, 4 workers | Section 14 | P10 |
 | Bonus | Autoscaling on queue length | Section 14 | P10 |
 | 4 | Raw HTML, status, fetch time | Data model 3 | P7 |
 | 4 | Cleaning that keeps structure as blocks | Section 9; data model 4 | P7 |
 | 4 | Schema validation; rejects with a logged reason | Section 9; data model 4 | P7 |
 | 4 | Site-specific fields | Data model 5 | P7 |
-| 4 | Tables or PDFs | Section 9; open question, D-033 | P7 |
+| 4 | Tables or PDFs | Open question, D-033 | P7 |
 | 4 | Versioning; removed pages marked, not deleted | Data model 4, 6 | P7 |
-| 4 | Links (source, target, text) | Data model 7 | P7 |
+| 4 | Links (source, target, text) for every page | Data model 7 | P7 |
 | 5 | API with OpenAPI, two roles, endpoints, full-text search | Section 10; data model 9 | P8 |
 | 6 | UI: login, dashboard, search, document page | Section 11 | P9 |
 | Report | Diagrams: architecture, URL flow, crash sequence | Sections 3, 5, 6 | P11 |
+| Video | Incremental re-crawl with a version history | Section 8.7; data model 4 | P7, P11 |
 | Deliverables | Export of 100+ documents per site, one with several versions | Data model 11 | P11 |
+
+## 17. What the independent review changed
+
+A second reviewer (a sub-agent that had not written the design) read the
+first draft against the brief and reported 24 findings. This is what
+changed; the full list is in decision D-034.
+
+| Finding | Change |
+|---------|--------|
+| The delivery counter also counted deferrals, so a paused host would have sent a whole crawl to the dead-letter list | The counter is reset on every controlled exit (4.5) |
+| Duplicate messages could run a task twice or ignore a backoff | A task is claimed by one conditional update and written under a lock token (4.3) |
+| New tasks could be stored without a message, or published before they were stored | Only the scheduler publishes; new tasks start as `pending` (4.2) |
+| Retrying a dead letter collided with the unique key | Retry resets the same task (4.8) |
+| Celery's default of one process per core | Concurrency fixed at 1 per container (3, 4.4) |
+| Unchanged or 304 list pages enqueued no listings | List pages always yield their links and are never fetched conditionally (5, 8.2) |
+| A broken selector would have looked like removed listings | Missing fields are a reject; "missing" needs a positive sign (8.5) |
+| Incremental crawls were not defined | Section 8.7 |
+| Some outcomes had no state; a blocked host never ended | Outcomes of `done`; the crawl fails after repeated circuit openings (4.1, 7.4) |
+| A removed listing on the JavaScript site would have been retried for ever; the page's own requests were invisible | Two selectors; response listener (8.3) |
+| Redirects were followed before robots.txt was checked | Redirects become new tasks (8.5) |
+| `noindex` stopped link following; canonical handling could drop pages | Section 8.5 |
+| A robots.txt error was cached for 24 hours and skipped tasks for good | 5 minutes, and `retry_wait` (7.1) |
+| One queue made every worker wait for one host | One queue per site (4.4) |
+| Test-site scenarios would have paused each other | Separate host names (13) |
+| Extraction was not a pure function of the raw body alone | Carried values are a stored input (9) |
+| Language variants contradicted "nothing is followed from a listing" | Named exception (8.6) |
+| "PostgreSQL has no Arabic stemmer" | Corrected; see data model, section 9 |
