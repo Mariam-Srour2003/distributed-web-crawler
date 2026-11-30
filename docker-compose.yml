@@ -20,8 +20,10 @@ x-backend-environment: &backend-environment
   VIEWER_USERNAME: ${VIEWER_USERNAME:-viewer}
   VIEWER_PASSWORD: ${VIEWER_PASSWORD:-dev-only-viewer}
 
+# Every backend service is built from the same Dockerfile. No shared image
+# name is set: with one, compose builds the services in parallel and they
+# collide on the name. The build cache makes the repeated builds instant.
 x-backend: &backend
-  image: lebanon-rentals-backend
   build:
     context: .
     dockerfile: docker/backend.Dockerfile
@@ -128,7 +130,6 @@ services:
     environment: {}
 
   ui:
-    image: lebanon-rentals-ui
     build:
       context: .
       dockerfile: docker/ui.Dockerfile
@@ -143,7 +144,6 @@ services:
   # by "docker compose up"; use:  docker compose run --rm tests
   tests:
     profiles: ["tools"]
-    image: lebanon-rentals-backend-test
     build:
       context: .
       dockerfile: docker/backend.Dockerfile
@@ -153,7 +153,6 @@ services:
   # Runs the UI checks inside a container:  docker compose run --rm ui-checks
   ui-checks:
     profiles: ["tools"]
-    image: lebanon-rentals-ui-check
     build:
       context: .
       dockerfile: docker/ui.Dockerfile
