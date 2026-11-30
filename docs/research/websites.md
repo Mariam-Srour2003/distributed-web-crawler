@@ -1,8 +1,10 @@
 # Theme and websites research
 
-Work phase P1. Status: **comparison ready, no theme chosen yet.** Mariam
-chooses the theme and the three websites; the choice will be recorded in
-`docs/ai-log/DECISIONS.md`.
+Work phase P1. Status: **theme chosen.** Mariam chose T13, electronics
+and backup-power equipment, with EKT, TechStore Lebanon and Ayoub
+Computers (decision D-012). Sections 1 to 5 are the comparison as it
+stood before the choice; sections 6 to 8 hold the final verification,
+the product-matching notes and the conclusion.
 
 - All checks were made on 2026-11-30, between 22:57 and 23:40 Beirut
   time (20:57 to 21:40 UTC).
@@ -273,3 +275,168 @@ Reported for honesty; none affected the results.
   alam.online) contain text addressed to AI agents, asking them to
   install a "skill" or use a shopping endpoint. It was treated as data
   and not acted on.
+
+## 6. Decision and final verification of the chosen sites
+
+**Mariam chose theme T13, electronics and backup-power equipment**
+(decision D-012, prompt log entry #5):
+
+| Slot | Site | URL |
+|------|------|-----|
+| A · static | EKT (Electronics Katrangi Trading) | https://ekt1.com |
+| B · JavaScript | TechStore Lebanon | https://techstorelb.com |
+| C · 500+ pages | Ayoub Computers | https://ayoubcomputers.com |
+
+Backups, in order: T5 grocery prices (Clickomart, Le Charcutier,
+SoukCompare) and T3 solar (Fakih Energy Plus, TechStore Lebanon, Active
+Tech Solutions).
+
+Everything in this section was fetched by the main session itself, with
+no sub-agent, on 2026-11-30. Times are Beirut time (UTC+02:00); times of
+plain HTTP checks come from the request logs, times of browser checks
+("rendered", and the TechStore terms) are approximate. The
+requests are in [`notes/round2-fetch-log.tsv`](notes/round2-fetch-log.tsv)
+and [`notes/final-check-fetch-log.tsv`](notes/final-check-fetch-log.tsv).
+Counting all rounds, each site stayed within 20 requests: EKT 19,
+Ayoub 19, TechStore 16.
+
+### 6.1 Site A — EKT
+
+| Check | Time | Result |
+|-------|------|--------|
+| robots.txt | 23:23 | `https://ekt1.com/robots.txt` → 200. For us: `User-agent: *` / `Content-Signal: search=yes,ai-train=no,use=reference` / `Allow: /`. Named AI bots (GPTBot, ClaudeBot, CCBot and others) have `Disallow: /`; our User-Agent is not among them. The sub-agent also saw `Disallow: /api/`, `/_next/` and `/*/cart` |
+| Terms of use | 23:38 | **There is none.** The homepage links only `/en/privacy-policy` and `/en/return-policy` |
+| Product page, plain HTTP | 23:24 | `/en/item/338822` → 200, 136,972 B. In the raw HTML: name "Solar Cell — 5.0V 0.8Watt", "$ 4.50", "Low stock", part number, voltage, power, and a JSON-LD Product (`sku`, `mpn`, `price`, `priceCurrency: USD`, `availability`) |
+| Listing page, plain HTTP | 23:38 | `/en/category/renewable-energy` → 200, 118,012 B. Raw HTML has the sub-category links (solar panels, charge controllers, power banks, wind systems) and "136 products", but **0 product links**: the grid shows "Loading…" |
+| Homepage, plain HTTP | 23:38 | `/en` → 200; 12 top categories and 32 product links in raw HTML |
+
+**Verdict: green for slot A, with a caveat.** The product data is in the
+plain response. The category grids are filled by JavaScript, so products
+must be discovered through the sitemap (allowed by robots.txt) or from
+links on static pages. Size: at least 9,947 items, counted by the
+sub-agent from a sitemap download that was cut off; not re-counted,
+because the request budget for this site was used up.
+
+### 6.2 Site B — TechStore Lebanon
+
+| Check | Time | Result |
+|-------|------|--------|
+| robots.txt | 23:23 | `https://techstorelb.com/robots.txt` → 200. `User-agent: *` / `Allow: /` / `Allow: /hcgi/api/wc/products$` / `Allow: /hcgi/api/wc/product/` / `Disallow: /hcgi/`; also disallows `/wp-admin/`, `/cart`, `/checkout`, `/account`, `/compare` and the sign-in pages |
+| Terms of use | 23:30 | `/terms-conditions`, read in full in the browser (it is empty in plain HTTP). Nothing forbids automated access. The closest sentence: users must not "misuse the website, interfere with its operation, attempt unauthorized access" |
+| Product page, plain HTTP | 23:24 | `/product/welion-acid-battery-200ah-c20` → 200, 31,420 B. Visible text: the page title only. **No price, no SKU, no stock** |
+| Same page, rendered | 23:32 | "WELION", "SKU: BAT-WEL 200A", "Category: Tubular Batteries", "$175.00", "In Stock" |
+| Listing page, plain HTTP | 23:38 | `/shop` → 200, 82,286 B. Visible text: the page title only; **0 prices** |
+| Same page, rendered | 23:41 | "Showing 24 of 257 products", 24 prices and 24 product links, each with SKU and stock state |
+| Size | 23:38 | `/sitemap.xml` lists **257 product URLs** (plus 14 guides and 7 other pages), matching the rendered count |
+
+**Verdict: green for slot B.** The data is missing from the plain
+response and present after rendering; no challenge appeared. The site is
+small (257 products) and its sitemap `lastmod` dates are all
+2026-10-12.
+
+### 6.3 Site C — Ayoub Computers
+
+| Check | Time | Result |
+|-------|------|--------|
+| robots.txt | 23:23 | `https://ayoubcomputers.com/robots.txt` → 200. For us: `User-agent: *` / `Disallow: /*?_bc_fsnf=1*` / `Disallow: /*&_bc_fsnf=1*`. A separate group of 30+ named bots has `Crawl-delay: 10` and disallows `/account.php`, `/cart.php`, `/checkout`, `/admin/` |
+| Terms of use | 23:24 | `/terms-of-service/` → 200. Keyword scan (robot, crawl, scrape, spider, automated, harvest, reproduce, prior written): the only hits are product names in the menu. **No sentence on automated access was found.** Not read in full |
+| Product page, plain HTTP | 23:38 | `/tcl-premium-qled-43-uhd-60hz-smart-google-tv-43t6d/` → 200, 2,531,445 B. In the raw HTML: name, `"sku":"43T6D"`, `"mpn":"43T6D"`, price "$329.00" |
+| Listing page, plain HTTP | 23:24 | `/laptops/` → 200, 2,506,816 B. **0 product cards**; the listing is filled by a search script |
+| Same page, rendered | 23:33 | 20 prices and a **"Show more"** button (infinite-scroll style pagination) |
+| List pages | 23:38 | The category sitemap lists **1,843 category pages** |
+| Product pages | 23:39 | The sitemap index lists 9 product sitemap pages. Pages 1 to 4, fetched and counted: 9,866 + 10,000 + 10,000 + 9,999 = **39,865 product URLs, all distinct**. Page 9 holds 2,025 (sub-agent). Pages 5 to 8 were not fetched, to stay within the request budget |
+
+**Verdict: green for slot C.** At least 39,865 product pages and 1,843
+list pages are reachable, far above 500. The full catalogue is probably
+near 80,000 products; the Round 1 figure of 11,891 was too low. Ayoub is
+a general store: its largest brands in the counted pages include
+kitchenware and toys as well as computers, so the crawl must be limited
+to chosen categories.
+
+### 6.4 Two facts that affect the stated reason for the choice
+
+Mariam's reason is that comparing the same product across Lebanese shops
+is a real need that nobody meets today. The final checks show two things
+she should weigh:
+
+1. **SoukCompare already compares electronics.** Its electronics page
+   (fetched 23:38) states that it compares 105,608 electronics products
+   across 54 Lebanese electronics shops every day, of which 13,278 are
+   sold by two or more shops. Its categories include "Solar & backup
+   power" (794 products), computers, phones and cameras. Whether Ayoub,
+   EKT or TechStore are among its 54 shops was not checked.
+2. **Exact-model overlap between the three shops looks small** (see
+   section 7).
+
+## 7. Matching the same product across the three shops
+
+### 7.1 What each shop gives us to match on
+
+| Field | EKT | TechStore Lebanon | Ayoub Computers |
+|-------|-----|-------------------|-----------------|
+| Brand | In the name and brand filter; no `brand` field seen in JSON-LD | Shown as its own line ("WELION") | In the name and URL; no `brand` field seen in JSON-LD |
+| Manufacturer model number | JSON-LD `mpn` ("SKU" on the page) | "SKU", often the maker's code (for example `1841149B`), sometimes a shop code (`BAT-WEL 200A`) | JSON-LD `sku` and `mpn`, also at the end of the URL (`…-43t6d`) |
+| Shop's own id | "Part no." `EKT_338822` | URL slug | URL slug |
+| Specifications | Attribute list (voltage, power) | Category and a specification table, often empty | In the name and description |
+| Price and currency | USD, excluding 11% VAT | USD | USD |
+| Availability | "Low stock", stock level | "In Stock" | Not seen on the page checked |
+
+### 7.2 A matching method without AI
+
+Phase 1 forbids AI-based extraction, so matching must use rules:
+
+1. **Normalise the brand:** lower case, remove punctuation, map known
+   aliases (for example "tp link" and "tp-link").
+2. **Normalise the model number:** upper case, remove spaces, hyphens
+   and slashes.
+3. **Exact match** on brand + model number. This is the only reliable
+   match and should be labelled as such.
+4. **Specification match** where no model number exists (batteries,
+   panels, UPS): same category and same key figures extracted from the
+   name with patterns, such as capacity (Ah), voltage (V), power (W, VA,
+   kW) and chemistry (lithium, tubular, gel). This is a "comparable
+   product", not the same product, and must be labelled differently.
+5. **Category match** as the fallback: compare price ranges and price
+   per unit (USD per Ah, per watt, per VA) within a category.
+
+### 7.3 Where the three catalogues overlap
+
+Measured from the product URLs actually downloaded (Ayoub: 39,865 of
+about 80,000; TechStore: all 257; EKT: homepage and one category only).
+
+| Category | EKT | TechStore | Ayoub | Overlap |
+|----------|-----|-----------|-------|---------|
+| Batteries (lead-acid, lithium) | Yes | Yes (Welion, Sofar) | Yes (52 "lithium", 46 GP) | All three, by specification |
+| Inverters and UPS | Some | Yes (about 21 inverters) | Yes (253 UPS, 29 inverter) | All three, by specification |
+| Solar panels and charge controllers | Yes (136 "renewable energy" items, mostly small) | A few | A few (5 "solar-panel") | All three, thin |
+| Security cameras and recorders | Not checked | Yes (about 130 Uniview) | Yes (Hikvision 118, Dahua 133, 45 NVR) | TechStore and Ayoub, by specification |
+| Smart home and networking | Yes (SonOff, Tuya) | Some (Somfy) | Yes (57 SonOff, 261 TP-Link) | EKT and Ayoub, some exact models |
+| Computers, phones, accessories | Some | No | Yes (largest part) | Mostly Ayoub alone |
+
+**Honest reading.** TechStore's four main brands (Uniview, Welion,
+Sofar, Somfy) appear **zero** times in the 39,865 Ayoub URLs counted.
+So "the same model at three shops" will be rare with these three sites.
+What the data does support is comparison **by category and
+specification**: price per Ah for batteries, per watt for panels, per VA
+for UPS units, and price ranges for cameras by resolution. Exact-model
+matches are most likely between EKT and Ayoub (SonOff, GP, Sony,
+Raspberry Pi).
+
+## 8. Conclusion
+
+- **Theme:** T13, electronics and backup-power equipment prices in
+  Lebanon.
+- **Sites:** EKT (A, static product pages), TechStore Lebanon (B,
+  JavaScript), Ayoub Computers (C, at least 39,865 product pages and
+  1,843 list pages). All three were re-verified by the main session on
+  2026-11-30 and pass every hard rule.
+- **Backups:** T5 grocery prices, then T3 solar.
+- **Open points for the scope**, asked in prompt log entry #5: which
+  categories to crawl, how many products per site, how to discover
+  products on Ayoub and EKT, and whether the project is framed as
+  same-model matching or as category-level comparison.
+- **Known weaknesses to state in the report:** SoukCompare already
+  compares electronics prices; exact-model overlap between the three
+  shops is small; EKT's and Ayoub's listings need JavaScript while their
+  product pages do not; EKT's robots.txt forbids use for AI training;
+  no site's real rate limit is known.
