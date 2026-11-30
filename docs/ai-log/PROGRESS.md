@@ -1,6 +1,6 @@
 # Progress tracker
 
-Last updated: 2026-12-01 (prompt log entry #9).
+Last updated: 2026-12-01 (prompt log entry #10).
 
 Deadline: Friday 2026-12-04 (as stated by Mariam in entry #2).
 
@@ -13,7 +13,7 @@ below are numbered P0 to P11. Each has one issue and one pull request.
 |-----|-------|-------|--------|-------|--------------|
 | P0  | Repository setup and working rules | — | done (merged 2026-11-30) | [#1](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/1) | [#2](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/2) |
 | P1  | Theme and websites research (three sites, compliance checks) | Sites, Compliance | done (merged 2026-12-01) | [#3](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/3) | [#4](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/4) |
-| P2  | Architecture and data model (language, database, queue, storage, versioning) | Tasks 1.1, 3.1, 4 | not started | | |
+| P2  | Architecture and data model (language, database, queue, storage, versioning) | Tasks 1.1, 3.1, 4 | in progress (PR open, waiting for review) | [#5](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/5) | [#6](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/6) |
 | P3  | Skeleton: containers, compose, env config, linter, test setup, CI | Task 1 | not started | | |
 | P4  | Crawl core: URL normalization, robots.txt, static fetcher, parser, limits | Task 2.1 | not started | | |
 | P5  | Queue and workers: shared seen set, shared rate limit, backoff, idempotent jobs, dead-letter queue, local test server | Tasks 2.2, 3.1, 3.2 | not started | | |
@@ -26,38 +26,59 @@ below are numbered P0 to P11. Each has one issue and one pull request.
 
 ## Current phase
 
-**P2 — Architecture and data model.** Not started: the plan was
-presented in entry #9 and waits for Mariam's answers and "go".
+**P2 — Architecture and data model.** Complete on its branch; the pull
+request waits for Mariam's review.
 
-P1 is merged into `main` through pull request #4 (merge commit
-`ee8e5c5`); issue #3 is closed. Tag `v0.2.0` is proposed, not created.
+Theme (D-013): **housing rentals in Lebanon by area.** Sites (D-014):
+iSOLD Real Estate (A, static), Confidence Real Estate (B, JavaScript),
+PBM Real Estate (C, 500+ pages). Scope: D-015.
 
-Theme (D-013): **housing rentals in Lebanon by area.** Sites, final
-(D-014): iSOLD Real Estate (A, static), Confidence Real Estate (B,
-JavaScript), PBM Real Estate (C, 500+ pages).
+Stack (D-017 to D-021): Python; Celery with RabbitMQ; PostgreSQL;
+Redis; FastAPI; React with Vite; Playwright; BeautifulSoup; Pydantic.
 
-Scope (D-015): rentals only, all property types; all 776 rentals on
-iSOLD, all 1,043 on PBM, up to 1,500 of the newest on Confidence; all
-of Lebanon; English, plus Arabic on PBM.
+Done in P2:
 
-Commitments for later phases:
+- Tags `v0.1.0` (P0) and `v0.2.0` (P1) exist.
+- The open technical points of P1 are settled by site checks:
+  Confidence has a rental filter by URL (1,466 rentals); only USD was
+  seen; the price period on Confidence is not stated and must be
+  inferred and marked.
+- `docs/architecture/architecture.md` and
+  `docs/architecture/data-model.md` written, reviewed independently (24
+  findings, all handled: D-034) and revised.
 
-- **P2, data model:** rent period; original and monthly price; currency
-  (USD or LBP); property type; a "stated or inferred" marker on any
-  value that was inferred.
-- **Cleaning phase (P7):** remove phone numbers and e-mails from
-  cleaned documents and exports, in text and in links (`tel:`,
-  `mailto:`, WhatsApp, Telegram), with a test built from real examples.
-- **Exports:** never include raw HTML.
-- **Report (P11):** say openly that the three sites publish no terms of
-  use (D-016).
+Design commitments that later phases must keep:
+
+- **P3:** explicit compose project name; one command; one Celery
+  process per worker container; RabbitMQ with a fixed host name and a
+  volume; development defaults named as such.
+- **P4:** robots.txt rules; URL normalization; no automatic redirects;
+  "not found" markers; noindex and canonical rules.
+- **P5:** tasks in the database; scheduler-only publishing; claim with
+  a lock token; sweeper; counters; token bucket; pauses; circuit
+  breaker; one queue per site.
+- **P6:** two selectors for the browser fetcher; the page's own
+  requests observed.
+- **P7:** stated or inferred per field; contact removal in every stored
+  text and in links, with a test built from real examples; versions;
+  removal rule; links; places; re-extraction.
+- **P8:** search in two configurations; compare the built-in `arabic`
+  one.
+- **P9:** theme tokens file, language files, right-to-left, CI checks.
+- **P11:** the report says openly: no terms pages; one page load per
+  token on the JavaScript site; raw HTML endpoint shows contact
+  details; asking rents only.
+
+Open questions (entry #10): the extra content type (D-033); one worker
+image, one process per container, one queue per site; Arabic search.
 
 Next:
 
-- Mariam answers the 10 questions of entry #9 and says "go".
-- Then: open the P2 issue, cut the branch, commit the pending log
-  changes, verify the open technical points, write the architecture and
-  data model documents.
+- Mariam reviews and merges the P2 pull request and answers the three
+  questions.
+- Then: switch to `main`, pull, propose tag `v0.3.0`, present the plan
+  for P3 (skeleton: containers, compose, configuration, linter, tests,
+  CI). After P3, decide which later phases to merge.
 
 ## Open risks
 
@@ -68,6 +89,14 @@ Next:
   must be redacted before they reach the log.
 - **Ruleset.** "Require status checks" is on with an empty list. The CI
   checks must be added to it once CI exists (P3).
+- **The design is unproven.** No code exists; section 15 of the
+  architecture lists what must be shown by test. The statements
+  about Celery and RabbitMQ behaviour come from knowledge, not from
+  a run.
+- **Extra content type.** No table and no PDF was found on the three
+  sites; the brief asks for one of them (D-033, open).
+- **Scope against time.** The design is thorough and the deadline is
+  2026-12-04. After P3 the later phases must be merged or trimmed.
 - **One JavaScript site only.** Confidence Real Estate is the only
   JavaScript site that passed the rules; if it fails, slot B has no
   backup.
