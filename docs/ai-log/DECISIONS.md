@@ -1,0 +1,115 @@
+# Decisions record
+
+Every significant decision of the project. Entries are never rewritten;
+a decision that changes gets a new entry that refers to the old one.
+
+---
+
+## D-001 — How to create `main` on an empty protected repository
+
+- **Date:** 2026-11-30
+- **Question:** The GitHub repository was empty, so there was no `main`
+  to open a pull request against, and the first branch pushed would
+  have become the default branch. How do we create `main` without
+  breaking the "never push to main" rule?
+- **Options considered:**
+  1. Push `chore/project-setup` first (it would become the default
+     branch and receive the `protect-main` ruleset by mistake).
+  2. Create `main` from the GitHub web UI with an auto-generated README.
+  3. Push one empty commit `chore: initialize repository` to `main`,
+     as a single documented exception.
+- **Choice:** Option 3.
+- **Reason:** It keeps `main` empty of content, so every real file
+  still arrives through a reviewed pull request, and the exception is
+  visible in the history and recorded here.
+- **Who decided:** Mariam (Claude recommended it).
+- **Prompt log entry:** #2 (question asked in #1).
+
+## D-002 — Repository visibility
+
+- **Date:** 2026-11-30
+- **Question:** The repository is public, although it was described as
+  private. Keep it public or make it private?
+- **Options considered:** make it private and give the grader access;
+  keep it public.
+- **Choice:** Keep it public.
+- **Reason:** Mariam's choice. Consequences accepted: prompts are
+  published word for word, so secrets are redacted in the log, the
+  course brief is not committed (D-003), and commits use a noreply
+  e-mail address (D-004).
+- **Who decided:** Mariam (Claude had recommended private).
+- **Prompt log entry:** #2.
+
+## D-003 — Do not commit the assignment brief
+
+- **Date:** 2026-11-30
+- **Question:** Should `docs/assignment/` (brief PDF and course
+  announcement) be committed?
+- **Options considered:** commit it; keep it local and ignore it.
+- **Choice:** Keep it local; `docs/assignment/` is in `.gitignore`.
+- **Reason:** It is course material written by the instructors, and the
+  repository is public.
+- **Who decided:** Mariam.
+- **Prompt log entry:** #2.
+
+## D-004 — Commit author e-mail
+
+- **Date:** 2026-11-30
+- **Question:** Which e-mail address should appear on commits?
+- **Options considered:** the personal address from the global git
+  config; the GitHub noreply address.
+- **Choice:** The GitHub noreply address, set in this repository's
+  local git config only.
+- **Reason:** Commit e-mails are permanently visible in a public
+  repository; the noreply address still links commits to Mariam's
+  GitHub account.
+- **Who decided:** Mariam.
+- **Prompt log entry:** #2.
+
+## D-005 — Work phases and their naming
+
+- **Date:** 2026-11-30
+- **Question:** Into which phases is the work split, and how are they
+  named, given that "Phase 1" already means the assignment phase?
+- **Options considered:**
+  1. Eleven phases P0 to P10, with research and architecture together
+     in one phase (Claude's proposal).
+  2. Twelve phases P0 to P11, with "Theme and websites research" (P1)
+     and "Architecture and data model" (P2) as separate phases.
+- **Choice:** Option 2. The milestone stays "Phase 1"; work phases are
+  P0 to P11 as listed in `PROGRESS.md`.
+- **Reason:** Research and architecture get separate issues and pull
+  requests, so each can be reviewed on its own.
+- **Who decided:** Mariam (changed Claude's proposal).
+- **Prompt log entry:** #2.
+
+## D-006 — How the prompt log handles three practical limits
+
+- **Date:** 2026-11-30
+- **Question:** Three log rules cannot be followed literally: entry #1
+  precedes the log file; a commit cannot contain its own hash; entries
+  cannot be committed on `main`.
+- **Options considered:** follow the rules literally (impossible);
+  adapt them as below.
+- **Choice:**
+  1. Entry #1 is written at the start of setup with its original time.
+  2. Hashes and PR links are filled in by a follow-up `docs(ai-log):`
+     commit.
+  3. A message received while on `main` is logged uncommitted and
+     committed on the next branch.
+- **Reason:** Keeps the log complete and honest without breaking the
+  protection of `main` or rewriting history.
+- **Who decided:** Mariam (Claude proposed it).
+- **Prompt log entry:** #2.
+
+## D-007 — No AI attribution in commits or pull requests
+
+- **Date:** 2026-11-30
+- **Question:** Should commits carry an AI co-author trailer and pull
+  requests a "Generated with Claude Code" line?
+- **Options considered:** add them; leave them out.
+- **Choice:** Leave both out.
+- **Reason:** The AI collaboration is documented completely and openly
+  in `docs/ai-log/`; the trailers would add noise without information.
+- **Who decided:** Mariam.
+- **Prompt log entry:** #1 (rule), #2 (pull request line).
