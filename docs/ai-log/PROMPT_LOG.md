@@ -1312,3 +1312,144 @@ updated with these commits; still open.
 
 **Next step:** Mariam merges pull request #6, answers the 8 questions
 and says "go" for P3.
+
+---
+
+## Entry #12
+
+- **Date and time:** 2026-12-01 01:32 (UTC+02:00)
+- **Phase:** P3 — Skeleton: containers, compose, configuration, linter,
+  tests, CI
+- **Git branch:** `main` (pull and tag only), then
+  `feat/project-skeleton`
+- **Model:** session on Fable 5.2 (`claude-fable-5-2`). No sub-agents.
+
+**Message:**
+
+```text
+Merged, go, accept all 8, with three additions:
+
+2. If Windows on my computer blocks a compiled Python library (Application Control), run that check inside the containers instead. Never disable or work around the security setting.
+7. Add the two UI checks to CI now: one that fails if a raw color, font size, spacing, border or shadow appears outside the theme tokens file, and one that fails if the English and Arabic language files do not have the same keys.
+8. Accepted as starting values. In P7, once real data is stored, show me the price distribution per site and property type, and we adjust the thresholds then.
+
+After P3 is merged, remind me to add the CI checks to the ruleset, as you planned.
+```
+
+**Why I asked this:** To start the skeleton with the agreed tools, keep
+her computer's security setting untouched, have the UI rules enforced
+from the first commit, and tie the price thresholds to real data.
+
+**What Claude did:**
+
+- Confirmed on GitHub that pull request #6 is merged (merge commit
+  `9b38aa4`) and issue #5 closed.
+- **A local problem first.** The local `main` held uncommitted copies of
+  the P2 files, which blocked the pull. Claude compared them with the
+  merged `main`: identical. It moved them to a temporary folder,
+  restored `main`, pulled, and checked again that the backup matched.
+  Nothing was lost. How the files got there is not known; the reflog
+  shows a checkout of `main` at 01:28 that Claude did not make.
+- Created the annotated tag `v0.3.0` on `9b38aa4` and pushed it; opened
+  issue #7; cut the branch.
+- Built the skeleton:
+  - Python project with uv and a lock file; settings from environment
+    variables; site configuration with one queue per site.
+  - API with `GET /health`; Celery worker (one process per container,
+    late acknowledgement, prefetch 1); scheduler and test site in a
+    minimal form; Alembic with an empty first migration.
+  - UI scaffold: React, TypeScript, Vite; one theme tokens file;
+    English and Arabic language files with right-to-left; a
+    placeholder page that shows the system's health.
+  - The two UI checks, with 13 tests of their own.
+  - Backend and UI images; `docker-compose.yml`; `.env.example`.
+  - CI workflow with three jobs; README.
+- Recorded decisions D-038 to D-042.
+
+**Tests, with their real results:**
+
+| Check | Result |
+|-------|--------|
+| `uv run ruff check .` and `ruff format --check .`, locally | "All checks passed!"; 41 files formatted |
+| `uv run pytest`, locally | **Blocked:** "An Application Control policy has blocked this file. (os error 4551)". Not worked around |
+| Linter and unit tests in a container (`docker compose run --rm tests`) | "All checks passed!"; **29 passed**, 1 warning |
+| `npx tsc --noEmit`, locally | Passed |
+| `npx vite build`, locally | **Blocked:** `ERR_DLOPEN_FAILED` in a compiled library. Not worked around |
+| UI checks in a container (`docker compose run --rm ui-checks`) | tokens check passed; "en and ar have the same 13 keys"; 13 of 13 tests passed |
+| `docker compose up -d --build --wait` from a fresh clone, no `.env`, first try | **Failed:** `image "lebanon-rentals-backend:latest": already exists` |
+| The same, after the fix | All services healthy; `migrate` exited with code 0 after "Running upgrade -> 0001" |
+| `GET /health` | `"status":"ok"`, three dependencies ok, four queues at 0, `"active_workers":1` |
+| One test job sent to each of the four queues | All four "received" and "succeeded" in the worker's log |
+| `docker compose up -d --scale worker=4 --wait` | Four worker containers healthy; `/health` reports `active_workers: 4` with four names |
+| UI at `http://localhost:8080` in a browser | English: left-to-right, "Active workers 4". After the language button: `lang="ar"`, `dir="rtl"`, layout mirrored |
+| A raw colour, font size, padding, border and shadow added on purpose (temporary clone) | `check-tokens` listed 8 problems, exit code 1 |
+| One Arabic key removed on purpose (temporary clone) | `check-i18n`: `ar.json is missing the key "health.workers"`, exit code 1 |
+| `docker compose --profile tools down -v` | 0 containers, 0 volumes, 0 networks left |
+| CI on GitHub | Run 46540637759 on commit `0a22b76`: all three jobs succeeded (backend; UI; containers, started with two workers). The commit that adds this entry starts one more run; its result shows on the pull request |
+
+**What is not done, by design of this phase:** no crawling, no queue
+logic beyond a test job, no tables, no login, no UI views. The worker
+image does not contain Chromium yet; it is added with the browser
+fetcher. One warning remains in the tests: the test client's HTTP
+library is announced as deprecated by its framework.
+
+**Questions asked and answers:** none new. The eight questions of entry
+#11 were answered: all accepted, with the three additions above.
+
+**Outcome:**
+
+- A clean checkout starts every container with one command and no
+  `.env` file, and scales to four workers.
+- CI exists. **Reminder owed to Mariam after the merge:** add the three
+  CI checks to "Require status checks to pass" in the `protect-main`
+  ruleset.
+- Pull request opened for P3; waiting for Mariam's review.
+
+**Files changed:**
+
+- `pyproject.toml`, `uv.lock`, `.python-version`, `alembic.ini`,
+  `.dockerignore`, `.env.example`, `docker-compose.yml`, `README.md`
+- `src/crawler/` (core, api, worker, scheduler, testsite)
+- `tests/unit/` (five files)
+- `migrations/`
+- `config/sites.yaml`
+- `docker/backend.Dockerfile`, `docker/ui.Dockerfile`,
+  `docker/nginx.conf`
+- `ui/` (package files, source, theme tokens, language files, checks)
+- `.github/workflows/ci.yml`
+- `docs/ai-log/PROMPT_LOG.md`, `docs/ai-log/PROGRESS.md`,
+  `docs/ai-log/DECISIONS.md`
+
+**Commits:**
+
+- `eaab767` chore(backend): add python project and dependency lock
+- `7949064` feat(core): read settings from environment variables
+- `f45c2c6` feat(core): add site configuration with one queue per site
+- `77d763d` feat(worker): add celery app with late acknowledgement
+- `95dec0b` feat(api): add public health endpoint
+- `1a87c17` feat(scheduler): add scheduler and test site placeholders
+- `f405f0a` chore(db): add alembic with an empty baseline migration
+- `96520ce` chore(docker): add backend image with a test target
+- `053de62` feat(worker): start one celery process per container
+- `1281f30` feat(ui): scaffold react app with one theme tokens file
+- `7386082` feat(ui): add english and arabic language files
+- `e953ac2` test(ui): add checks for theme tokens and language files
+- `74392e8` chore(docker): add ui image served by nginx
+- `d706eb8` chore(compose): start every service with one command
+- `4e46e28` fix(compose): give each service its own image name
+- `2a3e303` ci: run lint, tests, ui checks and container builds on every push
+- `0a22b76` docs(readme): explain how to run, scale and check the system
+- one more commit, `docs(ai-log): log entry #12 and skeleton decisions`,
+  which cannot list its own hash (see D-006)
+
+**Tags:** `v0.3.0` on `9b38aa4`.
+
+**Issues and pull requests:** issue
+[#7](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/7);
+pull request [#8](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/8) feat(skeleton): start every service with
+one command and add ci (open, closes #7)
+
+**Next step:** Mariam reviews and merges the pull request, then adds
+the CI checks to the ruleset. After that: switch to `main`, pull,
+propose tag `v0.4.0`, decide together which later phases to merge, and
+present the plan for the next phase.

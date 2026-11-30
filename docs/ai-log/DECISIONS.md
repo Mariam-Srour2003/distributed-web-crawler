@@ -830,3 +830,106 @@ a decision that changes gets a new entry that refers to the old one.
 - **Reason:** As recorded in D-018, D-021 and D-030.
 - **Who decided:** Mariam.
 - **Prompt log entry:** #11.
+
+## D-038 — Tools, layout and names of the skeleton
+
+- **Date:** 2026-12-01
+- **Question:** With which tools, layout and names is the project
+  built?
+- **Options considered:** uv with a lock file, or pip with requirements
+  files; ruff, or separate lint and format tools; one backend image, or
+  one image per service; names for the compose project and the package.
+- **Choice:**
+  - Python 3.12; uv with `uv.lock`.
+  - ruff for linting and formatting.
+  - One Python package `crawler` with `api`, `worker`, `scheduler`,
+    `core` and `testsite` parts, built into one backend image;
+    `ui/`; `config/sites.yaml`.
+  - Compose project name `lebanon-rentals`.
+  - Ports: API 8000, UI 8080, RabbitMQ management 15672 (bound to
+    localhost); PostgreSQL and Redis are not exposed.
+  - UI in this phase: scaffold only (React, TypeScript, Vite), with the
+    theme tokens file, the two language files and a placeholder page.
+- **Reason:** A lock file makes local, container and CI installs
+  identical. One image keeps the build short and the services
+  consistent. Unexposed data stores are safer by default.
+- **Who decided:** Mariam (Claude recommended it).
+- **Prompt log entry:** #12 (questions in #11).
+
+## D-039 — When Windows blocks a tool, run it in a container
+
+- **Date:** 2026-12-01
+- **Question:** Windows Application Control on Mariam's computer can
+  block compiled or unsigned program files. What happens then?
+- **Options considered:** change or work around the security setting;
+  run the blocked check inside a container.
+- **Choice:** Run it inside a container. The security setting is never
+  disabled or worked around. The backend image has a `test` target and
+  the UI image a `check` target; `docker compose run --rm tests` and
+  `docker compose run --rm ui-checks` run them.
+- **What was blocked in P3:** the `pytest` launcher
+  ("An Application Control policy has blocked this file") and the UI
+  build tool's compiled library (`ERR_DLOPEN_FAILED` in rollup). The
+  linter and the type check ran locally.
+- **Reason:** The setting protects the computer; the containers give the
+  same result as CI anyway.
+- **Who decided:** Mariam.
+- **Prompt log entry:** #12.
+
+## D-040 — The two UI checks are in CI from the start
+
+- **Date:** 2026-12-01
+- **Question:** The design planned the UI checks for the UI phase (P9).
+  When are they added?
+- **Options considered:** in P9 with the views; now, with the scaffold.
+- **Choice:** Now. `check-tokens` fails if a raw colour, font size,
+  spacing, border or shadow appears outside `ui/src/theme/tokens.css`.
+  `check-i18n` fails if the English and Arabic language files do not
+  have the same keys, or if a text is empty. Both run in CI and inside
+  the UI image build, and both have their own tests.
+- **Known limit:** `check-tokens` works on text patterns, not on a
+  parsed stylesheet. It catches hex colours, colour functions, common
+  colour names in colour properties, and lengths with a unit. A value
+  built at run time in code would escape it.
+- **Reason:** A rule enforced from the first line of UI code never has
+  to be retrofitted.
+- **Who decided:** Mariam.
+- **Prompt log entry:** #12.
+
+## D-041 — Price-period thresholds accepted as starting values
+
+- **Date:** 2026-12-01
+- **Question:** D-036 proposed thresholds above which a price without a
+  period is not treated as monthly: 10,000 USD for homes and 25,000 USD
+  for commercial property. Are they accepted?
+- **Options considered:** accept; choose other values now; wait for
+  data.
+- **Choice:** Accepted as starting values. **In P7, once real data is
+  stored, Claude shows Mariam the price distribution per site and
+  property type, and the thresholds are adjusted then.**
+- **Reason:** Thresholds chosen without data are guesses; the real
+  distribution will show where monthly and yearly amounts separate.
+- **Who decided:** Mariam.
+- **Prompt log entry:** #12.
+
+## D-042 — Each service has its own image name; CI runs on every push
+
+- **Date:** 2026-12-01
+- **Question:** Two details of the skeleton that were decided by what
+  happened when it was run.
+- **Options considered:**
+  1. One shared image name for the five backend services, or none.
+  2. CI on push and on pull requests, or on push only.
+- **Choice:**
+  1. No shared image name. The first start from a fresh clone failed
+     with `image "lebanon-rentals-backend:latest": already exists`,
+     because compose built the five services in parallel under one
+     name. Each service now gets its default name; the build cache
+     makes the repeated builds immediate.
+  2. On push only (plus a manual trigger). The checks attach to the
+     commit, so they show on the pull request too, without running
+     twice.
+- **Reason:** The first was a real failure, fixed at its cause. The
+  second avoids duplicate runs.
+- **Who decided:** Claude; open to Mariam's review in the pull request.
+- **Prompt log entry:** #12.
