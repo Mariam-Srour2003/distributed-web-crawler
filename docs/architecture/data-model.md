@@ -236,11 +236,23 @@ versions.
 | `heading` | Level and text |
 | `paragraph` | Text |
 | `list` | Items |
-| `table` | Rows and columns, with header cells marked |
-| `key_value` | Label and value pairs, such as "Bedrooms: 3" |
+| `table` | Rows and columns, with header cells marked, and where it came from: `table_markup` or `detail_list` |
 
 Scripts, styles, navigation, footers, advertisements and contact details
 are removed before blocks are built.
+
+**Tables (D-035).** This is the extra content type the brief asks for.
+No PDFs are handled.
+
+- A real HTML `<table>` becomes a `table` block: one row per `<tr>`,
+  one cell per `<td>` or `<th>`, header cells marked.
+- A listing's "property details" (label and value pairs such as
+  "Bedrooms: 3") becomes a `table` block with two columns, marked
+  `detail_list`.
+
+The three real sites use lists for their details, not table markup; the
+report says so. Extraction from real table markup is proven on a page
+of the local test site that contains a real HTML `<table>`.
 
 ### The document schema
 
@@ -300,11 +312,22 @@ The API returns the source with the value, and the UI shows inferred
 values differently from stated ones. An inferred value is never
 presented as stated.
 
-**Known case.** Confidence Real Estate states a rental price without a
-period, on the card and on the listing page. The period is inferred by a
-rule and stored as `inferred`. If no rule applies with confidence, the
-period is `unknown` and `price_monthly` stays empty: the listing is then
-left out of rent comparisons instead of being compared wrongly.
+**Known case: the price period on Confidence Real Estate (D-036).** The
+site states a rental price without a period, on the card and on the
+listing page. The rule, in order:
+
+1. If the listing's own text states a period ("per year", "yearly",
+   "سنوي", "per month", "شهري"), that period is stored as
+   `stated:page`.
+2. Otherwise, if the amount is clearly a yearly or a sale amount (at or
+   above a configurable threshold for its property type), the period
+   is `unknown`. `price_monthly` stays empty and the listing is **kept
+   out of monthly comparisons**. Nothing is guessed.
+3. Otherwise the period is `month`, stored as `inferred:default_month`.
+
+An inferred period is shown as inferred in the UI and carries the same
+mark in every export. The thresholds are configuration; the proposed
+starting values are in D-036 and are not yet confirmed.
 
 ### Prices
 

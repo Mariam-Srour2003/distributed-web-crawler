@@ -3,7 +3,7 @@
 Work phase P2. This document describes the system before any code is
 written. The data model is in [`data-model.md`](data-model.md); every
 choice named here has an entry in
-[`../ai-log/DECISIONS.md`](../ai-log/DECISIONS.md) (D-017 to D-034).
+[`../ai-log/DECISIONS.md`](../ai-log/DECISIONS.md) (D-017 to D-037).
 
 Nothing in this document has been run yet. Where a behaviour depends on
 a library or a broker feature that still has to be proven, it is listed
@@ -660,7 +660,7 @@ flowchart LR
     A["Fetch"] --> B["Raw body stored once per hash"]
     B --> C["Extract: structured data, selectors, rules"]
     C --> D["Clean: remove scripts, navigation, ads, contact details"]
-    D --> E["Blocks: heading, paragraph, list, table, key-value"]
+    D --> E["Blocks: heading, paragraph, list, table"]
     E --> F["Validate against the schema"]
     F -- invalid --> G["Reject with a logged reason"]
     F -- valid --> H{"Hash differs from the current version?"}
@@ -766,7 +766,7 @@ under several host names, so that one scenario cannot pause another:
 
 | Host name | Serves | Site entry |
 |-----------|--------|------------|
-| `static.testsite` | Saved copies of real pages, with contact details replaced by invented ones; editable pages with `ETag` and `Last-Modified`; its own robots.txt with a disallowed path and a `Crawl-delay` | static, HTTP fetcher |
+| `static.testsite` | Saved copies of real pages, with contact details replaced by invented ones; **a page with a real HTML `<table>`** (D-035); editable pages with `ETag` and `Last-Modified`; its own robots.txt with a disallowed path and a `Crawl-delay` | static, HTTP fetcher |
 | `js.testsite` | A section that renders its listings in the browser | JavaScript, browser fetcher |
 | `bench.testsite` | A generated catalogue of more than 500 listing pages with pagination, and a small fixed delay per page | static, high rate limit |
 | `fail.testsite` | A fixed delay; a 429 with a short `Retry-After`; a 503; a page that fails N times then succeeds; a page that always fails; a page that returns 403 | static |
@@ -844,7 +844,7 @@ phase named.
 | 4 | Cleaning that keeps structure as blocks | Section 9; data model 4 | P7 |
 | 4 | Schema validation; rejects with a logged reason | Section 9; data model 4 | P7 |
 | 4 | Site-specific fields | Data model 5 | P7 |
-| 4 | Tables or PDFs | Open question, D-033 | P7 |
+| 4 | Tables or PDFs | Tables (D-035): data model 4; a real HTML table on the test site, section 13 | P7 |
 | 4 | Versioning; removed pages marked, not deleted | Data model 4, 6 | P7 |
 | 4 | Links (source, target, text) for every page | Data model 7 | P7 |
 | 5 | API with OpenAPI, two roles, endpoints, full-text search | Section 10; data model 9 | P8 |
