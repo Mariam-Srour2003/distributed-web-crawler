@@ -1,5 +1,6 @@
 """The Celery settings the design depends on (architecture, section 4.4)."""
 
+from crawler.worker.__main__ import worker_arguments
 from crawler.worker.app import celery_app, ping
 
 
@@ -30,3 +31,12 @@ def test_there_is_one_durable_queue_per_site():
 
 def test_the_ping_job_runs():
     assert ping.run() == "pong"
+
+
+def test_each_worker_container_runs_one_process_and_names_itself():
+    arguments = worker_arguments("abc123", ["site.a", "site.b"])
+
+    assert "--concurrency=1" in arguments
+    assert "--prefetch-multiplier=1" in arguments
+    assert "--queues=site.a,site.b" in arguments
+    assert "--hostname=worker@abc123" in arguments
