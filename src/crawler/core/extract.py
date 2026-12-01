@@ -239,7 +239,10 @@ def structured_fields(soup: BeautifulSoup) -> dict[str, Any]:
         if isinstance(listing.get(key), str):
             found[name] = listing[key][:10]
     if offer.get("price") not in (None, ""):
-        found["price_amount"] = _number(str(offer["price"]))
+        # Some listings carry a price of 0 for "price on request".
+        amount = _number(str(offer["price"]))
+        if amount is not None and amount > 0:
+            found["price_amount"] = amount
         if isinstance(offer.get("priceCurrency"), str):
             found["price_currency"] = offer["priceCurrency"].upper()
     business = str(offer.get("businessFunction", "")).lower()
