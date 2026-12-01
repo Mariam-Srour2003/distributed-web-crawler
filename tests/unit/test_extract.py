@@ -433,3 +433,27 @@ def test_a_real_html_table_is_stored_as_rows_and_columns():
         ],
     }
     assert "Generator subscription | 90 | Monthly" in extracted.text
+
+
+# --- the location, when only the title states it --------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("title", "location"),
+    [
+        ("Office for rent in Beirut , Down Town", "Down Town, Beirut"),
+        ("Warehouse for rent in Halate", "Halate"),
+        ("Apartment in a quiet street", None),
+    ],
+)
+def test_the_location_is_read_from_the_title_narrow_place_first(title, location):
+    from crawler.core.extract import _title_location
+
+    assert _title_location(title, SITES["pbm"].extract.location_from_title) == location
+
+
+def test_a_business_is_a_commercial_property():
+    from crawler.core.extract import _property_type
+
+    assert _property_type("Business") == "commercial"
+    assert _property_type("Factory for rent in Zouk Mosbeh, Keserwan") == "factory"

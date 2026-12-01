@@ -73,6 +73,16 @@ class LocationRule(BaseModel):
     strip: str | None = None
 
 
+class TitleLocationRule(BaseModel):
+    """The location, when the title states it: "Office for rent in Beirut , Hamra"."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    pattern: str = Field(min_length=1)  # a regular expression with one group
+    # The title names the broad place first ("Beirut , Hamra").
+    broad_first: bool = False
+
+
 class LanguageVariants(BaseModel):
     """Other language versions of a listing, found through hreflang links."""
 
@@ -101,6 +111,7 @@ class ExtractConfig(BaseModel):
     labels: dict[str, list[str]] = Field(default_factory=dict)
     reference: ReferenceRule | None = None
     location: LocationRule | None = None
+    location_from_title: TitleLocationRule | None = None
     # A page that shows one of these is "not found", whatever its status.
     not_found_selectors: list[str] = Field(default_factory=list)
     not_found_texts: list[str] = Field(default_factory=list)

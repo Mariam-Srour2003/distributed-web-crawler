@@ -93,7 +93,12 @@ sites:
         floor: ["Floor"]
       # A listing that is gone answers 302 to /not-found (checked 2026-12-01).
       not_found_redirects: ["/not-found"]
-      # The location comes from the page's structured data.
+      # The title names the district and the area: "... for rent in Beirut ,
+      # Hamra". The structured data names only one of them, and is missing
+      # on about half of the pages (pilot crawl, 2026-12-01).
+      location_from_title:
+        pattern: 'for rent\s+(?:in|إفي|في)\s+(.+)$'
+        broad_first: true
 
   # 600 listings on 24 list pages. A page number past the end is a 404.
   testsite_bench:

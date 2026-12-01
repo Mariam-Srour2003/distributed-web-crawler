@@ -112,7 +112,18 @@ def resolve_period(
 
 
 COMMERCIAL_TYPES = frozenset(
-    {"office", "shop", "store", "retail", "warehouse", "commercial", "building", "land", "showroom"}
+    {
+        "office",
+        "shop",
+        "store",
+        "retail",
+        "warehouse",
+        "commercial",
+        "factory",
+        "building",
+        "land",
+        "showroom",
+    }
 )
 
 

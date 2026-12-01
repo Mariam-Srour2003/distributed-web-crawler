@@ -19,7 +19,7 @@ from bs4 import BeautifulSoup, Tag
 
 from crawler.core.contacts import is_contact_link, remove_contacts
 from crawler.core.prices import PriceText, monthly_price, parse_price, resolve_period
-from crawler.core.sites import DetailsRule, ExtractConfig, Site
+from crawler.core.sites import DetailsRule, ExtractConfig, Site, TitleLocationRule
 from crawler.core.urls import NotCrawlable, host_of, normalize_url
 
 # Raise this when extraction changes in a way that can change its result.
@@ -83,9 +83,15 @@ PROPERTY_TYPES = {
     "showroom": "shop",
     "محل": "shop",
     "warehouse": "warehouse",
+    "مستودع": "warehouse",
+    "factory": "factory",
+    "business": "commercial",
+    "commercial": "commercial",
+    "تجارة": "commercial",
     "building": "building",
     "land": "land",
     "أرض": "land",
+    "ارض": "land",
 }
 
 
@@ -441,6 +447,17 @@ def collect_links(
 # --- the listing --------------------------------------------------------------
 
 
+def _title_location(title: str, rule: TitleLocationRule) -> str | None:
+    """ "Office for rent in Beirut , Hamra" -> "Hamra, Beirut" (narrow place first)."""
+    found = re.search(rule.pattern, title, re.IGNORECASE)
+    if not found:
+        return None
+    parts = [part.strip() for part in re.split("[,،]", found.group(1)) if part.strip()]
+    if rule.broad_first:
+        parts.reverse()
+    return ", ".join(parts) or None
+
+
 def _property_type(*texts: str | None) -> str | None:
     for text in texts:
         if not text:
@@ -571,6 +588,8 @@ def extract_listing(
 
     location = ", ".join(reversed(location_parts)) if location_parts else None
     put("location_text", location, "stated:page")
+    if config.location_from_title is not None:
+        put("location_text", _title_location(title, config.location_from_title), "stated:title")
     put("location_text", structured.get("locality"), "stated:json_ld")
     if "location_text" in fields:
         fields["location_text"], _ = remove_contacts(fields["location_text"])
