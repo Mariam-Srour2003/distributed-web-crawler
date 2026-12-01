@@ -1115,3 +1115,62 @@ a decision that changes gets a new entry that refers to the old one.
 - **Who decided:** Claude; stated to Mariam in entry #17 for her to
   correct.
 - **Prompt log entry:** #17.
+
+## D-050 — Scope of P5: seven cuts, fixtures, pilot crawls
+
+- **Date:** 2026-12-01
+- **Question:** With the deadline on Friday, what is left out of the
+  remaining phases, how are real pages kept as test fixtures in a
+  public repository, and how are the real sites approached first?
+- **Options considered:** the full plan of D-043; the seven cuts
+  proposed in entry #17. Fixtures: whole real pages; trimmed copies
+  with contact details replaced. First contact: full crawls at once; a
+  pilot of 60 pages per site.
+- **Choice:** (1) the autoscaling bonus is dropped first; (2) PBM's
+  Arabic pages are a sample of 100; (3) places are matched by exact
+  alias, with governorates and districts seeded; (4) no comparison of
+  the `arabic` search configuration; (5) canonical handling simplified;
+  (6) no scenario for a crawl that fails on a blocked host; (7) the UI
+  has four views. Fixtures are trimmed copies of real pages in which
+  every phone number and e-mail address is replaced by an invented one.
+  A pilot of 60 pages per site comes before the full crawls.
+- **Reason:** Four phases remain for three days. The cuts remove
+  depth, not a requirement of the brief. The repository is public, and
+  no agent's contact details may be published in it.
+- **Who decided:** Mariam ("accept all").
+- **Prompt log entry:** #19 (proposed in #17).
+
+## D-051 — What building P5 changed in the design
+
+- **Date:** 2026-12-01
+- **Question:** Where does the implementation differ from the data
+  model of P2, and what did the pilot crawls add?
+- **Options considered:** keep the design as written; follow what the
+  real sites showed.
+- **Choice:** Links are kept per page, not per version. The extractor
+  version includes a hash of the site's rules. Incremental crawls
+  compare the listing's card on the list page, because neither static
+  site sends validators. Localities are learned from listings that
+  name them with a known district. A redirect to a site's "not found"
+  page counts as a missing listing (PBM). PBM's location is read from
+  the title, which names district and area; its structured data was
+  missing on about half of the pilot pages. Two property types were
+  added: `commercial` (PBM's "Business") and `factory`. Details:
+  `docs/architecture/data-model.md`, section 13.
+- **Reason:** Each point comes from running the code on the test site
+  or on the 120 pilot pages, not from preference.
+- **Who decided:** Claude, within the accepted plan. The two new
+  property type names are for Mariam to confirm.
+- **Prompt log entry:** #19.
+
+## D-052 — Deadline and review rhythm confirmed
+
+- **Date:** 2026-12-01
+- **Question:** D-049 was an assumption. What are the real values?
+- **Options considered:** —
+- **Choice:** The deadline is the end of Friday 2026-12-04. Mariam
+  checks in several times a day and answers within about an hour while
+  awake. This replaces the assumption of D-049.
+- **Reason:** Stated by Mariam.
+- **Who decided:** Mariam.
+- **Prompt log entry:** #19.

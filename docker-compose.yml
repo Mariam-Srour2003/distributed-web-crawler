@@ -27,6 +27,9 @@ x-backend-environment: &backend-environment
   BREAKER_FAILURES: ${BREAKER_FAILURES:-5}
   BREAKER_COOLDOWN_SECONDS: ${BREAKER_COOLDOWN_SECONDS:-60}
   RATE_SAFETY_MARGIN: ${RATE_SAFETY_MARGIN:-0.85}
+  REMOVAL_MISSING_CRAWLS: ${REMOVAL_MISSING_CRAWLS:-3}
+  PRICE_HOME_THRESHOLD: ${PRICE_HOME_THRESHOLD:-10000}
+  PRICE_COMMERCIAL_THRESHOLD: ${PRICE_COMMERCIAL_THRESHOLD:-25000}
 
 # Every backend service is built from the same Dockerfile. No shared image
 # name is set: with one, compose builds the services in parallel and they

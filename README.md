@@ -47,19 +47,46 @@ docker compose up --build --scale worker=4
 
 ## Start a crawl
 
-The crawl engine works and is proven on the local test site; the three
-real websites are added in the next phases. Until the API has its
-endpoints, crawls are started from the command line:
+Two of the three real websites are configured: `isold` (iSOLD Real
+Estate) and `pbm` (PBM Real Estate). The JavaScript site and the API
+endpoints come in the next phases; until then, crawls are started from
+the command line:
 
 ```sh
-docker compose exec api python -m crawler.cli crawl start testsite_bench
+docker compose exec api python -m crawler.cli crawl start isold --max-pages 60
+docker compose exec api python -m crawler.cli crawl start isold --mode incremental
 docker compose exec api python -m crawler.cli crawl status 1
 docker compose exec api python -m crawler.cli dlq list
 docker compose exec api python -m crawler.cli dlq retry 1
 ```
 
-`testsite_bench` is a catalogue of 600 listings on 24 pages. The other
-test-site entries are in [`config/sites.yaml`](config/sites.yaml).
+A real site is fetched at one page every three seconds at most, after
+its robots.txt was read, with a User-Agent that names this repository.
+
+- A **full** crawl fetches every listing; a listing that is missing
+  from three complete full crawls in a row is marked as removed, and
+  comes back if it reappears.
+- An **incremental** crawl reads the list pages and fetches only the
+  listings that are new or whose card on the list page changed.
+
+Each listing becomes a cleaned document: headings, paragraphs, lists
+and tables, with phone numbers and e-mail addresses removed. A new
+version is stored only when the content changed; old versions are
+kept.
+
+Jobs that work on stored pages and send no request to any website:
+
+```sh
+docker compose exec api python -m crawler.cli extract rerun --site pbm   # after the extraction rules changed
+docker compose exec api python -m crawler.cli places rematch             # after the places table grew
+docker compose exec api python -m crawler.cli places unmatched           # location texts that match no place
+docker compose exec api python -m crawler.cli prices                     # prices per site, type and period
+```
+
+The local test site has catalogues for testing: `testsite_bench` (600
+listings on 24 pages), `testsite_edit` (listings that can be changed,
+removed and restored) and others in
+[`config/sites.yaml`](config/sites.yaml).
 
 ## Services
 

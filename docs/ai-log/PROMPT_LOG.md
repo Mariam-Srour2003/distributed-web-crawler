@@ -2157,3 +2157,173 @@ it is, nothing can be run locally; CI still runs every check.
 
 **Next step:** Mariam gets Docker Desktop running again. P5 needs it
 for the pilot crawls and the scenarios.
+
+## Entry #19
+
+- **Date and time:** 2026-12-01, between 21:06 and 21:57 (UTC+02:00).
+  The minute was not written down when work started; 21:06 is entry
+  #18 and 21:57 is the first commit of this entry. Work ended at about
+  22:35.
+- **Phase:** P5 — Storage and extraction
+- **Git branch:** `feat/storage-and-extraction`
+- **Model:** session on Fable 5.2 (`claude-fable-5-2`). No sub-agents:
+  the code changes depended on each other and were done by the main
+  session.
+
+**Message:**
+
+```text
+Docker Desktop is running again: the leftover "run" folder was renamed and the engine is up. Go, accept all: the seven cuts, trimmed fixtures with invented contact details, and a 60-page pilot per site before the full crawls. Deadline: end of Friday is right. I can check in several times a day, so expect answers within an hour while I am awake.
+```
+
+**Why I asked this:** To start P5 with the reduced scope, and to give
+the deadline and my availability so the plan stops resting on an
+assumption.
+
+**What Claude did:**
+
+- Checked that the margin fix was merged (pull request #12, `main` at
+  `bede498`), pulled `main`, opened issue #13 and cut the branch.
+- Built P5 in twelve commits:
+  - contact removal (`core/contacts.py`): phone numbers and e-mail
+    addresses in text, in Latin and Arabic-Indic digits; links to
+    `tel:`, `mailto:`, WhatsApp, Telegram and similar are removed whole;
+  - prices (`core/prices.py`): amount, currency, period; the period
+    rule of D-036; yearly to monthly;
+  - extraction (`core/extract.py`): cleaning, blocks (heading,
+    paragraph, list, table), fields with their source, links, JSON-LD,
+    "not found" and noindex flags; rules per site in `config/sites.yaml`;
+  - the schema and storage (`core/documents.py`, migration `0003`):
+    validation with logged rejects, versions, links, removal rule;
+  - places (`core/places.py`, `config/places.yaml`): 8 governorates and
+    26 districts seeded, localities learned, exact-alias matching;
+  - the worker: documents, incremental crawls, conditional requests,
+    language versions (PBM Arabic, sample of 100);
+  - an editable catalogue on the test site, with a real `<table>`;
+  - commands: `places seed|rematch|unmatched`, `extract rerun`,
+    `prices`.
+- Saved trimmed copies of five real pages as fixtures with
+  `scripts/make_fixture.py`, which replaces every phone number and
+  e-mail address by an invented one and fails if one is left.
+- Wrote 15 scenarios for the document pipeline.
+- Sent one request per real site for a listing address that does not
+  exist, after reading robots.txt: iSOLD answers 410; PBM answers 302
+  to `/not-found`. Added the rule that such a redirect means "missing".
+- Ran the pilot: `crawl start isold --max-pages 60` and the same for
+  `pbm`, with two workers.
+- From the pilot: PBM's location was missing on 26 of 48 listings (its
+  structured data is not on every page). Changed the rule to read the
+  location from the title, added the property types `commercial` and
+  `factory`, and applied both with `extract rerun` to the stored pages.
+- Updated the README, the data model (section 13), `.env.example` and
+  the compose file (three new settings).
+
+**Problems, as they happened:**
+
+- The scenario for places failed (`assert 3 >= 4`): "Achrafieh, Beirut"
+  matched nothing, because Beirut is a governorate and a district of
+  the same name. Fixed: the narrower one is meant. Reading the code for
+  this also showed that two workers meeting the same new locality at
+  once could each add it; fixed with a lock per name.
+- Before that, three unit tests failed on first run (Arabic article
+  attached to the name; a wrong expected list; the word "WhatsApp" in a
+  sentence is not a contact detail) and were corrected.
+- The pilot showed the missing PBM locations described above. It was
+  not visible on the one saved PBM page, which has structured data.
+
+**Test results (real output):**
+
+- Unit tests in the test container: `288 passed, 1 warning in 5.48s`.
+- Scenarios against the running system with two workers:
+  `39 passed in 215.84s (0:03:35)` (24 of P4, 15 new).
+- Linter: `All checks passed!`
+- Pilot, iSOLD (crawl 79): completed in 244 s; 60 pages fetched (6 list
+  pages, 54 listings), all status 200; 79 tasks skipped by the page
+  limit; 0 retries, 0 dead letters, 0 rejected documents. 54 of 54
+  listings have price, monthly price, area, location and a matched
+  place; 53 have a property type.
+- Pilot, PBM (crawl 80): completed in 258 s; 60 pages (12 list pages,
+  48 listings of which 10 Arabic), all status 200; 0 retries, 0 dead
+  letters, 0 rejects. After `extract rerun`: 48 of 48 have price,
+  property type and location; 45 have a monthly price; 32 are matched
+  to a place.
+- `extract rerun --site pbm`: `pages 48, stored 40, unchanged 8,
+  rejected 0`; `--site isold`: `pages 54, stored 1, unchanged 53`. The
+  41 new versions are marked `extractor`. Fetches recorded after the
+  pilot: 0.
+- Not done: the fresh-clone check under a separate compose project was
+  not repeated locally in this entry; the CI job "Containers (build and
+  start)" does it from a clean checkout.
+
+**Price distribution of the pilot (USD; amounts as stated):**
+
+| Site | Type | Period | Listings | Lowest | Median | Highest | Monthly median |
+|------|------|--------|---------:|-------:|-------:|--------:|---------------:|
+| iSOLD | apartment | month, stated | 33 | 300 | 800 | 9,600 | 800 |
+| iSOLD | chalet | month, stated | 8 | 500 | 692 | 1,250 | 692 |
+| iSOLD | shop | month, stated | 7 | 250 | 2,100 | 4,000 | 2,100 |
+| iSOLD | office | month, stated | 3 | 500 | 1,600 | 5,419 | 1,600 |
+| iSOLD | factory | month, stated | 1 | 2,000 | 2,000 | 2,000 | 2,000 |
+| iSOLD | warehouse | month, stated | 1 | 350 | 350 | 350 | 350 |
+| iSOLD | (unknown) | month, stated | 1 | 25,000 | 25,000 | 25,000 | 25,000 |
+| PBM | apartment | year, stated | 15 | 12,000 | 21,000 | 70,000 | 1,750 |
+| PBM | commercial | year, stated | 9 | 14,400 | 50,000 | 200,000 | 4,167 |
+| PBM | warehouse | year, stated | 8 | 20,400 | 75,000 | 300,000 | 6,250 |
+| PBM | office | year, stated | 6 | 8,000 | 24,000 | 120,000 | 2,000 |
+| PBM | shop | year, stated | 3 | 14,400 | 36,000 | 96,000 | 3,000 |
+| PBM | land | year, stated | 2 | 24,000 | 24,000 | 24,000 | 2,000 |
+| PBM | chalet | year, stated | 1 | 30,000 | 30,000 | 30,000 | 2,500 |
+| PBM | villa | month, stated | 1 | 60,000 | 60,000 | 60,000 | 60,000 |
+| PBM | apartment | none stated | 2 | 3,200,000 | 3,200,000 | 3,200,000 | kept out |
+| PBM | land | none stated | 1 | 1,827,000 | 1,827,000 | 1,827,000 | kept out |
+
+PBM rows include the 10 Arabic versions of English listings, so some
+properties are counted twice. Every price of the pilot states its
+period on the page, except three PBM listings with sale-sized amounts
+and no period; the rule of D-036 kept those out of the monthly values.
+No period was inferred on these two sites.
+
+**Questions and answers:**
+
+Answered by this message: the seven cuts, the fixtures and the pilot
+(D-050); the deadline and the review rhythm (D-052).
+
+Asked at the end of this entry, waiting for answers:
+
+1. PBM states "US$60,000 / Month" for a 340 m² villa in Badaro. It is
+   stated, so it is stored as monthly. Recommended: apply the
+   thresholds to stated monthly prices too, and keep such a price out
+   of the monthly comparisons, marked "stated, not plausible".
+2. Thresholds (10,000 for homes, 25,000 for commercial property): on
+   these two sites they decided nothing, because periods are stated.
+   Recommended: keep them, and look again when Confidence is stored,
+   the site that states no period.
+3. The property types `commercial` (PBM's "Business") and `factory`
+   were added. Recommended: keep both names.
+4. "Go" for the full crawls of iSOLD (about 810 pages, 50 minutes) and
+   PBM (about 1,250 pages with the Arabic sample, 75 minutes), in the
+   background while P6 is built. Recommended: yes, after the merge.
+
+**Outcome:** P5 is built and pushed. Two of the three real sites are
+configured and were crawled for 60 pages each without an error.
+
+**Files changed:** `config/sites.yaml`, `config/places.yaml`,
+`migrations/versions/0003_documents.py`, `src/crawler/core/`
+(`contacts.py`, `prices.py`, `extract.py`, `documents.py`, `places.py`,
+`maintenance.py`, `models.py`, `sites.py`, `settings.py`),
+`src/crawler/worker/job.py`, `src/crawler/scheduler/engine.py`,
+`src/crawler/cli.py`, `src/crawler/testsite/app.py`,
+`scripts/make_fixture.py`, `tests/fixtures/`, `tests/unit/` (five new
+files), `tests/scenarios/` (`test_documents.py`, `conftest.py`),
+`docker-compose.yml`, `.env.example`, `pyproject.toml`, `README.md`,
+`docs/architecture/data-model.md`, `docs/ai-log/`.
+
+**Commits and pull requests:** `8a3df7d`, `25d8e7a`, `7a2682a`,
+`8d96b4e`, `d9acfcb`, `6224e65`, `19370fe`, `5675e10`, `2fc9af3`,
+`adae1fc`, `d5b2f57`, and the commit that holds this entry. Issue
+[#13](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/13);
+pull request
+[#14](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/14).
+
+**Next step:** Mariam reviews and merges the pull request and answers
+the four questions. Then the full crawls, and the plan of P6.
