@@ -42,6 +42,9 @@ sites:
         furnished: ["Furnished"]
       reference: { selector: ".price .mt", pattern: 'Ref\s+([A-Za-z0-9.\-]+)' }
       location: { selector: ".crumbs a", skip_first: 2 }
+      # A listing that is gone answers 410 (checked 2026-12-01); this
+      # covers the same page if it ever comes with status 200.
+      not_found_texts: ["This property is no longer available"]
 
   confidence:
     name: Confidence Real Estate
@@ -88,6 +91,8 @@ sites:
         reference: ["Property ID", "معرف الخاصية"]
         area_m2: ["Area Size", "Area", "مساحة المنطقة"]
         floor: ["Floor"]
+      # A listing that is gone answers 302 to /not-found (checked 2026-12-01).
+      not_found_redirects: ["/not-found"]
       # The location comes from the page's structured data.
 
   # 600 listings on 24 list pages. A page number past the end is a 404.

@@ -104,6 +104,8 @@ class ExtractConfig(BaseModel):
     # A page that shows one of these is "not found", whatever its status.
     not_found_selectors: list[str] = Field(default_factory=list)
     not_found_texts: list[str] = Field(default_factory=list)
+    # Paths a site redirects to instead of answering 404.
+    not_found_redirects: list[str] = Field(default_factory=list)
     # Values that change without the listing changing: kept, not hashed.
     volatile_fields: list[str] = Field(default_factory=lambda: ["date_modified"])
 

@@ -25,6 +25,7 @@ import zlib
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Any
+from urllib.parse import urljoin, urlsplit
 
 from celery.exceptions import SoftTimeLimitExceeded
 from sqlalchemy import func, select, update
@@ -319,8 +320,18 @@ def _handle(
 
         if verdict == "redirect":
             _record_fetch(session, task, claimed, site, result, purpose="page", page_id=None)
-            detail = _follow_redirect(session, claimed, site, result)
-            _release(task, m.DONE, outcome="redirected", detail=detail)
+            if _redirects_to_not_found(claimed, site, result):
+                # Some sites answer a missing listing with a redirect
+                # to one "not found" page. That page is not fetched.
+                _release(
+                    task,
+                    m.DONE,
+                    outcome="missing",
+                    detail=f"HTTP {result.status_code} to the not-found page of the site",
+                )
+            else:
+                detail = _follow_redirect(session, claimed, site, result)
+                _release(task, m.DONE, outcome="redirected", detail=detail)
         elif verdict == "missing":
             _record_fetch(session, task, claimed, site, result, purpose="page", page_id=None)
             _release(task, m.DONE, outcome="missing", detail=f"HTTP {result.status_code}")
@@ -763,6 +774,16 @@ def _mark_reappeared(session: Session, claimed: Claimed) -> None:
             .values(page_id=page_id, crawl_id=claimed.crawl_id, event="reappeared")
             .on_conflict_do_nothing(constraint="uq_page_events_once")
         )
+
+
+def _redirects_to_not_found(claimed: Claimed, site: Site, result: FetchResult) -> bool:
+    if claimed.kind != "listing" or site.extract is None:
+        return False
+    location = result.headers.get("location")
+    if not location:
+        return False
+    path = urlsplit(urljoin(claimed.url, location)).path.rstrip("/")
+    return path in {known.rstrip("/") for known in site.extract.not_found_redirects}
 
 
 def _follow_redirect(session: Session, claimed: Claimed, site: Site, result: FetchResult) -> str:
