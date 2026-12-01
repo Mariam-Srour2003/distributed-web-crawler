@@ -26,6 +26,21 @@ class FollowRule(BaseModel):
     to: PageKind
 
 
+class NextPage(BaseModel):
+    """Pagination without links: the next list page is the same address
+    with one query parameter increased by one.
+
+    Used when a site paginates with buttons that are not links. The
+    crawl still stops by the usual rule: a list page that brings no new
+    listing ends the pagination.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    param: str = Field(min_length=1)
+    max_page: int = Field(ge=1)
+
+
 class Rate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -50,6 +65,9 @@ class DetailsRule(BaseModel):
 
     rows: str = Field(min_length=1)
     label: str | None = None
+    # Read the label from this attribute of the label element instead of
+    # its text: an icon whose `alt` says "bedrooms icon".
+    label_attr: str | None = None
     value: str | None = None
     title: str | None = None
 
@@ -104,6 +122,9 @@ class RenderRule(BaseModel):
     filled: list[str] = Field(default_factory=list)
     # What the site shows for a listing that does not exist.
     not_found: str | None = None
+    # Answers of the page's own data request that mean "this listing
+    # does not exist", for sites that then leave the frame empty.
+    data_missing_statuses: list[int] = Field(default_factory=list)
     timeout_seconds: float = Field(default=30.0, gt=0, le=60)
 
 
@@ -116,6 +137,10 @@ class ExtractConfig(BaseModel):
     roots: list[str] = Field(min_length=1)
     # Parts inside the roots that are not content: forms, share buttons.
     drop: list[str] = Field(default_factory=list)
+    # Elements that are headings or paragraphs by their role but not by
+    # their tag: a site built of <div> only.
+    headings: list[str] = Field(default_factory=list)
+    paragraphs: list[str] = Field(default_factory=list)
     title: list[str] = Field(min_length=1)
     # Price labels, in order of preference. One that states a period wins.
     price: list[str] = Field(default_factory=list)
@@ -153,6 +178,7 @@ class Site(BaseModel):
     # Links are followed from list pages only, through these rules.
     # Links on listing pages are never followed.
     follow: list[FollowRule] = Field(default_factory=list)
+    next_page: NextPage | None = None
     # The element around a listing link on a list page. Its text is
     # hashed; an incremental crawl fetches a listing again only when its
     # card changed.

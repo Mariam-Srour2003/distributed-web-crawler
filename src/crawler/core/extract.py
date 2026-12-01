@@ -294,7 +294,12 @@ def _detail_pairs(rule: DetailsRule, root: BeautifulSoup | Tag) -> list[tuple[Ta
             label, value = row.select_one(rule.label), row.select_one(rule.value)
             if label is None or value is None:
                 continue
-            pair = (label.get_text(" ", strip=True), value.get_text(" ", strip=True))
+            name = (
+                str(label.get(rule.label_attr, ""))
+                if rule.label_attr
+                else label.get_text(" ", strip=True)
+            )
+            pair = (name, value.get_text(" ", strip=True))
         else:
             text = " ".join(row.get_text(" ", strip=True).split())
             if ":" not in text:
@@ -538,6 +543,12 @@ def extract_listing(
     for selector in config.drop:
         for element in soup.select(selector):
             element.decompose()
+    for selector in config.headings:
+        for element in soup.select(selector):
+            element.name = "h2"
+    for selector in config.paragraphs:
+        for element in soup.select(selector):
+            element.name = "p"
 
     # Buttons and links whose target is a phone number, an e-mail address
     # or a messaging app are removed whole, with their label.

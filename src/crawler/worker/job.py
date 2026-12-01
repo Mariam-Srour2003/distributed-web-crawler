@@ -39,7 +39,7 @@ from crawler.core.db import session_scope
 from crawler.core.documents import store_links, store_listing
 from crawler.core.extract import extract_listing, extractor_version, page_flags, parse
 from crawler.core.fetcher import FetchResult, fetch
-from crawler.core.links import discover_links, pagination_has_ended
+from crawler.core.links import discover_links, next_page_url, pagination_has_ended
 from crawler.core.retry import backoff_delay, classify, host_pause, parse_retry_after
 from crawler.core.robots import RobotsPolicy, policy_from_response
 from crawler.core.settings import Settings, get_settings
@@ -669,10 +669,12 @@ def _enqueue_links(
     if ended is not None:
         return f"{note}; pagination ended: {ended}"
 
+    # Pagination by buttons that are not links: the next page number.
+    following = next_page_url(claimed.url, site.next_page) if site.next_page else None
     new_lists = _insert_tasks(
         session,
         claimed,
-        found.lists,
+        [*found.lists, *([following] if following and following not in found.lists else [])],
         kind="list",
         depth=claimed.depth,
         carried={"parent_fingerprint": fingerprint},

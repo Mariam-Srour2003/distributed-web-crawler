@@ -76,6 +76,7 @@ def browser_fetch(
     fetched_at = datetime.now(UTC)
     timeout_ms = rule.timeout_seconds * 1000
     failed: list[tuple[int, dict[str, str], str]] = []
+    missing: list[int] = []
 
     def result(**values) -> FetchResult:
         return FetchResult(
@@ -98,7 +99,11 @@ def browser_fetch(
             route.continue_()
 
     def on_response(response) -> None:
-        if response.request.resource_type in DATA_REQUESTS and failed_data_status(response.status):
+        if response.request.resource_type not in DATA_REQUESTS:
+            return
+        if response.status in rule.data_missing_statuses:
+            missing.append(response.status)
+        elif failed_data_status(response.status):
             headers = {name.lower(): value for name, value in response.headers.items()}
             failed.append((response.status, headers, response.url))
 
@@ -127,7 +132,7 @@ def browser_fetch(
                 }
                 while True:
                     state = page.evaluate(RENDER_STATE, arguments)
-                    if state in ("content", "not_found") or failed:
+                    if state in ("content", "not_found") or failed or missing:
                         break
                     if time.monotonic() >= deadline:
                         break
@@ -145,6 +150,13 @@ def browser_fetch(
                         headers=headers,
                         verdict="missing",
                         error="the page says that the listing does not exist",
+                    )
+                if missing:
+                    return result(
+                        status_code=response.status,
+                        headers=headers,
+                        verdict="missing",
+                        error=f"the page's data request answered HTTP {missing[0]}: no listing",
                     )
                 if failed:
                     status, data_headers, _ = failed[0]

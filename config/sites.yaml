@@ -46,10 +46,77 @@ sites:
       # covers the same page if it ever comes with status 200.
       not_found_texts: ["This property is no longer available"]
 
+  # A single-page application: over plain HTTP every address returns the
+  # same empty shell. Each page is loaded in a browser; the page itself
+  # reads its data from api.mearealestate.com. The crawler never calls
+  # that host (decision of P1, confirmed in entry #21).
   confidence:
     name: Confidence Real Estate
     fetcher: browser
     allowed_hosts: [confidencerealestate.com]
+    page_request_hosts: [api.mearealestate.com]
+    # The site's own filter "Rental", newest first.
+    start_urls:
+      - "https://confidencerealestate.com/all-properties?page=1&sortValue=2&saleOrRental=14"
+    rate: { pages_per_second: 0.25 }   # one page load every 4 seconds, before the margin
+    limits: { max_pages: 1700 }        # 167 list pages and the 1,500 newest rentals
+    keep_query_params: [page, sortValue, saleOrRental]
+    # Listing links are followed from the rental list pages only, and only
+    # from cards that say "Rental". Links on a listing page ("Similar
+    # Properties", which mix sales in) are never followed.
+    follow:
+      - selector: '.list-section a[href^="/property/"]:has(.type:-soup-contains("Rental"))'
+        to: listing
+    # The pagination is made of buttons, not links. A page number past
+    # the end shows page 1 again, which ends the pagination.
+    next_page: { param: page, max_page: 167 }
+    card_selector: 'a[href^="/property/"]'
+    carry: { offer_type: rent }        # stated by the card on the list page
+    render:
+      list:
+        # The price inside a listing card: the cards' grey placeholders
+        # appear several seconds before their data.
+        wait_for: ".list-section a[href^='/property/'] .card-information .price"
+        filled: [".list-section a[href^='/property/'] .card-information .price"]
+        timeout_seconds: 30
+      listing:
+        # The frame of the page, with an empty price, is there at once.
+        wait_for: ".basic-info span.price"
+        filled:
+          - ".basic-info span.price"
+          - ".specifications-section .feature .text-red"   # rooms or area
+          - ".detailed-info .single-specification .text-600"
+        # For an address that does not exist the data request answers 400
+        # and the frame stays empty (checked 2026-12-02).
+        data_missing_statuses: [400, 404]
+        timeout_seconds: 30
+    extract:
+      roots: [".basic-info > .col-md-8", ".details-section"]
+      # The site is built of <div> elements only.
+      headings: [".details-section .info-title"]
+      paragraphs:
+        - ".details-section:not(.detailed-info):not(.amenities-info) > .col-md-12 > div"
+      title: [".detailed-info .info-title"]
+      price: [".basic-info span.price"]      # no period is stated: inferred, and marked so
+      details:
+        - rows: ".specifications-section .d-flex > .feature"
+          label: "img"
+          label_attr: "alt"
+          value: "span"
+          title: "Rooms and area"
+        - rows: ".detailed-info .single-specification"
+          label: "span:first-child"
+          value: "span.text-600"
+          title: "Details"
+      labels:
+        bedrooms: ["bedrooms icon"]
+        bathrooms: ["bathroom icon"]
+        area_m2: ["area icon"]
+        property_type: ["Type"]
+        reference: ["Reference"]
+        parking: ["Parking Spaces"]
+        furnished: ["Furnished"]
+      location: { selector: ".basic-info #location-feature" }
 
   pbm:
     name: PBM Real Estate
