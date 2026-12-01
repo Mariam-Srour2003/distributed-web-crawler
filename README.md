@@ -57,9 +57,10 @@ docker compose up --build --scale worker=4 --scale worker-browser=2
 
 ## Start a crawl
 
-Two of the three real websites are configured: `isold` (iSOLD Real
-Estate) and `pbm` (PBM Real Estate). The JavaScript site and the API
-endpoints come in the next phases; until then, crawls are started from
+The three real websites are configured: `isold` (iSOLD Real Estate,
+static), `pbm` (PBM Real Estate, static) and `confidence` (Confidence
+Real Estate, a JavaScript application loaded in a browser). The API
+endpoints come in the next phase; until then, crawls are started from
 the command line:
 
 ```sh
@@ -70,8 +71,11 @@ docker compose exec api python -m crawler.cli dlq list
 docker compose exec api python -m crawler.cli dlq retry 1
 ```
 
-A real site is fetched at one page every three seconds at most, after
-its robots.txt was read, with a User-Agent that names this repository.
+A real site is fetched at one page every three seconds at most (four
+on the JavaScript site, where one page load causes several requests),
+after its robots.txt was read, with a User-Agent that names this
+repository. On the JavaScript site only pages are loaded: the crawler
+never calls the site's data service itself.
 
 - A **full** crawl fetches every listing; a listing that is missing
   from three complete full crawls in a row is marked as removed, and
