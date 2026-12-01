@@ -3,11 +3,14 @@
 The settings here are the ones the design depends on (architecture,
 section 4.4): a job is acknowledged only after it has finished, a worker
 holds one message at a time, and nothing is kept in a result backend.
-Each worker container runs one process; that is set on the command line
-in docker-compose.yml (`--concurrency=1`).
+Each worker container runs one process; that is set where the worker is
+started (`crawler.worker.__main__`).
 """
 
-from celery import Celery
+import contextlib
+import threading
+
+from celery import Celery, signals
 from kombu import Queue
 
 from crawler.core.settings import get_settings
@@ -35,6 +38,8 @@ def build_app() -> Celery:
         timezone="UTC",
         enable_utc=True,
         worker_hijack_root_logger=False,
+        task_soft_time_limit=settings.task_soft_time_limit_seconds,
+        task_time_limit=settings.task_hard_time_limit_seconds,
     )
     return app
 
@@ -46,3 +51,36 @@ celery_app = build_app()
 def ping(message: str = "pong") -> str:
     """A job that does nothing, used to show that a worker takes jobs."""
     return message
+
+
+@celery_app.task(name="crawler.process_task", bind=True)
+def process_task(self, task_id: int) -> str:
+    """Fetch and store the page of one task (see `crawler.worker.job`)."""
+    from crawler.worker.job import run
+
+    return run(task_id, self.request.hostname)
+
+
+@signals.worker_ready.connect
+def start_heartbeat(sender, **_) -> None:
+    """Tell the others that this worker is alive, every few seconds.
+
+    The sweeper gives a task back to the queue when the worker that holds
+    it has no heartbeat. A killed container stops beating; its key
+    expires by itself.
+    """
+    from crawler.core.coordination import Coordinator
+
+    settings = get_settings()
+    worker_name = sender.hostname
+    coordinator = Coordinator()
+
+    def beat() -> None:
+        while True:
+            # Redis may be away for a moment; the next beat tries again.
+            with contextlib.suppress(Exception):
+                coordinator.beat(worker_name)
+            threading.Event().wait(settings.heartbeat_interval_seconds)
+
+    coordinator.beat(worker_name)
+    threading.Thread(target=beat, name="heartbeat", daemon=True).start()
