@@ -82,9 +82,11 @@ sites:
       listing:
         # The frame of the page, with an empty price, is there at once.
         wait_for: ".basic-info span.price"
+        # The price, and the first value of the details. Rooms and area
+        # arrive with them in the same answer, but cannot be required:
+        # some listings state neither (pilot crawl, 2026-12-02).
         filled:
           - ".basic-info span.price"
-          - ".specifications-section .feature .text-red"   # rooms or area
           - ".detailed-info .single-specification .text-600"
         # For an address that does not exist the data request answers 400
         # and the frame stays empty (checked 2026-12-02).

@@ -30,7 +30,7 @@ from crawler.core.sites import DetailsRule, ExtractConfig, Site, TitleLocationRu
 from crawler.core.urls import NotCrawlable, host_of, normalize_url
 
 # Raise this when extraction changes in a way that can change its result.
-EXTRACTOR_VERSION = "3"
+EXTRACTOR_VERSION = "4"
 
 
 def extractor_version(site: Site) -> str:

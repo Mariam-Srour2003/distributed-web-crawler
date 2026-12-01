@@ -79,13 +79,14 @@ _NUMBER_IN_TEXT = re.compile(r"\d[\d,.]*\d|\d")
 _NEAR = 60  # characters around a period word, on the same line
 
 
-def _numbers(text: str) -> list[float]:
+def _numbers(text: str) -> list[tuple[int, int, float]]:
+    """The numbers of a text, with where each one starts and ends."""
     found = []
-    for raw in _NUMBER_IN_TEXT.findall(text.translate(_DIGITS)):
+    for match in _NUMBER_IN_TEXT.finditer(text.translate(_DIGITS)):
         # "30,000" and "30.000" are thirty thousand; "2.5" is two and a half.
-        digits = re.sub(r"[.,](?=\d{3}(?:\D|$))", "", raw).replace(",", ".")
+        digits = re.sub(r"[.,](?=\d{3}(?:\D|$))", "", match.group()).replace(",", ".")
         try:
-            found.append(float(digits))
+            found.append((match.start(), match.end(), float(digits)))
         except ValueError:
             continue
     return found
@@ -101,20 +102,32 @@ def period_in_text(amount: float, text: str) -> str | None:
     - the same amount: that period;
     - twelve times the price, called yearly: the price is monthly;
     - a twelfth of the price, called monthly: the price is yearly.
+
+    When several statements agree with the price, the one whose period
+    word is closest to its amount wins: in "$2,000/month for the first
+    year, then 2,000 more yearly" the price is monthly.
     """
+    best: tuple[int, str] | None = None
     for name, pattern in _PERIOD_IN_TEXT:
         for match in pattern.finditer(text):
             start = max(text.rfind("\n", 0, match.start()) + 1, match.start() - _NEAR)
             line_end = text.find("\n", match.end())
             end = min(len(text) if line_end == -1 else line_end, match.end() + _NEAR)
-            for number in _numbers(text[start:end]):
+            for number_start, number_end, number in _numbers(text[start:end]):
                 if _same(number, amount):
-                    return name
-                if name == "year" and _same(number, amount * 12):
-                    return "month"
-                if name == "month" and _same(number * 12, amount):
-                    return "year"
-    return None
+                    period = name
+                elif name == "year" and _same(number, amount * 12):
+                    period = "month"
+                elif name == "month" and _same(number * 12, amount):
+                    period = "year"
+                else:
+                    continue
+                gap = max(
+                    match.start() - (start + number_end), (start + number_start) - match.end(), 0
+                )
+                if best is None or gap < best[0]:
+                    best = (gap, period)
+    return best[1] if best else None
 
 
 def _same(first: float, second: float) -> bool:

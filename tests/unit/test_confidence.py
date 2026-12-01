@@ -64,7 +64,7 @@ def rendered(html: str, kind: str) -> bool:
 def test_pages_with_their_data_pass_the_render_proof():
     assert rendered(page("list_rentals"), "list")
     assert rendered(page("listing_apartment"), "listing")
-    assert rendered(page("listing_commercial"), "listing")  # no rooms: area is enough
+    assert rendered(page("listing_commercial"), "listing")  # no rooms
 
 
 def test_a_list_page_caught_before_its_data_fails_the_render_proof():

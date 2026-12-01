@@ -132,3 +132,10 @@ def test_a_period_word_counts_only_next_to_an_amount_that_agrees_with_the_price(
 )
 def test_an_amount_can_or_cannot_be_the_rent_of_one_month(amount, kind, plausible):
     assert plausible_monthly(amount, kind, 10_000, 25_000) is plausible
+
+
+def test_the_period_word_closest_to_the_amount_wins():
+    text = "Rental terms: $2,000/month for the first year. Deposit 2,000 paid once, yearly review."
+    resolved = resolve(PriceText(2000, "USD", None), text=text)
+
+    assert (resolved.period, resolved.source) == ("month", "stated:description")
