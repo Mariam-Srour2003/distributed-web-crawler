@@ -1899,3 +1899,58 @@ shared limits and recovery (open, closes #9)
 **Next step:** Mariam reviews and merges the pull request. Then: switch
 to `main`, pull, tag if approved, and present the plan for P5 (storage
 and extraction for iSOLD and PBM, with the first real crawls).
+
+---
+
+## Entry #16
+
+- **Date and time:** 2026-12-01 20:54 (UTC+02:00)
+- **Phase:** P4 — Crawl engine (closing)
+- **Git branch:** `feat/crawl-engine`
+- **Model:** session on Fable 5.2 (`claude-fable-5-2`). No sub-agents.
+
+**Message:**
+
+```text
+continue
+```
+
+**Why I asked this:** The work on entry #15 had ended without its
+closing reply (the session stopped after the pull request was opened),
+so she asked Claude to carry on.
+
+**What Claude did:**
+
+- Checked the state instead of assuming it: branch `feat/crawl-engine`,
+  clean and in step with GitHub; pull request #10 open, mergeable; its
+  three CI checks all succeeded on the last commit (`72d24d3`),
+  including the scenario suite with two workers. `main` is still at
+  `5ec52b7`.
+- Gave the end-of-phase summary of P4 that entry #15 still owed.
+- Changed no code. No request to any website.
+
+**Note on time.** Entry #15 ended at about 03:05 and this message came
+at 20:54 the same day. Tuesday's plan was P4 and P5; P5 has not
+started. The deadline is Friday 2026-12-04, time of day still unknown.
+
+**Questions asked** (the same two as in entry #15; answers will be in
+the next entry):
+
+1. The time of the deadline on Friday, and the review hours a day.
+2. Tag `v0.5.0` on the merge commit of P4, once it exists?
+   (Recommended: yes.)
+
+**Outcome:** P4 is complete on its branch, with green CI, and waits for
+Mariam's review of pull request #10.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md`,
+`docs/ai-log/PROGRESS.md`.
+
+**Commits:** one commit, `docs(ai-log): log entry #16`, which cannot
+list its own hash (see D-006).
+
+**Pull requests:** [#10](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/10)
+updated with this commit; open.
+
+**Next step:** Mariam reviews and merges pull request #10. Then: switch
+to `main`, pull, tag if approved, and present the plan for P5.

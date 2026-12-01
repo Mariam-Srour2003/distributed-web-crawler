@@ -1,6 +1,6 @@
 # Progress tracker
 
-Last updated: 2026-12-01 (prompt log entry #15).
+Last updated: 2026-12-01 (prompt log entry #16).
 
 Deadline: Friday 2026-12-04 (as stated by Mariam in entry #2). The time
 of day is not yet known (asked in entry #14).
@@ -103,7 +103,9 @@ Next:
 
 ## Open risks
 
-- **Time.** Six phases remain and the deadline is Friday 2026-12-04.
+- **Time.** Five phases remain after P4 and the deadline is Friday
+  2026-12-04. On Tuesday evening P5 had not started, so the suggested
+  days have slipped by about half a day.
   The estimates add up to 15 to 19 hours of Claude's working time, plus
   reviews, crawling time and Mariam's work on the report and the video.
 - **Proven only on the test site.** The engine has not fetched one page
