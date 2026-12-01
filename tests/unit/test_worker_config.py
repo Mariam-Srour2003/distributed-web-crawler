@@ -25,7 +25,8 @@ def test_publishing_waits_for_the_broker_to_confirm():
 def test_there_is_one_durable_queue_per_site():
     queues = {queue.name: queue for queue in celery_app.conf.task_queues}
 
-    assert sorted(queues) == ["site.confidence", "site.isold", "site.pbm", "site.testsite"]
+    assert {"site.confidence", "site.isold", "site.pbm"} <= set(queues)
+    assert "site.testsite_bench" in queues
     assert all(queue.durable for queue in queues.values())
 
 

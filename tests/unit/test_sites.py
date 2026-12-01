@@ -11,7 +11,10 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 def test_the_shipped_configuration_is_valid():
     config = load_sites(REPO_ROOT / "config" / "sites.yaml")
 
-    assert set(config.sites) == {"isold", "confidence", "pbm", "testsite"}
+    assert {"isold", "confidence", "pbm"} <= set(config.sites)
+    assert all(
+        key.startswith("testsite_") for key in set(config.sites) - {"isold", "confidence", "pbm"}
+    )
     assert config.sites["confidence"].fetcher == "browser"
     assert config.sites["isold"].fetcher == "http"
 
@@ -19,12 +22,9 @@ def test_the_shipped_configuration_is_valid():
 def test_each_site_gets_its_own_queue():
     config = load_sites(REPO_ROOT / "config" / "sites.yaml")
 
-    assert config.queue_names == [
-        "site.confidence",
-        "site.isold",
-        "site.pbm",
-        "site.testsite",
-    ]
+    assert config.queue_names == [f"site.{key}" for key in sorted(config.sites)]
+    assert "site.isold" in config.queue_names
+    assert len(set(config.queue_names)) == len(config.sites)
 
 
 def test_an_unknown_fetcher_is_rejected():
@@ -62,4 +62,45 @@ def test_a_site_needs_at_least_one_host():
     with pytest.raises(ValidationError):
         SitesConfig.model_validate(
             {"sites": {"x": {"name": "X", "fetcher": "http", "allowed_hosts": []}}}
+        )
+
+
+def test_every_test_site_entry_can_be_crawled():
+    config = load_sites(REPO_ROOT / "config" / "sites.yaml")
+
+    for key, site in config.sites.items():
+        if key.startswith("testsite_"):
+            assert site.start_urls, key
+            assert any(rule.to == "listing" for rule in site.follow), key
+
+
+def test_a_follow_rule_must_name_a_known_page_kind():
+    with pytest.raises(ValidationError):
+        SitesConfig.model_validate(
+            {
+                "sites": {
+                    "x": {
+                        "name": "X",
+                        "fetcher": "http",
+                        "allowed_hosts": ["x.test"],
+                        "follow": [{"selector": "a", "to": "everything"}],
+                    }
+                }
+            }
+        )
+
+
+def test_a_rate_must_be_positive():
+    with pytest.raises(ValidationError):
+        SitesConfig.model_validate(
+            {
+                "sites": {
+                    "x": {
+                        "name": "X",
+                        "fetcher": "http",
+                        "allowed_hosts": ["x.test"],
+                        "rate": {"pages_per_second": 0},
+                    }
+                }
+            }
         )

@@ -1,8 +1,13 @@
 # The websites the crawler knows. One queue is created per site.
 #
-# In this phase only the name, the fetcher and the hosts are set. Start
-# URLs, limits, pagination and selectors are added when the crawl core
-# is built (see docs/architecture/architecture.md, section 8.6).
+# A site needs start_urls and follow rules before it can be crawled. The
+# three real sites get theirs in the phases that build their extractors
+# (docs/architecture/architecture.md, section 8.6); until then they are
+# listed so that their queues exist.
+#
+# The entries that start with "testsite_" are parts of the local test
+# site. Each has its own host name, so that each has its own rate limit,
+# pause and circuit breaker, and one scenario cannot stall another.
 
 sites:
   isold:
@@ -20,7 +25,66 @@ sites:
     fetcher: http
     allowed_hosts: [pbm-leb.com]
 
-  testsite:
-    name: Local test site
+  # 600 listings on 24 list pages. A page number past the end is a 404.
+  testsite_bench:
+    name: Test site, large catalogue
     fetcher: http
-    allowed_hosts: [testsite]
+    allowed_hosts: [bench.testsite]
+    start_urls: ["http://bench.testsite:8000/bench/list?page=1"]
+    rate: { pages_per_second: 100 }
+    limits: { max_pages: 2000 }
+    keep_query_params: [page]
+    follow:
+      - { selector: "a.listing", to: listing }
+      - { selector: "a.page", to: list }
+
+  # 55 listings on 6 list pages. A page number past the end returns the
+  # last page again, and every page has a "next" link: without the
+  # pagination-end rule this crawl would never stop.
+  testsite_loop:
+    name: Test site, catalogue that repeats its last page
+    fetcher: http
+    allowed_hosts: [loop.testsite]
+    start_urls: ["http://loop.testsite:8000/loop/list?page=1"]
+    rate: { pages_per_second: 20 }
+    limits: { max_pages: 500 }
+    keep_query_params: [page]
+    follow:
+      - { selector: "a.listing", to: listing }
+      - { selector: "a.next", to: list }
+
+  # A robots.txt with a disallowed path and a Crawl-delay, and redirects.
+  testsite_static:
+    name: Test site, robots.txt and redirects
+    fetcher: http
+    allowed_hosts: [static.testsite]
+    start_urls: ["http://static.testsite:8000/static/list"]
+    rate: { pages_per_second: 20 }
+    limits: { max_pages: 100 }
+    follow:
+      - { selector: "a.listing", to: listing }
+
+  # Pages that fail in different ways.
+  testsite_fail:
+    name: Test site, failures
+    fetcher: http
+    allowed_hosts: [fail.testsite]
+    start_urls: ["http://fail.testsite:8000/fail/list"]
+    rate: { pages_per_second: 20 }
+    limits: { max_pages: 100 }
+    timeout_seconds: 3
+    follow:
+      - { selector: "a.listing", to: listing }
+
+  # One page that takes about 12 seconds, so that a worker can be killed
+  # while it waits.
+  testsite_slow:
+    name: Test site, slow page
+    fetcher: http
+    allowed_hosts: [slow.testsite]
+    start_urls: ["http://slow.testsite:8000/slow/list"]
+    rate: { pages_per_second: 20 }
+    limits: { max_pages: 100 }
+    timeout_seconds: 30
+    follow:
+      - { selector: "a.listing", to: listing }
