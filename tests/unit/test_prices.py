@@ -1,0 +1,95 @@
+import pytest
+
+from crawler.core.prices import PriceText, monthly_price, parse_price, resolve_period
+
+
+@pytest.mark.parametrize(
+    ("label", "amount", "currency", "period"),
+    [
+        ("$1,700 / month", 1700, "USD", "month"),
+        ("US$12,000 / Yearly", 12000, "USD", "year"),
+        ("also for rent: $1,700 / month", 1700, "USD", "month"),
+        ("USD 2,500", 2500, "USD", None),
+        ("USD 14,400 / year", 14400, "USD", "year"),
+        ("$690,000", 690000, "USD", None),
+        ("1,500,000 LBP per month", 1500000, "LBP", "month"),
+        ("45,000,000 L.L.", 45000000, "LBP", None),
+        ("١٢٬٠٠٠ US$ / سنوي", 12000, "USD", "year"),
+        ("٨٠٠ $ شهرياً", 800, "USD", "month"),
+        ("€ 900 monthly", 900, "EUR", "month"),
+        ("$ 120 / night", 120, "USD", "day"),
+        ("12.000 USD", 12000, "USD", None),
+        ("USD 1,250.50 / month", 1250.5, "USD", "month"),
+    ],
+)
+def test_a_price_label_is_read_as_the_site_wrote_it(label, amount, currency, period):
+    assert parse_price(label) == PriceText(amount, currency, period)
+
+
+@pytest.mark.parametrize("label", ["Price on request", "Call for price", "", None, "$0"])
+def test_a_label_without_an_amount_gives_no_price(label):
+    assert not parse_price(label).has_amount
+
+
+def resolve(price, text="A bright apartment.", kind="apartment"):
+    return resolve_period(
+        price,
+        listing_text=text,
+        property_type=kind,
+        home_threshold=10_000,
+        commercial_threshold=25_000,
+    )
+
+
+def test_a_period_stated_with_the_price_is_used_and_marked_as_stated():
+    resolved = resolve(PriceText(12000, "USD", "year"))
+
+    assert (resolved.period, resolved.source) == ("year", "stated:page")
+
+
+def test_a_period_stated_in_the_listing_text_is_used():
+    resolved = resolve(PriceText(9000, "USD", None), text="Rent 9,000 USD per year, cash.")
+
+    assert (resolved.period, resolved.source) == ("year", "stated:description")
+
+
+def test_without_any_statement_month_is_inferred_and_marked_as_inferred():
+    resolved = resolve(PriceText(650, "USD", None))
+
+    assert resolved.period == "month"
+    assert resolved.source == "inferred:default_month"
+
+
+def test_an_amount_that_is_clearly_not_a_monthly_rent_is_not_guessed():
+    # a yearly rent or a sale price left without a period
+    resolved = resolve(PriceText(18000, "USD", None))
+
+    assert resolved.period == "unknown"
+    assert resolved.source.startswith("none:")
+
+
+def test_commercial_property_has_its_own_threshold():
+    assert resolve(PriceText(18000, "USD", None), kind="office").period == "month"
+    assert resolve(PriceText(30000, "USD", None), kind="office").period == "unknown"
+
+
+def test_words_that_only_mention_a_month_do_not_state_a_period():
+    # the brokerage sentence on iSOLD listings
+    text = "Brokerage fees: 1 month rental value in case of rent."
+
+    assert resolve(PriceText(650, "USD", None), text=text).source == "inferred:default_month"
+
+
+def test_a_yearly_price_becomes_a_monthly_price_by_dividing_by_twelve():
+    assert monthly_price(12000, "year") == 1000
+    assert monthly_price(14400, "year") == 1200
+    assert monthly_price(1700, "month") == 1700
+
+
+@pytest.mark.parametrize("period", ["unknown", "day", "week"])
+def test_no_monthly_price_when_the_period_does_not_allow_it(period):
+    assert monthly_price(5000, period) is None
+
+
+def test_no_monthly_price_without_an_amount():
+    assert monthly_price(None, "month") is None
