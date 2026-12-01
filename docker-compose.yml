@@ -178,7 +178,9 @@ services:
       dockerfile: docker/backend.Dockerfile
       target: test
     environment: *backend-environment
-    command: ["pytest", "tests/scenarios", "-m", "not slow", "-v"]
+    # -s shows what the scenarios measured, such as the smallest gap
+    # between two requests in the rate-limit scenario.
+    command: ["pytest", "tests/scenarios", "-m", "not slow", "-v", "-s"]
     # No depends_on on purpose: "docker compose run" would bring the
     # services it depends on back to one container each, and so remove
     # the extra workers the scenarios need. Start the system first.
