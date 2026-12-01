@@ -26,6 +26,7 @@ x-backend-environment: &backend-environment
   BACKOFF_CAP_SECONDS: ${BACKOFF_CAP_SECONDS:-300}
   BREAKER_FAILURES: ${BREAKER_FAILURES:-5}
   BREAKER_COOLDOWN_SECONDS: ${BREAKER_COOLDOWN_SECONDS:-60}
+  RATE_SAFETY_MARGIN: ${RATE_SAFETY_MARGIN:-0.85}
 
 # Every backend service is built from the same Dockerfile. No shared image
 # name is set: with one, compose builds the services in parallel and they
@@ -177,7 +178,9 @@ services:
       dockerfile: docker/backend.Dockerfile
       target: test
     environment: *backend-environment
-    command: ["pytest", "tests/scenarios", "-m", "not slow", "-v"]
+    # -s shows what the scenarios measured, such as the smallest gap
+    # between two requests in the rate-limit scenario.
+    command: ["pytest", "tests/scenarios", "-m", "not slow", "-v", "-s"]
     # No depends_on on purpose: "docker compose run" would bring the
     # services it depends on back to one container each, and so remove
     # the extra workers the scenarios need. Start the system first.

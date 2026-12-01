@@ -1954,3 +1954,206 @@ updated with this commit; open.
 
 **Next step:** Mariam reviews and merges pull request #10. Then: switch
 to `main`, pull, tag if approved, and present the plan for P5.
+
+---
+
+## Entry #17
+
+- **Date and time:** 2026-12-01 21:02 (UTC+02:00)
+- **Phase:** P4 closed; a small fix; P5 — Storage and extraction
+  (planning)
+- **Git branch:** `main` (pull and tag only), then
+  `fix/widen-rate-limit-margin`
+- **Model:** session on Fable 5.2 (`claude-fable-5-2`). No sub-agents.
+
+**Message:**
+
+```text
+Merged, continue. Yes, tag v0.5.0.
+
+The deadline is Friday at <time>, and I can review about <N> hours a day.
+
+About the rate-limit margin: do not wait for a failure. Widen it now (for example, refill at 85% of the limit instead of 90%), so a busy machine or CI runner cannot produce a gap under the limit. Keep the test as strict as it is.
+
+Then show me the P5 plan. Given the half-day slip, tell me what you would cut or simplify to finish by Friday, and keep the autoscaling bonus as the first thing to drop.
+```
+
+**Why I asked this:** To close P4, remove a known weakness before it
+causes a failure, and get a plan for P5 that fits the time left.
+
+**What Claude did:**
+
+- Checked on GitHub: pull request #10 is merged (2026-12-01 20:58,
+  merge commit `cd453a9`), issue #9 is closed, CI passed on `main`.
+- Switched to `main`, pulled, created the annotated tag `v0.5.0` on
+  `cd453a9` and pushed it.
+- Opened issue #11 and the branch `fix/widen-rate-limit-margin`.
+- Changed the default safety margin from 0.9 to 0.85
+  (`RATE_SAFETY_MARGIN`), passed the setting through
+  `docker-compose.yml`, added unit tests for the margin and for
+  "the slower of our rate and the Crawl-delay wins", and updated
+  section 7.2 of the architecture. The rate-limit scenario was not
+  loosened: it still asserts that no two requests arrive closer than
+  `1 / rate`.
+- Made the scenario runner print what it measures (`-s`), so that the
+  smallest gap can be read from a CI run.
+- Recorded decisions D-048 and D-049.
+- Presented the plan for P5 and what to cut or simplify. Did not start
+  P5.
+
+**Tests, with their real results:**
+
+| Check | Result |
+|-------|--------|
+| Linter and format, locally | "All checks passed!" |
+| Arithmetic of the new margin, locally | Limit 4 per second gives 0.2941 s between tokens (was 0.2778 s) |
+| Unit tests and scenarios on this computer | **Not run.** Docker Desktop did not start (entry #18), and the test runner is blocked outside containers (D-039) |
+| CI on GitHub | Run 46722559464 on `4ea00e6`: the backend job (linter and unit tests, including the new ones) and the UI job succeeded. The containers job, which runs the scenario suite and so measures the new smallest gap, was **still running** when this entry was written. Its result is reported in the next entry, not assumed here |
+
+**The placeholders, a fourth time.** "The deadline is Friday at
+`<time>`, and I can review about `<N>` hours a day" arrived unfilled
+again (entries #14, #15 and #16 asked for it). Claude stops asking and
+plans with an assumption instead, stated in the reply: the end of
+Friday, and about two hours of review a day. Mariam can correct it.
+
+**Plan presented for P5** (storage and extraction for iSOLD and PBM):
+
+1. Issue and branch `feat/storage-and-extraction`.
+2. Fetch a few real pages of each site (at most 10 requests per site)
+   and save them as test fixtures, with contact details replaced.
+3. Site configuration for iSOLD and PBM: start URLs, follow rules,
+   "not found" markers, extraction rules.
+4. Tables: documents, versions, listings, links, rejects, page events,
+   places and aliases.
+5. Extraction as pure functions: structured data first, then labelled
+   fields; blocks; tables; contact removal in text and links; stated or
+   inferred per field; price period and monthly price.
+6. Schema validation with logged rejects; versions only when content
+   changes; links; the removal rule; places by exact alias.
+7. Incremental crawls and conditional requests.
+8. A command to re-run extraction on stored pages.
+9. Unit tests on saved HTML; scenarios on the test site (a page that
+   changes, a 304, a listing that disappears, a real HTML table).
+10. A pilot crawl of 60 pages per real site; the price distribution for
+    Mariam; then the full crawls in the background, on her "go".
+
+**Cuts and simplifications proposed:**
+
+| # | What | Saves |
+|---|------|-------|
+| 1 | Drop the autoscaling bonus now, not "if time remains" | About 1.5 hours and a risky part (Docker socket) |
+| 2 | PBM in Arabic: a sample of 100 listings, not all 1,043 | About an hour of crawling and the matching storage |
+| 3 | Places: governorates and districts seeded, localities learned from the sites; exact alias matching only | About an hour |
+| 4 | No comparison with PostgreSQL's `arabic` search configuration; the report states the choice | About half an hour |
+| 5 | Canonical handling reduced to "ignore unless it names another known page"; `noindex` and "not found" markers kept | Little time, less risk |
+| 6 | No scenario for "a blocked host fails the crawl"; the code stays, with its unit-level breaker test | About half an hour |
+| 7 | UI: the four required views and nothing more | Scope held |
+
+Kept in full, because they are graded: versioning, re-crawls of changed
+pages only, links, contact removal with its test, tables, the four
+failure scenarios, the benchmark.
+
+**Questions asked** (answers will be in the next entry):
+
+1. Apply cuts 1 to 7 now? (Recommended: yes.)
+2. Fixtures: commit trimmed copies of at most 3 listing pages and 1
+   list page per site, with contact details replaced by invented ones
+   and no images? (Recommended: yes; the report says so.)
+3. Real crawls in P5: a pilot of 60 pages per site first, then the full
+   crawls of iSOLD and PBM in the background on Mariam's "go"?
+   (Recommended: yes.)
+4. Planning assumption: deadline at the end of Friday, about two hours
+   of review a day. (Correct it if it is wrong.)
+
+**Outcome:**
+
+- P4 is merged and tagged `v0.5.0`.
+- The margin is 85% on the branch; pull request opened; waiting for
+  review.
+- P5 waits for the merge of that pull request, the answers and "go".
+
+**Files changed:**
+
+- `src/crawler/core/settings.py`, `docker-compose.yml`
+- `tests/unit/test_rate.py`,
+  `tests/scenarios/test_politeness_and_failures.py`
+- `docs/architecture/architecture.md`
+- `docs/ai-log/PROMPT_LOG.md`, `docs/ai-log/PROGRESS.md`,
+  `docs/ai-log/DECISIONS.md`
+
+**Commits:**
+
+- `3db8769` fix(politeness): refill the rate-limit bucket at 85% of the limit
+- `4ea00e6` test(scenarios): print what the scenarios measured
+- one more commit, `docs(ai-log): log entries #17 and #18`, which
+  cannot list its own hash (see D-006)
+
+**Tags:** `v0.5.0` on `cd453a9`.
+
+**Issues and pull requests:** issue
+[#11](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/11);
+pull request [#12](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/12)
+fix(politeness): widen the rate-limit safety margin to 85% (open,
+closes #11)
+
+**Next step:** Mariam reviews and merges the small pull request, fixes
+Docker Desktop (entry #18), answers the four questions and says "go"
+for P5.
+
+---
+
+## Entry #18
+
+- **Date and time:** 2026-12-01 21:06 (UTC+02:00), received while
+  Claude was working on entry #17
+- **Phase:** between P4 and P5
+- **Git branch:** `fix/widen-rate-limit-margin`
+- **Model:** session on Fable 5.2 (`claude-fable-5-2`). No sub-agents.
+
+**Message:** an image with no text: a screenshot of a Docker Desktop
+error dialog. Its text, transcribed:
+
+```text
+An unexpected error occurred
+
+Docker Desktop encountered an unexpected error and needs to close.
+
+Search our troubleshooting documentation to find a solution or workaround. Alternatively, you can gather a diagnostics report and submit a support request or GitHub issue.
+
+starting services: initializing Inference manager: listening on unix://C:\Users\maria\AppData\Local\Docker\run\dockerInference: remove C:\Users\maria\AppData\Local\Docker\run\dockerInference: The file cannot be accessed by the system.
+
+[Buttons: Gather diagnostics, Reset to factory defaults, Quit]
+```
+
+**Why I asked this:** To show Claude why Docker did not come up after
+it had tried to start Docker Desktop.
+
+**What Claude did:**
+
+- Context: Docker was not running when entry #17 began. Claude ran
+  `docker desktop start` to be able to run the tests; the command did
+  not return within three minutes and this dialog appeared.
+- Stopped its start attempt.
+- Did **not** touch the file named in the error, or anything else in
+  `C:\Users\maria\AppData\Local\Docker`: it is outside this project
+  folder, and the working rules keep Claude inside it.
+- Told Mariam what the message means (a leftover socket file of
+  Docker's "inference" service that Docker cannot remove), advised
+  against "Reset to factory defaults" because it deletes all images,
+  containers and volumes, and listed the usual remedies for her to
+  apply herself: quit Docker Desktop and restart Windows; if it
+  persists, remove that one leftover file while Docker is closed, or
+  turn off the Docker Model Runner feature in Docker Desktop's
+  settings.
+- Continued with what does not need Docker; the margin change is
+  verified by CI instead.
+
+**Outcome:** Docker Desktop is not running on Mariam's computer. Until
+it is, nothing can be run locally; CI still runs every check.
+
+**Files changed:** none by this entry.
+
+**Commits and pull requests:** none by this entry.
+
+**Next step:** Mariam gets Docker Desktop running again. P5 needs it
+for the pilot crawls and the scenarios.
