@@ -18,12 +18,19 @@ from typing import Any
 from bs4 import BeautifulSoup, Tag
 
 from crawler.core.contacts import is_contact_link, remove_contacts
-from crawler.core.prices import PriceText, monthly_price, parse_price, resolve_period
+from crawler.core.prices import (
+    NOT_PLAUSIBLE,
+    PriceText,
+    monthly_price,
+    parse_price,
+    plausible_monthly,
+    resolve_period,
+)
 from crawler.core.sites import DetailsRule, ExtractConfig, Site, TitleLocationRule
 from crawler.core.urls import NotCrawlable, host_of, normalize_url
 
 # Raise this when extraction changes in a way that can change its result.
-EXTRACTOR_VERSION = "1"
+EXTRACTOR_VERSION = "2"
 
 
 def extractor_version(site: Site) -> str:
@@ -622,7 +629,15 @@ def extract_listing(
         fields["price_period"] = resolved.period
         sources["price_period"] = resolved.source
         monthly = monthly_price(fields["price_amount"], resolved.period)
-        if monthly is not None:
+        if resolved.period == "month" and not plausible_monthly(
+            fields["price_amount"],
+            fields.get("property_type"),
+            home_threshold,
+            commercial_threshold,
+        ):
+            # Stated as monthly, and too high to be one month's rent.
+            sources["price_monthly"] = NOT_PLAUSIBLE
+        elif monthly is not None:
             fields["price_monthly"] = monthly
             sources["price_monthly"] = (
                 "inferred:default_month"

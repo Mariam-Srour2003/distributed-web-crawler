@@ -1,6 +1,12 @@
 import pytest
 
-from crawler.core.prices import PriceText, monthly_price, parse_price, resolve_period
+from crawler.core.prices import (
+    PriceText,
+    monthly_price,
+    parse_price,
+    plausible_monthly,
+    resolve_period,
+)
 
 
 @pytest.mark.parametrize(
@@ -93,3 +99,18 @@ def test_no_monthly_price_when_the_period_does_not_allow_it(period):
 
 def test_no_monthly_price_without_an_amount():
     assert monthly_price(None, "month") is None
+
+
+@pytest.mark.parametrize(
+    ("amount", "kind", "plausible"),
+    [
+        (9_600, "apartment", True),
+        (10_000, "apartment", False),
+        (60_000, "villa", False),
+        (60_000, None, False),
+        (18_000, "office", True),
+        (25_000, "warehouse", False),
+    ],
+)
+def test_an_amount_can_or_cannot_be_the_rent_of_one_month(amount, kind, plausible):
+    assert plausible_monthly(amount, kind, 10_000, 25_000) is plausible

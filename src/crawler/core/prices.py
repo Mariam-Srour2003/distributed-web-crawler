@@ -104,11 +104,26 @@ def resolve_period(
             return ResolvedPeriod(name, "stated:description")
     if price.amount is None:
         return ResolvedPeriod("unknown", "none:no price")
-    commercial = (property_type or "").lower() in COMMERCIAL_TYPES
-    threshold = commercial_threshold if commercial else home_threshold
-    if price.amount >= threshold:
+    if not plausible_monthly(price.amount, property_type, home_threshold, commercial_threshold):
         return ResolvedPeriod("unknown", "none:amount too high to be a monthly rent")
     return ResolvedPeriod("month", "inferred:default_month")
+
+
+NOT_PLAUSIBLE = "none:stated, not plausible"
+
+
+def plausible_monthly(
+    amount: float, property_type: str | None, home_threshold: float, commercial_threshold: float
+) -> bool:
+    """Can this amount be the rent of one month?
+
+    Used for prices without a period, and for prices that a site states
+    as monthly: "US$60,000 / Month" for a villa is a yearly rent with
+    the wrong label. Such a price is kept as stated and stays out of
+    the monthly comparisons (decision D-053).
+    """
+    commercial = (property_type or "").lower() in COMMERCIAL_TYPES
+    return amount < (commercial_threshold if commercial else home_threshold)
 
 
 COMMERCIAL_TYPES = frozenset(
