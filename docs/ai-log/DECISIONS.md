@@ -1080,3 +1080,38 @@ a decision that changes gets a new entry that refers to the old one.
   scenario of its own yet.
 - **Who decided:** Claude; open to Mariam's review in the pull request.
 - **Prompt log entry:** #15.
+
+## D-048 — Rate-limit safety margin widened to 85%
+
+- **Date:** 2026-12-01
+- **Question:** The token bucket refilled at 90% of the limit (D-024).
+  Measured in the test site's request log, timing jitter used about 60%
+  of that margin: the smallest gap was 0.261 s against a limit of
+  0.250 s. Wait for a failure, or act now?
+- **Options considered:** keep 90% and widen only if a test fails;
+  loosen the test with a tolerance; widen the margin now.
+- **Choice:** Refill at 85% of the limit by default
+  (`RATE_SAFETY_MARGIN=0.85`). The test stays as strict as it is: no
+  two requests closer than `1 / rate`, measured at the website.
+- **Reason:** A rate limit that holds only on a quiet machine is not a
+  guarantee. A looser test would hide the very thing it measures. The
+  cost is a crawl that is about 6% slower.
+- **Who decided:** Mariam.
+- **Prompt log entry:** #17 (measurement in #15).
+
+## D-049 — Planning assumption for the deadline
+
+- **Date:** 2026-12-01
+- **Question:** The time of the deadline on Friday and Mariam's review
+  hours a day were asked in entries #13 to #16; each answer arrived
+  with the placeholders `<time>` and `<N>` unfilled. How is the
+  remaining work planned?
+- **Options considered:** keep asking; plan with an explicit
+  assumption.
+- **Choice:** Assume the deadline is the end of Friday 2026-12-04 and
+  about two hours of review a day, and say so. The plan is adjusted as
+  soon as Mariam gives the real values.
+- **Reason:** A plan needs numbers; asking a fifth time helps nobody.
+- **Who decided:** Claude; stated to Mariam in entry #17 for her to
+  correct.
+- **Prompt log entry:** #17.

@@ -1,6 +1,6 @@
 # Progress tracker
 
-Last updated: 2026-12-01 (prompt log entry #16).
+Last updated: 2026-12-01 (prompt log entry #18).
 
 Deadline: Friday 2026-12-04 (as stated by Mariam in entry #2). The time
 of day is not yet known (asked in entry #14).
@@ -20,7 +20,7 @@ the old numbers is in the "Contains" column.
 | P1 | Theme and websites research | P1 | Sites, Compliance | done (merged 2026-12-01), tag `v0.2.0` | [#3](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/3) | [#4](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/4) |
 | P2 | Architecture and data model | P2 | Tasks 1.1, 3.1, 4 | done (merged 2026-12-01), tag `v0.3.0` | [#5](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/5) | [#6](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/6) |
 | P3 | Skeleton: containers, compose, configuration, linter, tests, CI | P3 | Task 1 | done (merged 2026-12-01), tag `v0.4.0` | [#7](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/7) | [#8](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/8) |
-| P4 | Crawl engine, proven on the test site: fetcher, robots.txt, tasks in the database, sweeper, shared rate limit, backoff, dead-letter list | old P4 + P5 | Tasks 2.1, 2.2, 3.1, 3.2 | in progress (PR open, waiting for review) | [#9](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/9) | [#10](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/10) |
+| P4 | Crawl engine, proven on the test site: fetcher, robots.txt, tasks in the database, sweeper, shared rate limit, backoff, dead-letter list | old P4 + P5 | Tasks 2.1, 2.2, 3.1, 3.2 | done (merged 2026-12-01), tag `v0.5.0` | [#9](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/9) | [#10](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/10) |
 | P5 | Storage and extraction for the two static sites: cleaning, schema, tables, versions, links, contact removal, places, price rules; first real crawls | old P7 | Tasks 2.3, 4 | not started | | |
 | P6 | The JavaScript site: browser fetcher, Confidence Real Estate | old P6 | Task 2.1 | not started | | |
 | P7 | API and web UI | old P8 + P9 | Tasks 5, 6 | not started | | |
@@ -42,14 +42,20 @@ configuration.
 
 ## Current phase
 
-**P4 — Crawl engine.** Complete on its branch; the pull request waits
-for Mariam's review.
+**Between P4 and P5.** P4 is merged and tagged `v0.5.0`. A small fix is
+open as its own pull request: the rate-limit safety margin widened from
+90% to 85% (issue #11, decision D-048). **P5 — Storage and extraction**
+has not started: its plan and the proposed cuts were presented in entry
+#17 and wait for Mariam's answers and "go".
+
+**Docker Desktop does not start on Mariam's computer** (entry #18).
+Until it does, nothing can be run locally; CI still runs every check.
 
 Theme (D-013): **housing rentals in Lebanon by area.** Sites (D-014):
 iSOLD Real Estate (A, static), Confidence Real Estate (B, JavaScript),
 PBM Real Estate (C, 500+ pages). Scope: D-015. Design: `docs/architecture/`.
 
-What runs after P4 (verified with two and with four workers, and from a
+What runs since P4 (verified with two and with four workers, and from a
 fresh clone under its own compose project):
 
 - A crawl of the local test site by several worker containers: every
@@ -94,12 +100,14 @@ Design commitments that the phases must keep:
 
 Next:
 
-- Mariam reviews and merges the P4 pull request.
-- Mariam gives the time of the deadline on Friday and her review hours
-  a day (asked in entries #13, #14 and #15; the answers arrived with
-  the placeholders `<time>` and `<N>` unfilled).
-- Then: switch to `main`, pull, tag `v0.5.0` if approved, and present
-  the plan for P5.
+- Mariam reviews and merges the pull request of the margin fix.
+- Mariam gets Docker Desktop running again (entry #18).
+- Mariam answers the four questions of entry #17 (the cuts, the
+  fixtures, the pilot crawls, the planning assumption) and says "go"
+  for P5.
+
+Planning assumption (D-049), until Mariam corrects it: the deadline is
+the end of Friday 2026-12-04, with about two hours of review a day.
 
 ## Open risks
 
@@ -111,8 +119,8 @@ Next:
 - **Proven only on the test site.** The engine has not fetched one page
   of the real sites. Their timeouts, error pages and limits are
   unknown.
-- **The rate-limit margin is thin.** With a 10% safety margin, jitter
-  used about 60% of it in the measurements (D-045, entry #15).
+- **Docker Desktop is down** on Mariam's computer (entry #18). P5 needs
+  it for the pilot crawls and the scenarios.
 - **Scenarios use shortened waits.** The design values of the retry
   settings are the defaults but were not timed end to end.
 - **One JavaScript site only.** Confidence Real Estate is the only
