@@ -35,8 +35,8 @@ def test_the_rate_limit_is_shared_by_all_workers(system):
     )
     assert len(workers) >= 2, "this scenario needs at least two workers to mean anything"
     assert len(log.entries) == 63
-    # The bucket refills at 90% of the limit, so tokens are 0.278 s apart.
-    # Arrival times also include network and scheduling jitter; the 10%
+    # The bucket refills at 85% of the limit, so tokens are 0.294 s apart.
+    # Arrival times also include network and scheduling jitter; the 15%
     # margin exists to absorb it. The assertions are the limit itself.
     assert observed <= rate
     assert min(gaps) >= 1 / rate, f"two requests arrived {min(gaps):.3f} s apart"

@@ -305,7 +305,8 @@ Measured on the test site (the numbers of the pull request of this
 phase): a killed worker's task was back in the queue 11 seconds after
 `docker kill`; with a limit of 4 pages per second and four workers, the
 smallest gap between two requests in the website's own log was 0.261
-seconds, against a limit of 0.250.
+seconds, against a limit of 0.250. That was with a 90% margin; it is
+now 85% (section 7.2).
 
 ## 5. The life of a URL
 
@@ -447,9 +448,11 @@ A token bucket per host lives in Redis.
   token. Two workers can never both take the last token.
 - **One clock:** the script uses the time of the Redis server (`TIME`),
   not the worker's clock, so workers with different clocks agree.
-- **Safety margin:** the bucket refills at 90% of the configured rate,
+- **Safety margin:** the bucket refills at 85% of the configured rate,
   so rounding and network delay cannot push the real rate above the
-  limit.
+  limit. It was 90% at first; measured at the test site, jitter used
+  about 60% of that margin, so it was widened before it could fail
+  (D-048). The test stays strict: no gap under the limit itself.
 - **Burst of one:** the bucket holds one token, so requests are spaced,
   not bunched.
 - **Slower of the two:** the effective rate is the slower of the site's

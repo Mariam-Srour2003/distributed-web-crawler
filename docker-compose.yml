@@ -26,6 +26,7 @@ x-backend-environment: &backend-environment
   BACKOFF_CAP_SECONDS: ${BACKOFF_CAP_SECONDS:-300}
   BREAKER_FAILURES: ${BREAKER_FAILURES:-5}
   BREAKER_COOLDOWN_SECONDS: ${BREAKER_COOLDOWN_SECONDS:-60}
+  RATE_SAFETY_MARGIN: ${RATE_SAFETY_MARGIN:-0.85}
 
 # Every backend service is built from the same Dockerfile. No shared image
 # name is set: with one, compose builds the services in parallel and they
