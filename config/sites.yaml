@@ -191,3 +191,39 @@ sites:
         property_type: ["Type"]
       location: { selector: "main.listing h1", strip: "^.* in " }
       not_found_selectors: [".not-found"]
+
+  # Listings drawn by a script. Item 10 shows its frame two seconds
+  # before its data; item 11 never gets its data; the data request of
+  # item 12 answers 429 twice; item 9 says "not found".
+  testsite_js:
+    name: Test site, JavaScript catalogue
+    fetcher: browser
+    allowed_hosts: [js.testsite]
+    start_urls: ["http://js.testsite:8000/js/list?page=1"]
+    rate: { pages_per_second: 5 }
+    limits: { max_pages: 100 }
+    keep_query_params: [page]
+    follow:
+      - { selector: "li.card a.listing", to: listing }
+      - { selector: "a.next", to: list }
+    card_selector: "li.card"
+    carry: { offer_type: rent }
+    render:
+      list: { wait_for: "li.card a.listing", timeout_seconds: 5 }
+      listing:
+        wait_for: "main.listing p.price"
+        filled: ["p.price", "b.rooms", "b.area"]
+        not_found: ".not-found"
+        timeout_seconds: 4
+    extract:
+      roots: ["main.listing"]
+      title: ["main.listing h1"]
+      price: ["p.price"]
+      details:
+        - { rows: "ul.facts > li", label: "span", value: "b", title: "Key facts" }
+      labels:
+        reference: ["Reference"]
+        bedrooms: ["Bedrooms"]
+        area_m2: ["Size"]
+        property_type: ["Type"]
+      location: { selector: "main.listing h1", strip: "^.* in " }
