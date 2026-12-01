@@ -19,6 +19,13 @@ x-backend-environment: &backend-environment
   ADMIN_PASSWORD: ${ADMIN_PASSWORD:-dev-only-admin}
   VIEWER_USERNAME: ${VIEWER_USERNAME:-viewer}
   VIEWER_PASSWORD: ${VIEWER_PASSWORD:-dev-only-viewer}
+  # Crawl engine. The defaults are the values of the design; the scenario
+  # tests shorten the waits so that they finish in minutes.
+  MAX_ATTEMPTS: ${MAX_ATTEMPTS:-5}
+  BACKOFF_BASE_SECONDS: ${BACKOFF_BASE_SECONDS:-2}
+  BACKOFF_CAP_SECONDS: ${BACKOFF_CAP_SECONDS:-300}
+  BREAKER_FAILURES: ${BREAKER_FAILURES:-5}
+  BREAKER_COOLDOWN_SECONDS: ${BREAKER_COOLDOWN_SECONDS:-60}
 
 # Every backend service is built from the same Dockerfile. No shared image
 # name is set: with one, compose builds the services in parallel and they
@@ -128,6 +135,16 @@ services:
     <<: *backend
     command: ["uvicorn", "crawler.testsite.app:app", "--host", "0.0.0.0", "--port", "8000"]
     environment: {}
+    # One container, several host names: each is its own site for the
+    # crawler, with its own rate limit, pause and circuit breaker.
+    networks:
+      default:
+        aliases:
+          - bench.testsite
+          - loop.testsite
+          - static.testsite
+          - fail.testsite
+          - slow.testsite
 
   ui:
     build:
@@ -149,6 +166,21 @@ services:
       dockerfile: docker/backend.Dockerfile
       target: test
     environment: {}
+
+  # Runs the scenario tests against the running system:
+  #   docker compose up -d --build --scale worker=2
+  #   docker compose run --rm scenarios
+  scenarios:
+    profiles: ["tools"]
+    build:
+      context: .
+      dockerfile: docker/backend.Dockerfile
+      target: test
+    environment: *backend-environment
+    command: ["pytest", "tests/scenarios", "-m", "not slow", "-v"]
+    # No depends_on on purpose: "docker compose run" would bring the
+    # services it depends on back to one container each, and so remove
+    # the extra workers the scenarios need. Start the system first.
 
   # Runs the UI checks inside a container:  docker compose run --rm ui-checks
   ui-checks:

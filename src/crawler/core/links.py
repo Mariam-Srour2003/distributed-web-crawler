@@ -1,0 +1,93 @@
+"""Which links of a list page become tasks, and when pagination has ended."""
+
+import hashlib
+from dataclasses import dataclass, field
+
+from bs4 import BeautifulSoup
+
+from crawler.core.sites import FollowRule
+from crawler.core.urls import NotCrawlable, host_of, normalize_url, url_hash
+
+
+@dataclass
+class DiscoveredLinks:
+    """Links of one list page, already normalized and inside the site."""
+
+    by_kind: dict[str, list[str]] = field(default_factory=dict)
+    out_of_scope: list[str] = field(default_factory=list)
+
+    @property
+    def listings(self) -> list[str]:
+        return self.by_kind.get("listing", [])
+
+    @property
+    def lists(self) -> list[str]:
+        return self.by_kind.get("list", [])
+
+    @property
+    def listings_fingerprint(self) -> str:
+        """The same for two pages that show the same listings."""
+        joined = "\n".join(sorted(url_hash(url) for url in self.listings))
+        return hashlib.sha256(joined.encode("utf-8")).hexdigest()
+
+
+def discover_links(
+    html: str,
+    *,
+    page_url: str,
+    rules: list[FollowRule],
+    allowed_hosts: list[str],
+    keep_params: list[str] | None,
+) -> DiscoveredLinks:
+    """Apply the site's follow rules to a page.
+
+    Only links matched by a rule are returned: the crawl follows what the
+    configuration names and nothing else.
+    """
+    soup = BeautifulSoup(html, "lxml")
+    found = DiscoveredLinks()
+    allowed = {host.lower() for host in allowed_hosts}
+
+    for rule in rules:
+        seen: set[str] = set()
+        urls: list[str] = []
+        for element in soup.select(rule.selector):
+            href = element.get("href")
+            if not isinstance(href, str) or not href.strip():
+                continue
+            try:
+                url = normalize_url(href, base=page_url, keep_params=keep_params)
+            except NotCrawlable:
+                continue
+            if host_of(url) not in allowed:
+                found.out_of_scope.append(url)
+                continue
+            if url not in seen:
+                seen.add(url)
+                urls.append(url)
+        found.by_kind.setdefault(rule.to, []).extend(urls)
+
+    return found
+
+
+def pagination_has_ended(
+    *,
+    listings_on_page: int,
+    new_listings: int,
+    fingerprint: str,
+    parent_fingerprint: str | None,
+) -> str | None:
+    """Return the reason pagination ends at this page, or None to go on.
+
+    Some sites answer a page number past the end with the last page
+    again, or with page 1, instead of a 404. Following "next" would then
+    never stop. A list page ends the pagination when it brings nothing
+    new.
+    """
+    if listings_on_page == 0:
+        return "the page shows no listings"
+    if parent_fingerprint is not None and fingerprint == parent_fingerprint:
+        return "the page shows the same listings as the page that linked to it"
+    if new_listings == 0:
+        return "every listing on the page was already known"
+    return None

@@ -15,7 +15,6 @@ from crawler.core import health
 from crawler.core.settings import Settings, get_settings
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-QUEUES = ["site.confidence", "site.isold", "site.pbm", "site.testsite"]
 
 
 @pytest.fixture
@@ -48,7 +47,8 @@ def test_health_is_public_and_ok_when_everything_is_up(client, monkeypatch):
     assert body["active_workers"] == 2
     assert body["workers"] == ["celery@a", "celery@b"]
     assert body["queue_length"] == 0
-    assert sorted(body["queues"]) == QUEUES
+    assert "site.isold" in body["queues"]
+    assert all(name.startswith("site.") for name in body["queues"])
 
 
 def test_queue_length_is_the_sum_over_all_site_queues(client, monkeypatch):
@@ -57,11 +57,14 @@ def test_queue_length_is_the_sum_over_all_site_queues(client, monkeypatch):
         health,
         "check_queues",
         lambda _, names: health.QueueReport(
-            ok=True, lengths=dict(zip(names, [3, 0, 4, 1], strict=True))
+            ok=True, lengths={name: (3 if index < 2 else 1) for index, name in enumerate(names)}
         ),
     )
 
-    assert client.get("/health").json()["queue_length"] == 8
+    body = client.get("/health").json()
+
+    assert body["queue_length"] == sum(body["queues"].values())
+    assert body["queue_length"] == 3 + 3 + (len(body["queues"]) - 2)
 
 
 def test_a_failing_dependency_is_reported_not_raised(client, monkeypatch):

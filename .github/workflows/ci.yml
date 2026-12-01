@@ -73,6 +73,14 @@ jobs:
   containers:
     name: Containers (build and start)
     runs-on: ubuntu-latest
+    # The scenario tests wait for real retries. These values shorten the
+    # waits; the defaults in docker-compose.yml are the values of the
+    # design. The circuit breaker is tested on its own, so it is kept
+    # out of the failure scenarios here.
+    env:
+      BACKOFF_BASE_SECONDS: "0.3"
+      BACKOFF_CAP_SECONDS: "2"
+      BREAKER_FAILURES: "1000"
     steps:
       - uses: actions/checkout@v4
 
@@ -99,6 +107,9 @@ jobs:
         run: |
           curl -fsS -o /dev/null http://localhost:8080/
           curl -fsS http://localhost:8080/api/health > /dev/null
+
+      - name: Scenario tests against the running system (two workers)
+        run: docker compose --profile tools run --rm scenarios
 
       - name: Show logs if something failed
         if: failure()

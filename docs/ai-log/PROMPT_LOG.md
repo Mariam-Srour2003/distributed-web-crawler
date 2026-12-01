@@ -1453,3 +1453,504 @@ one command and add ci (open, closes #7)
 the CI checks to the ruleset. After that: switch to `main`, pull,
 propose tag `v0.4.0`, decide together which later phases to merge, and
 present the plan for the next phase.
+
+---
+
+## Entry #13
+
+- **Date and time:** 2026-12-01 01:57 (UTC+02:00)
+- **Phase:** P3 — Skeleton (closing); planning of the remaining phases
+- **Git branch:** `main` (checked only), then `feat/project-skeleton`
+- **Model:** session on Fable 5.2 (`claude-fable-5-2`). No sub-agents.
+
+**Message:**
+
+```text
+Merged, checks added.
+
+About the unexplained switch to main at 01:28: it was caused by the GitHub CLI. When pull request #6 was merged with "gh pr merge" from this folder, gh switched the local checkout to main, which carried your uncommitted log edits along. Record that in the log entry so the record is accurate; nothing else needs to change.
+
+Now propose which later phases to merge to finish by Friday, with your reasoning and the time you expect for each.
+```
+
+**Why I asked this:** To close P3, correct the record about the
+unexplained checkout, and get a realistic plan for the days that are
+left.
+
+**Correction to entry #12, as given by Mariam.** Entry #12 said that the
+reflog showed a checkout of `main` at 01:28 that Claude did not make,
+and that its cause was not known. The cause is known now: pull request
+#6 was merged with `gh pr merge` run from this folder, and the GitHub
+CLI then switched the local checkout to `main`, which left the P2 files
+in the working folder. Entry #12 is not rewritten (earlier entries are
+never changed); this entry is the correction.
+
+**What Claude did:**
+
+- Switched to `main` and pulled: "Already up to date" at `9b38aa4`.
+- Checked GitHub:
+  - **Pull request #8 is still open, not merged.** State `OPEN`,
+    mergeable, clean. Its three checks all succeeded on the last
+    commit. Issue #7 is open.
+  - **The ruleset has no required checks.** `protect-main` still has an
+    empty "required status checks" list, and its last change is its
+    creation on 2026-11-30 at 22:16.
+  - So neither of the two things the message reports has happened on
+    GitHub. The same occurred with pull request #6 (entry #11).
+- Because #8 is still open, switched back to its branch and recorded
+  this entry there.
+- Proposed how to merge the remaining phases, with time estimates
+  (below). Did not change the phase table: the proposal waits for
+  Mariam's decision.
+- Did not create a tag: `v0.4.0` belongs on the merge commit of P3,
+  which does not exist yet.
+
+**Proposal: six phases instead of eight.**
+
+Basis for the estimates: P2 took about 25 minutes of Claude's working
+time and P3 about 50 minutes, plus Mariam's review each time. The
+phases ahead are larger and carry more risk, so the estimates are
+ranges, and they are estimates, not promises.
+
+| New | Contains (old) | What it delivers | Claude's time | Why merged or kept |
+|-----|----------------|------------------|---------------|--------------------|
+| P4 | old P4 + P5 | The crawl engine, proven on the test site: URL normalization, robots.txt, HTTP fetcher, tasks in the database, scheduler publishing, claim with lock token, sweeper, shared rate limit, backoff, `Retry-After`, circuit breaker, dead-letter list; test-site catalogue and failure endpoints | 3 to 4 hours | The fetcher cannot be shown working without the queue, and the queue has nothing to do without the fetcher. One phase, one demonstration |
+| P5 | old P7 | Storage and extraction for the two static sites: raw bodies, fetches, cleaning, schema, tables, versions, removal rule, links, contact removal with its test, places (small seed), price rules; site configuration for iSOLD and PBM; first real crawls | 3 to 4 hours | Kept alone: it is the data the rest serves, and it needs Mariam's look at the price distribution |
+| P6 | old P6 | The JavaScript site: Chromium in the worker image, render-proof selectors, the page's own requests, Confidence Real Estate | 2 hours | Kept alone: it is the riskiest unknown, and it must not block the rest |
+| P7 | old P8 + P9 | API (login, roles, all endpoints, search) and the four UI views | 3 to 4 hours | The UI is a thin layer over the API; building them together avoids designing the API twice |
+| P8 | old P10 + export from P11 | The four failure scenarios, the benchmark with 1, 2 and 4 workers and its chart, full real crawls, a re-crawl with versions, the sample export. Autoscaling only if time remains | 2 to 3 hours, plus about 6 hours of unattended crawling | Demonstrations and data, all run against the finished system |
+| P9 | rest of P11 | README, the report as a document for Mariam to export to PDF, the video script | 2 hours, plus Mariam's own time for the report and the video | Written last, from what actually happened |
+
+Total: 15 to 19 hours of Claude's working time, plus reviews, crawling
+time and Mariam's own work on the report and the video.
+
+Suggested days: Tuesday P4 and P5; Wednesday P6 and P7, real crawls
+running overnight; Thursday P8 and P9; Friday reserve, the video and
+the submission.
+
+What is cut first if time runs short, in this order: the autoscaling
+bonus (5 points); the Arabic pages of PBM reduced to a sample; places
+matching reduced to exact aliases; the comparison of the `arabic`
+search configuration.
+
+**Questions asked** (answers will be in the next entry):
+
+1. Accept the six phases? (Recommended: yes.)
+2. Tag `v0.4.0` on the merge commit of P3 once it exists?
+   (Recommended: yes.)
+3. At what time on Friday is the deadline, and about how many hours a
+   day can Mariam review? (No recommendation; the plan depends on it.)
+4. The report: Claude drafts it as a document in the repository, and
+   Mariam edits it and exports the PDF? (Recommended: yes.)
+
+**Outcome:**
+
+- Pull request #8 is open with all checks green. It is not merged.
+- The ruleset still requires no checks.
+- The plan for the remaining phases is proposed, not adopted.
+
+**Files changed:**
+
+- `docs/ai-log/PROMPT_LOG.md`, `docs/ai-log/PROGRESS.md`
+
+**Commits:** one commit, `docs(ai-log): log entry #13 and propose
+merged phases`, which cannot list its own hash (see D-006).
+
+**Pull requests:** [#8](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/8)
+updated with this commit; still open.
+
+**Next step:** Mariam merges pull request #8 on GitHub and adds the
+three checks to the ruleset, then answers the four questions.
+
+---
+
+## Entry #14
+
+- **Date and time:** 2026-12-01 02:01 (UTC+02:00)
+- **Phase:** P3 closed; P4 — Crawl engine (planning)
+- **Git branch:** `main` (changes left uncommitted, see D-006)
+- **Model:** session on Fable 5.2 (`claude-fable-5-2`). No sub-agents.
+
+**Message:**
+
+```text
+Both are done now; your check ran before they happened. Pull request #8 was merged at 01:58 (merge commit 5ec52b7, main points to it), and the protect-main ruleset was updated at 01:59 and now requires the three checks. Pull request #6 was also merged, at 01:31. Please re-check on GitHub and correct the record in the next entry; earlier entries stay as they are.
+
+Answers:
+1. Accept the six phases.
+2. Yes, tag v0.4.0 on 5ec52b7.
+3. The deadline is Friday at <time>. I can review about <N> hours a day.
+4. Accept: draft the report as a Markdown document in the repository; I edit it and export the PDF.
+
+Keep your cut order if we fall behind. Go with the new P4 when ready: show me its plan first.
+```
+
+**Why I asked this:** To have the record corrected after Claude's checks
+ran before her merges, to adopt the shorter plan, and to see the plan
+of the crawl engine before it is built.
+
+**Correction of the record (entries #11 and #13).** Re-checked on GitHub
+on 2026-12-01 at 02:01:
+
+| Fact | GitHub says |
+|------|-------------|
+| Pull request #6 | Merged on 2026-12-01 at 01:31:49, merge commit `9b38aa4` |
+| Pull request #8 | Merged on 2026-12-01 at 01:58:47, merge commit `5ec52b7`; `main` points to it |
+| `protect-main` ruleset | Updated on 2026-12-01 at 01:59:04; requires "Backend (lint and unit tests)", "UI (tokens, languages, types, build)" and "Containers (build and start)" |
+| CI on `main` | Completed, success, on `5ec52b7` |
+| Issue #7 | Closed |
+
+Mariam is right in both cases: Claude's checks ran **before** the
+merges happened.
+
+- Entry #11 checked pull request #6 at 01:25 and found it open. It was
+  merged six minutes later, at 01:31.
+- Entry #13 checked pull request #8 at 01:57 and found it open, and
+  found the ruleset unchanged. The merge came at 01:58 and the ruleset
+  change at 01:59.
+
+So the statements in those entries were true at the minute of the check
+and out of date shortly after. The words "the merge did not happen" in
+entry #11, and the suggestion in entry #13 that the merge step might be
+failing, were wrong conclusions: the merges had simply not been made
+yet when the message was sent. The entries stay as written; this is the
+correction.
+
+**One consequence, handled.** Entry #13 was committed on the P3 branch
+at 01:58:51, four seconds after pull request #8 was merged, so that
+commit (`a4a9c5f`) is not part of `main`. Its content was brought into
+the working folder without a commit and will be committed, together
+with this entry, on the P4 branch. The old commit stays on the kept
+branch `feat/project-skeleton`.
+
+**What Claude did:**
+
+- Re-checked GitHub (table above).
+- Switched to `main`, pulled to `5ec52b7`.
+- Created the annotated tag `v0.4.0` on `5ec52b7` and pushed it.
+- Recorded decision D-043 (six phases, the cut order, the report as a
+  Markdown draft).
+- Rewrote `PROGRESS.md` for the new phase table, with the mapping from
+  the old numbers; P3 is done.
+- Presented the plan for the new P4 and asked 6 questions. Did not
+  start P4: no issue, no branch.
+
+**An answer that is incomplete.** Answer 3 of the message still holds
+two placeholders, `<time>` and `<N>`: the time of the deadline on
+Friday and the number of review hours a day were not filled in. Asked
+again below.
+
+**Plan presented for P4 (crawl engine, proven on the test site):**
+
+1. Issue (label `feature`) and branch `feat/crawl-engine`; first commit
+   carries entries #13 and #14.
+2. Pure functions with unit tests: URL normalization; robots.txt
+   decisions; backoff with jitter; `Retry-After` parsing.
+3. Database: migration and models for crawls, tasks, fetches, raw
+   bodies, pages and dead letters.
+4. Redis: the token bucket (Lua), host pauses, circuit breaker,
+   robots.txt cache, seen set, worker heartbeats.
+5. HTTP fetcher: no automatic redirects, timeouts, our User-Agent.
+6. The worker job: claim with a lock token, checks, fetch, store the
+   fetch and the raw body, insert the tasks for the links of list
+   pages, finish in one transaction.
+7. The scheduler: the only publisher, the sweeper, due retries, crawl
+   completion.
+8. The test site: a catalogue of more than 500 pages with pagination;
+   failure endpoints on their own host names; a robots.txt with a
+   disallowed path and a `Crawl-delay`.
+9. A command-line tool to start a crawl and show its state (the API
+   endpoints come in P7).
+10. Scenario tests against the running system, then log, pull request,
+    stop.
+
+**Questions asked** (answers will be in the next entry):
+
+1. robots.txt parser: the `protego` library, or Python's built-in one?
+   (Recommended: `protego`; the built-in one does not understand `*`
+   and `$` in paths, which real robots.txt files use.)
+2. Start crawls in P4 with a command-line tool, the API endpoint
+   following in P7? (Recommended: yes.)
+3. Starting values: 5 attempts; 3 unfinished deliveries; backoff from
+   2 seconds up to 5 minutes; sweeper every 5 seconds; heartbeat every
+   5 seconds, expiring after 15; circuit opens after 5 failures in 60
+   seconds for 60 seconds; a crawl fails after 5 openings in a row.
+   (Recommended: accept; all are configuration.)
+4. Scenario tests in CI: the short ones in the containers job, the
+   long ones (500+ pages, killing a worker) run locally and reported?
+   (Recommended: yes.)
+5. No request to the three real sites in P4? (Recommended: yes; they
+   start in P5.)
+6. The time of the deadline on Friday, and the review hours a day
+   (the placeholders of answer 3).
+
+**Outcome:**
+
+- P3 is merged, tagged `v0.4.0`, and its CI checks are required by the
+  ruleset.
+- The remaining work is six phases (D-043).
+- The record of the two merges is corrected.
+- P4 waits for Mariam's answers and "go".
+
+**Files changed (uncommitted):**
+
+- `docs/ai-log/PROMPT_LOG.md` (entries #13 and #14),
+  `docs/ai-log/PROGRESS.md`, `docs/ai-log/DECISIONS.md`
+
+**Commits and pull requests:** none in this entry. Merged by Mariam:
+pull request [#8](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/8),
+merge commit `5ec52b7`. The changes of this entry will be committed on
+the P4 branch; the hash will be filled in here afterwards.
+Filled in: `93fe9b0` docs(ai-log): log entries #13 and #14, adopt the
+six-phase plan.
+
+**Tags:** `v0.4.0` on `5ec52b7`.
+
+**Next step:** Mariam answers the six questions and says "go" for P4.
+
+---
+
+## Entry #15
+
+- **Date and time:** 2026-12-01 02:06 (UTC+02:00); the work ended at
+  about 03:05
+- **Phase:** P4 — Crawl engine, proven on the test site
+- **Git branch:** `main` (issue only), then `feat/crawl-engine`
+- **Model:** session on Fable 5.2 (`claude-fable-5-2`). No sub-agents.
+
+**Message:**
+
+```text
+Go, accept all five, with these additions:
+
+1. Pagination end: some sites return the last page again (or page 1) for page numbers past the end, instead of a 404. Make the crawler detect that (a list page with no new listing links, or the same content as the previous page, ends the pagination), and make one test-site catalogue behave like that.
+2. Test-site failure endpoints: a page that times out twice then answers; one that returns 429 with Retry-After twice then 200; one that returns 503 once; one that always fails; and one that takes about 12 seconds, so a worker can be killed while it waits.
+3. Redirects: the target of a redirect is checked like any new URL (scope, robots.txt, seen set) before it is fetched.
+4. Rate-limit proof: measure it from the test site's own request log, not from timings inside the workers, and use a tolerance in timing tests so they do not fail randomly on a busy machine. If the measured gaps are slightly below the limit because of jitter, say so honestly and add a small safety margin rather than loosening the test.
+5. Fresh-clone checks: run them under a different compose project name (docker compose -p …), so they never reuse the volumes of the main stack.
+
+Question 6: the deadline is Friday at <time>, and I can review about <N> hours a day.
+```
+
+**Why I asked this:** To start the crawl engine with rules that make its
+proof honest: a pagination that cannot loop for ever, failures that can
+be reproduced on demand, redirects that cannot slip past the checks,
+and a rate limit measured where it counts.
+
+**An answer that is still incomplete.** "Question 6" again holds the
+placeholders `<time>` and `<N>`. The time of the deadline and the
+review hours are still unknown. Asked again in the reply.
+
+**What Claude did:**
+
+- Opened issue #9, cut the branch, committed entries #13 and #14.
+- Built the engine, in this order, committing each part:
+  - URL normalization, robots.txt decisions (`protego`), response
+    classes, backoff with jitter, `Retry-After`, link discovery and the
+    pagination-end rule; all pure functions with unit tests.
+  - Tables for crawls, tasks, fetches, raw bodies, pages and dead
+    letters (migration `0002`).
+  - Redis coordination: token bucket (one Lua script, Redis clock, 90%
+    margin, one token), host pauses, circuit breaker, robots.txt cache,
+    seen set, worker heartbeats. HTTP fetcher without redirects.
+  - The worker job (claim, checks, token, fetch, one transaction); the
+    scheduler (only publisher, due retries, sweeper, crawl completion,
+    failing blocked crawls); a command-line tool.
+  - The test site: a 600-listing catalogue that ends with a 404; a
+    55-listing catalogue that repeats its last page and always links
+    on; robots.txt with a `Crawl-delay`; three redirects; the failure
+    endpoints of the message, plus a 403; a 12-second page; a log of
+    every request received.
+  - 24 scenario tests against the running system, and a script that
+    kills a worker with `docker kill`.
+- Added section 4.9 to `docs/architecture/architecture.md`: what running
+  the engine changed.
+- Recorded decisions D-044 to D-047.
+
+**Where the five additions are:**
+
+| Addition | Where | Proof |
+|----------|-------|-------|
+| 1. Pagination end | `core/links.py`, `worker/job.py`; catalogue `testsite_loop` | Scenario: pages 1 to 7 requested, page 8 never; the last task's note says why |
+| 2. Failure endpoints | `testsite/app.py` | Unit tests of each endpoint; failure scenarios |
+| 3. Redirect targets | `worker/job.py`, `_follow_redirect` | Scenario: a redirect into `/private/` is skipped by robots.txt and never requested; a redirect to another host is not followed |
+| 4. Rate limit from the site's log | `tests/scenarios` | Results below |
+| 5. Separate project name | `docker compose -p lebanon-rentals-check` | Fresh-clone run below |
+
+**Tests, with their real results:**
+
+| Check | Result |
+|-------|--------|
+| Linter and format, locally | "All checks passed!" |
+| Unit tests in a container | **125 passed**, 1 warning (first run: 112 passed, 1 failed; see below) |
+| Scenario suite, 2 workers, first run | 22 of 23 passed; the rate-limit scenario failed its "at least two workers" check: only one worker was left |
+| Scenario suite, 4 workers | First: 2 failed, with 274 deadlocks in PostgreSQL. After the fixes: **24 passed**, 0 deadlocks, 0 unexpected errors |
+| 624-page catalogue, 4 workers | Completed; 24 list pages and 600 listings, each requested exactly once according to the site's log; robots.txt once; 624 fetch records; seen set of 624 |
+| Looping catalogue | 7 list pages requested (6 real, plus the repeat), 55 listings; page 8 never requested |
+| Page limit of 40 | Exactly 40 pages requested; crawl marked capped and not complete |
+| robots.txt and redirects | No request to `/private/` in the site's log; redirect targets handled as new tasks; a 410 stored as missing, one request |
+| `Crawl-delay: 1` against a site rate of 20 per second | Smallest gap in the site's log at least 1.0 s |
+| Rate limit of 4 per second, 4 workers | Three runs: smallest gap 0.271 s, 0.261 s, 0.261 s; limit 0.250 s. 63 requests each time |
+| Timeout twice, 503 once, 429 twice | Each stored after the expected number of fetches |
+| 429 with `Retry-After: 2` | No request reached the host between 0.3 s and 2.0 s after each 429 |
+| Always failing URL | 5 requests, then the dead-letter list with "HTTP 500" and 5 attempts |
+| 403 | 1 request, then the dead-letter list: "refused, never retried" |
+| Dead-letter retry | Tried again 5 times, dead again as entry 2; entry 1 kept as "retried"; 10 fetch records |
+| Duplicate messages, lost lock, crash loop, deferral, unforeseen error | 12 tests on single tasks: all passed |
+| `scripts/scenario-kill-worker.sh`, 4 workers | Killed at 00:48:08 UTC; "sweeper recovered 1 task(s)" at 00:48:19; done on another worker; **1 stored result**, 1 page row, site asked 2 times; 25.4 s from kill to done (the page takes 12) |
+| Fresh clone, project `lebanon-rentals-check`, no `.env`, 2 workers | Started in 49 s on its own volumes; **24 passed** in 2 min 38 s; teardown left 0 containers and 0 volumes |
+| CI on GitHub, commit `fb467d9` | All three jobs succeeded, including the scenario suite with 2 workers |
+
+**Problems found by running it, and what was done:**
+
+1. **A wrong URL normalization** (unit test): a path starting with `//`
+   was not collapsed. Fixed.
+2. **The scenario runner removed a worker.** `docker compose run` with
+   `depends_on` scaled the workers back to one. Removed the dependency.
+3. **Deadlocks between workers** (274 in one run) and **tasks left
+   stuck** by the resulting error. Claude's first two fixes (a fixed
+   insert order; a weaker scheduler lock) were based on a guess and did
+   not stop them. Reading PostgreSQL's deadlock report gave the cause;
+   the third fix (read which URLs already have a task, insert only the
+   others) stopped them. An unforeseen error in a job now becomes a
+   counted retry. Decision D-046.
+4. **`/health` took two seconds** and showed 0 workers just after
+   start. It now reads the workers' heartbeats.
+
+**About the rate-limit proof (addition 4), stated plainly.** The test
+asserts the limit itself: no two requests closer than 1 / rate, as seen
+by the website. No tolerance was needed, because the bucket refills at
+90% of the limit, which puts tokens 0.278 s apart for a limit of 0.250
+s. The smallest gap measured at the website was 0.261 s: jitter used
+about 0.017 s of the 0.028 s margin. That held in every run on this
+computer and on GitHub's runner, but it is not a wide margin. If a
+busier machine ever shows a gap under the limit, the answer is a larger
+margin (the setting `RATE_SAFETY_MARGIN`), not a looser test.
+
+**What is not done:**
+
+- No request was made to the three real sites; they have no start URLs
+  yet.
+- No cleaned documents, versions or links (P5); no browser fetcher
+  (P6); no API endpoints beyond `/health` (P7).
+- Conditional requests and incremental crawls are designed but not
+  built; they need stored pages (P5).
+- Failing a crawl after repeated circuit openings is written and has no
+  scenario of its own.
+- The scenario tests run with shortened retry waits; the design values
+  are the defaults and were not timed end to end.
+
+**Questions asked** (answers will be in the next entry):
+
+1. The time of the deadline on Friday, and the review hours a day.
+2. Tag `v0.5.0` on the merge commit of P4, once it exists?
+   (Recommended: yes.)
+
+**Outcome:**
+
+- The crawl engine works and is proven on the test site with two and
+  with four workers.
+- Pull request opened for P4; waiting for Mariam's review.
+
+**Files changed:**
+
+- `src/crawler/core/`: `urls.py`, `robots.py`, `retry.py`, `links.py`,
+  `models.py`, `db.py`, `coordination.py`, `fetcher.py`, `crawls.py`,
+  `health.py`, `settings.py`, `sites.py`
+- `src/crawler/worker/`: `job.py`, `app.py`
+- `src/crawler/scheduler/`: `engine.py`, `main.py`
+- `src/crawler/cli.py`, `src/crawler/testsite/app.py`,
+  `src/crawler/api/main.py`
+- `migrations/versions/0002_crawl_engine.py`, `config/sites.yaml`
+- `tests/unit/` (five new files, four changed), `tests/scenarios/`
+  (four files), `scripts/scenario-kill-worker.sh`
+- `pyproject.toml`, `uv.lock`, `docker-compose.yml`,
+  `.github/workflows/ci.yml`, `README.md`
+- `docs/architecture/architecture.md`
+- `docs/ai-log/PROMPT_LOG.md`, `docs/ai-log/PROGRESS.md`,
+  `docs/ai-log/DECISIONS.md`
+
+**Commits:**
+
+- `93fe9b0` docs(ai-log): log entries #13 and #14, adopt the six-phase plan
+- `242d497` feat(core): normalize urls and hash them
+- `bf378c1` feat(core): decide what a robots.txt answer allows
+- `7aa2e09` feat(core): classify responses, back off with jitter, read retry-after
+- `498a747` feat(core): follow only configured links and detect the end of pagination
+- `bd3d487` feat(db): add tables for crawls, tasks, fetches, bodies and dead letters
+- `56f7cd8` feat(core): add shared rate limit, host pauses, circuit breaker and fetcher
+- `fc23bd8` feat(worker): process one task with a claim, a lock token and one transaction
+- `047a150` feat(scheduler): publish jobs, release retries, sweep stuck tasks, finish crawls
+- `d6911d0` feat(testsite): add catalogues, failure endpoints and a request log
+- `bc25487` test(scenarios): prove the crawl engine against the running system
+- `f770b2a` ci: run the scenario tests against two workers
+- `1710897` test(scenarios): add the scenario that kills a worker mid-job
+- `fb467d9` docs(readme): explain how to start a crawl and run the scenarios
+- `e573c15` fix(api): read active workers from their heartbeats
+- `4b6eb5a` docs(architecture): record what running the engine changed
+- one more commit, `docs(ai-log): log entry #15 and engine decisions`,
+  which cannot list its own hash (see D-006)
+
+**Issues and pull requests:** issue
+[#9](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/9);
+pull request [#10](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/10) feat(engine): crawl the test site with
+shared limits and recovery (open, closes #9)
+
+**Next step:** Mariam reviews and merges the pull request. Then: switch
+to `main`, pull, tag if approved, and present the plan for P5 (storage
+and extraction for iSOLD and PBM, with the first real crawls).
+
+---
+
+## Entry #16
+
+- **Date and time:** 2026-12-01 20:54 (UTC+02:00)
+- **Phase:** P4 — Crawl engine (closing)
+- **Git branch:** `feat/crawl-engine`
+- **Model:** session on Fable 5.2 (`claude-fable-5-2`). No sub-agents.
+
+**Message:**
+
+```text
+continue
+```
+
+**Why I asked this:** The work on entry #15 had ended without its
+closing reply (the session stopped after the pull request was opened),
+so she asked Claude to carry on.
+
+**What Claude did:**
+
+- Checked the state instead of assuming it: branch `feat/crawl-engine`,
+  clean and in step with GitHub; pull request #10 open, mergeable; its
+  three CI checks all succeeded on the last commit (`72d24d3`),
+  including the scenario suite with two workers. `main` is still at
+  `5ec52b7`.
+- Gave the end-of-phase summary of P4 that entry #15 still owed.
+- Changed no code. No request to any website.
+
+**Note on time.** Entry #15 ended at about 03:05 and this message came
+at 20:54 the same day. Tuesday's plan was P4 and P5; P5 has not
+started. The deadline is Friday 2026-12-04, time of day still unknown.
+
+**Questions asked** (the same two as in entry #15; answers will be in
+the next entry):
+
+1. The time of the deadline on Friday, and the review hours a day.
+2. Tag `v0.5.0` on the merge commit of P4, once it exists?
+   (Recommended: yes.)
+
+**Outcome:** P4 is complete on its branch, with green CI, and waits for
+Mariam's review of pull request #10.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md`,
+`docs/ai-log/PROGRESS.md`.
+
+**Commits:** one commit, `docs(ai-log): log entry #16`, which cannot
+list its own hash (see D-006).
+
+**Pull requests:** [#10](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/10)
+updated with this commit; open.
+
+**Next step:** Mariam reviews and merges pull request #10. Then: switch
+to `main`, pull, tag if approved, and present the plan for P5.

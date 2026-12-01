@@ -3,7 +3,8 @@
 Work phase P2. This document describes the system before any code is
 written. The data model is in [`data-model.md`](data-model.md); every
 choice named here has an entry in
-[`../ai-log/DECISIONS.md`](../ai-log/DECISIONS.md) (D-017 to D-037).
+[`../ai-log/DECISIONS.md`](../ai-log/DECISIONS.md) (D-017 to D-037, and D-044 to D-047 for what building the engine
+changed).
 
 Nothing in this document has been run yet. Where a behaviour depends on
 a library or a broker feature that still has to be proven, it is listed
@@ -263,6 +264,48 @@ The dead-letter queue of the brief is the set of tasks in state `dead`,
 shown through the `dead_letters` table with the URL, the last error and
 the counters. An admin retry resets the same task to `pending` with
 fresh counters; the history stays (data model, section 2).
+
+### 4.9 What running the engine changed
+
+Sections 4.1 to 4.8 were written before any code. Building and running
+the engine against the test site, with four workers, confirmed most of
+it and corrected four things (decisions D-046 and D-047).
+
+**A deadlock between workers.** Each worker locks its own task row, and
+then inserts tasks for the links it found. Inserting a URL that already
+has a task makes the database wait for whoever holds that task's row.
+Two list pages that link to each other, handled by two workers at the
+same moment, then wait for each other. PostgreSQL detected 274
+deadlocks in one run of the 624-page catalogue. The fix: before
+inserting, a worker reads which of the URLs already have a task (a
+plain read waits for nobody) and inserts only the new ones. New URLs
+are inserted in one fixed order, so two workers that discover the same
+new URL wait in turn. After the fix: zero deadlocks in every run.
+
+**An error nobody foresaw left a task stuck.** The deadlock raised an
+exception that no branch of the job handled, and the task stayed
+`in_progress` until the sweeper's time limit. Now any unforeseen error
+in a job ends as a counted, retried attempt, and after the last attempt
+the URL is in the dead-letter list with the error's name.
+
+**The scheduler's lock on the crawl row.** The scheduler took a full
+`FOR UPDATE` lock on the crawl while workers held a "key share" lock on
+it through the foreign key. It now takes `FOR NO KEY UPDATE`, which does
+not conflict with the workers.
+
+**The test runner removed workers.** `docker compose run` brings the
+services a container depends on back to one instance each. The scenario
+runner therefore declares no dependencies; the system is started first.
+
+Also changed: `GET /health` reads the workers' heartbeats from Redis
+instead of asking each worker over the queue, which made every health
+check wait two seconds.
+
+Measured on the test site (the numbers of the pull request of this
+phase): a killed worker's task was back in the queue 11 seconds after
+`docker kill`; with a limit of 4 pages per second and four workers, the
+smallest gap between two requests in the website's own log was 0.261
+seconds, against a limit of 0.250.
 
 ## 5. The life of a URL
 

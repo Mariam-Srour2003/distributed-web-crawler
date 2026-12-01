@@ -80,11 +80,25 @@ def check_queues(settings: Settings, queue_names: list[str]) -> QueueReport:
 
 
 def active_workers(settings: Settings) -> list[str]:
-    """Names of the workers that answer a ping right now."""
-    from crawler.worker.app import celery_app
+    """Names of the workers that are alive right now.
+
+    Read from the heartbeats the workers write to Redis every few
+    seconds: the same signal the sweeper uses to decide that a worker is
+    gone. Asking every worker over the queue would make each health
+    check wait for the slowest answer.
+    """
+    from crawler.core.coordination import Coordinator
 
     try:
-        replies = celery_app.control.inspect(timeout=settings.health_timeout_seconds).ping()
+        client = redis.Redis.from_url(
+            settings.redis_url,
+            decode_responses=True,
+            socket_connect_timeout=settings.health_timeout_seconds,
+            socket_timeout=settings.health_timeout_seconds,
+        )
+        try:
+            return Coordinator(client, settings).alive_workers()
+        finally:
+            client.close()
     except Exception:
         return []
-    return sorted(replies or {})

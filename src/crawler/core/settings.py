@@ -37,6 +37,38 @@ class Settings(BaseSettings):
 
     health_timeout_seconds: float = Field(default=2.0, gt=0)
 
+    # --- Retries and dead letters (architecture, sections 4.5 and 7.3) ---
+    max_attempts: int = Field(default=5, ge=1)
+    max_unfinished_deliveries: int = Field(default=3, ge=1)
+    backoff_base_seconds: float = Field(default=2.0, gt=0)
+    backoff_cap_seconds: float = Field(default=300.0, gt=0)
+    retry_after_cap_seconds: float = Field(default=600.0, gt=0)
+
+    # --- Scheduler (architecture, sections 4.2 and 4.6) ---
+    scheduler_tick_seconds: float = Field(default=1.0, gt=0)
+    sweeper_interval_seconds: float = Field(default=5.0, gt=0)
+    dispatch_batch_size: int = Field(default=500, ge=1)
+    queued_republish_after_seconds: float = Field(default=120.0, gt=0)
+
+    # --- Workers ---
+    heartbeat_interval_seconds: float = Field(default=5.0, gt=0)
+    heartbeat_ttl_seconds: int = Field(default=15, ge=2)
+    task_soft_time_limit_seconds: int = Field(default=90, ge=1)
+    task_hard_time_limit_seconds: int = Field(default=120, ge=1)
+
+    # --- Politeness (architecture, section 7) ---
+    # The bucket refills at this share of the configured rate, so that
+    # rounding and network delay cannot push the real rate above the limit.
+    rate_safety_margin: float = Field(default=0.9, gt=0, le=1)
+    robots_cache_seconds: int = Field(default=86400, ge=1)
+    robots_failure_cache_seconds: int = Field(default=300, ge=1)
+
+    # --- Circuit breaker (architecture, section 7.4) ---
+    breaker_failures: int = Field(default=5, ge=1)
+    breaker_window_seconds: int = Field(default=60, ge=1)
+    breaker_cooldown_seconds: int = Field(default=60, ge=1)
+    breaker_max_opens: int = Field(default=5, ge=1)
+
     @property
     def user_agent(self) -> str:
         return f"lebanon-rentals-crawler/0.1 (+{self.crawler_contact})"

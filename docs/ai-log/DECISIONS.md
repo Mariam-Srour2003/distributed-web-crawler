@@ -933,3 +933,150 @@ a decision that changes gets a new entry that refers to the old one.
   second avoids duplicate runs.
 - **Who decided:** Claude; open to Mariam's review in the pull request.
 - **Prompt log entry:** #12.
+
+## D-043 — Six phases instead of eight for the remaining work
+
+- **Date:** 2026-12-01
+- **Question:** After P3, eight phases remained (old P4 to P11) and the
+  deadline is Friday 2026-12-04. Which are merged?
+- **Options considered:** keep the eight; merge into six (Claude's
+  proposal in entry #13); merge further.
+- **Choice:** Six phases, renumbered P4 to P9:
+  - P4: crawl engine, proven on the test site (old P4 + P5).
+  - P5: storage and extraction for the two static sites (old P7).
+  - P6: the JavaScript site (old P6).
+  - P7: API and web UI (old P8 + P9).
+  - P8: failure scenarios, benchmark, full real crawls, re-crawl,
+    sample export (old P10 and the export of P11).
+  - P9: README, report, video script (the rest of old P11).
+- **Cut order if time runs short:** 1. the autoscaling bonus; 2. PBM's
+  Arabic pages reduced to a sample; 3. places matching reduced to exact
+  aliases; 4. the comparison of the `arabic` search configuration.
+- **Report:** Claude drafts it as a Markdown document in the
+  repository; Mariam edits it and exports the PDF.
+- **Reason:** The fetcher cannot be shown working without the queue.
+  The UI is a thin layer over the API. Demonstrations and the export
+  are all run against the finished system. Storage and the JavaScript
+  site stay alone: the first needs Mariam's look at the data, the
+  second is the riskiest unknown and must not block the rest.
+- **Note:** phase numbers in entries and decisions before this one use
+  the old numbering. `PROGRESS.md` shows the mapping.
+- **Who decided:** Mariam (Claude proposed it).
+- **Prompt log entry:** #14 (proposal in #13).
+
+## D-044 — Crawl engine: parser, command line, starting values
+
+- **Date:** 2026-12-01
+- **Question:** Three choices for the crawl engine, asked in entry #14.
+- **Options considered:** the `protego` library or Python's built-in
+  robots.txt parser; starting crawls from a command-line tool now or
+  waiting for the API; the starting values of the retry and recovery
+  settings.
+- **Choice:**
+  - `protego` for robots.txt.
+  - A command-line tool (`python -m crawler.cli`) to start crawls, read
+    their state, and list and retry dead letters; the API endpoints
+    follow in P7.
+  - Starting values, all configuration: 5 attempts; 3 unfinished
+    deliveries; backoff from 2 seconds up to 5 minutes; sweeper every 5
+    seconds; heartbeat every 5 seconds, expiring after 15; the circuit
+    opens for 60 seconds after 5 failures in 60 seconds; a crawl fails
+    after 5 openings in a row.
+  - No request to the three real sites in P4.
+- **Reason:** Python's own parser does not understand `*` and `$` in
+  paths, which real robots.txt files use; a unit test shows the
+  difference. The command-line tool lets the engine be proven before
+  the API exists.
+- **Who decided:** Mariam (Claude recommended it).
+- **Prompt log entry:** #15 (questions in #14).
+
+## D-045 — Five rules for the crawl engine and its tests
+
+- **Date:** 2026-12-01
+- **Question:** What else must the engine and its tests guarantee?
+- **Options considered:** not applicable; these are requirements.
+- **Choice:**
+  1. **End of pagination.** A list page that brings no new listing
+     links, or shows the same listings as the page that linked to it,
+     ends the pagination. One test-site catalogue returns its last page
+     for every page number past the end and always shows a "next" link.
+  2. **Failure endpoints on the test site:** a page that times out
+     twice then answers; one that returns 429 with `Retry-After` twice
+     then 200; one that returns 503 once; one that always fails; one
+     that takes about 12 seconds, so that a worker can be killed while
+     it waits. (A page that returns 403 was added by Claude.)
+  3. **Redirects.** The target of a redirect is checked like any new
+     URL (scope, robots.txt, seen set) before it is fetched.
+  4. **Proof of the rate limit.** It is measured from the test site's
+     own request log, not from timings inside the workers. Timing tests
+     use the limit itself as the bound; if measured gaps came close to
+     it, the answer is a larger safety margin, not a looser test.
+  5. **Fresh-clone checks** run under a different compose project name
+     (`docker compose -p …`), so they never reuse the volumes of the
+     main stack.
+- **Reason:** Some sites answer a page past the end with the last page
+  or with page 1 instead of a 404. What a website received is the only
+  honest measure of how polite a crawler was.
+- **Who decided:** Mariam.
+- **Prompt log entry:** #15.
+
+## D-046 — Insert only tasks that do not exist yet; never leave a task stuck
+
+- **Date:** 2026-12-01
+- **Question:** With four workers, the 624-page test catalogue produced
+  274 database deadlocks and tasks that stayed `in_progress`. What is
+  the cause and the fix?
+- **Options considered:**
+  1. Insert new tasks in a fixed order. Tried first; the deadlocks
+     stayed.
+  2. Weaken the scheduler's lock on the crawl row. Tried second; needed,
+     but the deadlocks stayed.
+  3. Read which URLs already have a task, and insert only the others.
+  4. Serialize all task inserts of a crawl with an advisory lock.
+- **Choice:** Option 3, keeping 1 and 2. And, separately: any unforeseen
+  error in a job becomes a counted retry, so that no error can leave a
+  task `in_progress`.
+- **Reason:** PostgreSQL's deadlock report showed two workers' inserts
+  waiting for each other. Each worker holds a lock on its own task row;
+  inserting a URL that already has a task waits for the holder of that
+  row; two list pages that link to each other close the circle. The
+  first two fixes were made on a wrong theory, before reading the
+  database's own report; the report gave the cause. A plain read waits
+  for nobody. Option 4 would also work but makes workers queue behind
+  each other.
+- **Result:** zero deadlocks in every later run, with two and with four
+  workers.
+- **Who decided:** Claude; reported to Mariam in entry #15 and open to
+  her review in the pull request.
+- **Prompt log entry:** #15.
+
+## D-047 — Smaller decisions made while building the engine
+
+- **Date:** 2026-12-01
+- **Question:** Details that the design left open or that running the
+  system settled.
+- **Options considered:** as listed per item.
+- **Choice:**
+  1. **The scenario runner has no `depends_on`.** With it,
+     `docker compose run` scaled the workers back to one, and a
+     scenario that needs two failed.
+  2. **`/health` reads worker heartbeats from Redis** instead of asking
+     every worker over the queue, which took two seconds per call.
+  3. **The scenario tests run with shortened waits**
+     (`BACKOFF_BASE_SECONDS=0.3`, `BACKOFF_CAP_SECONDS=2`) and with the
+     circuit breaker kept out of the failure crawl
+     (`BREAKER_FAILURES=1000`). The breaker has a scenario of its own.
+     The defaults in `docker-compose.yml` stay the values of D-044.
+  4. **A site is a key in the configuration file, not a table.** The
+     data model listed a `sites` table; the tables carry `site_key`
+     instead. The file is the single place where a site is described.
+  5. **Each crawl can override the rate** (`--rate`), stored on the
+     crawl row. The scenarios and the later benchmark need it.
+  6. **robots.txt requests are recorded** in `fetches` with the purpose
+     `robots`, under the task that caused them.
+- **Not built in P4, although designed:** conditional requests and
+  incremental crawls (they need stored pages to compare with: P5);
+  failing a crawl after repeated circuit openings is written but has no
+  scenario of its own yet.
+- **Who decided:** Claude; open to Mariam's review in the pull request.
+- **Prompt log entry:** #15.
