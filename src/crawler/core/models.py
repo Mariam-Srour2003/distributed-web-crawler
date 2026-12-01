@@ -147,6 +147,9 @@ class Page(Base):
     last_modified: Mapped[str | None] = mapped_column(Text)
     state: Mapped[str] = mapped_column(String(16), default="active")
     missing_count: Mapped[int] = mapped_column(Integer, default=0)
+    removed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Hash of the listing's card on the list page (incremental crawls).
+    card_hash: Mapped[str | None] = mapped_column(String(64))
 
     __table_args__ = (UniqueConstraint("site_key", "url_hash", name="uq_pages_site_url"),)
 
@@ -199,3 +202,174 @@ class DeadLetter(Base):
     retried_by: Mapped[str | None] = mapped_column(String(128))
 
     __table_args__ = (UniqueConstraint("task_id", "death_no", name="uq_dead_letters_task_death"),)
+
+
+# --- documents (data model, sections 4 to 8) --------------------------------
+
+
+class Document(Base):
+    """One per listing page that produced valid content."""
+
+    __tablename__ = "documents"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    page_id: Mapped[int] = mapped_column(ForeignKey("pages.id", ondelete="CASCADE"), unique=True)
+    site_key: Mapped[str] = mapped_column(String(64), index=True)
+    url: Mapped[str] = mapped_column(Text)
+    site_ref: Mapped[str | None] = mapped_column(String(128))
+    # Shared by the language versions of one listing.
+    variant_group: Mapped[str | None] = mapped_column(String(200), index=True)
+    lang: Mapped[str | None] = mapped_column(String(8))
+    current_version: Mapped[int] = mapped_column(Integer, default=0)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class DocumentVersion(Base):
+    """What a listing said at one time. Never changed, never deleted."""
+
+    __tablename__ = "document_versions"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    document_id: Mapped[int] = mapped_column(ForeignKey("documents.id", ondelete="CASCADE"))
+    version: Mapped[int] = mapped_column(Integer)
+    content_hash: Mapped[str] = mapped_column(String(64))
+    title: Mapped[str] = mapped_column(Text)
+    blocks: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
+    text: Mapped[str] = mapped_column(Text)
+    fields: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    field_sources: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    lang: Mapped[str | None] = mapped_column(String(8))
+    crawl_id: Mapped[int | None] = mapped_column(Integer)
+    fetch_id: Mapped[int] = mapped_column(BigInteger)
+    raw_body_hash: Mapped[str] = mapped_column(String(64))
+    extractor_version: Mapped[str] = mapped_column(String(16))
+    # "content": the site changed. "extractor": our reading of it changed.
+    change_source: Mapped[str] = mapped_column(String(16), default="content")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+    __table_args__ = (
+        UniqueConstraint("document_id", "version", name="uq_versions_document_version"),
+        # The same fetch read by the same extractor gives one version.
+        UniqueConstraint(
+            "document_id", "fetch_id", "extractor_version", name="uq_versions_document_fetch"
+        ),
+    )
+
+
+class Listing(Base):
+    """The current fields of a document, in typed columns. Rebuildable."""
+
+    __tablename__ = "listings"
+
+    document_id: Mapped[int] = mapped_column(
+        ForeignKey("documents.id", ondelete="CASCADE"), primary_key=True
+    )
+    site_key: Mapped[str] = mapped_column(String(64), index=True)
+    offer_type: Mapped[str] = mapped_column(String(16))
+    also_for_sale: Mapped[bool] = mapped_column(Boolean, default=False)
+    property_type: Mapped[str | None] = mapped_column(String(32), index=True)
+    price_amount: Mapped[float | None] = mapped_column(Float)
+    price_currency: Mapped[str | None] = mapped_column(String(3))
+    price_period: Mapped[str | None] = mapped_column(String(16))
+    price_monthly: Mapped[float | None] = mapped_column(Float)
+    bedrooms: Mapped[int | None] = mapped_column(Integer)
+    bathrooms: Mapped[int | None] = mapped_column(Integer)
+    parking: Mapped[int | None] = mapped_column(Integer)
+    area_m2: Mapped[float | None] = mapped_column(Float)
+    floor: Mapped[str | None] = mapped_column(String(64))
+    furnished: Mapped[bool | None] = mapped_column(Boolean)
+    reference: Mapped[str | None] = mapped_column(String(128))
+    date_posted: Mapped[str | None] = mapped_column(String(10))
+    date_modified: Mapped[str | None] = mapped_column(String(10))
+    location_text: Mapped[str | None] = mapped_column(Text)
+    latitude: Mapped[float | None] = mapped_column(Float)
+    longitude: Mapped[float | None] = mapped_column(Float)
+    place_id: Mapped[int | None] = mapped_column(ForeignKey("places.id"), index=True)
+    place_match_method: Mapped[str | None] = mapped_column(String(32))
+    place_matched_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    field_sources: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
+
+
+class Link(Base):
+    """A link a page contains: source, target and text."""
+
+    __tablename__ = "links"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    source_page_id: Mapped[int] = mapped_column(ForeignKey("pages.id", ondelete="CASCADE"))
+    target_url: Mapped[str] = mapped_column(Text)
+    target_url_hash: Mapped[str] = mapped_column(String(64), index=True)
+    link_text: Mapped[str] = mapped_column(Text, default="")
+    kind: Mapped[str] = mapped_column(String(16))  # internal | external
+    followed: Mapped[bool] = mapped_column(Boolean, default=False)
+    first_seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    last_seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    last_seen_crawl_id: Mapped[int | None] = mapped_column(Integer)
+    present: Mapped[bool] = mapped_column(Boolean, default=True)
+
+    __table_args__ = (
+        UniqueConstraint("source_page_id", "target_url_hash", name="uq_links_source_target"),
+    )
+
+
+class ExtractionReject(Base):
+    """A page whose document failed validation, with the reason."""
+
+    __tablename__ = "extraction_rejects"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    fetch_id: Mapped[int] = mapped_column(BigInteger)
+    page_id: Mapped[int | None] = mapped_column(BigInteger)
+    site_key: Mapped[str] = mapped_column(String(64))
+    url: Mapped[str] = mapped_column(Text)
+    reason: Mapped[str] = mapped_column(Text)
+    details: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list)
+    extractor_version: Mapped[str] = mapped_column(String(16))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+    __table_args__ = (
+        UniqueConstraint("fetch_id", "extractor_version", name="uq_rejects_fetch_extractor"),
+    )
+
+
+class PageEvent(Base):
+    """A change in the fate of a page: missing, removed, reappeared."""
+
+    __tablename__ = "page_events"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    page_id: Mapped[int] = mapped_column(ForeignKey("pages.id", ondelete="CASCADE"), index=True)
+    crawl_id: Mapped[int] = mapped_column(Integer)
+    event: Mapped[str] = mapped_column(String(16))
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+    __table_args__ = (UniqueConstraint("page_id", "crawl_id", "event", name="uq_page_events_once"),)
+
+
+class Place(Base):
+    """A governorate, a district or a locality of Lebanon."""
+
+    __tablename__ = "places"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    parent_id: Mapped[int | None] = mapped_column(ForeignKey("places.id"))
+    level: Mapped[str] = mapped_column(String(16))  # governorate | district | locality
+    name_en: Mapped[str] = mapped_column(String(128))
+    name_ar: Mapped[str | None] = mapped_column(String(128))
+    source: Mapped[str] = mapped_column(String(64), default="seed")
+
+
+class PlaceAlias(Base):
+    """A spelling under which a place is written."""
+
+    __tablename__ = "place_aliases"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    place_id: Mapped[int] = mapped_column(ForeignKey("places.id", ondelete="CASCADE"))
+    alias: Mapped[str] = mapped_column(String(160))
+    alias_normalized: Mapped[str] = mapped_column(String(160), index=True)
+    source: Mapped[str] = mapped_column(String(64), default="seed")
+
+    __table_args__ = (
+        UniqueConstraint("place_id", "alias_normalized", name="uq_place_aliases_once"),
+    )
