@@ -13,7 +13,7 @@ from collections import Counter
 
 import httpx
 import pytest
-from sqlalchemy import delete, select
+from sqlalchemy import delete, select, update
 
 from crawler.cli import wait_for_crawl
 from crawler.core import models as m
@@ -74,6 +74,10 @@ class System:
         with session_scope() as session:
             session.execute(delete(m.Page).where(m.Page.site_key == site_key))
             session.execute(delete(m.Crawl).where(m.Crawl.site_key == site_key))
+            learned = select(m.Place.id).where(m.Place.source == site_key)
+            session.execute(
+                update(m.Listing).where(m.Listing.place_id.in_(learned)).values(place_id=None)
+            )
             session.execute(delete(m.Place).where(m.Place.source == site_key))
 
     def crawl(self, site_key: str, *, timeout: float = 180, **options) -> dict:
@@ -114,6 +118,14 @@ class System:
 
 @pytest.fixture
 def system() -> System:
+    system = System()
+    system.reset()
+    return system
+
+
+@pytest.fixture(scope="module")
+def module_system() -> System:
+    """For scenarios that share one crawl, because the crawl is slow."""
     system = System()
     system.reset()
     return system
