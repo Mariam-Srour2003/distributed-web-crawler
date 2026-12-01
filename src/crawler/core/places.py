@@ -15,7 +15,7 @@ import re
 from pathlib import Path
 
 import yaml
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
@@ -48,7 +48,7 @@ def location_parts(text: str) -> list[str]:
 
 
 def seed_places(session: Session, path: str | Path) -> int:
-    """Insert the governorates and districts of the seed file. Safe to repeat."""
+    """Insert the places of the seed file. Safe to repeat."""
     data = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
     added = 0
     for governorate in data["governorates"]:
@@ -57,7 +57,67 @@ def seed_places(session: Session, path: str | Path) -> int:
         for district in governorate.get("districts", []):
             _ensure_place(session, parent_id, "district", district)
             added += 1
+    for locality in data.get("localities", []):
+        _ensure_locality(session, locality)
+        added += 1
     return added
+
+
+def _ensure_locality(session: Session, entry: dict) -> int:
+    """A locality of the seed file, joined with what the crawls learned.
+
+    A site may already have taught the same place under one of its
+    spellings ("Dbaye"), or two of them under two spellings. They become
+    one place: the listings and the spellings of the others move to it.
+    """
+    district_id = session.scalar(
+        select(m.Place.id).where(m.Place.level == "district", m.Place.name_en == entry["district"])
+    )
+    if district_id is None:
+        raise ValueError(f"places file: unknown district {entry['district']!r}")
+    spellings = [entry["en"], entry.get("ar"), *entry.get("aliases", [])]
+    names = {normalize_alias(spelling) for spelling in spellings if spelling}
+    known = list(
+        session.scalars(
+            select(m.Place)
+            .join(m.PlaceAlias, m.PlaceAlias.place_id == m.Place.id)
+            .where(
+                m.Place.parent_id == district_id,
+                m.Place.level == "locality",
+                m.PlaceAlias.alias_normalized.in_(names),
+            )
+            .distinct()
+            .order_by(m.Place.id)
+        )
+    )
+    if known:
+        place = known[0]
+        place.name_en, place.name_ar, place.source = entry["en"], entry.get("ar"), "seed"
+    else:
+        place = m.Place(
+            parent_id=district_id,
+            level="locality",
+            name_en=entry["en"],
+            name_ar=entry.get("ar"),
+            source="seed",
+        )
+        session.add(place)
+    session.flush()
+
+    for other in known[1:]:
+        for alias in session.scalars(
+            select(m.PlaceAlias.alias).where(m.PlaceAlias.place_id == other.id)
+        ):
+            _add_alias(session, place.id, alias, "seed")
+        session.execute(
+            update(m.Listing).where(m.Listing.place_id == other.id).values(place_id=place.id)
+        )
+        session.delete(other)
+    for spelling in spellings:
+        if spelling:
+            _add_alias(session, place.id, spelling, "seed")
+    session.flush()
+    return place.id
 
 
 def _ensure_place(session: Session, parent_id: int | None, level: str, entry: dict) -> int:
