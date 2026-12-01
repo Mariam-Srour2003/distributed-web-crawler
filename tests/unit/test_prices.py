@@ -93,3 +93,21 @@ def test_no_monthly_price_when_the_period_does_not_allow_it(period):
 
 def test_no_monthly_price_without_an_amount():
     assert monthly_price(None, "month") is None
+
+
+def test_a_period_word_counts_only_next_to_an_amount_that_agrees_with_the_price():
+    # A real case: the label says USD 2,500 and the Arabic description
+    # says "the yearly rent: 30,000 $". The price is monthly.
+    text = "شرفتان\nبدل الإيجار السنوي: 30,000$ + عمولة شهر إيجار واحد.\nللمزيد"
+    resolved = resolve(PriceText(2500, "USD", None), text=text)
+    assert (resolved.period, resolved.source) == ("month", "stated:description")
+
+    # A monthly amount in the text under a yearly label.
+    resolved = resolve(PriceText(12000, "USD", None), text="That is 1,000 USD per month.")
+    assert (resolved.period, resolved.source) == ("year", "stated:description")
+
+    # A period word next to another amount, or to none, states nothing.
+    resolved = resolve(PriceText(900, "USD", None), text="Generator: 150 USD monthly.")
+    assert resolved.source == "inferred:default_month"
+    resolved = resolve(PriceText(900, "USD", None), text="Maintenance is paid yearly.")
+    assert resolved.source == "inferred:default_month"
