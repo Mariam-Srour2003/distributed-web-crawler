@@ -15,7 +15,7 @@ import re
 from pathlib import Path
 
 import yaml
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
@@ -133,6 +133,13 @@ def match_place(
                 if len(narrowed) == 1:
                     found.append((index, narrowed[0]))
                     break
+            else:
+                # A place inside a place of the same name: Beirut the
+                # district, in Beirut the governorate. The narrower one.
+                parents = {place.parent_id for place in matches}
+                narrowest = [place for place in matches if place.id not in parents]
+                if len(narrowest) == 1:
+                    found.append((index, narrowest[0]))
     if not found:
         return None, "unmatched"
 
@@ -142,6 +149,18 @@ def match_place(
 
     # The narrow part is unknown; a broader one is known. Learn the locality.
     if place.level in ("district", "governorate"):
+        # Two workers may meet the same new name at the same moment: one
+        # at a time per name, and the second finds what the first added.
+        name = normalize_alias(parts[0])
+        session.execute(select(func.pg_advisory_xact_lock(func.hashtext(f"{place.id}:{name}"))))
+        existing = session.scalar(
+            select(m.Place.id)
+            .join(m.PlaceAlias, m.PlaceAlias.place_id == m.Place.id)
+            .where(m.Place.parent_id == place.id, m.PlaceAlias.alias_normalized == name)
+            .limit(1)
+        )
+        if existing is not None:
+            return existing, "exact_alias"
         locality = m.Place(
             parent_id=place.id,
             level="locality",
