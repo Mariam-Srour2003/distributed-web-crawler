@@ -1701,7 +1701,201 @@ again below.
 pull request [#8](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/8),
 merge commit `5ec52b7`. The changes of this entry will be committed on
 the P4 branch; the hash will be filled in here afterwards.
+Filled in: `93fe9b0` docs(ai-log): log entries #13 and #14, adopt the
+six-phase plan.
 
 **Tags:** `v0.4.0` on `5ec52b7`.
 
 **Next step:** Mariam answers the six questions and says "go" for P4.
+
+---
+
+## Entry #15
+
+- **Date and time:** 2026-12-01 02:06 (UTC+02:00); the work ended at
+  about 03:05
+- **Phase:** P4 — Crawl engine, proven on the test site
+- **Git branch:** `main` (issue only), then `feat/crawl-engine`
+- **Model:** session on Fable 5.2 (`claude-fable-5-2`). No sub-agents.
+
+**Message:**
+
+```text
+Go, accept all five, with these additions:
+
+1. Pagination end: some sites return the last page again (or page 1) for page numbers past the end, instead of a 404. Make the crawler detect that (a list page with no new listing links, or the same content as the previous page, ends the pagination), and make one test-site catalogue behave like that.
+2. Test-site failure endpoints: a page that times out twice then answers; one that returns 429 with Retry-After twice then 200; one that returns 503 once; one that always fails; and one that takes about 12 seconds, so a worker can be killed while it waits.
+3. Redirects: the target of a redirect is checked like any new URL (scope, robots.txt, seen set) before it is fetched.
+4. Rate-limit proof: measure it from the test site's own request log, not from timings inside the workers, and use a tolerance in timing tests so they do not fail randomly on a busy machine. If the measured gaps are slightly below the limit because of jitter, say so honestly and add a small safety margin rather than loosening the test.
+5. Fresh-clone checks: run them under a different compose project name (docker compose -p …), so they never reuse the volumes of the main stack.
+
+Question 6: the deadline is Friday at <time>, and I can review about <N> hours a day.
+```
+
+**Why I asked this:** To start the crawl engine with rules that make its
+proof honest: a pagination that cannot loop for ever, failures that can
+be reproduced on demand, redirects that cannot slip past the checks,
+and a rate limit measured where it counts.
+
+**An answer that is still incomplete.** "Question 6" again holds the
+placeholders `<time>` and `<N>`. The time of the deadline and the
+review hours are still unknown. Asked again in the reply.
+
+**What Claude did:**
+
+- Opened issue #9, cut the branch, committed entries #13 and #14.
+- Built the engine, in this order, committing each part:
+  - URL normalization, robots.txt decisions (`protego`), response
+    classes, backoff with jitter, `Retry-After`, link discovery and the
+    pagination-end rule; all pure functions with unit tests.
+  - Tables for crawls, tasks, fetches, raw bodies, pages and dead
+    letters (migration `0002`).
+  - Redis coordination: token bucket (one Lua script, Redis clock, 90%
+    margin, one token), host pauses, circuit breaker, robots.txt cache,
+    seen set, worker heartbeats. HTTP fetcher without redirects.
+  - The worker job (claim, checks, token, fetch, one transaction); the
+    scheduler (only publisher, due retries, sweeper, crawl completion,
+    failing blocked crawls); a command-line tool.
+  - The test site: a 600-listing catalogue that ends with a 404; a
+    55-listing catalogue that repeats its last page and always links
+    on; robots.txt with a `Crawl-delay`; three redirects; the failure
+    endpoints of the message, plus a 403; a 12-second page; a log of
+    every request received.
+  - 24 scenario tests against the running system, and a script that
+    kills a worker with `docker kill`.
+- Added section 4.9 to `docs/architecture/architecture.md`: what running
+  the engine changed.
+- Recorded decisions D-044 to D-047.
+
+**Where the five additions are:**
+
+| Addition | Where | Proof |
+|----------|-------|-------|
+| 1. Pagination end | `core/links.py`, `worker/job.py`; catalogue `testsite_loop` | Scenario: pages 1 to 7 requested, page 8 never; the last task's note says why |
+| 2. Failure endpoints | `testsite/app.py` | Unit tests of each endpoint; failure scenarios |
+| 3. Redirect targets | `worker/job.py`, `_follow_redirect` | Scenario: a redirect into `/private/` is skipped by robots.txt and never requested; a redirect to another host is not followed |
+| 4. Rate limit from the site's log | `tests/scenarios` | Results below |
+| 5. Separate project name | `docker compose -p lebanon-rentals-check` | Fresh-clone run below |
+
+**Tests, with their real results:**
+
+| Check | Result |
+|-------|--------|
+| Linter and format, locally | "All checks passed!" |
+| Unit tests in a container | **125 passed**, 1 warning (first run: 112 passed, 1 failed; see below) |
+| Scenario suite, 2 workers, first run | 22 of 23 passed; the rate-limit scenario failed its "at least two workers" check: only one worker was left |
+| Scenario suite, 4 workers | First: 2 failed, with 274 deadlocks in PostgreSQL. After the fixes: **24 passed**, 0 deadlocks, 0 unexpected errors |
+| 624-page catalogue, 4 workers | Completed; 24 list pages and 600 listings, each requested exactly once according to the site's log; robots.txt once; 624 fetch records; seen set of 624 |
+| Looping catalogue | 7 list pages requested (6 real, plus the repeat), 55 listings; page 8 never requested |
+| Page limit of 40 | Exactly 40 pages requested; crawl marked capped and not complete |
+| robots.txt and redirects | No request to `/private/` in the site's log; redirect targets handled as new tasks; a 410 stored as missing, one request |
+| `Crawl-delay: 1` against a site rate of 20 per second | Smallest gap in the site's log at least 1.0 s |
+| Rate limit of 4 per second, 4 workers | Three runs: smallest gap 0.271 s, 0.261 s, 0.261 s; limit 0.250 s. 63 requests each time |
+| Timeout twice, 503 once, 429 twice | Each stored after the expected number of fetches |
+| 429 with `Retry-After: 2` | No request reached the host between 0.3 s and 2.0 s after each 429 |
+| Always failing URL | 5 requests, then the dead-letter list with "HTTP 500" and 5 attempts |
+| 403 | 1 request, then the dead-letter list: "refused, never retried" |
+| Dead-letter retry | Tried again 5 times, dead again as entry 2; entry 1 kept as "retried"; 10 fetch records |
+| Duplicate messages, lost lock, crash loop, deferral, unforeseen error | 12 tests on single tasks: all passed |
+| `scripts/scenario-kill-worker.sh`, 4 workers | Killed at 00:48:08 UTC; "sweeper recovered 1 task(s)" at 00:48:19; done on another worker; **1 stored result**, 1 page row, site asked 2 times; 25.4 s from kill to done (the page takes 12) |
+| Fresh clone, project `lebanon-rentals-check`, no `.env`, 2 workers | Started in 49 s on its own volumes; **24 passed** in 2 min 38 s; teardown left 0 containers and 0 volumes |
+| CI on GitHub, commit `fb467d9` | All three jobs succeeded, including the scenario suite with 2 workers |
+
+**Problems found by running it, and what was done:**
+
+1. **A wrong URL normalization** (unit test): a path starting with `//`
+   was not collapsed. Fixed.
+2. **The scenario runner removed a worker.** `docker compose run` with
+   `depends_on` scaled the workers back to one. Removed the dependency.
+3. **Deadlocks between workers** (274 in one run) and **tasks left
+   stuck** by the resulting error. Claude's first two fixes (a fixed
+   insert order; a weaker scheduler lock) were based on a guess and did
+   not stop them. Reading PostgreSQL's deadlock report gave the cause;
+   the third fix (read which URLs already have a task, insert only the
+   others) stopped them. An unforeseen error in a job now becomes a
+   counted retry. Decision D-046.
+4. **`/health` took two seconds** and showed 0 workers just after
+   start. It now reads the workers' heartbeats.
+
+**About the rate-limit proof (addition 4), stated plainly.** The test
+asserts the limit itself: no two requests closer than 1 / rate, as seen
+by the website. No tolerance was needed, because the bucket refills at
+90% of the limit, which puts tokens 0.278 s apart for a limit of 0.250
+s. The smallest gap measured at the website was 0.261 s: jitter used
+about 0.017 s of the 0.028 s margin. That held in every run on this
+computer and on GitHub's runner, but it is not a wide margin. If a
+busier machine ever shows a gap under the limit, the answer is a larger
+margin (the setting `RATE_SAFETY_MARGIN`), not a looser test.
+
+**What is not done:**
+
+- No request was made to the three real sites; they have no start URLs
+  yet.
+- No cleaned documents, versions or links (P5); no browser fetcher
+  (P6); no API endpoints beyond `/health` (P7).
+- Conditional requests and incremental crawls are designed but not
+  built; they need stored pages (P5).
+- Failing a crawl after repeated circuit openings is written and has no
+  scenario of its own.
+- The scenario tests run with shortened retry waits; the design values
+  are the defaults and were not timed end to end.
+
+**Questions asked** (answers will be in the next entry):
+
+1. The time of the deadline on Friday, and the review hours a day.
+2. Tag `v0.5.0` on the merge commit of P4, once it exists?
+   (Recommended: yes.)
+
+**Outcome:**
+
+- The crawl engine works and is proven on the test site with two and
+  with four workers.
+- Pull request opened for P4; waiting for Mariam's review.
+
+**Files changed:**
+
+- `src/crawler/core/`: `urls.py`, `robots.py`, `retry.py`, `links.py`,
+  `models.py`, `db.py`, `coordination.py`, `fetcher.py`, `crawls.py`,
+  `health.py`, `settings.py`, `sites.py`
+- `src/crawler/worker/`: `job.py`, `app.py`
+- `src/crawler/scheduler/`: `engine.py`, `main.py`
+- `src/crawler/cli.py`, `src/crawler/testsite/app.py`,
+  `src/crawler/api/main.py`
+- `migrations/versions/0002_crawl_engine.py`, `config/sites.yaml`
+- `tests/unit/` (five new files, four changed), `tests/scenarios/`
+  (four files), `scripts/scenario-kill-worker.sh`
+- `pyproject.toml`, `uv.lock`, `docker-compose.yml`,
+  `.github/workflows/ci.yml`, `README.md`
+- `docs/architecture/architecture.md`
+- `docs/ai-log/PROMPT_LOG.md`, `docs/ai-log/PROGRESS.md`,
+  `docs/ai-log/DECISIONS.md`
+
+**Commits:**
+
+- `93fe9b0` docs(ai-log): log entries #13 and #14, adopt the six-phase plan
+- `242d497` feat(core): normalize urls and hash them
+- `bf378c1` feat(core): decide what a robots.txt answer allows
+- `7aa2e09` feat(core): classify responses, back off with jitter, read retry-after
+- `498a747` feat(core): follow only configured links and detect the end of pagination
+- `bd3d487` feat(db): add tables for crawls, tasks, fetches, bodies and dead letters
+- `56f7cd8` feat(core): add shared rate limit, host pauses, circuit breaker and fetcher
+- `fc23bd8` feat(worker): process one task with a claim, a lock token and one transaction
+- `047a150` feat(scheduler): publish jobs, release retries, sweep stuck tasks, finish crawls
+- `d6911d0` feat(testsite): add catalogues, failure endpoints and a request log
+- `bc25487` test(scenarios): prove the crawl engine against the running system
+- `f770b2a` ci: run the scenario tests against two workers
+- `1710897` test(scenarios): add the scenario that kills a worker mid-job
+- `fb467d9` docs(readme): explain how to start a crawl and run the scenarios
+- `e573c15` fix(api): read active workers from their heartbeats
+- `4b6eb5a` docs(architecture): record what running the engine changed
+- one more commit, `docs(ai-log): log entry #15 and engine decisions`,
+  which cannot list its own hash (see D-006)
+
+**Issues and pull requests:** issue
+[#9](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/9);
+pull request [#10](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/10) feat(engine): crawl the test site with
+shared limits and recovery (open, closes #9)
+
+**Next step:** Mariam reviews and merges the pull request. Then: switch
+to `main`, pull, tag if approved, and present the plan for P5 (storage
+and extraction for iSOLD and PBM, with the first real crawls).
