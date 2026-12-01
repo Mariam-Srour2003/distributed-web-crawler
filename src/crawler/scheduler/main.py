@@ -1,33 +1,59 @@
-"""The scheduler process.
+"""The scheduler process: the only publisher of jobs, and the sweeper.
 
-In this phase it only starts, logs that it is alive and stops cleanly.
-Publishing jobs, the sweeper and the retry clock are added with the
-queue logic (architecture, sections 4.2 and 4.6).
+One instance runs. If it stops, no new job is published and no retry is
+released, but nothing is lost: all of it is rows in the database, and
+it resumes when the scheduler starts again.
 """
 
 import logging
 import signal
 import threading
+import time
 
+from crawler.core.coordination import Coordinator
 from crawler.core.settings import get_settings
 from crawler.core.sites import load_sites
+from crawler.scheduler import engine
 
 logger = logging.getLogger("crawler.scheduler")
 
-TICK_SECONDS = 30.0
 
-
-def run(stop: threading.Event, tick_seconds: float = TICK_SECONDS) -> int:
+def run(
+    stop: threading.Event,
+    *,
+    publish: engine.Publisher | None = None,
+    max_ticks: int | None = None,
+) -> int:
     """Loop until `stop` is set. Returns the number of ticks, for tests."""
     settings = get_settings()
-    queues = load_sites(settings.sites_file).queue_names
-    logger.info("scheduler started; queues: %s", ", ".join(queues))
+    sites = load_sites(settings.sites_file)
+    coordinator = Coordinator()
+    publish = publish or engine.celery_publisher()
+    logger.info("scheduler started; queues: %s", ", ".join(sites.queue_names))
 
     ticks = 0
-    while not stop.is_set():
+    last_sweep = 0.0
+    while not stop.is_set() and (max_ticks is None or ticks < max_ticks):
         ticks += 1
-        logger.info("scheduler alive (tick %d); nothing to schedule yet", ticks)
-        stop.wait(tick_seconds)
+        try:
+            dispatched = engine.dispatch_pending(settings, publish)
+            released = engine.release_due_retries(publish)
+            if time.monotonic() - last_sweep >= settings.sweeper_interval_seconds:
+                last_sweep = time.monotonic()
+                engine.sweep(settings, coordinator, publish)
+                engine.fail_blocked_crawls(settings, sites, coordinator)
+            finished = engine.finish_crawls()
+            if dispatched or released or finished:
+                logger.info(
+                    "published %d new, %d retries; %d crawl(s) finished",
+                    dispatched,
+                    released,
+                    finished,
+                )
+        except Exception:
+            # A database or broker hiccup must not stop the scheduler.
+            logger.exception("scheduler tick failed; trying again")
+        stop.wait(settings.scheduler_tick_seconds)
 
     logger.info("scheduler stopped")
     return ticks
