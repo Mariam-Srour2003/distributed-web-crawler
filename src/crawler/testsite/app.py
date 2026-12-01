@@ -11,12 +11,15 @@ entry in config/sites.yaml and has its own rate limit and robots.txt.
                      redirects
     fail.testsite    pages that fail in different ways
     slow.testsite    a page that takes about 12 seconds
+    edit.testsite    listings that can be changed, removed and restored
+                     between two crawls; one has a real HTML table
 
 It also keeps a log of every request it receives. Tests read that log:
 what a website saw is the proof of how the crawler behaved.
 """
 
 import asyncio
+import hashlib
 import threading
 import time
 from collections import defaultdict
@@ -106,6 +109,7 @@ def reset() -> dict:
     with _lock:
         _request_log.clear()
         _hits.clear()
+        _reset_listings()
     return {"reset": True}
 
 
@@ -325,3 +329,144 @@ def slow_list() -> str:
 async def slow_item(number: int) -> Response:
     await asyncio.sleep(SLOW_SECONDS)
     return HTMLResponse(_listing_page("slow", number))
+
+
+# --- edit: listings that change, disappear and come back ------------------------
+#
+# Real sites may not change while the project is being built. These
+# listings can be edited between two crawls, to show versions, 304
+# answers, removed listings and listings that come back. One of them
+# contains a real HTML table. All contact details below are invented.
+
+_DEFAULT_LISTINGS = {
+    1: {"rent": 900, "period": "month", "bedrooms": 2, "area": 120, "where": "Hadath, Baabda"},
+    2: {"rent": 14400, "period": "year", "bedrooms": 3, "area": 180, "where": "Jounieh, Keserwan"},
+    3: {"rent": 650, "period": None, "bedrooms": 1, "area": 70, "where": "Achrafieh, Beirut"},
+    4: {"rent": 2500, "period": "month", "bedrooms": 4, "area": 260, "where": "Zahle"},
+}
+_listings: dict[int, dict] = {}
+_removed: set[int] = set()
+
+
+def _reset_listings() -> None:
+    _listings.clear()
+    _listings.update({number: dict(values) for number, values in _DEFAULT_LISTINGS.items()})
+    _removed.clear()
+
+
+_reset_listings()
+
+
+def _rent_label(listing: dict) -> str:
+    label = f"USD {listing['rent']:,}"
+    return f"{label} / {listing['period']}" if listing["period"] else label
+
+
+@app.post("/__edit")
+def edit_listing(item: int, rent: int | None = None, bedrooms: int | None = None) -> dict:
+    """Change a listing, as a website would between two crawls."""
+    with _lock:
+        if rent is not None:
+            _listings[item]["rent"] = rent
+        if bedrooms is not None:
+            _listings[item]["bedrooms"] = bedrooms
+        return {"item": item, **_listings[item]}
+
+
+@app.post("/__remove")
+def remove_listing(item: int) -> dict:
+    with _lock:
+        _removed.add(item)
+    return {"removed": sorted(_removed)}
+
+
+@app.post("/__restore")
+def restore_listing(item: int) -> dict:
+    with _lock:
+        _removed.discard(item)
+    return {"removed": sorted(_removed)}
+
+
+@app.get("/edit/list", response_class=HTMLResponse)
+def edit_list() -> str:
+    with _lock:
+        shown = {
+            number: dict(values) for number, values in _listings.items() if number not in _removed
+        }
+    cards = "".join(
+        f'<li class="card"><a class="listing" href="/edit/item/{number}">Apartment {number}</a>'
+        f' <span class="price">{_rent_label(listing)}</span>'
+        f' <span class="meta">{listing["where"]} · {listing["area"]} m²'
+        f" · {listing['bedrooms']} bedrooms</span>"
+        # Contact links on the card, as real sites have them. Invented.
+        '<a href="tel:+9611000000">Call</a> <a href="https://wa.me/9611000000">WhatsApp</a></li>'
+        for number, listing in sorted(shown.items())
+    )
+    return _page("Apartments for rent", f'<ul class="cards">{cards}</ul>')
+
+
+@app.get("/edit/item/{number}")
+def edit_item(number: int, request: Request) -> Response:
+    with _lock:
+        listing = (
+            dict(_listings[number]) if number in _listings and number not in _removed else None
+        )
+    if listing is None:
+        # Status 200 with a "not found" message, as some sites answer.
+        return HTMLResponse(
+            _page(
+                "Listing not found", '<p class="not-found">This listing is no longer available.</p>'
+            )
+        )
+
+    costs = ""
+    if number == 2:
+        # A real HTML table: the extra content type of the brief.
+        costs = (
+            "<h2>Yearly costs</h2>"
+            '<table class="costs"><caption>Costs in USD</caption>'
+            "<thead><tr><th>Item</th><th>Amount</th><th>Paid</th></tr></thead>"
+            "<tbody>"
+            f"<tr><td>Rent</td><td>{listing['rent']:,}</td><td>Yearly</td></tr>"
+            "<tr><td>Building services</td><td>1,200</td><td>Yearly</td></tr>"
+            "<tr><td>Generator subscription</td><td>90</td><td>Monthly</td></tr>"
+            "</tbody></table>"
+        )
+    body = (
+        '<nav class="menu"><a href="/edit/list">All listings</a> '
+        '<a href="/about">About us</a></nav>'
+        '<main class="listing">'
+        f"<h1>Apartment {number} for rent in {escape(listing['where'])}</h1>"
+        f'<p class="price">{_rent_label(listing)}</p>'
+        '<ul class="facts">'
+        f"<li><span>Reference</span><b>EDIT-{number:03d}</b></li>"
+        f"<li><span>Bedrooms</span><b>{listing['bedrooms']}</b></li>"
+        f"<li><span>Size</span><b>{listing['area']} m²</b></li>"
+        "<li><span>Type</span><b>Apartment</b></li>"
+        "</ul>"
+        "<h2>Description</h2>"
+        "<p>A bright apartment close to schools and shops.<br>Parking and storage included.</p>"
+        # Contact details in text and in links. All invented.
+        "<p>For a visit call 70 000 000 or +961 1 000 000, or write to office@example.com.</p>"
+        '<p><a href="tel:+9611000000">Call the office</a> '
+        '<a href="mailto:office@example.com">Send an e-mail</a> '
+        '<a href="https://wa.me/9611000000?text=Hello">WhatsApp</a> '
+        '<a href="https://t.me/example_office">Telegram</a> '
+        f'<a href="/edit/floorplan/{number}">Floor plan</a></p>'
+        f"{costs}"
+        "</main>"
+        '<aside class="ad">Advertisement: buy furniture today!</aside>'
+        '<section class="similar"><h2>Similar properties</h2>'
+        '<a href="/edit/item/1">Apartment 1</a></section>'
+        "<footer>Example Agency, all rights reserved. Call 01 000 000.</footer>"
+        "<script>window.tracking = 1;</script>"
+    )
+    html = (
+        '<!doctype html><html lang="en"><head><meta charset="utf-8">'
+        f"<title>Apartment {number}</title><style>.x{{color:red}}</style></head>"
+        f"<body>{body}</body></html>"
+    )
+    etag = '"' + hashlib.sha256(html.encode("utf-8")).hexdigest()[:16] + '"'
+    if request.headers.get("if-none-match") == etag:
+        return Response(status_code=304, headers={"ETag": etag})
+    return HTMLResponse(html, headers={"ETag": etag})

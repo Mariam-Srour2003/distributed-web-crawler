@@ -94,7 +94,8 @@ services:
 
   migrate:
     <<: *backend
-    command: ["alembic", "upgrade", "head"]
+    # Migrations, then the governorates and districts of the places table.
+    command: ["sh", "-c", "alembic upgrade head && python -m crawler.cli places seed"]
     depends_on:
       postgres:
         condition: service_healthy
@@ -146,6 +147,7 @@ services:
           - static.testsite
           - fail.testsite
           - slow.testsite
+          - edit.testsite
 
   ui:
     build:
