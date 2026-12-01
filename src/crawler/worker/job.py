@@ -33,6 +33,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from crawler.core import models as m
+from crawler.core.browser_fetcher import browser_fetch
 from crawler.core.coordination import Coordinator, effective_rate
 from crawler.core.db import session_scope
 from crawler.core.documents import store_links, store_listing
@@ -187,6 +188,18 @@ def _process(claimed: Claimed, settings: Settings, coordinator: Coordinator) -> 
             _release(_locked_task(session, claimed), m.SKIPPED, detail="disallowed by robots.txt")
         return "skipped"
 
+    # The hosts a rendered page reads its data from have a robots.txt
+    # too. It is read before the first page load, like any host's.
+    data_policies: dict[str, RobotsPolicy] = {}
+    for host in site.page_request_hosts:
+        data_origin = f"{urlsplit(claimed.url).scheme}://{host}"
+        data_policy = _robots_policy(claimed, site, data_origin, settings, coordinator)
+        if data_policy is None:
+            return _defer(claimed, ROBOTS_BUSY_SECONDS, "another worker is reading robots.txt")
+        if data_policy.status == "unavailable":
+            return _defer(claimed, ROBOTS_RETRY_SECONDS, "robots.txt could not be read")
+        data_policies[data_origin] = data_policy
+
     paused = coordinator.host_pause_remaining(origin)
     if paused > 0:
         return _defer(claimed, paused, "host is paused")
@@ -205,13 +218,39 @@ def _process(claimed: Claimed, settings: Settings, coordinator: Coordinator) -> 
             return _defer(claimed, paused, "host is paused")
         time.sleep(min(wait, 1.0))
 
-    result = fetch(
-        claimed.url,
-        user_agent=user_agent,
-        timeout_seconds=site.timeout_seconds,
-        extra_headers=_conditional_headers(claimed, site, crawl_mode),
-    )
+    if site.fetcher == "browser":
+        result = browser_fetch(
+            claimed.url,
+            user_agent=user_agent,
+            rule=site.render[claimed.kind],
+            hosts=set(site.allowed_hosts) | set(site.page_request_hosts),
+            may_request=lambda url: _allowed_for_page(
+                url, origin, policy, data_policies, user_agent
+            ),
+        )
+    else:
+        result = fetch(
+            claimed.url,
+            user_agent=user_agent,
+            timeout_seconds=site.timeout_seconds,
+            extra_headers=_conditional_headers(claimed, site, crawl_mode),
+        )
     return _handle(claimed, site, result, settings, coordinator, crawl_mode)
+
+
+def _allowed_for_page(
+    url: str,
+    origin: str,
+    policy: RobotsPolicy,
+    data_policies: dict[str, RobotsPolicy],
+    user_agent: str,
+) -> bool:
+    """May the browser send this request of the page? robots.txt decides."""
+    request_origin = origin_of(url)
+    if request_origin == origin:
+        return policy.allows(url, user_agent)
+    known = data_policies.get(request_origin)
+    return known is not None and known.allows(url, user_agent)
 
 
 def _conditional_headers(claimed: Claimed, site: Site, crawl_mode: str) -> dict[str, str]:
@@ -286,7 +325,8 @@ def _handle(
     crawl_mode: str = "full",
 ) -> str:
     origin = origin_of(claimed.url)
-    verdict = classify(result.status_code)
+    verdict = result.verdict or classify(result.status_code)
+    said = result.error or f"HTTP {result.status_code}"
 
     if verdict in ("retry", "refused"):
         coordinator.breaker_failure(origin)
@@ -304,10 +344,9 @@ def _handle(
             cap=settings.retry_after_cap_seconds,
         )
         coordinator.pause_host(origin, pause)
-        return _retry(claimed, settings, f"HTTP {result.status_code}", pause, site, result)
+        return _retry(claimed, settings, said, pause, site, result)
     if verdict == "retry":
-        error = result.error or f"HTTP {result.status_code}"
-        return _retry(claimed, settings, error, 0.0, site, result)
+        return _retry(claimed, settings, said, 0.0, site, result)
 
     with session_scope() as session:
         task = _locked_task(session, claimed)
@@ -315,7 +354,7 @@ def _handle(
         if verdict in ("refused", "client_error"):
             _record_fetch(session, task, claimed, site, result, purpose="page", page_id=None)
             why = "refused, never retried" if verdict == "refused" else "client error"
-            _kill(session, task, f"HTTP {result.status_code}: {why}")
+            _kill(session, task, f"{said}: {why}")
             return "dead"
 
         if verdict == "redirect":
@@ -334,7 +373,7 @@ def _handle(
                 _release(task, m.DONE, outcome="redirected", detail=detail)
         elif verdict == "missing":
             _record_fetch(session, task, claimed, site, result, purpose="page", page_id=None)
-            _release(task, m.DONE, outcome="missing", detail=f"HTTP {result.status_code}")
+            _release(task, m.DONE, outcome="missing", detail=said)
         elif verdict == "not_modified":
             _record_fetch(session, task, claimed, site, result, purpose="page", page_id=None)
             session.execute(

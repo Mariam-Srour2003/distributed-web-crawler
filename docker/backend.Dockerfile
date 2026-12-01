@@ -3,6 +3,7 @@
 #
 # Targets:
 #   runtime  what the services run (no test tools)
+#   browser  runtime plus Playwright and Chromium, for the browser worker
 #   test     runtime plus the linter and the tests; used when the checks
 #            cannot run on the developer's own computer
 
@@ -44,3 +45,23 @@ USER app
 
 EXPOSE 8000
 CMD ["uvicorn", "crawler.api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+
+
+# The browser worker: the same code, plus a headless Chromium. It is a
+# separate image because Chromium and its libraries add about 1 GB that
+# no other service needs.
+FROM base AS browser
+
+ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
+RUN uv sync --frozen --no-dev --extra browser
+# Playwright's installer runs on Node, which needs libatomic; the slim
+# base image does not have it.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libatomic1 \
+    && playwright install --with-deps chromium \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN useradd --create-home --uid 1000 app
+USER app
+
+CMD ["python", "-m", "crawler.worker"]

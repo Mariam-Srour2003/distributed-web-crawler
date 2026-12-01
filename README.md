@@ -43,7 +43,17 @@ four:
 docker compose up --build --scale worker=4
 ```
 
-`GET /health` then reports `"active_workers": 4` and lists them.
+`GET /health` then reports `"active_workers": 5` and lists them: the
+four workers and the browser worker.
+
+Sites that draw their content with JavaScript are fetched by a second
+kind of worker, `worker-browser`, which loads each page in a headless
+Chromium. It takes only those sites' jobs, and the other workers never
+take them. It is scaled the same way:
+
+```sh
+docker compose up --build --scale worker=4 --scale worker-browser=2
+```
 
 ## Start a crawl
 
@@ -97,7 +107,8 @@ removed and restored) and others in
 | `rabbitmq` | Job queue, one queue per website |
 | `migrate` | Applies the database migrations, then exits |
 | `api` | REST API |
-| `worker` | Fetches and processes pages; the service you scale |
+| `worker` | Fetches and processes pages of static sites; the service you scale |
+| `worker-browser` | The same, for JavaScript sites: loads each page in a headless Chromium |
 | `scheduler` | Publishes jobs and recovers stuck ones |
 | `ui` | Web UI, served by nginx |
 | `testsite` | A local website to test the crawler against |

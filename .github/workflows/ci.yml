@@ -90,17 +90,18 @@ jobs:
       - name: Start the system with two workers, from a clean checkout and no .env file
         run: docker compose up -d --wait --scale worker=2
 
-      - name: The health endpoint reports two workers
+      # Two HTTP workers and the browser worker.
+      - name: The health endpoint reports three workers
         run: |
           for attempt in 1 2 3 4 5 6; do
             body="$(curl -fsS http://localhost:8000/health || true)"
             echo "$body"
-            if echo "$body" | python3 -c 'import json,sys; d=json.load(sys.stdin); sys.exit(0 if d["status"]=="ok" and d["active_workers"]==2 else 1)'; then
+            if echo "$body" | python3 -c 'import json,sys; d=json.load(sys.stdin); sys.exit(0 if d["status"]=="ok" and d["active_workers"]==3 else 1)'; then
               exit 0
             fi
             sleep 5
           done
-          echo "The health endpoint did not report status ok with two workers."
+          echo "The health endpoint did not report status ok with three workers."
           exit 1
 
       - name: The UI answers and reaches the API
