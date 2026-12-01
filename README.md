@@ -4,10 +4,11 @@ A distributed, fault-tolerant web crawler that extracts, cleans, versions
 and serves rental listings from three Lebanese real-estate websites,
 through an authenticated API and a basic web UI.
 
-> **Status: work in progress.** The project skeleton runs: every
-> container starts, the workers take jobs, and CI checks every push.
-> Crawling, storage, the API endpoints and the UI views are built in the
-> next phases. See [`docs/ai-log/PROGRESS.md`](docs/ai-log/PROGRESS.md).
+> **Status: work in progress.** The crawl engine runs and is proven on
+> a local test site: several workers crawl together, survive a killed
+> worker, share one rate limit per website and keep a dead-letter list.
+> The three real websites, storage of cleaned listings, the API
+> endpoints and the UI views are built in the next phases. See [`docs/ai-log/PROGRESS.md`](docs/ai-log/PROGRESS.md).
 
 ## Run it
 
@@ -44,6 +45,22 @@ docker compose up --build --scale worker=4
 
 `GET /health` then reports `"active_workers": 4` and lists them.
 
+## Start a crawl
+
+The crawl engine works and is proven on the local test site; the three
+real websites are added in the next phases. Until the API has its
+endpoints, crawls are started from the command line:
+
+```sh
+docker compose exec api python -m crawler.cli crawl start testsite_bench
+docker compose exec api python -m crawler.cli crawl status 1
+docker compose exec api python -m crawler.cli dlq list
+docker compose exec api python -m crawler.cli dlq retry 1
+```
+
+`testsite_bench` is a catalogue of 600 listings on 24 pages. The other
+test-site entries are in [`config/sites.yaml`](config/sites.yaml).
+
 ## Services
 
 | Service | Role |
@@ -78,6 +95,28 @@ CI runs these on every push. To run them yourself inside containers:
 docker compose run --rm --build tests       # linter and unit tests
 docker compose run --rm --build ui-checks   # UI checks
 ```
+
+The scenario tests run real crawls of the test site against the running
+system, with at least two workers, and check the database, Redis and
+the test site's own log of the requests it received:
+
+```sh
+BACKOFF_BASE_SECONDS=0.3 BACKOFF_CAP_SECONDS=2 BREAKER_FAILURES=1000   docker compose up -d --build --scale worker=2
+docker compose run --rm scenarios
+```
+
+The three variables shorten the waits between retries so that the
+scenarios finish in about three minutes. Without them the system uses
+the values of the design.
+
+One scenario needs a real `docker kill` and is a script:
+
+```sh
+scripts/scenario-kill-worker.sh
+```
+
+It kills a worker while it waits for a slow page, then shows that
+another worker finished the task and that exactly one result is stored.
 
 The UI has two rules that CI enforces:
 
