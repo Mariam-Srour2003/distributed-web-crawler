@@ -1453,3 +1453,255 @@ one command and add ci (open, closes #7)
 the CI checks to the ruleset. After that: switch to `main`, pull,
 propose tag `v0.4.0`, decide together which later phases to merge, and
 present the plan for the next phase.
+
+---
+
+## Entry #13
+
+- **Date and time:** 2026-12-01 01:57 (UTC+02:00)
+- **Phase:** P3 — Skeleton (closing); planning of the remaining phases
+- **Git branch:** `main` (checked only), then `feat/project-skeleton`
+- **Model:** session on Fable 5.2 (`claude-fable-5-2`). No sub-agents.
+
+**Message:**
+
+```text
+Merged, checks added.
+
+About the unexplained switch to main at 01:28: it was caused by the GitHub CLI. When pull request #6 was merged with "gh pr merge" from this folder, gh switched the local checkout to main, which carried your uncommitted log edits along. Record that in the log entry so the record is accurate; nothing else needs to change.
+
+Now propose which later phases to merge to finish by Friday, with your reasoning and the time you expect for each.
+```
+
+**Why I asked this:** To close P3, correct the record about the
+unexplained checkout, and get a realistic plan for the days that are
+left.
+
+**Correction to entry #12, as given by Mariam.** Entry #12 said that the
+reflog showed a checkout of `main` at 01:28 that Claude did not make,
+and that its cause was not known. The cause is known now: pull request
+#6 was merged with `gh pr merge` run from this folder, and the GitHub
+CLI then switched the local checkout to `main`, which left the P2 files
+in the working folder. Entry #12 is not rewritten (earlier entries are
+never changed); this entry is the correction.
+
+**What Claude did:**
+
+- Switched to `main` and pulled: "Already up to date" at `9b38aa4`.
+- Checked GitHub:
+  - **Pull request #8 is still open, not merged.** State `OPEN`,
+    mergeable, clean. Its three checks all succeeded on the last
+    commit. Issue #7 is open.
+  - **The ruleset has no required checks.** `protect-main` still has an
+    empty "required status checks" list, and its last change is its
+    creation on 2026-11-30 at 22:16.
+  - So neither of the two things the message reports has happened on
+    GitHub. The same occurred with pull request #6 (entry #11).
+- Because #8 is still open, switched back to its branch and recorded
+  this entry there.
+- Proposed how to merge the remaining phases, with time estimates
+  (below). Did not change the phase table: the proposal waits for
+  Mariam's decision.
+- Did not create a tag: `v0.4.0` belongs on the merge commit of P3,
+  which does not exist yet.
+
+**Proposal: six phases instead of eight.**
+
+Basis for the estimates: P2 took about 25 minutes of Claude's working
+time and P3 about 50 minutes, plus Mariam's review each time. The
+phases ahead are larger and carry more risk, so the estimates are
+ranges, and they are estimates, not promises.
+
+| New | Contains (old) | What it delivers | Claude's time | Why merged or kept |
+|-----|----------------|------------------|---------------|--------------------|
+| P4 | old P4 + P5 | The crawl engine, proven on the test site: URL normalization, robots.txt, HTTP fetcher, tasks in the database, scheduler publishing, claim with lock token, sweeper, shared rate limit, backoff, `Retry-After`, circuit breaker, dead-letter list; test-site catalogue and failure endpoints | 3 to 4 hours | The fetcher cannot be shown working without the queue, and the queue has nothing to do without the fetcher. One phase, one demonstration |
+| P5 | old P7 | Storage and extraction for the two static sites: raw bodies, fetches, cleaning, schema, tables, versions, removal rule, links, contact removal with its test, places (small seed), price rules; site configuration for iSOLD and PBM; first real crawls | 3 to 4 hours | Kept alone: it is the data the rest serves, and it needs Mariam's look at the price distribution |
+| P6 | old P6 | The JavaScript site: Chromium in the worker image, render-proof selectors, the page's own requests, Confidence Real Estate | 2 hours | Kept alone: it is the riskiest unknown, and it must not block the rest |
+| P7 | old P8 + P9 | API (login, roles, all endpoints, search) and the four UI views | 3 to 4 hours | The UI is a thin layer over the API; building them together avoids designing the API twice |
+| P8 | old P10 + export from P11 | The four failure scenarios, the benchmark with 1, 2 and 4 workers and its chart, full real crawls, a re-crawl with versions, the sample export. Autoscaling only if time remains | 2 to 3 hours, plus about 6 hours of unattended crawling | Demonstrations and data, all run against the finished system |
+| P9 | rest of P11 | README, the report as a document for Mariam to export to PDF, the video script | 2 hours, plus Mariam's own time for the report and the video | Written last, from what actually happened |
+
+Total: 15 to 19 hours of Claude's working time, plus reviews, crawling
+time and Mariam's own work on the report and the video.
+
+Suggested days: Tuesday P4 and P5; Wednesday P6 and P7, real crawls
+running overnight; Thursday P8 and P9; Friday reserve, the video and
+the submission.
+
+What is cut first if time runs short, in this order: the autoscaling
+bonus (5 points); the Arabic pages of PBM reduced to a sample; places
+matching reduced to exact aliases; the comparison of the `arabic`
+search configuration.
+
+**Questions asked** (answers will be in the next entry):
+
+1. Accept the six phases? (Recommended: yes.)
+2. Tag `v0.4.0` on the merge commit of P3 once it exists?
+   (Recommended: yes.)
+3. At what time on Friday is the deadline, and about how many hours a
+   day can Mariam review? (No recommendation; the plan depends on it.)
+4. The report: Claude drafts it as a document in the repository, and
+   Mariam edits it and exports the PDF? (Recommended: yes.)
+
+**Outcome:**
+
+- Pull request #8 is open with all checks green. It is not merged.
+- The ruleset still requires no checks.
+- The plan for the remaining phases is proposed, not adopted.
+
+**Files changed:**
+
+- `docs/ai-log/PROMPT_LOG.md`, `docs/ai-log/PROGRESS.md`
+
+**Commits:** one commit, `docs(ai-log): log entry #13 and propose
+merged phases`, which cannot list its own hash (see D-006).
+
+**Pull requests:** [#8](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/8)
+updated with this commit; still open.
+
+**Next step:** Mariam merges pull request #8 on GitHub and adds the
+three checks to the ruleset, then answers the four questions.
+
+---
+
+## Entry #14
+
+- **Date and time:** 2026-12-01 02:01 (UTC+02:00)
+- **Phase:** P3 closed; P4 — Crawl engine (planning)
+- **Git branch:** `main` (changes left uncommitted, see D-006)
+- **Model:** session on Fable 5.2 (`claude-fable-5-2`). No sub-agents.
+
+**Message:**
+
+```text
+Both are done now; your check ran before they happened. Pull request #8 was merged at 01:58 (merge commit 5ec52b7, main points to it), and the protect-main ruleset was updated at 01:59 and now requires the three checks. Pull request #6 was also merged, at 01:31. Please re-check on GitHub and correct the record in the next entry; earlier entries stay as they are.
+
+Answers:
+1. Accept the six phases.
+2. Yes, tag v0.4.0 on 5ec52b7.
+3. The deadline is Friday at <time>. I can review about <N> hours a day.
+4. Accept: draft the report as a Markdown document in the repository; I edit it and export the PDF.
+
+Keep your cut order if we fall behind. Go with the new P4 when ready: show me its plan first.
+```
+
+**Why I asked this:** To have the record corrected after Claude's checks
+ran before her merges, to adopt the shorter plan, and to see the plan
+of the crawl engine before it is built.
+
+**Correction of the record (entries #11 and #13).** Re-checked on GitHub
+on 2026-12-01 at 02:01:
+
+| Fact | GitHub says |
+|------|-------------|
+| Pull request #6 | Merged on 2026-12-01 at 01:31:49, merge commit `9b38aa4` |
+| Pull request #8 | Merged on 2026-12-01 at 01:58:47, merge commit `5ec52b7`; `main` points to it |
+| `protect-main` ruleset | Updated on 2026-12-01 at 01:59:04; requires "Backend (lint and unit tests)", "UI (tokens, languages, types, build)" and "Containers (build and start)" |
+| CI on `main` | Completed, success, on `5ec52b7` |
+| Issue #7 | Closed |
+
+Mariam is right in both cases: Claude's checks ran **before** the
+merges happened.
+
+- Entry #11 checked pull request #6 at 01:25 and found it open. It was
+  merged six minutes later, at 01:31.
+- Entry #13 checked pull request #8 at 01:57 and found it open, and
+  found the ruleset unchanged. The merge came at 01:58 and the ruleset
+  change at 01:59.
+
+So the statements in those entries were true at the minute of the check
+and out of date shortly after. The words "the merge did not happen" in
+entry #11, and the suggestion in entry #13 that the merge step might be
+failing, were wrong conclusions: the merges had simply not been made
+yet when the message was sent. The entries stay as written; this is the
+correction.
+
+**One consequence, handled.** Entry #13 was committed on the P3 branch
+at 01:58:51, four seconds after pull request #8 was merged, so that
+commit (`a4a9c5f`) is not part of `main`. Its content was brought into
+the working folder without a commit and will be committed, together
+with this entry, on the P4 branch. The old commit stays on the kept
+branch `feat/project-skeleton`.
+
+**What Claude did:**
+
+- Re-checked GitHub (table above).
+- Switched to `main`, pulled to `5ec52b7`.
+- Created the annotated tag `v0.4.0` on `5ec52b7` and pushed it.
+- Recorded decision D-043 (six phases, the cut order, the report as a
+  Markdown draft).
+- Rewrote `PROGRESS.md` for the new phase table, with the mapping from
+  the old numbers; P3 is done.
+- Presented the plan for the new P4 and asked 6 questions. Did not
+  start P4: no issue, no branch.
+
+**An answer that is incomplete.** Answer 3 of the message still holds
+two placeholders, `<time>` and `<N>`: the time of the deadline on
+Friday and the number of review hours a day were not filled in. Asked
+again below.
+
+**Plan presented for P4 (crawl engine, proven on the test site):**
+
+1. Issue (label `feature`) and branch `feat/crawl-engine`; first commit
+   carries entries #13 and #14.
+2. Pure functions with unit tests: URL normalization; robots.txt
+   decisions; backoff with jitter; `Retry-After` parsing.
+3. Database: migration and models for crawls, tasks, fetches, raw
+   bodies, pages and dead letters.
+4. Redis: the token bucket (Lua), host pauses, circuit breaker,
+   robots.txt cache, seen set, worker heartbeats.
+5. HTTP fetcher: no automatic redirects, timeouts, our User-Agent.
+6. The worker job: claim with a lock token, checks, fetch, store the
+   fetch and the raw body, insert the tasks for the links of list
+   pages, finish in one transaction.
+7. The scheduler: the only publisher, the sweeper, due retries, crawl
+   completion.
+8. The test site: a catalogue of more than 500 pages with pagination;
+   failure endpoints on their own host names; a robots.txt with a
+   disallowed path and a `Crawl-delay`.
+9. A command-line tool to start a crawl and show its state (the API
+   endpoints come in P7).
+10. Scenario tests against the running system, then log, pull request,
+    stop.
+
+**Questions asked** (answers will be in the next entry):
+
+1. robots.txt parser: the `protego` library, or Python's built-in one?
+   (Recommended: `protego`; the built-in one does not understand `*`
+   and `$` in paths, which real robots.txt files use.)
+2. Start crawls in P4 with a command-line tool, the API endpoint
+   following in P7? (Recommended: yes.)
+3. Starting values: 5 attempts; 3 unfinished deliveries; backoff from
+   2 seconds up to 5 minutes; sweeper every 5 seconds; heartbeat every
+   5 seconds, expiring after 15; circuit opens after 5 failures in 60
+   seconds for 60 seconds; a crawl fails after 5 openings in a row.
+   (Recommended: accept; all are configuration.)
+4. Scenario tests in CI: the short ones in the containers job, the
+   long ones (500+ pages, killing a worker) run locally and reported?
+   (Recommended: yes.)
+5. No request to the three real sites in P4? (Recommended: yes; they
+   start in P5.)
+6. The time of the deadline on Friday, and the review hours a day
+   (the placeholders of answer 3).
+
+**Outcome:**
+
+- P3 is merged, tagged `v0.4.0`, and its CI checks are required by the
+  ruleset.
+- The remaining work is six phases (D-043).
+- The record of the two merges is corrected.
+- P4 waits for Mariam's answers and "go".
+
+**Files changed (uncommitted):**
+
+- `docs/ai-log/PROMPT_LOG.md` (entries #13 and #14),
+  `docs/ai-log/PROGRESS.md`, `docs/ai-log/DECISIONS.md`
+
+**Commits and pull requests:** none in this entry. Merged by Mariam:
+pull request [#8](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/8),
+merge commit `5ec52b7`. The changes of this entry will be committed on
+the P4 branch; the hash will be filled in here afterwards.
+
+**Tags:** `v0.4.0` on `5ec52b7`.
+
+**Next step:** Mariam answers the six questions and says "go" for P4.

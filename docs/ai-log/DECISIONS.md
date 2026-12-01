@@ -933,3 +933,33 @@ a decision that changes gets a new entry that refers to the old one.
   second avoids duplicate runs.
 - **Who decided:** Claude; open to Mariam's review in the pull request.
 - **Prompt log entry:** #12.
+
+## D-043 — Six phases instead of eight for the remaining work
+
+- **Date:** 2026-12-01
+- **Question:** After P3, eight phases remained (old P4 to P11) and the
+  deadline is Friday 2026-12-04. Which are merged?
+- **Options considered:** keep the eight; merge into six (Claude's
+  proposal in entry #13); merge further.
+- **Choice:** Six phases, renumbered P4 to P9:
+  - P4: crawl engine, proven on the test site (old P4 + P5).
+  - P5: storage and extraction for the two static sites (old P7).
+  - P6: the JavaScript site (old P6).
+  - P7: API and web UI (old P8 + P9).
+  - P8: failure scenarios, benchmark, full real crawls, re-crawl,
+    sample export (old P10 and the export of P11).
+  - P9: README, report, video script (the rest of old P11).
+- **Cut order if time runs short:** 1. the autoscaling bonus; 2. PBM's
+  Arabic pages reduced to a sample; 3. places matching reduced to exact
+  aliases; 4. the comparison of the `arabic` search configuration.
+- **Report:** Claude drafts it as a Markdown document in the
+  repository; Mariam edits it and exports the PDF.
+- **Reason:** The fetcher cannot be shown working without the queue.
+  The UI is a thin layer over the API. Demonstrations and the export
+  are all run against the finished system. Storage and the JavaScript
+  site stay alone: the first needs Mariam's look at the data, the
+  second is the riskiest unknown and must not block the rest.
+- **Note:** phase numbers in entries and decisions before this one use
+  the old numbering. `PROGRESS.md` shows the mapping.
+- **Who decided:** Mariam (Claude proposed it).
+- **Prompt log entry:** #14 (proposal in #13).
