@@ -25,6 +25,7 @@ class Settings(BaseSettings):
     broker_url: str = "amqp://crawler:dev-only-rabbitmq@rabbitmq:5672//"
 
     sites_file: str = "config/sites.yaml"
+    places_file: str = "config/places.yaml"
 
     # Shown to every website in the User-Agent. The repository is public.
     crawler_contact: str = REPOSITORY_URL
@@ -70,6 +71,15 @@ class Settings(BaseSettings):
     breaker_window_seconds: int = Field(default=60, ge=1)
     breaker_cooldown_seconds: int = Field(default=60, ge=1)
     breaker_max_opens: int = Field(default=5, ge=1)
+
+    # --- Listings (data model, sections 5 and 6) ---
+    # A listing is marked removed after it was missing from this many
+    # complete crawls in a row.
+    removal_missing_crawls: int = Field(default=3, ge=1)
+    # A rental price without a stated period, at or above these amounts,
+    # is not taken for a monthly rent (decision D-036). Starting values.
+    price_home_threshold: float = Field(default=10_000, gt=0)
+    price_commercial_threshold: float = Field(default=25_000, gt=0)
 
     @property
     def user_agent(self) -> str:
