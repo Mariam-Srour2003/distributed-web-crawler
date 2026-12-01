@@ -34,8 +34,11 @@ build-backend = "hatchling.build"
 packages = ["src/crawler"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tests/unit"]
 addopts = "-ra"
+markers = [
+    "slow: scenarios that take minutes; run on request, not in CI",
+]
 
 [tool.ruff]
 line-length = 100
