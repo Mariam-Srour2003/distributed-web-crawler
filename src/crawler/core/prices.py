@@ -1,0 +1,138 @@
+"""Reading a price as a site wrote it, and making prices comparable.
+
+The original amount, currency and period are always kept. A monthly
+price is derived only when the period is known. Amounts in different
+currencies are never mixed, and nothing is converted (data model,
+section 5).
+"""
+
+import re
+from dataclasses import dataclass
+
+# Arabic-Indic digits, and the Arabic thousands and decimal separators.
+_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹٬٫", "01234567890123456789,.")
+
+_CURRENCIES = [
+    ("USD", re.compile(r"US\s?\$|USD|\$|دولار", re.IGNORECASE)),
+    ("LBP", re.compile(r"LBP|L\.\s?L\.?|\bLL\b|ل\.\s?ل\.?|ليرة", re.IGNORECASE)),
+    ("EUR", re.compile(r"EUR|€", re.IGNORECASE)),
+]
+_AMOUNT = re.compile(r"\d[\d,.\s]*\d|\d")
+_PERIODS = [
+    ("month", re.compile(r"month|/\s?mo\b|\bpcm\b|شهري", re.IGNORECASE)),
+    ("year", re.compile(r"year|annual|/\s?yr\b|سنوي", re.IGNORECASE)),
+    ("week", re.compile(r"week|أسبوع", re.IGNORECASE)),
+    ("day", re.compile(r"\bday\b|daily|night|يوم", re.IGNORECASE)),
+]
+# A period written in the listing's own text, close to how prices are stated.
+_PERIOD_IN_TEXT = [
+    ("year", re.compile(r"per\s+year|/\s?year|yearly|annually|per\s+annum|سنوي", re.IGNORECASE)),
+    ("month", re.compile(r"per\s+month|/\s?month|monthly|شهري", re.IGNORECASE)),
+]
+
+
+@dataclass(frozen=True)
+class PriceText:
+    """A price exactly as a page states it."""
+
+    amount: float | None
+    currency: str | None
+    period: str | None
+
+    @property
+    def has_amount(self) -> bool:
+        return self.amount is not None
+
+
+def parse_price(text: str | None) -> PriceText:
+    """Read amount, currency and period from a price label.
+
+    "US$12,000 / Yearly" -> 12000, USD, year
+    "$1,700 / month"     -> 1700, USD, month
+    "USD 2,500"          -> 2500, USD, no period
+    "Price on request"   -> nothing
+    """
+    if not text:
+        return PriceText(None, None, None)
+    western = text.translate(_DIGITS)
+
+    currency = next((code for code, pattern in _CURRENCIES if pattern.search(western)), None)
+    period = next((name for name, pattern in _PERIODS if pattern.search(western)), None)
+
+    amount = None
+    match = _AMOUNT.search(western)
+    if match:
+        digits = re.sub(r"[,\s]", "", match.group())
+        # "12.000" with a dot as thousands separator, but "12.5" is a decimal.
+        if re.fullmatch(r"\d{1,3}(\.\d{3})+", digits):
+            digits = digits.replace(".", "")
+        try:
+            amount = float(digits)
+        except ValueError:
+            amount = None
+    if amount is not None and amount <= 0:
+        amount = None
+    return PriceText(amount, currency if amount is not None else None, period)
+
+
+@dataclass(frozen=True)
+class ResolvedPeriod:
+    period: str  # month | year | week | day | unknown
+    source: str  # stated:page | stated:description | inferred:default_month | none:...
+
+
+def resolve_period(
+    price: PriceText,
+    *,
+    listing_text: str,
+    property_type: str | None,
+    home_threshold: float,
+    commercial_threshold: float,
+) -> ResolvedPeriod:
+    """Decide the period of a rental price (decision D-036).
+
+    1. The price label states it: use it.
+    2. The listing's own text states it: use it.
+    3. The amount is clearly a yearly or a sale amount: leave it unknown,
+       so that the listing stays out of monthly comparisons. No guess.
+    4. Otherwise infer "month", and say that it was inferred.
+    """
+    if price.period:
+        return ResolvedPeriod(price.period, "stated:page")
+    for name, pattern in _PERIOD_IN_TEXT:
+        if pattern.search(listing_text):
+            return ResolvedPeriod(name, "stated:description")
+    if price.amount is None:
+        return ResolvedPeriod("unknown", "none:no price")
+    commercial = (property_type or "").lower() in COMMERCIAL_TYPES
+    threshold = commercial_threshold if commercial else home_threshold
+    if price.amount >= threshold:
+        return ResolvedPeriod("unknown", "none:amount too high to be a monthly rent")
+    return ResolvedPeriod("month", "inferred:default_month")
+
+
+COMMERCIAL_TYPES = frozenset(
+    {
+        "office",
+        "shop",
+        "store",
+        "retail",
+        "warehouse",
+        "commercial",
+        "factory",
+        "building",
+        "land",
+        "showroom",
+    }
+)
+
+
+def monthly_price(amount: float | None, period: str) -> float | None:
+    """The price per month, or nothing when it cannot be known."""
+    if amount is None:
+        return None
+    if period == "month":
+        return round(amount, 2)
+    if period == "year":
+        return round(amount / 12, 2)
+    return None

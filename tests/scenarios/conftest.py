@@ -13,7 +13,7 @@ from collections import Counter
 
 import httpx
 import pytest
-from sqlalchemy import select
+from sqlalchemy import delete, select
 
 from crawler.cli import wait_for_crawl
 from crawler.core import models as m
@@ -64,6 +64,17 @@ class System:
             keys = list(self.coordinator.redis.scan_iter(pattern))
             if keys:
                 self.coordinator.redis.delete(*keys)
+
+    def forget(self, site_key: str) -> None:
+        """Delete what earlier scenarios stored about a site.
+
+        Pages take their documents, versions, links and events with
+        them. Places that were learned from the site are removed too.
+        """
+        with session_scope() as session:
+            session.execute(delete(m.Page).where(m.Page.site_key == site_key))
+            session.execute(delete(m.Crawl).where(m.Crawl.site_key == site_key))
+            session.execute(delete(m.Place).where(m.Place.source == site_key))
 
     def crawl(self, site_key: str, *, timeout: float = 180, **options) -> dict:
         crawl_id = start_crawl(site_key, **options)

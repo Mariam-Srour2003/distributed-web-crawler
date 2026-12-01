@@ -15,6 +15,10 @@ class DiscoveredLinks:
 
     by_kind: dict[str, list[str]] = field(default_factory=dict)
     out_of_scope: list[str] = field(default_factory=list)
+    # For each link: a hash of the text of its card on the list page.
+    cards: dict[str, str] = field(default_factory=dict)
+    # For each link: its visible text.
+    texts: dict[str, str] = field(default_factory=dict)
 
     @property
     def listings(self) -> list[str]:
@@ -38,6 +42,7 @@ def discover_links(
     rules: list[FollowRule],
     allowed_hosts: list[str],
     keep_params: list[str] | None,
+    card_selector: str | None = None,
 ) -> DiscoveredLinks:
     """Apply the site's follow rules to a page.
 
@@ -47,6 +52,7 @@ def discover_links(
     soup = BeautifulSoup(html, "lxml")
     found = DiscoveredLinks()
     allowed = {host.lower() for host in allowed_hosts}
+    cards = {id(card) for card in soup.select(card_selector)} if card_selector else set()
 
     for rule in rules:
         seen: set[str] = set()
@@ -65,6 +71,13 @@ def discover_links(
             if url not in seen:
                 seen.add(url)
                 urls.append(url)
+                found.texts[url] = " ".join(element.get_text(" ", strip=True).split())[:300]
+                card = next(
+                    (node for node in [element, *element.parents] if id(node) in cards), None
+                )
+                if card is not None:
+                    text = " ".join(card.get_text(" ", strip=True).split())
+                    found.cards[url] = hashlib.sha256(text.encode("utf-8")).hexdigest()
         found.by_kind.setdefault(rule.to, []).extend(urls)
 
     return found

@@ -42,7 +42,7 @@ def run(
                 last_sweep = time.monotonic()
                 engine.sweep(settings, coordinator, publish)
                 engine.fail_blocked_crawls(settings, sites, coordinator)
-            finished = engine.finish_crawls()
+            finished = engine.finish_crawls(settings)
             if dispatched or released or finished:
                 logger.info(
                     "published %d new, %d retries; %d crawl(s) finished",

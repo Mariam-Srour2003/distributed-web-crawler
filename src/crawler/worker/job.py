@@ -25,6 +25,7 @@ import zlib
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Any
+from urllib.parse import urljoin, urlsplit
 
 from celery.exceptions import SoftTimeLimitExceeded
 from sqlalchemy import func, select, update
@@ -34,6 +35,8 @@ from sqlalchemy.orm import Session
 from crawler.core import models as m
 from crawler.core.coordination import Coordinator, effective_rate
 from crawler.core.db import session_scope
+from crawler.core.documents import store_links, store_listing
+from crawler.core.extract import extract_listing, extractor_version, page_flags, parse
 from crawler.core.fetcher import FetchResult, fetch
 from crawler.core.links import discover_links, pagination_has_ended
 from crawler.core.retry import backoff_delay, classify, host_pause, parse_retry_after
@@ -164,6 +167,7 @@ def _process(claimed: Claimed, settings: Settings, coordinator: Coordinator) -> 
         crawl = session.get(m.Crawl, claimed.crawl_id)
         crawl_status = crawl.status if crawl else "missing"
         rate_override = crawl.rate_override if crawl else None
+        crawl_mode = crawl.mode if crawl else "full"
     if crawl_status != "running":
         with session_scope() as session:
             _release(_locked_task(session, claimed), m.CANCELLED, detail=f"crawl is {crawl_status}")
@@ -201,8 +205,39 @@ def _process(claimed: Claimed, settings: Settings, coordinator: Coordinator) -> 
             return _defer(claimed, paused, "host is paused")
         time.sleep(min(wait, 1.0))
 
-    result = fetch(claimed.url, user_agent=user_agent, timeout_seconds=site.timeout_seconds)
-    return _handle(claimed, site, result, settings, coordinator)
+    result = fetch(
+        claimed.url,
+        user_agent=user_agent,
+        timeout_seconds=site.timeout_seconds,
+        extra_headers=_conditional_headers(claimed, site, crawl_mode),
+    )
+    return _handle(claimed, site, result, settings, coordinator, crawl_mode)
+
+
+def _conditional_headers(claimed: Claimed, site: Site, crawl_mode: str) -> dict[str, str]:
+    """Validators of the last fetch, so that the site can answer 304.
+
+    Only for listing pages of a static site, and only in an incremental
+    crawl. Never for list pages: the crawl must always read which
+    listings a list page shows. Never for JavaScript sites: their
+    validators describe the empty shell, not the content.
+    """
+    if not site.conditional_requests or site.fetcher != "http":
+        return {}
+    if claimed.kind != "listing" or crawl_mode != "incremental":
+        return {}
+    with session_scope() as session:
+        page = session.execute(
+            select(m.Page.etag, m.Page.last_modified).where(
+                m.Page.site_key == claimed.site_key, m.Page.url_hash == claimed.url_hash
+            )
+        ).first()
+    headers = {}
+    if page and page.etag:
+        headers["If-None-Match"] = page.etag
+    if page and page.last_modified:
+        headers["If-Modified-Since"] = page.last_modified
+    return headers
 
 
 def _robots_policy(
@@ -248,6 +283,7 @@ def _handle(
     result: FetchResult,
     settings: Settings,
     coordinator: Coordinator,
+    crawl_mode: str = "full",
 ) -> str:
     origin = origin_of(claimed.url)
     verdict = classify(result.status_code)
@@ -284,33 +320,73 @@ def _handle(
 
         if verdict == "redirect":
             _record_fetch(session, task, claimed, site, result, purpose="page", page_id=None)
-            detail = _follow_redirect(session, claimed, site, result)
-            _release(task, m.DONE, outcome="redirected", detail=detail)
+            if _redirects_to_not_found(claimed, site, result):
+                # Some sites answer a missing listing with a redirect
+                # to one "not found" page. That page is not fetched.
+                _release(
+                    task,
+                    m.DONE,
+                    outcome="missing",
+                    detail=f"HTTP {result.status_code} to the not-found page of the site",
+                )
+            else:
+                detail = _follow_redirect(session, claimed, site, result)
+                _release(task, m.DONE, outcome="redirected", detail=detail)
         elif verdict == "missing":
             _record_fetch(session, task, claimed, site, result, purpose="page", page_id=None)
             _release(task, m.DONE, outcome="missing", detail=f"HTTP {result.status_code}")
         elif verdict == "not_modified":
             _record_fetch(session, task, claimed, site, result, purpose="page", page_id=None)
-            _release(task, m.DONE, outcome="not_modified", detail=None)
-        else:
-            page_id = _upsert_page(session, claimed, result)
-            fetch_id, body_hash = _record_fetch(
-                session, task, claimed, site, result, purpose="page", page_id=page_id
-            )
             session.execute(
                 update(m.Page)
-                .where(m.Page.id == page_id)
-                .values(
-                    last_fetch_id=fetch_id,
-                    last_body_hash=body_hash,
-                    etag=result.headers.get("etag"),
-                    last_modified=result.headers.get("last-modified"),
-                )
+                .where(m.Page.site_key == claimed.site_key, m.Page.url_hash == claimed.url_hash)
+                .values(last_seen_at=result.fetched_at)
             )
-            detail = None
-            if claimed.kind == "list":
-                detail = _enqueue_links(session, claimed, site, result, coordinator)
-            _release(task, m.DONE, outcome="stored", detail=detail)
+            _release(
+                task, m.DONE, outcome="not_modified", detail="the site answered 304: unchanged"
+            )
+        else:
+            # A page can say "not found" with status 200. Then it is a
+            # missing listing, not a page to store.
+            flags = None
+            if claimed.kind == "listing" and site.extract is not None:
+                flags = page_flags(parse(result.text()), result.headers, site.extract)
+            if flags is not None and flags.not_found:
+                _record_fetch(session, task, claimed, site, result, purpose="page", page_id=None)
+                _release(
+                    task,
+                    m.DONE,
+                    outcome="missing",
+                    detail="the page says that the listing does not exist",
+                )
+            else:
+                _mark_reappeared(session, claimed)
+                page_id = _upsert_page(session, claimed, result)
+                fetch_id, body_hash = _record_fetch(
+                    session, task, claimed, site, result, purpose="page", page_id=page_id
+                )
+                values = {
+                    "last_fetch_id": fetch_id,
+                    "last_body_hash": body_hash,
+                    "etag": result.headers.get("etag"),
+                    "last_modified": result.headers.get("last-modified"),
+                }
+                if claimed.carried.get("card_hash"):
+                    values["card_hash"] = claimed.carried["card_hash"]
+                session.execute(update(m.Page).where(m.Page.id == page_id).values(**values))
+
+                outcome, detail = "stored", None
+                if claimed.kind == "list":
+                    detail = _enqueue_links(
+                        session, claimed, site, result, coordinator, crawl_mode, page_id
+                    )
+                elif flags is not None and flags.noindex:
+                    outcome, detail = "no_document", "the page asks not to be indexed"
+                elif site.extract is not None and fetch_id is not None and body_hash:
+                    outcome, detail = _store_document(
+                        session, claimed, site, result, settings, page_id, fetch_id, body_hash
+                    )
+                _release(task, m.DONE, outcome=outcome, detail=detail)
 
     # Only now, after the commit, is the URL "seen".
     coordinator.mark_seen(claimed.crawl_id, claimed.url_hash)
@@ -396,8 +472,12 @@ def _insert_tasks(
     kind: str,
     depth: int,
     carried: dict[str, Any],
+    carried_by_url: dict[str, dict[str, Any]] | None = None,
+    state: str = m.PENDING,
+    outcome: str | None = None,
+    detail: str | None = None,
 ) -> int:
-    """Insert tasks as `pending`. Returns how many were new in this crawl.
+    """Insert tasks (as `pending` by default). Returns how many were new in this crawl.
 
     URLs that already have a task are left out before the insert. That is
     not an optimisation: inserting a URL whose task row is locked by the
@@ -429,8 +509,10 @@ def _insert_tasks(
             "kind": kind,
             "depth": depth,
             "discovered_from": claimed.id,
-            "carried": carried,
-            "state": m.PENDING,
+            "carried": {**carried, **(carried_by_url or {}).get(url, {})},
+            "state": state,
+            "outcome": outcome,
+            "detail": detail,
         }
         for url in urls
     ]
@@ -453,6 +535,8 @@ def _enqueue_links(
     site: Site,
     result: FetchResult,
     coordinator: Coordinator,
+    crawl_mode: str = "full",
+    page_id: int | None = None,
 ) -> str:
     """Turn the links of a list page into tasks. Returns a note for the task."""
     found = discover_links(
@@ -461,23 +545,88 @@ def _enqueue_links(
         rules=site.follow,
         allowed_hosts=site.allowed_hosts,
         keep_params=site.keep_query_params,
+        card_selector=site.card_selector,
     )
     # The seen set is a fast filter; the unique key is the real guard.
     unseen = [
         url for url in found.listings if not coordinator.is_seen(claimed.crawl_id, url_hash(url))
     ]
+    carried_by_url = {url: {"card_hash": found.cards[url]} for url in unseen if url in found.cards}
+
+    # Incremental crawl: a listing whose card on the list page is the same
+    # as at the last crawl is not fetched again.
+    unchanged: list[str] = []
+    if crawl_mode == "incremental" and found.cards:
+        known = dict(
+            session.execute(
+                select(m.Page.url_hash, m.Page.card_hash)
+                .join(m.Document, m.Document.page_id == m.Page.id)
+                .where(
+                    m.Page.site_key == claimed.site_key,
+                    m.Page.state == "active",
+                    m.Page.url_hash.in_([url_hash(url) for url in unseen]),
+                )
+            ).all()
+        )
+        unchanged = [
+            url
+            for url in unseen
+            if url in found.cards and known.get(url_hash(url)) == found.cards[url]
+        ]
+    to_fetch = [url for url in unseen if url not in unchanged]
+
     new_listings = _insert_tasks(
-        session, claimed, unseen, kind="listing", depth=claimed.depth + 1, carried={}
+        session,
+        claimed,
+        to_fetch,
+        kind="listing",
+        depth=claimed.depth + 1,
+        carried=dict(site.carry),
+        carried_by_url=carried_by_url,
+    )
+    not_fetched = _insert_tasks(
+        session,
+        claimed,
+        unchanged,
+        kind="listing",
+        depth=claimed.depth + 1,
+        carried=dict(site.carry),
+        carried_by_url=carried_by_url,
+        state=m.DONE,
+        outcome="unchanged",
+        detail="its card on the list page is unchanged; not fetched",
     )
 
     fingerprint = found.listings_fingerprint
     ended = pagination_has_ended(
         listings_on_page=len(found.listings),
-        new_listings=new_listings,
+        new_listings=new_listings + not_fetched,
         fingerprint=fingerprint,
         parent_fingerprint=claimed.carried.get("parent_fingerprint"),
     )
-    note = f"{len(found.listings)} listings on the page, {new_listings} new"
+    note = f"{len(found.listings)} listings on the page, {new_listings} to fetch"
+    if not_fetched:
+        note += f", {not_fetched} unchanged"
+
+    if page_id is not None:
+        allowed = {host.lower() for host in site.allowed_hosts}
+        followed = set(found.listings) | set(found.lists)
+        store_links(
+            session,
+            page_id=page_id,
+            links=[
+                {
+                    "url": url,
+                    "text": found.texts.get(url, ""),
+                    "kind": "internal" if host_of(url) in allowed else "external",
+                }
+                for url in [*found.listings, *found.lists]
+            ],
+            followed=followed,
+            crawl_id=claimed.crawl_id,
+            seen_at=result.fetched_at,
+        )
+
     if ended is not None:
         return f"{note}; pagination ended: {ended}"
 
@@ -490,6 +639,151 @@ def _enqueue_links(
         carried={"parent_fingerprint": fingerprint},
     )
     return f"{note}; {new_lists} new list pages"
+
+
+def _store_document(
+    session: Session,
+    claimed: Claimed,
+    site: Site,
+    result: FetchResult,
+    settings: Settings,
+    page_id: int,
+    fetch_id: int,
+    body_hash: str,
+) -> tuple[str, str | None]:
+    """Extract, validate and store the listing of a fetched page."""
+    try:
+        extracted = extract_listing(
+            result.text(),
+            url=claimed.url,
+            site=site,
+            carried=claimed.carried,
+            home_threshold=settings.price_home_threshold,
+            commercial_threshold=settings.price_commercial_threshold,
+        )
+    except Exception as error:
+        # A page the extractor cannot read is a reject with a reason. It
+        # is not retried: fetching it again would give the same page.
+        logger.exception("task %s: the extractor failed", claimed.id)
+        reason = f"extractor error: {type(error).__name__}: {error}"[:500]
+        session.execute(
+            insert(m.ExtractionReject)
+            .values(
+                fetch_id=fetch_id,
+                page_id=page_id,
+                site_key=claimed.site_key,
+                url=claimed.url,
+                reason=reason,
+                details=[],
+                extractor_version=extractor_version(site),
+            )
+            .on_conflict_do_nothing(constraint="uq_rejects_fetch_extractor")
+        )
+        return "rejected", reason
+
+    outcome, note = store_listing(
+        session,
+        extracted=extracted,
+        site_key=claimed.site_key,
+        site=site,
+        url=claimed.url,
+        page_id=page_id,
+        fetch_id=fetch_id,
+        body_hash=body_hash,
+        crawl_id=claimed.crawl_id,
+        crawl_time=result.fetched_at,
+    )
+    if outcome == "rejected":
+        return outcome, note
+
+    store_links(
+        session,
+        page_id=page_id,
+        links=extracted.links,
+        followed=set(),  # links on a listing page are never followed
+        crawl_id=claimed.crawl_id,
+        seen_at=result.fetched_at,
+    )
+    variants = _enqueue_variants(session, claimed, site, extracted.variants)
+    if extracted.contacts_removed:
+        note = f"{note or ''}; {extracted.contacts_removed} contact detail(s) removed".lstrip("; ")
+    if variants:
+        note = f"{note or ''}; {variants} language version(s) queued".lstrip("; ")
+    return outcome, note
+
+
+def _enqueue_variants(
+    session: Session, claimed: Claimed, site: Site, variants: dict[str, str]
+) -> int:
+    """Queue other language versions of a listing, up to the site's limit.
+
+    This is the one case in which something is followed from a listing
+    page (architecture, section 8.6).
+    """
+    rule = site.language_variants
+    if rule is None or claimed.carried.get("variant_of"):
+        return 0
+    allowed_hosts = {host.lower() for host in site.allowed_hosts}
+    queued = 0
+    for language in rule.allow:
+        href = variants.get(language.lower())
+        if not href:
+            continue
+        try:
+            target = normalize_url(href, base=claimed.url, keep_params=site.keep_query_params)
+        except NotCrawlable:
+            continue
+        if host_of(target) not in allowed_hosts or target == claimed.url:
+            continue
+        already = session.scalar(
+            select(func.count())
+            .select_from(m.CrawlTask)
+            .where(
+                m.CrawlTask.crawl_id == claimed.crawl_id,
+                m.CrawlTask.carried["lang"].astext == language,
+            )
+        )
+        if already >= rule.limit:
+            continue
+        queued += _insert_tasks(
+            session,
+            claimed,
+            [target],
+            kind="listing",
+            depth=claimed.depth,
+            carried={**site.carry, "lang": language, "variant_of": claimed.url},
+        )
+    return queued
+
+
+def _mark_reappeared(session: Session, claimed: Claimed) -> None:
+    """A listing that had been marked removed is back."""
+    page_id = session.execute(
+        update(m.Page)
+        .where(
+            m.Page.site_key == claimed.site_key,
+            m.Page.url_hash == claimed.url_hash,
+            m.Page.state == "removed",
+        )
+        .values(state="active", removed_at=None, missing_count=0)
+        .returning(m.Page.id)
+    ).scalar_one_or_none()
+    if page_id is not None:
+        session.execute(
+            insert(m.PageEvent)
+            .values(page_id=page_id, crawl_id=claimed.crawl_id, event="reappeared")
+            .on_conflict_do_nothing(constraint="uq_page_events_once")
+        )
+
+
+def _redirects_to_not_found(claimed: Claimed, site: Site, result: FetchResult) -> bool:
+    if claimed.kind != "listing" or site.extract is None:
+        return False
+    location = result.headers.get("location")
+    if not location:
+        return False
+    path = urlsplit(urljoin(claimed.url, location)).path.rstrip("/")
+    return path in {known.rstrip("/") for known in site.extract.not_found_redirects}
 
 
 def _follow_redirect(session: Session, claimed: Claimed, site: Site, result: FetchResult) -> str:

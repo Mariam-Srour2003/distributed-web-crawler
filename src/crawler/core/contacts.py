@@ -1,0 +1,103 @@
+"""Removing personal contact details (decision D-015).
+
+Phone numbers and e-mail addresses must never reach a cleaned document
+or an export. They hide in two places: in visible text ("call 71 66 55
+71"), and in the targets of links (`tel:`, `mailto:`, WhatsApp,
+Telegram). Both are handled here, with rules only.
+
+The rules prefer to remove too much. A long reference number written in
+the middle of a sentence may be taken for a phone number and removed;
+that is the accepted price. Labelled values such as "Property ID" are
+read from their own field and are not passed through these rules.
+"""
+
+import re
+
+REMOVED = "[removed]"
+
+# Arabic-Indic and Eastern Arabic-Indic digits, as written on Arabic pages.
+_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789")
+
+_EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+
+# Area codes and mobile prefixes of Lebanese numbers, without the leading 0.
+_PREFIX = r"(?:1|3|4|5|6|7|8|9|70|71|76|78|79|81)"
+_SEP = r"[\s.\-]"
+
+_PHONES = [
+    # international: +961 ..., 00961 ..., and any other +country number
+    re.compile(rf"(?:\+|00)\s?\d{{1,3}}(?:{_SEP}?\(?\d\)?){{6,12}}"),
+    # national with separators: 03 123 456, 70-123-456, 71 66 55 71, 01 993 399
+    re.compile(rf"(?<![\d,.])0?{_PREFIX}{_SEP}\d{{2,3}}(?:{_SEP}\d{{2,3}}){{1,2}}(?![\d,])"),
+    # national written together: 03123456, 70123456
+    re.compile(r"(?<![\d,.])(?:0[13-9]\d{6}|(?:70|71|76|78|79|81)\d{6})(?![\d,.])"),
+]
+
+_CONTACT_SCHEMES = ("tel:", "mailto:", "sms:", "callto:", "whatsapp:", "viber:", "tg:", "skype:")
+_CONTACT_HOSTS = (
+    "wa.me",
+    "api.whatsapp.com",
+    "web.whatsapp.com",
+    "chat.whatsapp.com",
+    "t.me",
+    "telegram.me",
+    "telegram.org",
+    "m.me",
+)
+
+
+def find_contacts(text: str) -> list[tuple[int, int, str]]:
+    """Where the phone numbers and e-mail addresses of a text are.
+
+    Returns (start, end, kind) with kind "email" or "phone", in order,
+    without overlaps.
+    """
+    if not text:
+        return []
+    # Match on a copy with Western digits; both strings have the same
+    # length, so positions found in one are valid in the other.
+    western = text.translate(_DIGITS)
+    spans = [(*match.span(), "email") for match in _EMAIL.finditer(western)]
+    for pattern in _PHONES:
+        for match in pattern.finditer(western):
+            if sum(character.isdigit() for character in match.group()) >= 7:
+                spans.append((*match.span(), "phone"))
+    spans.sort()
+    merged: list[tuple[int, int, str]] = []
+    for start, end, kind in spans:
+        if merged and start < merged[-1][1]:
+            previous = merged[-1]
+            merged[-1] = (previous[0], max(end, previous[1]), previous[2])
+        else:
+            merged.append((start, end, kind))
+    return merged
+
+
+def replace_contacts(text: str, replacement) -> tuple[str, int]:
+    """Replace every contact detail by `replacement(found_text, kind)`."""
+    found = find_contacts(text)
+    if not found:
+        return text, 0
+    pieces, position = [], 0
+    for start, end, kind in found:
+        pieces.append(text[position:start])
+        pieces.append(replacement(text[start:end], kind))
+        position = end
+    pieces.append(text[position:])
+    return "".join(pieces), len(found)
+
+
+def remove_contacts(text: str) -> tuple[str, int]:
+    """Replace phone numbers and e-mail addresses. Returns (text, how many)."""
+    return replace_contacts(text, lambda _found, _kind: REMOVED)
+
+
+def is_contact_link(href: str) -> bool:
+    """True for a link whose target is a way to reach a person."""
+    target = href.strip().lower()
+    if target.startswith(_CONTACT_SCHEMES):
+        return True
+    without_scheme = re.sub(r"^https?://", "", target).removeprefix("www.")
+    return without_scheme.startswith(tuple(f"{host}/" for host in _CONTACT_HOSTS)) or (
+        without_scheme.split("?")[0].rstrip("/") in _CONTACT_HOSTS
+    )

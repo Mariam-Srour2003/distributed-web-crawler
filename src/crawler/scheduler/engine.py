@@ -17,6 +17,7 @@ from sqlalchemy import func, select, update
 from crawler.core import models as m
 from crawler.core.coordination import Coordinator
 from crawler.core.db import session_scope
+from crawler.core.documents import apply_removals
 from crawler.core.settings import Settings
 from crawler.core.sites import SitesConfig, queue_name
 from crawler.core.urls import origin_of
@@ -185,7 +186,7 @@ def fail_blocked_crawls(settings: Settings, sites: SitesConfig, coordinator: Coo
     return failed
 
 
-def finish_crawls() -> int:
+def finish_crawls(settings: Settings | None = None) -> int:
     """A crawl with no task left to do is completed."""
     finished = 0
     with session_scope() as session:
@@ -220,4 +221,14 @@ def finish_crawls() -> int:
             # missing (data model, section 6).
             crawl.complete = not crawl.capped and unfinished_lists == 0
             finished += 1
+            # Only a complete full crawl may say that a listing is missing.
+            if settings is not None and crawl.complete and crawl.mode == "full":
+                counts = apply_removals(session, crawl, settings.removal_missing_crawls)
+                if counts["missing"]:
+                    logger.info(
+                        "crawl %s: %d listing(s) missing, %d marked removed",
+                        crawl.id,
+                        counts["missing"],
+                        counts["removed"],
+                    )
     return finished

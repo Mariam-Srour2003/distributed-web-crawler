@@ -38,6 +38,89 @@ class Limits(BaseModel):
     max_pages: int = Field(gt=0)
 
 
+class DetailsRule(BaseModel):
+    """A block of label and value pairs, such as "Bedrooms: 3".
+
+    `rows` selects one element per pair. With `label` and `value`, those
+    selectors are read inside each row. Without them the row's text is
+    split at its first colon.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    rows: str = Field(min_length=1)
+    label: str | None = None
+    value: str | None = None
+    title: str | None = None
+
+
+class ReferenceRule(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    selector: str = Field(min_length=1)
+    pattern: str = Field(min_length=1)  # a regular expression with one group
+
+
+class LocationRule(BaseModel):
+    """Where the page states its location, from the broad place to the narrow one."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    selector: str = Field(min_length=1)
+    skip_first: int = Field(default=0, ge=0)
+    skip_last: int = Field(default=0, ge=0)
+    # A text to cut out of each part, as a regular expression.
+    strip: str | None = None
+
+
+class TitleLocationRule(BaseModel):
+    """The location, when the title states it: "Office for rent in Beirut , Hamra"."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    pattern: str = Field(min_length=1)  # a regular expression with one group
+    # The title names the broad place first ("Beirut , Hamra").
+    broad_first: bool = False
+
+
+class LanguageVariants(BaseModel):
+    """Other language versions of a listing, found through hreflang links."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    allow: list[str] = Field(min_length=1)
+    limit: int = Field(default=100, ge=1)
+
+
+class ExtractConfig(BaseModel):
+    """How a listing page of one site is read. Selectors and rules only."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    # The parts of the page that are the listing, in reading order.
+    roots: list[str] = Field(min_length=1)
+    # Parts inside the roots that are not content: forms, share buttons.
+    drop: list[str] = Field(default_factory=list)
+    title: list[str] = Field(min_length=1)
+    # Price labels, in order of preference. One that states a period wins.
+    price: list[str] = Field(default_factory=list)
+    # If this selector matches, the property is also offered for sale.
+    also_for_sale_when: str | None = None
+    details: list[DetailsRule] = Field(default_factory=list)
+    # Which labels of the details mean which field.
+    labels: dict[str, list[str]] = Field(default_factory=dict)
+    reference: ReferenceRule | None = None
+    location: LocationRule | None = None
+    location_from_title: TitleLocationRule | None = None
+    # A page that shows one of these is "not found", whatever its status.
+    not_found_selectors: list[str] = Field(default_factory=list)
+    not_found_texts: list[str] = Field(default_factory=list)
+    # Paths a site redirects to instead of answering 404.
+    not_found_redirects: list[str] = Field(default_factory=list)
+    # Values that change without the listing changing: kept, not hashed.
+    volatile_fields: list[str] = Field(default_factory=lambda: ["date_modified"])
+
+
 class Site(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -55,6 +138,16 @@ class Site(BaseModel):
     # Links are followed from list pages only, through these rules.
     # Links on listing pages are never followed.
     follow: list[FollowRule] = Field(default_factory=list)
+    # The element around a listing link on a list page. Its text is
+    # hashed; an incremental crawl fetches a listing again only when its
+    # card changed.
+    card_selector: str | None = None
+    # Values that the list states for every listing found from it.
+    carry: dict[str, str] = Field(default_factory=dict)
+    # Send If-None-Match / If-Modified-Since for listing pages.
+    conditional_requests: bool = False
+    language_variants: LanguageVariants | None = None
+    extract: ExtractConfig | None = None
 
 
 class SitesConfig(BaseModel):

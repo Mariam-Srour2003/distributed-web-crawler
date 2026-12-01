@@ -1,0 +1,83 @@
+# Governorates and districts of Lebanon, the seed of the places table.
+#
+# Source: compiled by hand for this project from the commonly published
+# administrative division of Lebanon (governorates, "muhafazat", and
+# their districts, "aqdiya"). It was not copied from a dataset. Names
+# and spellings vary between sources; the "aliases" hold the variants
+# the crawled websites are likely to use. Corrections are welcome: the
+# table can be re-seeded and every listing re-matched without crawling.
+#
+# Keserwan and Jbeil are listed under Mount Lebanon, as most property
+# websites still write them, although they form a governorate of their
+# own since 2017.
+#
+# Localities (towns, neighbourhoods) are not listed here. They are
+# learned from the websites: "Hadath, Baabda" teaches that Hadath is a
+# locality of the district of Baabda.
+
+governorates:
+  - en: Beirut
+    ar: بيروت
+    aliases: [Beyrouth, Beirut Governorate]
+    districts:
+      - { en: Beirut, ar: بيروت, aliases: [Beyrouth, Beirut District] }
+
+  - en: Mount Lebanon
+    ar: جبل لبنان
+    aliases: [Mont Liban, Mont-Liban, Jabal Lubnan]
+    districts:
+      - { en: Baabda, ar: بعبدا, aliases: [Baabda District] }
+      - { en: Aley, ar: عاليه, aliases: [Alay, Aaley] }
+      - { en: Metn, ar: المتن, aliases: [Matn, El Metn, Maten, Metn District, North Metn] }
+      - { en: Keserwan, ar: كسروان, aliases: [Kesrouan, Kesrwan, Keserouan, Kesserwan, Kesrouane] }
+      - { en: Jbeil, ar: جبيل, aliases: [Byblos, Jbail, Jubayl] }
+      - { en: Chouf, ar: الشوف, aliases: [Shouf, Chouf District, El Chouf] }
+
+  - en: North
+    ar: الشمال
+    aliases: [North Lebanon, Liban-Nord, North Governorate]
+    districts:
+      - { en: Tripoli, ar: طرابلس, aliases: [Trablous, Tripoli District] }
+      - { en: Zgharta, ar: زغرتا, aliases: [Zghorta] }
+      - { en: Bcharre, ar: بشري, aliases: [Bsharri, Bcharreh, Bsharre] }
+      - { en: Batroun, ar: البترون, aliases: [Batrun, El Batroun] }
+      - { en: Koura, ar: الكورة, aliases: [Kura, El Koura] }
+      - { en: Miniyeh-Danniyeh, ar: المنية الضنية, aliases: [Minieh-Danniyeh, Danniyeh, Dinniyeh, Minieh, Miniyeh] }
+
+  - en: Akkar
+    ar: عكار
+    aliases: [Akkar Governorate]
+    districts:
+      - { en: Akkar, ar: عكار, aliases: [Aakkar] }
+
+  - en: Beqaa
+    ar: البقاع
+    aliases: [Bekaa, Beqaa Governorate, Bekaa Valley]
+    districts:
+      - { en: Zahle, ar: زحلة, aliases: [Zahleh, Zahlé] }
+      - { en: West Beqaa, ar: البقاع الغربي, aliases: [West Bekaa, Western Bekaa, Bekaa West] }
+      - { en: Rashaya, ar: راشيا, aliases: [Rachaya] }
+
+  - en: Baalbek-Hermel
+    ar: بعلبك الهرمل
+    aliases: [Baalbeck-Hermel, Baalbek Hermel]
+    districts:
+      - { en: Baalbek, ar: بعلبك, aliases: [Baalbeck, Balbek] }
+      - { en: Hermel, ar: الهرمل, aliases: [Hirmil] }
+
+  - en: South
+    ar: الجنوب
+    aliases: [South Lebanon, Liban-Sud, South Governorate]
+    districts:
+      - { en: Sidon, ar: صيدا, aliases: [Saida, Sayda] }
+      - { en: Tyre, ar: صور, aliases: [Sour, Tyr] }
+      - { en: Jezzine, ar: جزين, aliases: [Jezzin, Jazzin] }
+
+  - en: Nabatieh
+    ar: النبطية
+    aliases: [Nabatiyeh, Nabatiye, Nabatieh Governorate]
+    districts:
+      - { en: Nabatieh, ar: النبطية, aliases: [Nabatiyeh, Nabatiye] }
+      - { en: Marjeyoun, ar: مرجعيون, aliases: [Marjayoun, Marjaayoun] }
+      - { en: Hasbaya, ar: حاصبيا, aliases: [Hasbaiya] }
+      - { en: Bint Jbeil, ar: بنت جبيل, aliases: [Bint Jbail, Bent Jbeil] }

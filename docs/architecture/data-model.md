@@ -564,3 +564,35 @@ None of this is a source of truth; all of it can be lost and rebuilt.
 | robots.txt per host | Cached rules, or a short-lived failure mark | Fetched again |
 | Seen set per crawl | "Result stored"; a fast filter before inserting tasks | Rebuilt from tasks in state `done`; the database key still prevents duplicates |
 | Worker heartbeats | Who is alive, for `/health` and the sweeper | Written again within seconds. Meanwhile the sweeper may hand a running task to another worker; the lock token makes that safe |
+
+## 13. What building it changed (P5)
+
+The sections above are the design of P2. Building and running it on
+the two static sites changed these points (decision D-051):
+
+- **`links`** are unique per `(source_page_id, target_url_hash)`: the
+  current links of a page, updated at each crawl, not one row per
+  version. `followed` says whether the crawler made a task of the link.
+- **`extractor_version`** is the version of the code plus a hash of the
+  site's extraction rules. Changing a rule in `config/sites.yaml` is
+  enough for `extract rerun` to produce new versions, marked
+  `change_source = extractor`.
+- **`pages.card_hash`** keeps a hash of the listing's card on the list
+  page. Neither static site sends `ETag` or `Last-Modified`, so an
+  incremental crawl decides from the card whether to fetch a listing.
+  Conditional requests are used where a site sends validators (the
+  test site does).
+- **Places.** Only governorates and districts are seeded
+  (`config/places.yaml`). A locality is learned when a listing names
+  it together with a known district ("Hadath, Baabda"). Matching is by
+  exact alias only; there is no score. A name shared by a governorate
+  and its district (Beirut) means the district. `places.source` says
+  where a place came from.
+- **Missing listings.** Three signals count: status 404 or 410 (iSOLD
+  answers 410), a redirect to the site's "not found" page (PBM answers
+  302 to `/not-found`), and a page with status 200 that says the
+  listing does not exist.
+- **`listings.site_key`** and **`documents.site_key`** hold the key of
+  `config/sites.yaml`; there is no `sites` table.
+- **Language versions** (PBM's Arabic pages) are separate documents
+  with the same `reference`. Comparisons must count a property once.

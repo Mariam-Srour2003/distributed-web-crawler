@@ -1,9 +1,9 @@
 # Progress tracker
 
-Last updated: 2026-12-01 (prompt log entry #18).
+Last updated: 2026-12-01 (prompt log entry #19).
 
-Deadline: Friday 2026-12-04 (as stated by Mariam in entry #2). The time
-of day is not yet known (asked in entry #14).
+Deadline: the end of Friday 2026-12-04 (confirmed in entry #19, D-052).
+Mariam answers within about an hour while awake.
 
 ## Phases
 
@@ -21,7 +21,7 @@ the old numbers is in the "Contains" column.
 | P2 | Architecture and data model | P2 | Tasks 1.1, 3.1, 4 | done (merged 2026-12-01), tag `v0.3.0` | [#5](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/5) | [#6](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/6) |
 | P3 | Skeleton: containers, compose, configuration, linter, tests, CI | P3 | Task 1 | done (merged 2026-12-01), tag `v0.4.0` | [#7](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/7) | [#8](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/8) |
 | P4 | Crawl engine, proven on the test site: fetcher, robots.txt, tasks in the database, sweeper, shared rate limit, backoff, dead-letter list | old P4 + P5 | Tasks 2.1, 2.2, 3.1, 3.2 | done (merged 2026-12-01), tag `v0.5.0` | [#9](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/9) | [#10](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/10) |
-| P5 | Storage and extraction for the two static sites: cleaning, schema, tables, versions, links, contact removal, places, price rules; first real crawls | old P7 | Tasks 2.3, 4 | not started | | |
+| P5 | Storage and extraction for the two static sites: cleaning, schema, tables, versions, links, contact removal, places, price rules; first real crawls | old P7 | Tasks 2.3, 4 | pull request open, waiting for review | [#13](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/13) | [#14](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/14) |
 | P6 | The JavaScript site: browser fetcher, Confidence Real Estate | old P6 | Task 2.1 | not started | | |
 | P7 | API and web UI | old P8 + P9 | Tasks 5, 6 | not started | | |
 | P8 | Failure scenarios, scaling benchmark, full real crawls, re-crawl with versions, sample export; autoscaling only if time remains | old P10 + export from P11 | Tasks 3.2, 3.3, Deliverables | not started | | |
@@ -35,21 +35,17 @@ hours plus Mariam's own time.
 Suggested days: Tuesday P4 and P5; Wednesday P6 and P7, real crawls
 overnight; Thursday P8 and P9; Friday reserve, video, submission.
 
-**Cut order if time runs short (D-043):** 1. the autoscaling bonus;
-2. PBM's Arabic pages reduced to a sample; 3. places matching reduced
-to exact aliases; 4. the comparison of the `arabic` search
-configuration.
+**Cuts accepted (D-050, entry #19):** 1. the autoscaling bonus is
+dropped first; 2. PBM's Arabic pages are a sample of 100; 3. places
+are matched by exact alias; 4. no comparison of the `arabic` search
+configuration; 5. canonical handling simplified; 6. no scenario for a
+crawl that fails on a blocked host; 7. the UI has four views.
 
 ## Current phase
 
-**Between P4 and P5.** P4 is merged and tagged `v0.5.0`. A small fix is
-open as its own pull request: the rate-limit safety margin widened from
-90% to 85% (issue #11, decision D-048). **P5 — Storage and extraction**
-has not started: its plan and the proposed cuts were presented in entry
-#17 and wait for Mariam's answers and "go".
-
-**Docker Desktop does not start on Mariam's computer** (entry #18).
-Until it does, nothing can be run locally; CI still runs every check.
+**P5 — Storage and extraction: built, pull request open.** The margin
+fix of D-048 is merged (pull request #12). Docker Desktop runs again
+(entry #19).
 
 Theme (D-013): **housing rentals in Lebanon by area.** Sites (D-014):
 iSOLD Real Estate (A, static), Confidence Real Estate (B, JavaScript),
@@ -68,10 +64,30 @@ fresh clone under its own compose project):
 - A command-line tool to start crawls and handle dead letters.
 - CI runs the unit tests and the scenario suite on every push.
 
-What does not exist yet: the three real sites' configuration, cleaned
-documents and versions, the browser fetcher, API endpoints beyond
-`/health`, the UI views. Conditional requests and incremental crawls
-are designed and not built.
+What runs since P5 (unit tests, 39 scenarios with two workers, and a
+pilot crawl of 60 pages on each of the two static sites):
+
+- Listings of iSOLD and PBM become cleaned, validated documents made
+  of blocks (headings, paragraphs, lists, tables), with their fields
+  and the source of each field (stated, derived or inferred).
+- Phone numbers and e-mail addresses are removed from every stored
+  text; contact links are never stored.
+- A re-crawl stores a new version only when the content changed.
+  Incremental crawls fetch only new or changed listings.
+- A listing is marked removed after it was missing from three
+  complete crawls, and comes back if it reappears.
+- Places: governorates and districts seeded, localities learned.
+- Extraction and place matching can be run again on stored pages
+  without any request.
+
+Pilot results (entry #19): 60 pages per site, all answered 200, no
+retry, no dead letter, no rejected document. iSOLD: 54 listings, all
+with price, area, location and place. PBM: 48 listings (10 in
+Arabic), all with price and location, 32 matched to a place.
+
+What does not exist yet: the full crawls of the real sites, the
+browser fetcher and the JavaScript site, API endpoints beyond
+`/health`, search, the UI views, the export.
 
 On Mariam's computer, Windows Application Control blocks the test
 runner and the UI build tool. They run inside containers instead
@@ -100,27 +116,33 @@ Design commitments that the phases must keep:
 
 Next:
 
-- Mariam reviews and merges the pull request of the margin fix.
-- Mariam gets Docker Desktop running again (entry #18).
-- Mariam answers the four questions of entry #17 (the cuts, the
-  fixtures, the pilot crawls, the planning assumption) and says "go"
-  for P5.
-
-Planning assumption (D-049), until Mariam corrects it: the deadline is
-the end of Friday 2026-12-04, with about two hours of review a day.
+- Mariam reviews and merges the pull request of P5, then says whether
+  to tag `v0.6.0`.
+- Mariam answers the three questions of entry #19: a stated monthly
+  price that is clearly not monthly; the thresholds; the two new
+  property type names.
+- With her "go": the full crawls of iSOLD and PBM run in the
+  background (about 50 minutes and 70 minutes) while P6 is built.
+- P6: its plan is shown first.
 
 ## Open risks
 
-- **Time.** Five phases remain after P4 and the deadline is Friday
-  2026-12-04. On Tuesday evening P5 had not started, so the suggested
-  days have slipped by about half a day.
-  The estimates add up to 15 to 19 hours of Claude's working time, plus
-  reviews, crawling time and Mariam's work on the report and the video.
-- **Proven only on the test site.** The engine has not fetched one page
-  of the real sites. Their timeouts, error pages and limits are
-  unknown.
-- **Docker Desktop is down** on Mariam's computer (entry #18). P5 needs
-  it for the pilot crawls and the scenarios.
+- **Time.** Four phases remain after P5 and the deadline is the end of
+  Friday 2026-12-04. P5 ended on Tuesday at about 22:30, half a day
+  later than the suggested days. The remaining estimates add up to 9
+  to 11 hours of Claude's working time, plus reviews, crawling time
+  and Mariam's work on the report and the video.
+- **Only 60 pages per real site so far.** The full crawls (about 800
+  and 1,100 pages) have not run. Limits or blocks that appear only
+  after more requests are unknown.
+- **Places.** A listing that names only a locality (PBM: "Halate")
+  is matched only if another listing taught that locality together
+  with its district. 16 of 48 PBM pilot listings are unmatched; the
+  full iSOLD crawl will teach more names, and spellings differ
+  between sites ("Halat", "Halate").
+- **Arabic versions count twice.** A PBM listing and its Arabic page
+  are two documents with one reference; comparisons in P7 must count
+  the property once.
 - **Scenarios use shortened waits.** The design values of the retry
   settings are the defaults but were not timed end to end.
 - **One JavaScript site only.** Confidence Real Estate is the only

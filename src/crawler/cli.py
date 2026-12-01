@@ -5,6 +5,9 @@
     crawl wait <id> [--timeout SECONDS]
     dlq list [--crawl ID]
     dlq retry <dead-letter-id>
+    places seed | rematch | unmatched
+    extract rerun [--site SITE]
+    prices [--site SITE]
 
 The API endpoints for the same actions come with the API phase.
 """
@@ -14,6 +17,7 @@ import json
 import sys
 import time
 
+from crawler.core import maintenance
 from crawler.core.crawls import (
     CrawlError,
     crawl_summary,
@@ -24,6 +28,8 @@ from crawler.core.crawls import (
 
 
 def _print(data: object) -> None:
+    # The output may hold Arabic text; a Windows console may not be UTF-8.
+    sys.stdout.reconfigure(encoding="utf-8")
     print(json.dumps(data, indent=2, ensure_ascii=False))
 
 
@@ -59,27 +65,50 @@ def build_parser() -> argparse.ArgumentParser:
     retry = dlq.add_parser("retry", help="retry one dead letter")
     retry.add_argument("id", type=int)
 
+    places = groups.add_parser("places").add_subparsers(dest="action", required=True)
+    places.add_parser("seed", help="insert the governorates and districts")
+    places.add_parser("rematch", help="match every listing to a place again")
+    places.add_parser("unmatched", help="show location texts that match no place")
+
+    extract = groups.add_parser("extract").add_subparsers(dest="action", required=True)
+    rerun = extract.add_parser("rerun", help="run extraction again on stored pages")
+    rerun.add_argument("--site")
+
+    prices = groups.add_parser("prices", help="prices per site, type and period")
+    prices.add_argument("--site")
+
     return parser
 
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    action = getattr(args, "action", None)
     try:
-        if args.group == "crawl" and args.action == "start":
+        if args.group == "crawl" and action == "start":
             crawl_id = start_crawl(
                 args.site, mode=args.mode, rate=args.rate, max_pages=args.max_pages
             )
             _print({"crawl_id": crawl_id})
-        elif args.group == "crawl" and args.action == "status":
+        elif args.group == "crawl" and action == "status":
             _print(crawl_summary(args.id))
-        elif args.group == "crawl" and args.action == "wait":
+        elif args.group == "crawl" and action == "wait":
             summary = wait_for_crawl(args.id, args.timeout)
             _print(summary)
             return 0 if summary["status"] == "completed" else 1
-        elif args.group == "dlq" and args.action == "list":
+        elif args.group == "dlq" and action == "list":
             _print(list_dead_letters(args.crawl))
-        elif args.group == "dlq" and args.action == "retry":
+        elif args.group == "dlq" and action == "retry":
             _print({"task_id": retry_dead_letter(args.id)})
+        elif args.group == "places" and action == "seed":
+            _print({"places_in_seed": maintenance.seed()})
+        elif args.group == "places" and action == "rematch":
+            _print(maintenance.rematch_places())
+        elif args.group == "places" and action == "unmatched":
+            _print(maintenance.unmatched_locations())
+        elif args.group == "extract" and action == "rerun":
+            _print(maintenance.reextract(args.site))
+        elif args.group == "prices":
+            _print(maintenance.price_report(args.site))
     except CrawlError as error:
         print(f"error: {error}", file=sys.stderr)
         return 2
