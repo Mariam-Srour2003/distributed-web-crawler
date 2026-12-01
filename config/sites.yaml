@@ -1,9 +1,9 @@
 # The websites the crawler knows. One queue is created per site.
 #
-# A site needs start_urls and follow rules before it can be crawled. The
-# three real sites get theirs in the phases that build their extractors
-# (docs/architecture/architecture.md, section 8.6); until then they are
-# listed so that their queues exist.
+# A site needs start_urls and follow rules before it can be crawled, and
+# extraction rules before its listings become documents
+# (docs/architecture/architecture.md, section 8.6). Confidence Real Estate
+# gets its rules with the browser fetcher.
 #
 # The entries that start with "testsite_" are parts of the local test
 # site. Each has its own host name, so that each has its own rate limit,
@@ -14,6 +14,34 @@ sites:
     name: iSOLD Real Estate
     fetcher: http
     allowed_hosts: [www.isoldrealestate.com]
+    start_urls: ["https://www.isoldrealestate.com/real-estate/lebanon/for-rent"]
+    rate: { pages_per_second: 0.33 }   # one page every 3 seconds, before the margin
+    limits: { max_pages: 1200 }        # 33 list pages and 776 listings were counted
+    timeout_seconds: 20
+    keep_query_params: [page]
+    follow:
+      - { selector: "main a.card", to: listing }
+      - { selector: 'main a[href*="/for-rent?page="]', to: list }
+    card_selector: "a.card"
+    carry: { offer_type: rent }        # every listing is found through the rental list
+    extract:
+      roots: [".pmain"]
+      title: ["h1"]
+      # A property for sale that is also for rent shows the rent second.
+      price: [".price .pr2", ".price .pr"]
+      also_for_sale_when: ".price .pr2"
+      details:
+        - { rows: ".facts > div", label: "span", value: "b", title: "Key facts" }
+      labels:
+        area_m2: ["Size"]
+        bedrooms: ["Bedrooms"]
+        bathrooms: ["Bathrooms"]
+        parking: ["Parking"]
+        property_type: ["Type"]
+        floor: ["Floor"]
+        furnished: ["Furnished"]
+      reference: { selector: ".price .mt", pattern: 'Ref\s+([A-Za-z0-9.\-]+)' }
+      location: { selector: ".crumbs a", skip_first: 2 }
 
   confidence:
     name: Confidence Real Estate
@@ -24,6 +52,43 @@ sites:
     name: PBM Real Estate
     fetcher: http
     allowed_hosts: [pbm-leb.com]
+    start_urls: ["https://pbm-leb.com/en/rent"]
+    rate: { pages_per_second: 0.33 }
+    limits: { max_pages: 1500 }        # 105 list pages and 1,043 listings were counted
+    timeout_seconds: 20
+    keep_query_params: [page]
+    follow:
+      - { selector: 'ul.listing li.property a[href*="/en/property/"]', to: listing }
+      - { selector: 'a[href*="/en/rent?page="]', to: list }
+    card_selector: "li.property"
+    carry: { offer_type: rent }
+    # A sample of the Arabic pages, to show two languages (decision D-015,
+    # reduced to a sample in D-050).
+    language_variants: { allow: [ar], limit: 100 }
+    extract:
+      roots: [".cluster-template-1", "section.row-2 .zone-left-content"]
+      drop:
+        - ".buttons-list"
+        - ".thumbnail"
+        - ".slider"
+        - ".api-spinner"
+        - ".contact-template-1"
+        - ".cms-template-1"
+        - ".leafletmap-template-1"
+        - ".no-information"
+        - ".cluster-template-1 h4"
+      title: [".cluster-template-1 h2"]
+      price: ["p.price"]
+      details:
+        - { rows: "#details li", title: "Property details" }
+      labels:
+        property_type: ["Property Type", "نوع الملكية"]
+        bedrooms: ["Bedrooms(s)", "Bedroom(s)", "Bedrooms", "غرفة"]
+        bathrooms: ["Bathrooms(s)", "Bathroom(s)", "Bathrooms", "بيت الإستحمام"]
+        reference: ["Property ID", "معرف الخاصية"]
+        area_m2: ["Area Size", "Area", "مساحة المنطقة"]
+        floor: ["Floor"]
+      # The location comes from the page's structured data.
 
   # 600 listings on 24 list pages. A page number past the end is a 404.
   testsite_bench:
@@ -88,3 +153,31 @@ sites:
     timeout_seconds: 30
     follow:
       - { selector: "a.listing", to: listing }
+
+  # Listings that the tests change between two crawls: versions, 304
+  # answers, removed listings. One listing has a real HTML table.
+  testsite_edit:
+    name: Test site, listings that change
+    fetcher: http
+    allowed_hosts: [edit.testsite]
+    start_urls: ["http://edit.testsite:8000/edit/list"]
+    rate: { pages_per_second: 20 }
+    limits: { max_pages: 100 }
+    follow:
+      - { selector: "li.card a.listing", to: listing }
+    card_selector: "li.card"
+    carry: { offer_type: rent }
+    conditional_requests: true
+    extract:
+      roots: ["main.listing"]
+      title: ["main.listing h1"]
+      price: ["p.price"]
+      details:
+        - { rows: "ul.facts > li", label: "span", value: "b", title: "Key facts" }
+      labels:
+        reference: ["Reference"]
+        bedrooms: ["Bedrooms"]
+        area_m2: ["Size"]
+        property_type: ["Type"]
+      location: { selector: "main.listing h1", strip: "^.* in " }
+      not_found_selectors: [".not-found"]
