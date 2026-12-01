@@ -22,6 +22,10 @@ class FetchResult:
     body: bytes = b""
     request_headers: dict[str, str] = field(default_factory=dict)
     error: str | None = None
+    # Set by the browser fetcher when the status of the page alone does
+    # not say what happened: not rendered, "not found" shown with status
+    # 200, a data request of the page refused or throttled.
+    verdict: str | None = None
 
     @property
     def content_type(self) -> str | None:

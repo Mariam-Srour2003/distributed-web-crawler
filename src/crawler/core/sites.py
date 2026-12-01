@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Literal
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 QUEUE_PREFIX = "site."
 
@@ -92,6 +92,21 @@ class LanguageVariants(BaseModel):
     limit: int = Field(default=100, ge=1)
 
 
+class RenderRule(BaseModel):
+    """When a page loaded in the browser counts as rendered (browser sites)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    # An element that holds the data of the page, not its frame: a
+    # listing card on a list page, the price on a listing page.
+    wait_for: str = Field(min_length=1)
+    # Elements that must exist and must not be empty: price, area, rooms.
+    filled: list[str] = Field(default_factory=list)
+    # What the site shows for a listing that does not exist.
+    not_found: str | None = None
+    timeout_seconds: float = Field(default=30.0, gt=0, le=60)
+
+
 class ExtractConfig(BaseModel):
     """How a listing page of one site is read. Selectors and rules only."""
 
@@ -148,6 +163,21 @@ class Site(BaseModel):
     conditional_requests: bool = False
     language_variants: LanguageVariants | None = None
     extract: ExtractConfig | None = None
+    # Browser sites only. The rule per page type ("list", "listing").
+    render: dict[Literal["list", "listing"], RenderRule] = Field(default_factory=dict)
+    # Hosts the page itself reads its data from. The crawler never calls
+    # them; the browser may, after their robots.txt was read.
+    page_request_hosts: list[str] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def browser_sites_prove_rendering(self) -> "Site":
+        if self.fetcher == "browser" and self.start_urls:
+            missing = [kind for kind in ("list", "listing") if kind not in self.render]
+            if missing:
+                raise ValueError(f"a browser site needs a render rule for: {', '.join(missing)}")
+        if self.fetcher == "http" and (self.render or self.page_request_hosts):
+            raise ValueError("render rules and page_request_hosts are for browser sites")
+        return self
 
 
 class SitesConfig(BaseModel):
@@ -167,6 +197,12 @@ class SitesConfig(BaseModel):
     def queue_names(self) -> list[str]:
         """One queue per site, so a slow site cannot hold up the others."""
         return [queue_name(key) for key in sorted(self.sites)]
+
+    def queue_names_for(self, fetcher: str) -> list[str]:
+        """The queues of the sites that one kind of worker can fetch."""
+        return [
+            queue_name(key) for key, site in sorted(self.sites.items()) if site.fetcher == fetcher
+        ]
 
 
 def queue_name(site_key: str) -> str:
