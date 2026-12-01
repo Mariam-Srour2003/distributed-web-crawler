@@ -56,7 +56,7 @@ def get_health(settings: Settings = Depends(get_settings)) -> HealthResponse:  #
     postgres_ok, postgres_error = health.check_postgres(settings)
     redis_ok, redis_error = health.check_redis(settings)
     queues = health.check_queues(settings, queue_names)
-    workers = health.active_workers(settings) if queues.ok else []
+    workers = health.active_workers(settings) if queues.ok and redis_ok else []
 
     checks = {
         "postgres": DependencyStatus(ok=postgres_ok, error=postgres_error),
