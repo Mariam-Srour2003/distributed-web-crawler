@@ -191,7 +191,8 @@ def test_a_document_shows_its_content_fields_and_where_each_field_comes_from(vie
     # The period of listing 3 is not stated on the page: marked as inferred.
     assert by_item(viewer, 3)["price_period_source"].startswith("inferred")
 
-    assert find_contacts(viewer.get(f"/documents/{summary['id']}").text) == []
+    # Only text of the website is searched: a hash or a time can look like a number.
+    assert find_contacts(" ".join(texts(document))) == []
     assert viewer.get("/documents/999999999").status_code == 404
 
 
