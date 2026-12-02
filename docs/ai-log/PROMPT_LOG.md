@@ -2628,3 +2628,481 @@ pull request
 **Next step:** Mariam reviews and merges the pull request and answers
 the questions of entries #20 and #21. Then the full crawl of
 Confidence, the tag `v0.7.0` if she agrees, and the plan of P7.
+
+## Entry #22
+
+- **Date and time:** 2026-12-02 07:33 (UTC+02:00)
+- **Phase:** between P6 (merged) and P7 — API and web UI (plan)
+- **Git branch:** `main`. The message arrived after the merge, so this
+  entry is logged uncommitted and is committed on the branch of P7.
+- **Model:** session on Fable 5.2 (`claude-fable-5-2`). No sub-agents:
+  the work was a tag, one command and a plan.
+
+**Message:**
+
+```text
+Merged, go.
+
+Answers:
+1. Render proof: accept. Price plus the first detail value is enough; rooms and area can be missing on offices.
+2. Period next to an amount that agrees with the price: accept.
+3. The 26 localities: I checked them, the districts and Arabic names are correct. Keep Aramoun out.
+4. One pull request for #15 and #16: accept.
+5. Full Confidence crawl: start it now in the background with two browser workers.
+6. Tag v0.7.0 on the merge commit: yes.
+
+While the crawl runs, plan P7 (API and UI) and show me the plan before building.
+Add the "kill a browser worker" scenario to P8 with the other failure demos.
+The crawls took twice your estimate, so use the measured times in later estimates.
+```
+
+**Why I asked this:** To close P6, start the last real crawl while I
+am awake to watch it, and see the plan of the API and the UI before
+any of it is built.
+
+**What Claude did:**
+
+- Checked pull request #17: merged on 2026-12-02 at 05:32:56 UTC
+  (merge commit `bdbfff5`), all three CI checks green, including the
+  first run that builds the browser image and expects three workers.
+- Switched to `main` and pulled. Created the tag `v0.7.0` on the merge
+  commit and pushed it.
+- Rebuilt the stack that holds the real data (`lr-dev`) from `main`,
+  with two workers and two browser workers; `/health` reported four
+  active workers.
+- Started the full crawl of Confidence: crawl 83, at 07:35. After 70
+  seconds: 7 pages stored, no failed attempt, no dead letter.
+- Read the design of the API and the UI (architecture, sections 10
+  and 11; data model, sections 9 and 11) against the code: the
+  `users` table, the two search columns and every endpoint except
+  `/health` do not exist yet; the UI is a placeholder with the tokens
+  file, the language files and their two checks.
+- Wrote the plan of P7 and its questions (below, and in the reply).
+- Progress tracker: P6 done and tagged; the killed-browser-worker
+  scenario added to P8; a note that estimates start from measured
+  times; the time risk recalculated with the measured pace.
+
+**Plan of P7 shown to Mariam (summary):**
+
+1. Migration: `users`; two search columns with GIN indexes on the
+   versions; fill them for the stored versions.
+2. Accounts and tokens: the two accounts created at start-up from the
+   environment, passwords hashed, a signed token that expires.
+3. Endpoints of the design: login; crawls (start, list, one); raw
+   page; documents (list with filters, one, versions); search with
+   snippets; dead letters (list, retry); plus the rent per place.
+4. UI: login, dashboard, search, document page; English and Arabic,
+   right-to-left; tokens only.
+5. Tests: unit tests, API scenarios on the running stack, the UI
+   checks, and a walk through the four views in a browser with
+   screenshots.
+
+**Questions and answers:**
+
+Answered by this message: the render proof (D-055), the description
+rule (D-057), the localities (D-056, Aramoun stays out), one pull
+request (D-058), the full crawl, the tag.
+
+Asked, waiting:
+
+1. Rent by area: an endpoint and a table inside the search view, no
+   fifth view. Recommended: yes.
+2. A property that has an English and an Arabic page counts once in
+   the comparisons and is one search result with both languages
+   linked. Recommended: yes.
+3. Libraries: PyJWT and bcrypt in the API; React Router in the UI; no
+   component or chart library. Recommended: accept.
+4. Sign-in: a token valid for 8 hours, kept for the browser tab only;
+   no refresh token. Recommended: accept.
+5. Version history: the list of versions, any version can be opened,
+   and the fields that changed between two versions are listed; no
+   word-by-word comparison of the text. Recommended: accept.
+6. One issue and one pull request for P7; the API is shown to Mariam
+   on the running stack before the UI is built. Recommended: accept.
+
+**Outcome:** P6 is closed and tagged `v0.7.0`. The full crawl of
+Confidence runs. The plan of P7 waits for "go". Nothing was built.
+
+**Files changed:** `docs/ai-log/PROGRESS.md`,
+`docs/ai-log/PROMPT_LOG.md` (both uncommitted on `main`).
+
+**Commits and pull requests:** none. Tag `v0.7.0` on `bdbfff5`.
+
+**Next step:** Mariam answers the six questions and says "go". Claude
+reports the result of the Confidence crawl when it ends.
+
+## Entry #23
+
+- **Date and time:** 2026-12-02 07:38 (UTC+02:00). Work on the API
+  ended at about 08:45; crawl 83 was still running.
+- **Phase:** P7 — API and web UI (API part)
+- **Git branch:** `feat/api-and-ui`
+- **Model:** session on Fable 5.2 (`claude-fable-5-2`). No sub-agents:
+  the migration, the queries and the endpoints depended on each other.
+
+**Message:**
+
+```text
+Go, accept all six.
+
+Two additions:
+1. Crawl 83 must not be disturbed. Until it ends, do not restart or rebuild the workers, the browser workers or RabbitMQ. If the migration or API tests need the stack, run them in a way that leaves the crawl untouched, or wait for it to finish. Tell me the crawl's final numbers as soon as it ends.
+2. The dashboard must list the dead letters (site, URL, reason, attempts) with the admin-only retry button, since there is no separate view for them.
+
+Commit the log entry #22 on the P7 branch, not on main.
+Show me the API on the running stack before you build the UI, as you proposed.
+```
+
+**Why I asked this:** To start P7 without risking the real crawl that
+was running, to make sure failed jobs stay visible although the UI has
+only four views, and to see the API before the UI is built on it.
+
+**What Claude did:**
+
+- Opened issue #18, cut `feat/api-and-ui` from `main` and committed
+  entry #22 there.
+- **Crawl 83 left alone (D-062).** Nothing on its stack was rebuilt,
+  restarted or migrated. Everything below ran on the separate compose
+  project `lr-p6`; the stack with the real data got read-only queries
+  only. A background command waits for the crawl to end.
+- **Migration 0004:** the `users` table; two generated full-text
+  columns on the document versions (`english` and `simple`), each
+  with a GIN index; the Arabic normalization as a database function
+  used for the stored text and for the query (D-060).
+- **Sign-in:** the two accounts are created at start-up from the
+  environment; bcrypt hashes; a token valid for eight hours.
+- **Endpoints:** login; crawls (start, list, one with its latest
+  failed requests); documents (list with filters and pages, one, any
+  older version, version history with the changed fields); raw page;
+  search with highlighted snippets; rents per place and property
+  type; dead letters with site, URL, reason and attempts, and retry;
+  plus `/sites`, `/places` and `/auth/me` for the UI (D-061).
+- **Choices made while building (D-061):** the API cannot change a
+  site's request rate; the catalogues of the test site are marked and
+  stay out of lists, search and rents unless asked for; a property
+  with two language pages is one result and counts once.
+- **Tests:** 11 unit tests (hashes, tokens, 401 on every protected
+  endpoint, 403 for a viewer, snippet escaping, changed fields) and 14
+  scenarios that ask the API over HTTP after real crawls of the test
+  site.
+- **Tried by hand** on the pilot data of Confidence: English and
+  Arabic searches, the rents by district.
+- **Found by that trial: a phone number in a snippet (D-063).**
+  Confidence writes numbers as a prefix, a slash and six digits; the
+  contact rules missed that form. Rules widened, every stored text
+  audited with masked digits, two more forms added, extractor version
+  raised to 5, `extract rerun` run on the test stack.
+- README (new section "Use the API"), architecture (section 10.1),
+  data model (section 14), decisions D-059 to D-063, progress tracker.
+
+**Problems met:**
+
+- `docker compose up --build` on the test stack stopped after the
+  images were built and never started the containers, three times.
+  Building first and then `up --no-build` worked. The cause is not
+  found; the same command had worked on the other stack an hour
+  earlier.
+- The changed lock file made Docker download Chromium again for the
+  browser image (about 20 minutes).
+- One run of the full scenario suite failed in the rate-limit
+  scenario: two requests arrived 0.249 s apart against a limit of
+  0.250 s, while the machine was also running the real crawl with two
+  browsers. Three more runs of that scenario passed (smallest gaps
+  0.263 to 0.268 s). The code of the rate limit was not changed.
+
+**Results:**
+
+- Unit tests (container): `349 passed`.
+- Full scenario suite on `lr-p6`, two workers and one browser worker:
+  `1 failed, 63 passed in 395.68s`; the failure is the rate-limit
+  measurement above, which then passed three times.
+- API scenarios alone: `14 passed in 54.69s`.
+- Trial on 53 Confidence pilot listings: "furnished apartments" 21
+  results, "شقه للايجار" 22 results (typed without hamza and taa
+  marbuta), answers in about 100 ms.
+- Contact audit on the real data (read-only): 104 numbers in the 260
+  Confidence listings stored so far, 2 in iSOLD's 777, none in PBM.
+  They are cleaned on that stack after crawl 83 ends.
+- Crawl 83 at 08:38, after 64 minutes: 541 page loads, all 200; 529
+  stored, 3 rejected (a price without a currency), 1 dead letter (a
+  listing whose price never appears). About 7.1 s per page load, so
+  the crawl should end around 10:50.
+
+**Questions and answers:**
+
+Answered by this message: the six questions of entry #22 (D-059).
+
+Asked, waiting:
+
+1. Earlier versions of the affected listings still hold the phone
+   numbers, because versions are never changed. Recommended: clean
+   the title, the text and the blocks of earlier versions in place
+   with the current rules, once, and record it as the one exception
+   to "versions are never changed".
+2. After crawl 83 ends: rebuild the stack with the real data, run the
+   migration and `extract rerun` there. Recommended: yes, without
+   waiting for another message.
+3. Is the API accepted, so that the UI can be built on it?
+
+**Outcome:** The API is built and tested on the test stack, where
+Mariam can try it. The UI is not started. The real-data stack still
+runs the old API until crawl 83 ends.
+
+**Files changed:** `migrations/versions/0004_users_and_search.py`
+(new), `src/crawler/api/` (`auth.py`, `queries.py`, `routes.py`,
+`schemas.py` new; `main.py`), `src/crawler/core/` (`models.py`,
+`crawls.py`, `sites.py`, `contacts.py`, `extract.py`),
+`config/sites.yaml`, `pyproject.toml`, `uv.lock`,
+`tests/unit/test_api_access.py` (new), `tests/unit/test_contacts.py`,
+`tests/scenarios/test_api.py` (new), `README.md`,
+`docs/architecture/`, `docs/ai-log/`.
+
+**Commits and pull requests:** `f394d0f`, `9a83cc4`, `5571cbc`,
+`3fc32c4`, `503bdb6`, `6e982c7`, `34c2c3c`, `e40d505`, and the commit
+that holds this entry. Issue
+[#18](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/18).
+No pull request yet: it is opened when the UI is done.
+
+**Next step:** Mariam tries the API on the test stack and answers the
+three questions. Claude reports the final numbers of crawl 83 when it
+ends.
+
+## Entry #24
+
+- **Date and time:** 2026-12-02 18:04 (UTC+02:00). The message was
+  written in the morning; work on it started after the computer had
+  restarted at 18:00 and the session was resumed. Stopped at about
+  18:25, blocked.
+- **Phase:** P7 — API and web UI
+- **Git branch:** `feat/api-and-ui`
+- **Model:** session on Fable 5.2 (`claude-fable-5-2`). No sub-agents.
+
+**Message:**
+
+```text
+Go, accept all three, with these conditions:
+
+1. Earlier versions: clean them in place, once, as you propose. Record it as the one exception in DECISIONS.md and the prompt log, with the count of versions changed per site.
+2. Real-data stack: yes, rebuild it when crawl 83 ends without waiting for me. Before the rebuild, the migration and the clean-up, take a pg_dump of the database and keep it outside the repo. Then send me the crawl's final numbers and the counts of numbers removed per site.
+3. Raw pages: the stored raw HTML still holds the phone numbers. Make GET /pages/{id}/raw admin-only, and mask phone numbers and e-mails in what it returns (the stored file stays as fetched). Add a scenario for it. Check the export path too, so no contact details leave the system.
+4. API: accepted as the base for the UI. Start the UI now on the test stack.
+
+Keep the rate-limit measurement and the docker compose up --build check for P8, as you said.
+```
+
+A second message followed during the work: a screenshot of Docker
+Desktop's error dialog ("An unexpected error occurred ... remove
+C:\Users\[REDACTED]\AppData\Local\Docker\run\dockerInference: The
+file cannot be accessed by the system"), without text.
+
+**Why I asked this:** To close every path by which a phone number
+could still be read or leave the system, to protect the crawled data
+with a backup before it is changed, and to start the UI.
+
+**What Claude did:**
+
+- Found Docker Desktop not running: the computer had restarted at
+  18:00. Started Docker Desktop; it failed with the error of the
+  screenshot. Told Mariam to press "Quit" and not "Reset to factory
+  defaults" (which deletes the database volumes), and gave her two
+  commands to remove the leftover file. Did not touch the file: it is
+  outside the project folder.
+- **Raw pages (condition 3):** `GET /pages/{id}/raw` now needs the
+  admin role. What it returns is masked: contact links (`tel:`,
+  `mailto:`, WhatsApp, Telegram and the like) wherever they stand,
+  then phone numbers and e-mail addresses; the answer says how many.
+  The stored page is not changed.
+- **Earlier versions (condition 1):** a job, `contacts
+  clean-versions`, cleans title, text, blocks and location text of
+  every stored version in place and reports, per site, versions seen,
+  versions changed and details removed. Hash, version number and
+  dates stay. Recorded as the one exception in D-064.
+- **Export path (condition 3):** no export code exists yet. The rule
+  for P8 is recorded in D-064: cleaned versions only, never raw pages,
+  with a test that searches the whole export for contact details.
+- **Tests written:** unit tests for the masking and for the viewer's
+  403; scenarios for the admin-only masked raw page (and that the
+  stored page is unchanged), for "no answer a viewer can get holds a
+  contact detail", and for the clean-up of an earlier version.
+- **UI (condition 4):** the four views, the API client, sign-in kept
+  for the browser tab, 209 texts in English and Arabic, the theme
+  tokens (D-065). The dashboard lists the dead letters with site, URL,
+  reason, attempts and a retry button for admins (entry #23).
+- README, architecture, decisions D-064 and D-065, progress tracker.
+
+**Results:**
+
+- Unit tests, run locally with `python -m pytest`: `350 passed`.
+- UI checks, run locally: no raw visual value outside the tokens
+  file; English and Arabic have the same 209 keys; the 13 tests of
+  the checks pass; the type check passes.
+- **Not run, because Docker is down:** every scenario (the three new
+  ones included); the UI build; any look at the UI in a browser; the
+  clean-up job on any data.
+- **Not done:** the `pg_dump`, the rebuild, the migration and the
+  clean-up of the real data (condition 2); the final numbers of crawl
+  83, whose state is unknown; the counts of versions changed per site
+  (condition 1); screenshots; the pull request.
+
+**Questions and answers:**
+
+Answered by this message: the three questions of entry #23 (D-064),
+with four conditions.
+
+Asked, waiting: Mariam restarts Docker Desktop (quit, remove the
+leftover file, start), or says that Claude should run the two
+commands.
+
+**Outcome:** Everything that needs no container is written, checked
+as far as possible, committed and pushed. The rest is blocked.
+
+**Files changed:** `src/crawler/api/` (`routes.py`, `schemas.py`),
+`src/crawler/core/` (`contacts.py`, `maintenance.py`, `extract.py`),
+`src/crawler/cli.py`, `tests/unit/` (`test_api_access.py`,
+`test_contacts.py`), `tests/scenarios/test_api.py`, `ui/` (`src/api.ts`,
+`src/auth.tsx`, `src/hooks.ts`, `src/components.tsx`, `src/App.tsx`,
+`src/main.tsx`, `src/views/` new, `src/i18n/`, `src/theme/tokens.css`,
+`src/styles/app.css`, `package.json`, `package-lock.json`),
+`README.md`, `docs/architecture/architecture.md`, `docs/ai-log/`.
+
+**Commits and pull requests:** `bfc69b9`, `67f50c9`, and the commit
+that holds this entry. No pull request yet.
+
+**Next step:** With Docker running: crawl 83's numbers; scenarios; the
+UI in a browser; the backup; the real-data stack; then the pull
+request.
+
+## Entry #25
+
+- **Date and time:** 2026-12-02 18:45 (UTC+02:00)
+- **Phase:** P7 — API and web UI (blocked on Docker Desktop)
+- **Git branch:** `feat/api-and-ui`
+- **Model:** session on Fable 5.2 (`claude-fable-5-2`). No sub-agents.
+
+**Message:**
+
+```text
+(A screenshot without text: the same error dialog of Docker Desktop as
+in entry #24, "starting services: initializing Inference manager: ...
+remove ...\Docker\run\dockerInference: The file cannot be accessed by
+the system." This time the button "Gather diagnostics" shows
+"Gathering diagnostics" and is busy. The buttons "Reset to factory
+defaults" and "Quit" are still there.)
+```
+
+**Why I asked this:** To show that Docker Desktop still does not
+start, and that I pressed "Gather diagnostics".
+
+**What Claude did:**
+
+- Checked the state, read-only: it is the same dialog as at 18:05
+  (the Docker Desktop processes are the ones started then), a
+  diagnostics process started at 18:45, and the leftover file is
+  still there. The engine is not running.
+- Answered: gathering diagnostics changes nothing and nothing needs
+  to be uploaded; press "Quit", never "Reset to factory defaults";
+  then remove the file with the two commands of entry #24 and start
+  Docker Desktop.
+- Did not remove the file: it is outside the project folder and
+  Mariam has not said that Claude should.
+
+**Questions and answers:** Asked again, waiting: does Mariam run the
+two commands, or should Claude?
+
+**Outcome:** Nothing changed. Still blocked.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md`.
+
+**Commits and pull requests:** the commit that holds this entry.
+
+**Next step:** As in entry #24, once Docker Desktop runs.
+
+## Entry #26
+
+- **Date and time:** 2026-12-02 18:59 (UTC+02:00)
+- **Phase:** P7 — API and web UI
+- **Git branch:** `feat/api-and-ui`
+- **Model:** session on Fable 5.2 (`claude-fable-5-2`). No sub-agents.
+
+**Message:**
+
+```text
+Docker Desktop crashed at about 09:00 (a stale socket file in %LOCALAPPDATA%\Docker\run). I restarted it at 18:56. Crawl 83 stopped from 09:00 to 18:56 and has now resumed on its own: 763 tasks done, 1 dead letter. Your wait on the crawl is no longer valid; check its state again and tell me when it ends. Note this crash and the resume in the P8 failure section as a real-world example of tasks being redelivered after the whole engine went down.
+```
+
+**Why I asked this:** To get the work moving again after the crash,
+and to keep the crash as evidence: it tested the fault tolerance for
+real, without anyone planning it.
+
+**What Claude did:**
+
+- Checked crawl 83 and both stacks; started a new background wait on
+  the crawl. The stack with the real data was not touched (D-062).
+- **Evidence of the crash, read from the database** (recorded in the
+  progress tracker for P8): last page load at 09:00:47, first after
+  the restart at 18:56:58; five tasks unfinished at the crash, all
+  delivered again and finished; 825 tasks for 825 distinct URLs; one
+  stored result each; no command was needed.
+- Rebuilt the test stack (`build`, then `up --no-build`) and ran
+  everything that had waited for Docker since entry #24:
+  - the whole scenario suite, with the three new scenarios;
+  - `contacts clean-versions` on the test stack;
+  - the first real build of the UI.
+- **Walked through the UI in a browser** on the test stack: sign-in
+  with a wrong and a right password; the dashboard with health,
+  crawls, a crawl's failed requests, the dead letters and a live
+  retry; the search in English and in Arabic with marked words; the
+  rent table and a row's listings; a document with its fields, their
+  sources, two versions with the changed fields, an older version,
+  and the masked raw page; the whole UI in Arabic, right to left;
+  then as viewer: no start form, no dead-letter list, no raw page.
+  Twelve screenshots are in `docs/screenshots/`.
+- Corrected one new scenario: it expected nine masked contact details
+  on the test page; there are eight (three in the text, four links,
+  one in the footer). The count in the test was wrong, not the code.
+- README status, progress tracker, this entry; opened the pull
+  request.
+
+**Results:**
+
+- Unit tests: `350 passed`.
+- Scenarios, test stack, two workers and one browser worker:
+  `66 passed in 371.84s (0:06:11)`.
+- UI checks: tokens, languages (209 keys each), 13 tests of the
+  checks, types; the UI image builds.
+- Browser: no error in the console except the 401 of the deliberate
+  wrong password.
+- Crawl 83 at 19:17: running; 825 tasks, 818 done, 806 stored, 12
+  rejected (a price without a currency), 1 dead letter; 841 page
+  loads.
+
+**Not done:**
+
+- The final numbers of crawl 83: it is still running.
+- The `pg_dump`, the rebuild, the migration and the clean-up of the
+  real data, and with them the counts of versions changed per site
+  (entry #24, conditions 1 and 2): they wait for the end of crawl 83.
+- On the test stack the clean-up job reported no change, because the
+  scenario that tests it had already cleaned every version there. The
+  scenario itself shows the job at work on one version.
+- The 12 rejects and the dead letter of crawl 83 are not looked into.
+
+**Seen in the browser, not changed:** a place learned from a website
+has no Arabic name, so the Arabic UI shows "Hadath, بعبدا"; a search
+snippet can start inside the "Rooms and area" table and read "bedrooms
+icon: 3".
+
+**Questions and answers:** none asked.
+
+**Outcome:** P7 is built and its pull request is open. The real-data
+stack follows when crawl 83 ends.
+
+**Files changed:** `tests/scenarios/test_api.py`, `README.md`,
+`docs/screenshots/` (new), `docs/ai-log/`.
+
+**Commits and pull requests:** `222de95` and the commit that holds this
+entry; issue
+[#18](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/18).
+
+**Next step:** Mariam reviews the pull request. Claude reports when
+crawl 83 ends and then updates the stack with the real data.

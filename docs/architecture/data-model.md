@@ -596,3 +596,23 @@ the two static sites changed these points (decision D-051):
   `config/sites.yaml`; there is no `sites` table.
 - **Language versions** (PBM's Arabic pages) are separate documents
   with the same `reference`. Comparisons must count a property once.
+
+## 14. What building it changed (P7)
+
+- **Search columns.** `search_en` and `search_simple` are generated
+  columns of `document_versions`: PostgreSQL fills them from `title`
+  and `text` at every insert, and filled them for the stored versions
+  when the migration ran. No code path can forget them. The title
+  weighs more than the text.
+- **`search_normalize`** is a database function, used for the stored
+  text and for the query. It removes the Arabic marks and the
+  elongation mark, unifies the forms of alef, alef maqsura with yaa
+  and taa marbuta with haa, and turns Arabic-Indic digits into
+  Western digits.
+- **Only current versions are searched.** The index covers every
+  version; the query joins on `documents.current_version`.
+- **`users`** is as designed, with a check that the role is `admin`
+  or `viewer`.
+- **One property, two languages.** The search and the rents group by
+  `variant_group`, so a listing with an English and an Arabic page
+  counts once (D-059).

@@ -4,11 +4,13 @@ A distributed, fault-tolerant web crawler that extracts, cleans, versions
 and serves rental listings from three Lebanese real-estate websites,
 through an authenticated API and a basic web UI.
 
-> **Status: work in progress.** The crawl engine runs and is proven on
-> a local test site: several workers crawl together, survive a killed
-> worker, share one rate limit per website and keep a dead-letter list.
-> The three real websites, storage of cleaned listings, the API
-> endpoints and the UI views are built in the next phases. See [`docs/ai-log/PROGRESS.md`](docs/ai-log/PROGRESS.md).
+> **Status: work in progress.** The three real websites are crawled by
+> several workers that share one rate limit per website, survive a
+> killed worker and keep a dead-letter list. Listings are stored as
+> cleaned, versioned documents and served by an authenticated API and
+> a web UI with four views. Still to come: the failure demonstrations,
+> the benchmark, the sample export and the report. See
+> [`docs/ai-log/PROGRESS.md`](docs/ai-log/PROGRESS.md).
 
 ## Run it
 
@@ -59,9 +61,8 @@ docker compose up --build --scale worker=4 --scale worker-browser=2
 
 The three real websites are configured: `isold` (iSOLD Real Estate,
 static), `pbm` (PBM Real Estate, static) and `confidence` (Confidence
-Real Estate, a JavaScript application loaded in a browser). The API
-endpoints come in the next phase; until then, crawls are started from
-the command line:
+Real Estate, a JavaScript application loaded in a browser). Crawls
+are started through the API (next section) or from the command line:
 
 ```sh
 docker compose exec api python -m crawler.cli crawl start isold --max-pages 60
@@ -95,7 +96,65 @@ docker compose exec api python -m crawler.cli extract rerun --site pbm   # after
 docker compose exec api python -m crawler.cli places rematch             # after the places table grew
 docker compose exec api python -m crawler.cli places unmatched           # location texts that match no place
 docker compose exec api python -m crawler.cli prices                     # prices per site, type and period
+docker compose exec api python -m crawler.cli contacts clean-versions    # once, after the contact rules improved
 ```
+
+## Use the web UI
+
+Open http://localhost:8080 and sign in as `admin` or `viewer` (the
+development-only passwords are in [`.env.example`](.env.example)).
+
+- **Dashboard:** health, queue length and workers; the latest crawls
+  with their progress and failed requests; for admins, a form to
+  start a crawl and the list of dead letters with a retry button. It
+  refreshes every five seconds.
+- **Search:** words in English or Arabic give results with the found
+  words marked; without words, the filters (site, place, type, rent,
+  bedrooms) list the listings. Below, the median monthly rent per
+  place and property type.
+- **Document page:** the cleaned content, the source URL, every field
+  with where it comes from (stated, calculated or inferred), and the
+  version history with what changed. Admins can also read the raw
+  page, with contact details masked.
+
+The button in the top bar switches between English and Arabic; Arabic
+turns the layout right to left.
+
+## Use the API
+
+Every endpoint is described at http://localhost:8000/docs. Only
+`GET /health` and `POST /auth/login` are public.
+
+1. Sign in with `POST /auth/login`. A clean checkout has two accounts,
+   `admin` and `viewer`; their development-only passwords are in
+   [`.env.example`](.env.example). The answer holds a token that is
+   valid for eight hours.
+2. On the documentation page, press **Authorize** and paste the token.
+   Other clients send it as `Authorization: Bearer <token>`.
+
+| Endpoint | Role | What it does |
+|----------|------|--------------|
+| `POST /crawls` | admin | Starts a crawl of a site, `full` or `incremental`. 409 while that site has a crawl running |
+| `GET /crawls`, `GET /crawls/{id}` | viewer | Progress, counts by task state, latest failed requests |
+| `GET /documents` | viewer | Cleaned documents; filters by site, place, type, price, bedrooms, language; paginated |
+| `GET /documents/{id}` | viewer | One document: content blocks, fields, and where each field comes from. `?version=N` opens an older version |
+| `GET /documents/{id}/versions` | viewer | Version history with the fields that changed each time |
+| `GET /pages/{id}/raw` | admin | Raw HTML and fetch details, with phone numbers, e-mail addresses and contact links masked. The stored page stays as fetched; raw HTML is never exported |
+| `GET /search?q=` | viewer | Full-text search with highlighted snippets, in English and Arabic |
+| `GET /stats/rents` | viewer | Median monthly asking rent per place and property type |
+| `GET /dlq`, `POST /dlq/{id}/retry` | admin | Jobs that failed for good, and another chance for one of them |
+| `GET /sites`, `GET /places`, `GET /auth/me` | viewer | Lists for the filters; who the token belongs to |
+
+The search is PostgreSQL full-text search over GIN indexes, not a
+`LIKE` scan. It runs in two configurations at once: `english` finds
+"apartment" for "apartments"; `simple`, over normalized text, finds an
+Arabic word in any of its spellings, and references and numbers as
+written. A query may hold words, `"a phrase"` and `-excluded` words.
+
+A property that a site publishes in English and in Arabic is one search
+result and counts once in the rents. The catalogues of the local test
+site stay out of the lists, the search and the rents unless one is
+asked for with `?site=`.
 
 The local test site has catalogues for testing: `testsite_bench` (600
 listings on 24 pages), `testsite_edit` (listings that can be changed,

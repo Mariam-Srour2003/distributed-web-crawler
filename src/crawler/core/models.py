@@ -373,3 +373,18 @@ class PlaceAlias(Base):
     __table_args__ = (
         UniqueConstraint("place_id", "alias_normalized", name="uq_place_aliases_once"),
     )
+
+
+# --- access (data model, section 11) -----------------------------------------
+
+
+class User(Base):
+    """An account of the API. The password is stored hashed only."""
+
+    __tablename__ = "users"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    username: Mapped[str] = mapped_column(String(64), unique=True)
+    password_hash: Mapped[str] = mapped_column(String(128))
+    role: Mapped[str] = mapped_column(String(16))  # admin | viewer
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

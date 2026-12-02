@@ -30,7 +30,7 @@ from crawler.core.sites import DetailsRule, ExtractConfig, Site, TitleLocationRu
 from crawler.core.urls import NotCrawlable, host_of, normalize_url
 
 # Raise this when extraction changes in a way that can change its result.
-EXTRACTOR_VERSION = "4"
+EXTRACTOR_VERSION = "5"
 
 
 def extractor_version(site: Site) -> str:
@@ -384,7 +384,7 @@ def build_blocks(
     return blocks
 
 
-def _clean_blocks(blocks: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], int]:
+def clean_blocks(blocks: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], int]:
     """Remove contact details from every text of every block."""
     removed = 0
 
@@ -582,7 +582,7 @@ def extract_listing(
                 labelled[name] = value
 
     links, _ = collect_links(roots, page_url=url, site=site)
-    blocks, blocks_removed = _clean_blocks(build_blocks(roots, details))
+    blocks, blocks_removed = clean_blocks(build_blocks(roots, details))
     text = blocks_text(title, blocks)
 
     # 4. Fields. Order of trust: structured data, a labelled field on the

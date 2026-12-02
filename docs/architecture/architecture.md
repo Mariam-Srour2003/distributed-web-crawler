@@ -782,7 +782,7 @@ do everything a viewer can.
 | `POST /auth/login` | public | Returns a signed token |
 | `POST /crawls` | admin | Start a crawl of a site, `full` or `incremental`. Refused while that site has a crawl running |
 | `GET /crawls`, `GET /crawls/{id}` | viewer | Progress, counts by task state, errors |
-| `GET /pages/{id}/raw` | viewer | Raw HTML and fetch details of the page's latest body |
+| `GET /pages/{id}/raw` | admin (D-064) | Raw HTML and fetch details of the page's latest body, with contact details masked |
 | `GET /documents`, `GET /documents/{id}` | viewer | Cleaned documents; filters by site, place, type, price; paginated |
 | `GET /documents/{id}/versions` | viewer | Version history |
 | `GET /search?q=` | viewer | Full-text search with highlighted snippets and a site filter |
@@ -792,10 +792,43 @@ do everything a viewer can.
 Passwords are stored hashed. The first admin and viewer accounts are
 created from environment variables at start-up.
 
-`GET /pages/{id}/raw` returns the page as the site served it, so it
-contains the agency's contact details. The brief requires this endpoint.
-It needs a login, raw HTML is never part of an export, and the report
-states this.
+`GET /pages/{id}/raw` is required by the brief. The page is stored as
+the site served it, so it contains the agency's contact details. Since
+D-064 the endpoint needs the admin role and masks phone numbers, e-mail
+addresses and contact links in what it returns; the stored page is not
+changed. Raw HTML is never part of an export, and the report states
+this.
+
+### 10.1 What building it added (P7)
+
+Recorded in decisions D-059 to D-061.
+
+- **Three more endpoints:** `GET /sites` and `GET /places`, which the
+  UI needs for its filters, and `GET /auth/me`. `GET /stats/rents`
+  gives the median and the quartiles of the monthly asking rent per
+  place and property type: the comparison this project is about.
+- **Tokens:** JWT signed with HS256, valid for eight hours, no refresh
+  token. Passwords are bcrypt hashes. A wrong username and a wrong
+  password get the same answer.
+- **The request rate cannot be changed through the API.** A crawl is
+  started with a site, a mode and a page limit only.
+- **Search:** two generated `tsvector` columns kept by PostgreSQL,
+  each with a GIN index. The Arabic normalization is a database
+  function applied to the stored text and to the query alike. Found
+  words are marked by PostgreSQL with private-use characters; the API
+  escapes the snippet and only then turns the marks into `<mark>`.
+- **One property, two languages:** a listing with an English and an
+  Arabic page is one search result and counts once in the rents.
+- **Test catalogues** are marked in the sites file and stay out of the
+  lists, the search and the rents unless asked for by name.
+- **For the dashboard:** `GET /crawls/{id}` also returns the latest
+  failed requests; `GET /dlq` returns the site, the URL, the reason
+  and the attempts of each dead letter.
+
+- **Raw pages and earlier versions (D-064):** see the paragraph above
+  the table's notes; a one-off job removes contact details from
+  versions stored under older rules, the one exception to versions
+  never changing.
 
 ## 11. Web UI
 
@@ -814,6 +847,16 @@ React with Vite, built into static files and served by nginx.
   fails it if a component contains visible text that is not a
   translation key, or if the English and Arabic files have different
   keys.
+
+### 11.1 What building it added (P7)
+
+Recorded in decision D-065. The views have addresses (`/login`, `/`,
+`/search`, `/documents/{id}`), and the filters and the version shown
+are part of the address. The rent table lives in the search view. The
+dead letters are listed on the dashboard, with a retry button for
+admins. The token is kept for the browser tab only. Snippets are
+rendered from escaped text and `<mark>` elements, never as HTML of a
+website. Text that comes from a website carries its own direction.
 
 ## 12. Delivery
 

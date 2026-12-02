@@ -172,6 +172,7 @@ sites:
   # 600 listings on 24 list pages. A page number past the end is a 404.
   testsite_bench:
     name: Test site, large catalogue
+    test: true
     fetcher: http
     allowed_hosts: [bench.testsite]
     start_urls: ["http://bench.testsite:8000/bench/list?page=1"]
@@ -187,6 +188,7 @@ sites:
   # pagination-end rule this crawl would never stop.
   testsite_loop:
     name: Test site, catalogue that repeats its last page
+    test: true
     fetcher: http
     allowed_hosts: [loop.testsite]
     start_urls: ["http://loop.testsite:8000/loop/list?page=1"]
@@ -200,6 +202,7 @@ sites:
   # A robots.txt with a disallowed path and a Crawl-delay, and redirects.
   testsite_static:
     name: Test site, robots.txt and redirects
+    test: true
     fetcher: http
     allowed_hosts: [static.testsite]
     start_urls: ["http://static.testsite:8000/static/list"]
@@ -211,6 +214,7 @@ sites:
   # Pages that fail in different ways.
   testsite_fail:
     name: Test site, failures
+    test: true
     fetcher: http
     allowed_hosts: [fail.testsite]
     start_urls: ["http://fail.testsite:8000/fail/list"]
@@ -224,6 +228,7 @@ sites:
   # while it waits.
   testsite_slow:
     name: Test site, slow page
+    test: true
     fetcher: http
     allowed_hosts: [slow.testsite]
     start_urls: ["http://slow.testsite:8000/slow/list"]
@@ -237,6 +242,7 @@ sites:
   # answers, removed listings. One listing has a real HTML table.
   testsite_edit:
     name: Test site, listings that change
+    test: true
     fetcher: http
     allowed_hosts: [edit.testsite]
     start_urls: ["http://edit.testsite:8000/edit/list"]
@@ -266,6 +272,7 @@ sites:
   # item 12 answers 429 twice; item 9 says "not found".
   testsite_js:
     name: Test site, JavaScript catalogue
+    test: true
     fetcher: browser
     allowed_hosts: [js.testsite]
     start_urls: ["http://js.testsite:8000/js/list?page=1"]

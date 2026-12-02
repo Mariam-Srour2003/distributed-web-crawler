@@ -3,7 +3,8 @@
 - seed the places table;
 - match every listing to a place again, after the table improved;
 - run extraction again on stored pages, after the rules improved;
-- report prices, to tune the thresholds of the price-period rule.
+- report prices, to tune the thresholds of the price-period rule;
+- remove contact details from versions stored under older rules.
 """
 
 import zlib
@@ -12,9 +13,10 @@ from typing import Any
 from sqlalchemy import func, select, text
 
 from crawler.core import models as m
+from crawler.core.contacts import remove_contacts
 from crawler.core.db import session_scope
 from crawler.core.documents import store_links, store_listing
-from crawler.core.extract import extract_listing
+from crawler.core.extract import clean_blocks, extract_listing
 from crawler.core.places import match_place, seed_places
 from crawler.core.settings import get_settings
 from crawler.core.sites import load_sites
@@ -144,3 +146,55 @@ def price_report(site_key: str | None = None) -> list[dict[str, Any]]:
         {key: (round(value) if isinstance(value, float) else value) for key, value in row.items()}
         for row in rows
     ]
+
+
+def clean_stored_versions() -> dict[str, dict[str, int]]:
+    """Remove contact details from every stored version, in place.
+
+    The one exception to "a version is never changed" (decision D-064).
+    Until the contact rules knew every form of phone number, some
+    numbers were stored in cleaned text. `extract rerun` gives each
+    listing a clean current version; this job cleans the versions before
+    it, so that no version holds a contact detail.
+
+    Only the contact details change: the title, the text, the blocks
+    and the location text. The content hash, the version number and the
+    dates stay, so the history still says what was seen and when. Run
+    it after `extract rerun`. Safe to repeat: a second run finds nothing.
+    Returns, per site, the versions looked at, the versions changed and
+    the contact details removed.
+    """
+    report: dict[str, dict[str, int]] = {}
+    with session_scope() as session:
+        version_ids = session.execute(
+            select(m.DocumentVersion.id, m.Document.site_key)
+            .join(m.Document, m.Document.id == m.DocumentVersion.document_id)
+            .order_by(m.DocumentVersion.id)
+        ).all()
+
+    for version_id, site_key in version_ids:
+        counts = report.setdefault(site_key, {"versions": 0, "changed": 0, "removed": 0})
+        counts["versions"] += 1
+        with session_scope() as session:
+            version = session.get(m.DocumentVersion, version_id, with_for_update=True)
+            title, in_title = remove_contacts(version.title)
+            body, in_text = remove_contacts(version.text)
+            blocks, _ = clean_blocks(version.blocks)
+            fields = dict(version.fields)
+            if isinstance(fields.get("location_text"), str):
+                fields["location_text"], _ = remove_contacts(fields["location_text"])
+            changed = (
+                title != version.title
+                or body != version.text
+                or blocks != version.blocks
+                or fields != version.fields
+            )
+            if not changed:
+                continue
+            version.title, version.text = title, body
+            version.blocks, version.fields = blocks, fields
+            counts["changed"] += 1
+            # The text holds everything the blocks hold, so this is the
+            # number of contact details that the version contained.
+            counts["removed"] += in_title + in_text
+    return report

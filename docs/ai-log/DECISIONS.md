@@ -1305,3 +1305,232 @@ a decision that changes gets a new entry that refers to the old one.
   needed two reviews for one result. It bends "one branch per feature".
 - **Who decided:** Claude; Mariam can ask for a split.
 - **Prompt log entry:** #21.
+
+## D-059 — Scope and choices of P7 (API and web UI)
+
+- **Date:** 2026-12-02
+- **Question:** What do the API and the UI contain beyond the design
+  (architecture, sections 10 and 11), and with which libraries?
+- **Options considered:** for each point, the recommendation below or
+  its opposite: a fifth view for the rents; each language version as
+  its own result; a refresh token; a word-by-word comparison of
+  versions; two pull requests.
+- **Choice:**
+  1. Rent by area: one endpoint, `GET /stats/rents` (median and
+     quartiles of the monthly asking rent per place and property
+     type), shown as a table inside the search view. No fifth view.
+  2. A property that a site publishes in English and in Arabic counts
+     once in the rents and is one search result, with the other
+     language linked.
+  3. PyJWT and bcrypt in the API; React Router in the UI; no component
+     or chart library.
+  4. A token valid for eight hours, kept for the browser tab only; no
+     refresh token.
+  5. Version history: the list of versions, any version can be opened,
+     and the fields that changed between two versions are listed. No
+     word-by-word comparison of the text.
+  6. One issue (#18) and one pull request; the API is shown to Mariam
+     on the running stack before the UI is built.
+  7. The dashboard lists the dead letters (site, URL, reason,
+     attempts) with a retry button for admins only, because there is
+     no separate view for them (Mariam's addition, entry #23).
+- **Reason:** Rent by area is the point of the project, and the cut to
+  four views (D-050) stays. The rest keeps the phase inside one day.
+- **Who decided:** Mariam (points 1 to 6 on Claude's recommendation in
+  entry #22; point 7 her own, entry #23).
+- **Prompt log entry:** #22, #23.
+
+## D-060 — How the search is built
+
+- **Date:** 2026-12-02
+- **Question:** D-030 fixed two configurations, `english` and
+  `simple`, with Arabic normalized. Where does the normalization live,
+  who keeps the vectors up to date, and how do snippets reach a
+  browser safely?
+- **Options considered:** vectors written by the Python code at each
+  store, with the normalization in Python; generated columns kept by
+  PostgreSQL, with the normalization as a database function. For
+  snippets: HTML from PostgreSQL as it is; escaped by the API.
+- **Choice:**
+  - Two generated `tsvector` columns on `document_versions`, each with
+    a GIN index. The title weighs more than the text.
+  - `search_normalize` is a database function (marks and elongation
+    removed; forms of alef, alef maqsura and taa marbuta unified;
+    Arabic-Indic digits turned into Western digits). The same function
+    is applied to the query.
+  - Only the current version of a document is searched; removed
+    listings are left out unless asked for.
+  - The query is read by `websearch_to_tsquery`: words, "a phrase",
+    -excluded.
+  - PostgreSQL marks the found words with two private-use characters;
+    the API escapes the snippet and only then turns the marks into
+    `<mark>`. Text of a website can never become HTML in the UI.
+- **Reason:** A generated column cannot be forgotten by a code path
+  (crawl, re-extraction, a later script) and is filled for the stored
+  versions by the migration itself. One normalization for both sides
+  cannot drift apart.
+- **Known limit:** when a result is found only through the normalized
+  Arabic text, its snippet is cut from that normalized text, so the
+  snippet shows the unified letters (for example haa for taa
+  marbuta). The document page shows the original.
+- **Who decided:** Claude; open to Mariam's review in the pull
+  request.
+- **Prompt log entry:** #23.
+
+## D-061 — What the API adds to the design, and what it refuses
+
+- **Date:** 2026-12-02
+- **Question:** Building the endpoints of section 10 raised four
+  points the design had left open.
+- **Options considered:** leave each one out; add it.
+- **Choice:**
+  - Three small endpoints the UI needs: `GET /sites`, `GET /places`
+    and `GET /auth/me`.
+  - The catalogues of the local test site are marked `test: true` in
+    the sites file. Their documents stay out of the document list, the
+    search and the rents unless the site is asked for by name.
+  - `POST /crawls` takes a site, a mode and a page limit. It cannot
+    change the request rate: that stays in the sites file.
+  - `GET /crawls/{id}` also returns the latest failed requests, and
+    `GET /dlq` the site of each dead letter, for the dashboard.
+  - A wrong username and a wrong password give the same answer after
+    the same work.
+- **Reason:** The stack that holds the real data also holds test
+  catalogues, which would otherwise appear in rent comparisons. A
+  rate that an API call could raise would be a way around the
+  politeness rules.
+- **Who decided:** Claude; open to Mariam's review in the pull
+  request.
+- **Prompt log entry:** #23.
+
+## D-062 — A running real crawl is not disturbed by development
+
+- **Date:** 2026-12-02
+- **Question:** The full crawl of Confidence (crawl 83) runs for about
+  three hours on the stack that holds the real data, while the API is
+  built. May that stack be rebuilt or migrated meanwhile?
+- **Options considered:** rebuild only the API container there;
+  develop and test on a second compose project and touch the real
+  stack after the crawl has ended.
+- **Choice:** Until crawl 83 ends, nothing on its stack is restarted,
+  rebuilt or migrated: not the workers, the browser workers or
+  RabbitMQ, and not the database schema. The migration, the API and
+  the scenarios run on the separate project `lr-p6`. Only read-only
+  queries touch the real stack.
+- **Reason:** The migration rewrites the versions table that the
+  crawl writes to; a restart in the middle would cost page loads on a
+  real website for nothing.
+- **Who decided:** Mariam (entry #23).
+- **Prompt log entry:** #23.
+
+## D-063 — Phone numbers written with a slash were stored; rules widened
+
+- **Date:** 2026-12-02
+- **Question:** The first search on stored Confidence listings showed
+  a phone number in a snippet. The contact rules (D-015) did not know
+  the form "prefix, slash, six digits".
+- **Options considered:** add the form; also audit every stored text
+  for other forms the rules leave in place.
+- **Choice:**
+  - Three forms added: a prefix, one separator and six or seven
+    digits; a prefix, a slash and groups of digits; a full prefix
+    followed by four and two digits or two and four.
+  - Every stored text of the three sites was read again with the new
+    rules, with the digits masked, to look for what still remains:
+    dates, property IDs and amounts in Lebanese pounds only.
+  - The extractor version is raised to 5, so that `extract rerun`
+    writes a cleaned version of each affected listing from its stored
+    page, without any request.
+- **Reason:** "Never store personal contact details" is a rule of the
+  project. The numbers were in cleaned text, which the search, the
+  API and the export read.
+- **What it touched:** on the stack with the real data, at the time
+  of the audit, 104 numbers in the 260 Confidence listings stored so
+  far and 2 in the 777 of iSOLD; none in PBM. On the pilot data of the
+  test stack, 16 of 53 listings got a new version and none holds such
+  a number any more.
+- **Open:** the earlier versions of those listings still hold the
+  numbers, because versions are never changed (data model, section
+  4). Whether to clean them in place is asked in entry #23.
+- **Who decided:** Claude (the rule is Mariam's; the open point is
+  hers).
+- **Prompt log entry:** #23.
+
+## D-064 — Contact details: raw pages for admins and masked; earlier versions cleaned once
+
+- **Date:** 2026-12-02
+- **Question:** After D-063 two places still held phone numbers: the
+  earlier versions of the affected listings, and the stored raw HTML,
+  which `GET /pages/{id}/raw` returned to any signed-in user.
+- **Options considered:** leave earlier versions untouched, because
+  versions are never changed; delete them; clean them in place. For
+  raw pages: keep them readable by viewers; admin only; admin only and
+  masked.
+- **Choice:**
+  1. **The one exception to "a version is never changed".** A job,
+     `contacts clean-versions`, removes contact details from the
+     title, the text, the blocks and the location text of every
+     stored version, in place, once. The content hash, the version
+     number and the dates stay. It runs after `extract rerun`, which
+     gives each listing a clean current version with a new hash.
+  2. `GET /pages/{id}/raw` needs the admin role, and what it returns
+     has phone numbers, e-mail addresses and contact links replaced by
+     `[removed]`, with their count. The stored page stays as it was
+     fetched, so that extraction can always be run again on it.
+  3. The UI shows the raw page as text, to admins only.
+  4. The export of P8 reads cleaned versions only, never raw pages,
+     and gets a test that searches the whole export for contact
+     details. No export code exists yet; nothing leaves the system
+     today except through the API.
+- **Reason:** "Never store or export personal contact details" is a
+  rule of the project and weighs more than the immutability of a
+  version. The history loses nothing a reader needs: what the listing
+  said, when, and what changed are all kept.
+- **Versions changed per site** (real data, 2026-12-02 at about 19:40,
+  after a `pg_dump` kept outside the repository):
+
+  | Site | Listings given a clean new version by `extract rerun` | Earlier versions changed in place | Contact details removed from them | Versions in all |
+  |------|---:|---:|---:|---:|
+  | Confidence | 68 | 68 | 123 | 822 |
+  | iSOLD | 2 | 2 | 2 | 785 |
+  | PBM | 0 | 0 | 0 | 1,190 |
+
+  A second run of the job changed nothing. A check of every stored
+  version (title, text, blocks, location) with the current rules then
+  found no contact detail in any of the 2,797 versions of the three
+  sites.
+- **Who decided:** Mariam (entry #24), on Claude's recommendation for
+  point 1; points 2 and 4 are her own.
+- **Prompt log entry:** #23 (question), #24 (decision).
+
+## D-065 — How the UI is built
+
+- **Date:** 2026-12-02
+- **Question:** The four views were fixed in D-050 and D-059. What do
+  they hold, and how do they keep the two UI rules?
+- **Options considered:** a component library; hand-written
+  components on the tokens file.
+- **Choice:**
+  - React Router for four addresses: `/login`, `/` (dashboard),
+    `/search`, `/documents/{id}`. The filters of the search and the
+    version shown are part of the address, so a view can be linked.
+  - One module (`api.ts`) talks to the API. The token lives in the
+    browser tab's session storage; a 401 signs the user out.
+  - Dashboard: health, the latest crawls with progress and their
+    failed requests, a start form and the dead letters with a retry
+    button for admins. It asks the API again every five seconds.
+  - Search: without words, the filters list the listings; with words,
+    the full-text search. The rent table is part of this view, and a
+    row leads to its listings.
+  - Document page: source URL, cleaned content block by block, the
+    fields with where each one comes from, the version history with
+    changed fields, and the masked raw page for admins.
+  - Snippets are split on the two `<mark>` tags and rendered as text
+    and elements; nothing a website wrote is used as HTML. Text of a
+    website gets its own direction (`dir="auto"`), so Arabic listings
+    read right to left inside an English page and the reverse.
+- **Reason:** Four views do not need a library, and hand-written
+  components are the only ones the token check can read.
+- **Who decided:** Claude, inside D-059; open to Mariam's review in
+  the pull request.
+- **Prompt log entry:** #24.

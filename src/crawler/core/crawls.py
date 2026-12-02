@@ -21,6 +21,14 @@ class CrawlError(Exception):
     """The request cannot be carried out; the message says why."""
 
 
+class NotFoundError(CrawlError):
+    """The site, crawl or dead letter does not exist."""
+
+
+class ConflictError(CrawlError):
+    """The request is valid but cannot be carried out now."""
+
+
 def start_crawl(
     site_key: str,
     *,
@@ -31,7 +39,7 @@ def start_crawl(
     """Create a crawl and its first tasks. The scheduler publishes them."""
     sites = load_sites(get_settings().sites_file).sites
     if site_key not in sites:
-        raise CrawlError(f"unknown site {site_key!r}; known: {', '.join(sorted(sites))}")
+        raise NotFoundError(f"unknown site {site_key!r}; known: {', '.join(sorted(sites))}")
     site = sites[site_key]
     if not site.start_urls:
         raise CrawlError(f"site {site_key!r} has no start URLs configured yet")
@@ -71,7 +79,7 @@ def start_crawl(
             )
             return crawl.id
     except IntegrityError as error:
-        raise CrawlError(f"site {site_key!r} already has a crawl running") from error
+        raise ConflictError(f"site {site_key!r} already has a crawl running") from error
 
 
 def crawl_summary(crawl_id: int) -> dict[str, Any]:
@@ -79,7 +87,7 @@ def crawl_summary(crawl_id: int) -> dict[str, Any]:
     with session_scope() as session:
         crawl = session.get(m.Crawl, crawl_id)
         if crawl is None:
-            raise CrawlError(f"no crawl {crawl_id}")
+            raise NotFoundError(f"no crawl {crawl_id}")
         by_state = dict(
             session.execute(
                 select(m.CrawlTask.state, func.count())
@@ -131,16 +139,49 @@ def crawl_summary(crawl_id: int) -> dict[str, Any]:
         }
 
 
-def list_dead_letters(crawl_id: int | None = None) -> list[dict[str, Any]]:
+def list_crawls(
+    *, site_key: str | None = None, status: str | None = None, limit: int = 20
+) -> list[dict[str, Any]]:
+    """The latest crawls, newest first, each with its progress."""
     with session_scope() as session:
-        query = select(m.DeadLetter).order_by(m.DeadLetter.id)
+        query = select(m.Crawl.id).order_by(m.Crawl.id.desc()).limit(limit)
+        if site_key is not None:
+            query = query.where(m.Crawl.site_key == site_key)
+        if status is not None:
+            query = query.where(m.Crawl.status == status)
+        crawl_ids = list(session.scalars(query))
+    return [crawl_summary(crawl_id) for crawl_id in crawl_ids]
+
+
+def list_dead_letters(
+    crawl_id: int | None = None,
+    *,
+    site_key: str | None = None,
+    status: str | None = None,
+    limit: int | None = None,
+    newest_first: bool = False,
+) -> list[dict[str, Any]]:
+    """Dead letters, each with the site of its task."""
+    with session_scope() as session:
+        query = (
+            select(m.DeadLetter, m.CrawlTask.site_key)
+            .join(m.CrawlTask, m.CrawlTask.id == m.DeadLetter.task_id)
+            .order_by(m.DeadLetter.id.desc() if newest_first else m.DeadLetter.id)
+        )
         if crawl_id is not None:
             query = query.where(m.DeadLetter.crawl_id == crawl_id)
+        if site_key is not None:
+            query = query.where(m.CrawlTask.site_key == site_key)
+        if status is not None:
+            query = query.where(m.DeadLetter.status == status)
+        if limit is not None:
+            query = query.limit(limit)
         return [
             {
                 "id": row.id,
                 "task_id": row.task_id,
                 "crawl_id": row.crawl_id,
+                "site": site,
                 "url": row.url,
                 "last_error": row.last_error,
                 "attempts": row.attempts,
@@ -148,8 +189,10 @@ def list_dead_letters(crawl_id: int | None = None) -> list[dict[str, Any]]:
                 "death_no": row.death_no,
                 "status": row.status,
                 "failed_at": row.failed_at.isoformat(),
+                "retried_at": row.retried_at.isoformat() if row.retried_at else None,
+                "retried_by": row.retried_by,
             }
-            for row in session.scalars(query)
+            for row, site in session.execute(query)
         ]
 
 
@@ -165,14 +208,14 @@ def retry_dead_letter(dead_letter_id: int, *, by: str = "cli") -> int:
             select(m.DeadLetter).where(m.DeadLetter.id == dead_letter_id).with_for_update()
         ).scalar_one_or_none()
         if letter is None:
-            raise CrawlError(f"no dead letter {dead_letter_id}")
+            raise NotFoundError(f"no dead letter {dead_letter_id}")
         if letter.status != "open":
-            raise CrawlError(f"dead letter {dead_letter_id} was already retried")
+            raise ConflictError(f"dead letter {dead_letter_id} was already retried")
         task = session.execute(
             select(m.CrawlTask).where(m.CrawlTask.id == letter.task_id).with_for_update()
         ).scalar_one()
         if task.state != m.DEAD:
-            raise CrawlError(f"task {task.id} is {task.state}, not dead")
+            raise ConflictError(f"task {task.id} is {task.state}, not dead")
 
         crawl = session.get(m.Crawl, task.crawl_id)
         if crawl is not None and crawl.status != "running":

@@ -5,6 +5,7 @@ description = "Distributed crawler for rental listings in Lebanon"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "alembic>=1.13",
+    "bcrypt>=4.2",
     "beautifulsoup4>=4.12",
     "celery>=5.4",
     "fastapi>=0.115",
@@ -14,6 +15,7 @@ dependencies = [
     "psycopg[binary]>=3.2",
     "pydantic>=2.9",
     "pydantic-settings>=2.6",
+    "pyjwt>=2.9",
     "pyyaml>=6.0",
     "redis>=5.0",
     "sqlalchemy>=2.0",
@@ -60,3 +62,6 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S105", "S106", "S311"] # test passwords; seeded random numbers
+# The queries are put together from fixed fragments of this file only;
+# every value from a request is a bound parameter.
+"src/crawler/api/queries.py" = ["S608"]

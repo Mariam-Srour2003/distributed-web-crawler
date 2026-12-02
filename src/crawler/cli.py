@@ -7,6 +7,7 @@
     dlq retry <dead-letter-id>
     places seed | rematch | unmatched
     extract rerun [--site SITE]
+    contacts clean-versions
     prices [--site SITE]
 
 The API endpoints for the same actions come with the API phase.
@@ -74,6 +75,11 @@ def build_parser() -> argparse.ArgumentParser:
     rerun = extract.add_parser("rerun", help="run extraction again on stored pages")
     rerun.add_argument("--site")
 
+    contacts = groups.add_parser("contacts").add_subparsers(dest="action", required=True)
+    contacts.add_parser(
+        "clean-versions", help="remove contact details from every stored version, in place"
+    )
+
     prices = groups.add_parser("prices", help="prices per site, type and period")
     prices.add_argument("--site")
 
@@ -107,6 +113,8 @@ def main(argv: list[str] | None = None) -> int:
             _print(maintenance.unmatched_locations())
         elif args.group == "extract" and action == "rerun":
             _print(maintenance.reextract(args.site))
+        elif args.group == "contacts" and action == "clean-versions":
+            _print(maintenance.clean_stored_versions())
         elif args.group == "prices":
             _print(maintenance.price_report(args.site))
     except CrawlError as error:
