@@ -1,0 +1,13 @@
+erDiagram
+    CRAWL ||--o{ CRAWL_TASK : has
+    CRAWL_TASK ||--o{ FETCH : "is fetched by"
+    CRAWL_TASK ||--o{ DEAD_LETTER : "may end in"
+    PAGE ||--o{ FETCH : "is fetched as"
+    FETCH }o--|| RAW_BODY : "body stored once"
+    PAGE ||--o| DOCUMENT : "becomes"
+    DOCUMENT ||--|{ DOCUMENT_VERSION : "has versions"
+    DOCUMENT ||--|| LISTING : "current fields"
+    LISTING }o--o| PLACE : "is in"
+    PLACE ||--o{ PLACE : contains
+    PAGE ||--o{ LINK : contains
+    PAGE ||--o{ PAGE_EVENT : "missing, removed, back"

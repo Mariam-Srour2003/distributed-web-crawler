@@ -3737,3 +3737,48 @@ mermaid.ink as well? Recommended: yes, from the block in the report.
 
 **Next step:** On "crawl": the Confidence re-crawl and page 87, the
 numbers filled in, the tag `v0.9.0`, then the pull request of P9.
+
+## Entry #35
+
+- **Date and time:** 2026-12-03 01:57 (UTC+02:00)
+- **Phase:** P9 — README, report, video script
+- **Git branch:** `docs/readme-report-video`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+
+```text
+Figure 4 is drawn: docs/report/diagrams/data-model.mmd (copied from the erDiagram block in section 4), data-model.png and data-model.svg. Link the PNG in the report the same way as figures 1 to 3, with the caption linking the .mmd source, and add it to the diagrams README. Commit and push.
+
+Nothing else tonight. In the morning I'll write "crawl".
+```
+
+**Why I asked this:** To close the last gap of entry #34: a figure that
+some PDF exporters would not draw.
+
+**What Claude did:**
+
+- Checked the three files before committing: the PNG (2000 × 1774)
+  was looked at and shows the twelve relations of the source; the SVG
+  contains no script; the `.mmd` file is the same, line for line, as
+  the block in section 4 of the report.
+- Replaced that block in the report with the PNG; the caption of
+  figure 4 links `diagrams/data-model.mmd` and still points to the full
+  data model document. The report has no Mermaid block left.
+- Added the diagram to the table in `docs/report/diagrams/README.md`
+  and removed the sentence saying figure 4 stays as Mermaid.
+
+**Questions and answers:** none.
+
+**Outcome:** All five figures of the report are images every PDF
+exporter keeps.
+
+**Files changed:** `docs/report/diagrams/` (`data-model.mmd`,
+`data-model.png`, `data-model.svg`, `README.md`),
+`docs/report/report.md`, `docs/ai-log/PROMPT_LOG.md`.
+
+**Commits and pull requests:** the commit that holds this entry, on
+`docs/readme-report-video`.
+
+**Next step:** On "crawl": the Confidence re-crawl and page 87, the
+numbers filled in, the tag `v0.9.0`, then the pull request of P9.

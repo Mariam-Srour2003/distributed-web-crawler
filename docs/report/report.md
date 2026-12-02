@@ -142,24 +142,11 @@ stored result for each (`docs/evidence/failures.md`).
 
 ## 4. Data model and versioning
 
-```mermaid
-erDiagram
-    CRAWL ||--o{ CRAWL_TASK : has
-    CRAWL_TASK ||--o{ FETCH : "is fetched by"
-    CRAWL_TASK ||--o{ DEAD_LETTER : "may end in"
-    PAGE ||--o{ FETCH : "is fetched as"
-    FETCH }o--|| RAW_BODY : "body stored once"
-    PAGE ||--o| DOCUMENT : "becomes"
-    DOCUMENT ||--|{ DOCUMENT_VERSION : "has versions"
-    DOCUMENT ||--|| LISTING : "current fields"
-    LISTING }o--o| PLACE : "is in"
-    PLACE ||--o{ PLACE : contains
-    PAGE ||--o{ LINK : contains
-    PAGE ||--o{ PAGE_EVENT : "missing, removed, back"
-```
+![Main tables](diagrams/data-model.png)
 
-*Figure 4 — Main tables (full description in
-`docs/architecture/data-model.md`).*
+*Figure 4 — Main tables. Mermaid source:
+[`diagrams/data-model.mmd`](diagrams/data-model.mmd); full description in
+`docs/architecture/data-model.md`.*
 
 - **Raw data.** Every request is a `fetch`: URL, status, headers, time,
   duration, fetcher, error. Its body is stored once in `raw_bodies`,
