@@ -6,7 +6,13 @@ Lebanese listings in general. Every number and address here is invented.
 
 import pytest
 
-from crawler.core.contacts import REMOVED, find_contacts, is_contact_link, remove_contacts
+from crawler.core.contacts import (
+    REMOVED,
+    find_contacts,
+    is_contact_link,
+    mask_html,
+    remove_contacts,
+)
 
 
 @pytest.mark.parametrize(
@@ -137,3 +143,30 @@ def test_links_that_reach_a_person_are_recognised(href):
 )
 def test_ordinary_links_are_not_taken_for_contact_links(href):
     assert not is_contact_link(href)
+
+
+def test_raw_html_is_masked_in_text_attributes_and_scripts():
+    raw = (
+        '<a href="tel:+9611000000">Call</a> '
+        "<a href='https://wa.me/9611000000?text=Hello'>WhatsApp</a> "
+        '<a href="https://api.whatsapp.com/send?phone=9611000000">Chat</a> '
+        '<a href="https://t.me/example_office">Telegram</a> '
+        '<script>var mail = "mailto:office@example.com"; var phone = "70 000 000";</script> '
+        '<script type="application/ld+json">{"telephone": "+961 1 000 000"}</script> '
+        "<p>Call 81/000000 or write to office@example.com.</p> "
+        '<a href="/item/2">Next listing</a> <a href="https://wa.merchant.example/x">A shop</a> '
+        "<p>Rent: $1,700 / month, 345 m²</p>"
+    )
+
+    masked, count = mask_html(raw)
+
+    assert count == 9
+    assert find_contacts(masked) == []
+    for gone in ("9611000000", "example_office", "office@example.com", "000 000", "wa.me/"):
+        assert gone not in masked, gone
+    # The page is still the page: structure, ordinary links and prices stay.
+    assert '<a href="/item/2">Next listing</a>' in masked
+    assert "https://wa.merchant.example/x" in masked
+    assert "Rent: $1,700 / month, 345 m²" in masked
+    assert masked.count("<a href=") == raw.count("<a href=")
+    assert mask_html("<p>Nothing to hide</p>") == ("<p>Nothing to hide</p>", 0)

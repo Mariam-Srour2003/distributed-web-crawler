@@ -105,6 +105,29 @@ def remove_contacts(text: str) -> tuple[str, int]:
     return replace_contacts(text, lambda _found, _kind: REMOVED)
 
 
+_CONTACT_URL = re.compile(
+    r"(?:(?:tel|mailto|sms|callto|whatsapp|viber|tg|skype):"
+    r"|(?:https?:)?//(?:www\.)?(?:"
+    + "|".join(re.escape(host) for host in _CONTACT_HOSTS)
+    + r")(?=[/?\"'\s<>]|$))"
+    r"[^\s\"'<>]*",
+    re.IGNORECASE,
+)
+
+
+def mask_html(html: str) -> tuple[str, int]:
+    """Raw HTML with every contact detail replaced. Returns (html, how many).
+
+    For showing a stored page to a person: the stored page itself stays
+    as it was fetched. Contact links (`tel:`, `mailto:`, WhatsApp,
+    Telegram and the like) are masked wherever they stand, in attributes
+    and in scripts; then phone numbers and e-mail addresses in the rest.
+    """
+    masked, links = _CONTACT_URL.subn(REMOVED, html)
+    masked, texts = remove_contacts(masked)
+    return masked, links + texts
+
+
 def is_contact_link(href: str) -> bool:
     """True for a link whose target is a way to reach a person."""
     target = href.strip().lower()

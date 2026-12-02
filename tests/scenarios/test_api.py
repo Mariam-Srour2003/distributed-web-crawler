@@ -5,11 +5,14 @@ site, with one listing changed in between, and from a crawl of the
 catalogue that fails.
 """
 
+import zlib
+
 import httpx
 import pytest
 from sqlalchemy import text
 
 from crawler.cli import wait_for_crawl
+from crawler.core import maintenance
 from crawler.core.contacts import find_contacts
 from crawler.core.db import session_scope
 from crawler.core.settings import get_settings
@@ -218,19 +221,120 @@ def test_the_version_history_lists_what_changed(viewer, stored):
     assert [version["version"] for version in unchanged] == [1]
 
 
-def test_the_raw_page_is_what_the_website_served(viewer, stored):
+def test_the_raw_page_is_for_admins_and_shows_no_contact_detail(admin, viewer, stored):
     summary = by_item(viewer, 2)
-    raw = viewer.get(f"/pages/{summary['page_id']}/raw").json()
+    path = f"/pages/{summary['page_id']}/raw"
+
+    assert viewer.get(path).status_code == 403
+    raw = admin.get(path).json()
 
     assert raw["url"] == summary["url"]
     assert raw["fetch"]["status_code"] == 200
     assert raw["fetch"]["fetcher"] == "http"
     assert raw["html"].startswith("<!doctype html>")
-    # Raw means raw: what cleaning removes is still there.
+    # Raw means raw: what cleaning removes from a document is still there.
     assert "Advertisement: buy furniture today!" in raw["html"]
-    assert "office@example.com" in raw["html"]
-    assert raw["size"] == len(raw["html"].encode())
-    assert viewer.get("/pages/999999999/raw").status_code == 404
+    assert "<script>window.tracking = 1;</script>" in raw["html"]
+
+    # The page says "call 70 000 000 or +961 1 000 000, or write to
+    # office@example.com", repeats a number in the footer and has tel:,
+    # mailto:, WhatsApp and Telegram links. None of it is returned.
+    assert raw["contacts_masked"] == 9
+    assert find_contacts(raw["html"]) == []
+    for gone in ("example.com", "000 000", "9611000000", "wa.me", "t.me", "tel:", "mailto:"):
+        assert gone not in raw["html"], gone
+    assert raw["html"].count("[removed]") == 9
+
+    # The stored page itself stays as it was fetched.
+    with session_scope() as session:
+        body = session.execute(
+            text(
+                "SELECT b.body, b.size FROM raw_bodies b JOIN pages p "
+                "ON p.last_body_hash = b.hash WHERE p.id = :id"
+            ),
+            {"id": summary["page_id"]},
+        ).one()
+    fetched = zlib.decompress(body.body).decode()
+    assert "office@example.com" in fetched and "tel:+9611000000" in fetched
+    assert raw["size"] == body.size == len(fetched.encode())
+    assert admin.get("/pages/999999999/raw").status_code == 404
+
+
+# Values that are not text of a website: a hash or a time can look like a number.
+NOT_TEXT = {"content_hash", "crawl_time", "updated_at", "url", "extractor_version"}
+
+
+def texts(answer) -> list[str]:
+    """Every string of an answer that comes from a website."""
+    if isinstance(answer, str):
+        return [answer]
+    if isinstance(answer, list):
+        return [found for item in answer for found in texts(item)]
+    if isinstance(answer, dict):
+        return [
+            found for key, value in answer.items() if key not in NOT_TEXT for found in texts(value)
+        ]
+    return []
+
+
+def test_no_answer_a_viewer_can_get_holds_a_contact_detail(viewer, stored):
+    documents = viewer.get("/documents", params={"site": SITE, "limit": 100}).json()["items"]
+    answers = [documents]
+    for document in documents:
+        history = viewer.get(f"/documents/{document['id']}/versions").json()
+        answers.append(history)
+        for version in history:
+            answers.append(
+                viewer.get(
+                    f"/documents/{document['id']}", params={"version": version["version"]}
+                ).json()
+            )
+    answers.append(viewer.get("/search", params={"q": "apartment visit", "site": SITE}).json())
+    answers.append(viewer.get("/stats/rents", params={"site": SITE, "min_listings": 1}).json())
+
+    found = [string for answer in answers for string in texts(answer)]
+    assert len(found) > 200
+    # The pages do say where a number was: the removal leaves a mark.
+    assert any("[removed]" in string for string in found)
+    for string in found:
+        assert find_contacts(string) == [], string
+        assert "example.com" not in string
+
+
+def test_contact_details_are_removed_from_earlier_versions_in_place(viewer, stored):
+    # As if version 1 had been stored before the rules knew this form.
+    changed = by_item(viewer, 1)
+    with session_scope() as session:
+        session.execute(
+            text(
+                "UPDATE document_versions SET text = text || ' Or call 81/000000.', "
+                "blocks = blocks || CAST(:block AS jsonb) "
+                "WHERE document_id = :id AND version = 1"
+            ),
+            {
+                "id": changed["id"],
+                "block": '[{"type": "paragraph", "text": "Or call 81/000000."}]',
+            },
+        )
+    before = viewer.get(f"/documents/{changed['id']}", params={"version": 1}).json()
+    assert before["blocks"][-1]["text"] == "Or call 81/000000."
+
+    report = maintenance.clean_stored_versions()
+
+    assert report[SITE] == {"versions": 5, "changed": 1, "removed": 1}
+    after = viewer.get(f"/documents/{changed['id']}", params={"version": 1}).json()
+    assert after["blocks"][-1]["text"] == "Or call [removed]."
+    assert find_contacts(" ".join(texts(after))) == []
+    # Only the contact detail changed: the version is still the same version.
+    for kept in ("content_hash", "crawl_time", "shown_version", "fields", "title"):
+        assert after[kept] == before[kept], kept
+    history = viewer.get(f"/documents/{changed['id']}/versions").json()
+    assert [version["version"] for version in history] == [2, 1]
+    # The search no longer finds the number either.
+    assert viewer.get("/search", params={"q": "81/000000", "site": SITE}).json()["total"] == 0
+
+    again = maintenance.clean_stored_versions()
+    assert again[SITE] == {"versions": 5, "changed": 0, "removed": 0}
 
 
 # --- search ---------------------------------------------------------------------

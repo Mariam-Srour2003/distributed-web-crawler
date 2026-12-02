@@ -264,6 +264,9 @@ class RawPage(BaseModel):
     fetch: FetchInfo | None
     content_type: str | None
     size: int | None = Field(description="Bytes of the body as it was received.")
+    contacts_masked: int = Field(
+        description="Phone numbers, e-mail addresses and contact links replaced in `html`."
+    )
     html: str | None = Field(
-        description="The page as the website served it. It contains the agency's contact details."
+        description="The page as the website served it, with contact details masked."
     )

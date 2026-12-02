@@ -1,7 +1,8 @@
 """The endpoints behind a sign-in (architecture, section 10).
 
 Every endpoint here needs a token. Reading needs any role; starting a
-crawl and everything about dead letters need the admin role.
+crawl, everything about dead letters and the raw page of a website
+need the admin role.
 """
 
 from typing import Annotated, Literal
@@ -19,6 +20,7 @@ from crawler.api.auth import (
 )
 from crawler.core import crawls
 from crawler.core import models as m
+from crawler.core.contacts import mask_html
 from crawler.core.db import session_scope
 from crawler.core.settings import Settings, get_settings
 from crawler.core.sites import SitesConfig, load_sites
@@ -39,6 +41,7 @@ catalogue = APIRouter(tags=["sites and places"], dependencies=[Depends(current_u
 crawl = APIRouter(tags=["crawls"])
 dead = APIRouter(prefix="/dlq", tags=["dead letters"], responses=FORBIDDEN)
 documents = APIRouter(tags=["documents"], dependencies=[Depends(current_user)])
+raw = APIRouter(tags=["documents"], responses=FORBIDDEN)
 find = APIRouter(tags=["search and rents"], dependencies=[Depends(current_user)])
 
 
@@ -302,18 +305,22 @@ def list_versions(document_id: int) -> list[dict]:
     return history
 
 
-@documents.get("/pages/{page_id}/raw", response_model=schemas.RawPage, responses=NOT_FOUND)
-def get_raw_page(page_id: int) -> schemas.RawPage:
-    """The raw HTML of a page and the details of its latest fetch.
+@raw.get("/pages/{page_id}/raw", response_model=schemas.RawPage, responses=NOT_FOUND)
+def get_raw_page(page_id: int, _: Admin) -> schemas.RawPage:
+    """The raw HTML of a page and the details of its latest fetch. Admin only.
 
-    This is the page as the website served it, so it contains the
-    agency's contact details. It is never part of an export.
+    The page is stored exactly as the website served it, with the
+    agency's contact details. What this endpoint returns is masked:
+    phone numbers, e-mail addresses and contact links are replaced by
+    `[removed]`, and `contacts_masked` says how many. The stored page is
+    not changed. Raw HTML is never part of an export.
     """
     with session_scope() as session:
-        raw = queries.raw_page(session, page_id)
-        if raw is None:
+        found = queries.raw_page(session, page_id)
+        if found is None:
             raise HTTPException(status.HTTP_404_NOT_FOUND, f"no page {page_id}")
-        page, fetch = raw["page"], raw["fetch"]
+        page, fetch = found["page"], found["fetch"]
+        html, masked = (None, 0) if found["html"] is None else mask_html(found["html"])
         return schemas.RawPage(
             page_id=page.id,
             site=page.site_key,
@@ -331,9 +338,10 @@ def get_raw_page(page_id: int) -> schemas.RawPage:
                 final_url=fetch.final_url,
                 response_headers=fetch.response_headers,
             ),
-            content_type=raw["content_type"],
-            size=raw["size"],
-            html=raw["html"],
+            content_type=found["content_type"],
+            size=found["size"],
+            contacts_masked=masked,
+            html=html,
         )
 
 
@@ -383,4 +391,4 @@ def rents(
         return queries.rents(session, filters, level=level, min_listings=min_listings)
 
 
-ROUTERS = (auth, catalogue, crawl, dead, documents, find)
+ROUTERS = (auth, catalogue, crawl, dead, documents, raw, find)
