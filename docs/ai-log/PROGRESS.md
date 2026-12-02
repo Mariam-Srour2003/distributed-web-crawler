@@ -47,10 +47,32 @@ crawl that fails on a blocked host; 7. the UI has four views.
 Desktop runs again since 2026-12-02 18:56. On the test stack: 350
 unit tests, 66 scenarios, the UI checks, and a walk through the four
 views in English and Arabic, as admin and as viewer (screenshots in
-`docs/screenshots/`). Crawl 83 resumed by itself and is still running;
-the stack with the real data is not touched until it ends (D-062).
-Then: `pg_dump`, rebuild, migration, `extract rerun`, `contacts
-clean-versions`, and the counts per site (D-064).
+`docs/screenshots/`).
+
+**Crawl 83 (Confidence, full) ended on 2026-12-02 at 19:31.** Started
+at 07:35; 9 hours 56 minutes of it were the crash of Docker Desktop.
+
+| | |
+|---|---:|
+| Tasks | 855 (87 list pages, 768 listings) |
+| Page loads | 888; every answered page was a 200 |
+| Listings stored | 754, all matched to a place; 749 with a monthly price |
+| Rejected | 12: priced in AED, so not rentals in Lebanon |
+| Dead letters | 3: two listings whose price never appears, and list page 87 |
+| Price period inferred | 176 of 754, marked as inferred |
+
+The crawl is marked "not complete" because of list page 87. It is not
+known whether page 87 is past the end of the rental list (86 pages of
+9 give 774) or was only slow; the plan had assumed 167 pages. One
+retry of that dead letter would tell.
+
+**The real data is on the new code since 2026-12-02 at about 19:40**
+(entry #24, condition 2): a `pg_dump` of 55 MB is kept outside the
+repository (`D:\distributed-web-crawler-backups\`), then migration
+0004, `extract rerun` and `contacts clean-versions`. Counts per site
+are in D-064; no stored version holds a contact detail any more. The
+three sites together: 2,674 documents; the rent table has 41 rows by
+district.
 
 **For the failure section of P8 — a real crash (entry #26).** Docker
 Desktop crashed on 2026-12-02 at about 09:00, in the middle of crawl
@@ -190,13 +212,10 @@ Design commitments that the phases must keep:
 Next:
 
 - Mariam reviews and merges the pull request of P7.
-- When crawl 83 ends: its final numbers; a `pg_dump` of the real
-  data kept outside the repository; rebuild, migration, `extract
-  rerun` and `contacts clean-versions` on the real data, with the
-  counts per site (D-064).
-- Crawl 83 has 12 rejected documents (a price without a currency)
-  and 1 dead letter (a listing whose price never appears): to read
-  from the stored pages, without new requests, after it ends.
+- Mariam decides whether list page 87 of Confidence is retried once
+  (one to five page loads), to learn whether the list ends at 86.
+- The price thresholds are reviewed now that Confidence is stored
+  (D-053).
 - The full crawl of Confidence finishes; its numbers are reported and
   the price thresholds reviewed (D-053). Then the real-data stack is
   rebuilt, migrated and its Confidence and iSOLD pages read again

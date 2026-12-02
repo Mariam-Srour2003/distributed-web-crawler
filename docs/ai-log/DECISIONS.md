@@ -1486,10 +1486,19 @@ a decision that changes gets a new entry that refers to the old one.
   rule of the project and weighs more than the immutability of a
   version. The history loses nothing a reader needs: what the listing
   said, when, and what changed are all kept.
-- **Versions changed per site:** not known yet. The job has not run
-  on any data: Docker Desktop stopped working after a restart of the
-  computer on 2026-12-02 at 18:00, before the job could be run. The
-  counts are added here when it has run on the real data.
+- **Versions changed per site** (real data, 2026-12-02 at about 19:40,
+  after a `pg_dump` kept outside the repository):
+
+  | Site | Listings given a clean new version by `extract rerun` | Earlier versions changed in place | Contact details removed from them | Versions in all |
+  |------|---:|---:|---:|---:|
+  | Confidence | 68 | 68 | 123 | 822 |
+  | iSOLD | 2 | 2 | 2 | 785 |
+  | PBM | 0 | 0 | 0 | 1,190 |
+
+  A second run of the job changed nothing. A check of every stored
+  version (title, text, blocks, location) with the current rules then
+  found no contact detail in any of the 2,797 versions of the three
+  sites.
 - **Who decided:** Mariam (entry #24), on Claude's recommendation for
   point 1; points 2 and 4 are her own.
 - **Prompt log entry:** #23 (question), #24 (decision).
