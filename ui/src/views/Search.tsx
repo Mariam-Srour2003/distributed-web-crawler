@@ -4,7 +4,7 @@ import { Link, useSearchParams } from "react-router-dom";
 
 import { api } from "../api";
 import type { DocumentSummary, ListingFilters, PlaceInfo, RentRow, SearchResult, SiteInfo } from "../api";
-import { Marked, Waiting, usePlaceName } from "../components";
+import { Marked, Waiting, namesIn, usePlaceName } from "../components";
 import { useLoad } from "../hooks";
 import { useI18n } from "../i18n";
 
@@ -387,12 +387,15 @@ function Rents({
                 </tr>
               </thead>
               <tbody>
-                {(all ? result.data : result.data.slice(0, RENT_ROWS)).map((row) => (
+                {(all ? result.data : result.data.slice(0, RENT_ROWS)).map((row) => {
+                  const [own, parent] = namesIn(arabic, [
+                    { en: row.place.name_en, ar: row.place.name_ar },
+                    { en: row.place.parent_en, ar: row.place.parent_ar },
+                  ]);
+                  return (
                   <tr key={`${row.place.id}-${row.property_type}`}>
-                    <td>{(arabic && row.place.name_ar) || row.place.name_en}</td>
-                    <td>
-                      {(arabic && row.place.parent_ar) || row.place.parent_en || t("app.none")}
-                    </td>
+                    <td>{own}</td>
+                    <td>{parent ?? t("app.none")}</td>
                     <td>{label("types", row.property_type)}</td>
                     <td className="num">{number(row.listings)}</td>
                     <td className="num strong">{number(row.median_monthly)}</td>
@@ -410,7 +413,8 @@ function Rents({
                       </button>
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>

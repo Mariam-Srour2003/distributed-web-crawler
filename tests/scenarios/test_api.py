@@ -350,6 +350,10 @@ def test_search_stems_english_and_marks_the_found_words(viewer, stored):
         assert "<mark>apartment</mark>" in item["snippet_html"].lower()
         assert "<mark>schools</mark>" in item["snippet_html"]
         assert "<mark>Apartment</mark>" in item["title_html"]
+        # The snippet comes from the listing's own words, not from the
+        # table of its details ("Key facts: Reference, Bedrooms, ...").
+        assert "Reference" not in item["snippet_html"]
+        assert "EDIT-00" not in item["snippet_html"]
         assert item["rank"] > 0
         # A snippet comes from cleaned text: no contact details.
         assert find_contacts(item["snippet_html"]) == []
@@ -364,6 +368,9 @@ def test_search_finds_names_references_numbers_and_phrases(viewer, stored):
 
     assert urls("Jounieh") == ["/item/2"]
     assert urls("EDIT-003") == ["/item/3"]
+    # Found only in the table of details: the snippet falls back to the whole text.
+    [by_reference] = viewer.get("/search", params={"q": "EDIT-003", "site": SITE}).json()["items"]
+    assert "<mark>" in by_reference["snippet_html"]
     assert urls('"Building services"') == ["/item/2"]  # words of the table
     assert urls("apartment -Jounieh") == ["/item/1", "/item/3", "/item/4"]
     assert urls("apartment", max_price=1000) == ["/item/1", "/item/3"]

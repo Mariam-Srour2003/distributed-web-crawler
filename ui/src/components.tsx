@@ -49,6 +49,20 @@ export function Marked({ html }: { html: string }) {
   return <>{parts}</>;
 }
 
+/**
+ * Names of one place and the place around it, in one language. Arabic is
+ * used only when every name has it: a place learned from a website often
+ * has no Arabic name, and "Hadath, بعبدا" mixes two scripts.
+ */
+export function namesIn(
+  arabic: boolean,
+  names: { en: string | null; ar: string | null }[],
+): (string | null)[] {
+  const present = names.filter((name) => name.en !== null);
+  const allArabic = arabic && present.every((name) => name.ar !== null && name.ar !== "");
+  return names.map((name) => (allArabic ? name.ar : name.en));
+}
+
 /** "Hadath, Baabda" in the language of the UI. */
 export function usePlaceName(): (place: PlaceRef | null) => string | null {
   const { language } = useI18n();
@@ -56,11 +70,18 @@ export function usePlaceName(): (place: PlaceRef | null) => string | null {
     if (place === null) {
       return null;
     }
-    const arabic = language === "ar";
-    const own = (arabic && place.name_ar) || place.name_en;
-    const district = (arabic && place.district_ar) || place.district;
-    const governorate = (arabic && place.governorate_ar) || place.governorate;
-    const around = place.level === "locality" ? district : place.level === "district" ? governorate : null;
+    const aroundEn =
+      place.level === "locality" ? place.district : place.level === "district" ? place.governorate : null;
+    const aroundAr =
+      place.level === "locality"
+        ? place.district_ar
+        : place.level === "district"
+          ? place.governorate_ar
+          : null;
+    const [own, around] = namesIn(language === "ar", [
+      { en: place.name_en, ar: place.name_ar },
+      { en: aroundEn, ar: aroundAr },
+    ]);
     return around && around !== own ? `${own}, ${around}` : own;
   };
 }
