@@ -2,9 +2,9 @@
 # Benchmark: how the crawl rate grows with the number of workers.
 #
 # Crawls the large catalogue of the test site (testsite_bench: 24 list
-# pages, 600 listings, each page answered after a fixed delay, like a
-# real website: DELAY seconds, 0.5 by default) with 1, 2 and 4 workers, three times each, and prints
-# pages per second. The site's rate limit is lifted for this crawl only
+# pages, 600 listings, each page answered after DELAY seconds, 0.5 by
+# default, as a real website takes time to answer) with 1, 2 and 4
+# workers, three times each, and prints pages per second. The site's rate limit is lifted for this crawl only
 # (--rate), so that the workers, not the limit, set the pace.
 #
 # Usage (any running system; the workers are scaled by the script):

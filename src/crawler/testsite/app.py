@@ -113,6 +113,7 @@ def reset() -> dict:
         _request_log.clear()
         _hits.clear()
         _reset_listings()
+        _bench["delay"] = 0.0
     return {"reset": True}
 
 
@@ -145,9 +146,22 @@ def home() -> str:
 
 # --- bench: a large catalogue with a proper end -------------------------------
 
+# Seconds every bench page waits before it answers. 0 by default; the
+# benchmark sets it, so that each page costs what a real website costs
+# (scripts/benchmark.sh). /__reset puts it back to 0.
+_bench = {"delay": 0.0}
+
+
+@app.post("/__bench_delay")
+def bench_delay(seconds: float) -> dict:
+    with _lock:
+        _bench["delay"] = max(0.0, min(seconds, 10.0))
+    return {"delay": _bench["delay"]}
+
 
 @app.get("/bench/list")
-def bench_list(page: int = 1) -> Response:
+async def bench_list(page: int = 1) -> Response:
+    await asyncio.sleep(_bench["delay"])
     pages = -(-BENCH_LISTINGS // BENCH_PER_PAGE)
     if page < 1 or page > pages:
         return HTMLResponse(_page("Not found", "<p>No such page.</p>"), status_code=404)
@@ -168,7 +182,8 @@ def bench_list(page: int = 1) -> Response:
 
 
 @app.get("/bench/item/{number}")
-def bench_item(number: int) -> Response:
+async def bench_item(number: int) -> Response:
+    await asyncio.sleep(_bench["delay"])
     if number < 1 or number > BENCH_LISTINGS:
         return HTMLResponse(_page("Not found", "<p>No such listing.</p>"), status_code=404)
     return HTMLResponse(_listing_page("bench", number))
