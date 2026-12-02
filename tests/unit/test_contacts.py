@@ -30,6 +30,10 @@ from crawler.core.contacts import REMOVED, find_contacts, is_contact_link, remov
         "contact us: 03/000000 for a visit",
         "contact us: 70/000 000 for a visit",
         "contact us: 03-000000 for a visit",
+        # a digit too many, as typed on one listing
+        "contact us: 81/0000000 for a visit",
+        # the form on an iSOLD listing: two, four and two digits
+        "kindly contact us on 70 0000 00 or message us",
         "Write to office@example.com for a visit",
         "Write to first.last+rent@agency.example.com.lb for a visit",
         # Arabic-Indic digits, as on Arabic pages

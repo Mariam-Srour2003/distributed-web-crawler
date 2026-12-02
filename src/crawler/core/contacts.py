@@ -33,7 +33,12 @@ _PHONES = [
     # stored Confidence descriptions on 2026-12-02). Without a slash, the
     # prefix must be a full one, so that "3 250000" stays a price.
     re.compile(
-        rf"(?<![\d,.])(?:(?:0{_PREFIX}|70|71|76|78|79|81)[\s.\-/]|{_PREFIX}/)\d{{6}}(?![\d,])"
+        rf"(?<![\d,.])(?:(?:0{_PREFIX}|70|71|76|78|79|81)[\s.\-/]|{_PREFIX}/)\d{{6,7}}(?![\d,])"
+    ),
+    # a full prefix, then four and two digits or two and four: 70 0000 00
+    re.compile(
+        rf"(?<![\d,.])(?:0{_PREFIX}|70|71|76|78|79|81){_SEP}"
+        rf"(?:\d{{4}}{_SEP}\d{{2}}|\d{{2}}{_SEP}\d{{4}})(?![\d,])"
     ),
     # prefix, a slash, then groups: 03/000 000, 70/000-000
     re.compile(rf"(?<![\d,.])0?{_PREFIX}/\d{{2,3}}(?:{_SEP}\d{{2,3}}){{1,2}}(?![\d,])"),
