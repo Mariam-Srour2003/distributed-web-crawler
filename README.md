@@ -4,11 +4,13 @@ A distributed, fault-tolerant web crawler that extracts, cleans, versions
 and serves rental listings from three Lebanese real-estate websites,
 through an authenticated API and a basic web UI.
 
-> **Status: work in progress.** The crawl engine runs and is proven on
-> a local test site: several workers crawl together, survive a killed
-> worker, share one rate limit per website and keep a dead-letter list.
-> The three real websites, storage of cleaned listings, the API
-> endpoints and the UI views are built in the next phases. See [`docs/ai-log/PROGRESS.md`](docs/ai-log/PROGRESS.md).
+> **Status: work in progress.** The three real websites are crawled by
+> several workers that share one rate limit per website, survive a
+> killed worker and keep a dead-letter list. Listings are stored as
+> cleaned, versioned documents and served by an authenticated API and
+> a web UI with four views. Still to come: the failure demonstrations,
+> the benchmark, the sample export and the report. See
+> [`docs/ai-log/PROGRESS.md`](docs/ai-log/PROGRESS.md).
 
 ## Run it
 

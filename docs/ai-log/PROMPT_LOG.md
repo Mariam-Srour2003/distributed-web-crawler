@@ -3016,3 +3016,93 @@ two commands, or should Claude?
 **Commits and pull requests:** the commit that holds this entry.
 
 **Next step:** As in entry #24, once Docker Desktop runs.
+
+## Entry #26
+
+- **Date and time:** 2026-12-02 18:59 (UTC+02:00)
+- **Phase:** P7 — API and web UI
+- **Git branch:** `feat/api-and-ui`
+- **Model:** session on Fable 5.2 (`claude-fable-5-2`). No sub-agents.
+
+**Message:**
+
+```text
+Docker Desktop crashed at about 09:00 (a stale socket file in %LOCALAPPDATA%\Docker\run). I restarted it at 18:56. Crawl 83 stopped from 09:00 to 18:56 and has now resumed on its own: 763 tasks done, 1 dead letter. Your wait on the crawl is no longer valid; check its state again and tell me when it ends. Note this crash and the resume in the P8 failure section as a real-world example of tasks being redelivered after the whole engine went down.
+```
+
+**Why I asked this:** To get the work moving again after the crash,
+and to keep the crash as evidence: it tested the fault tolerance for
+real, without anyone planning it.
+
+**What Claude did:**
+
+- Checked crawl 83 and both stacks; started a new background wait on
+  the crawl. The stack with the real data was not touched (D-062).
+- **Evidence of the crash, read from the database** (recorded in the
+  progress tracker for P8): last page load at 09:00:47, first after
+  the restart at 18:56:58; five tasks unfinished at the crash, all
+  delivered again and finished; 825 tasks for 825 distinct URLs; one
+  stored result each; no command was needed.
+- Rebuilt the test stack (`build`, then `up --no-build`) and ran
+  everything that had waited for Docker since entry #24:
+  - the whole scenario suite, with the three new scenarios;
+  - `contacts clean-versions` on the test stack;
+  - the first real build of the UI.
+- **Walked through the UI in a browser** on the test stack: sign-in
+  with a wrong and a right password; the dashboard with health,
+  crawls, a crawl's failed requests, the dead letters and a live
+  retry; the search in English and in Arabic with marked words; the
+  rent table and a row's listings; a document with its fields, their
+  sources, two versions with the changed fields, an older version,
+  and the masked raw page; the whole UI in Arabic, right to left;
+  then as viewer: no start form, no dead-letter list, no raw page.
+  Twelve screenshots are in `docs/screenshots/`.
+- Corrected one new scenario: it expected nine masked contact details
+  on the test page; there are eight (three in the text, four links,
+  one in the footer). The count in the test was wrong, not the code.
+- README status, progress tracker, this entry; opened the pull
+  request.
+
+**Results:**
+
+- Unit tests: `350 passed`.
+- Scenarios, test stack, two workers and one browser worker:
+  `66 passed in 371.84s (0:06:11)`.
+- UI checks: tokens, languages (209 keys each), 13 tests of the
+  checks, types; the UI image builds.
+- Browser: no error in the console except the 401 of the deliberate
+  wrong password.
+- Crawl 83 at 19:17: running; 825 tasks, 818 done, 806 stored, 12
+  rejected (a price without a currency), 1 dead letter; 841 page
+  loads.
+
+**Not done:**
+
+- The final numbers of crawl 83: it is still running.
+- The `pg_dump`, the rebuild, the migration and the clean-up of the
+  real data, and with them the counts of versions changed per site
+  (entry #24, conditions 1 and 2): they wait for the end of crawl 83.
+- On the test stack the clean-up job reported no change, because the
+  scenario that tests it had already cleaned every version there. The
+  scenario itself shows the job at work on one version.
+- The 12 rejects and the dead letter of crawl 83 are not looked into.
+
+**Seen in the browser, not changed:** a place learned from a website
+has no Arabic name, so the Arabic UI shows "Hadath, بعبدا"; a search
+snippet can start inside the "Rooms and area" table and read "bedrooms
+icon: 3".
+
+**Questions and answers:** none asked.
+
+**Outcome:** P7 is built and its pull request is open. The real-data
+stack follows when crawl 83 ends.
+
+**Files changed:** `tests/scenarios/test_api.py`, `README.md`,
+`docs/screenshots/` (new), `docs/ai-log/`.
+
+**Commits and pull requests:** `222de95` and the commit that holds this
+entry; issue
+[#18](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/18).
+
+**Next step:** Mariam reviews the pull request. Claude reports when
+crawl 83 ends and then updates the stack with the real data.
