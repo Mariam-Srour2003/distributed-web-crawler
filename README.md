@@ -94,7 +94,29 @@ docker compose exec api python -m crawler.cli extract rerun --site pbm   # after
 docker compose exec api python -m crawler.cli places rematch             # after the places table grew
 docker compose exec api python -m crawler.cli places unmatched           # location texts that match no place
 docker compose exec api python -m crawler.cli prices                     # prices per site, type and period
+docker compose exec api python -m crawler.cli contacts clean-versions    # once, after the contact rules improved
 ```
+
+## Use the web UI
+
+Open http://localhost:8080 and sign in as `admin` or `viewer` (the
+development-only passwords are in [`.env.example`](.env.example)).
+
+- **Dashboard:** health, queue length and workers; the latest crawls
+  with their progress and failed requests; for admins, a form to
+  start a crawl and the list of dead letters with a retry button. It
+  refreshes every five seconds.
+- **Search:** words in English or Arabic give results with the found
+  words marked; without words, the filters (site, place, type, rent,
+  bedrooms) list the listings. Below, the median monthly rent per
+  place and property type.
+- **Document page:** the cleaned content, the source URL, every field
+  with where it comes from (stated, calculated or inferred), and the
+  version history with what changed. Admins can also read the raw
+  page, with contact details masked.
+
+The button in the top bar switches between English and Arabic; Arabic
+turns the layout right to left.
 
 ## Use the API
 
@@ -115,7 +137,7 @@ Every endpoint is described at http://localhost:8000/docs. Only
 | `GET /documents` | viewer | Cleaned documents; filters by site, place, type, price, bedrooms, language; paginated |
 | `GET /documents/{id}` | viewer | One document: content blocks, fields, and where each field comes from. `?version=N` opens an older version |
 | `GET /documents/{id}/versions` | viewer | Version history with the fields that changed each time |
-| `GET /pages/{id}/raw` | viewer | Raw HTML and fetch details. Contains the agency's contact details; never exported |
+| `GET /pages/{id}/raw` | admin | Raw HTML and fetch details, with phone numbers, e-mail addresses and contact links masked. The stored page stays as fetched; raw HTML is never exported |
 | `GET /search?q=` | viewer | Full-text search with highlighted snippets, in English and Arabic |
 | `GET /stats/rents` | viewer | Median monthly asking rent per place and property type |
 | `GET /dlq`, `POST /dlq/{id}/retry` | admin | Jobs that failed for good, and another chance for one of them |

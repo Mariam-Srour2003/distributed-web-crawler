@@ -1,6 +1,6 @@
 # Progress tracker
 
-Last updated: 2026-12-02 (prompt log entry #23).
+Last updated: 2026-12-02 (prompt log entry #24).
 
 Deadline: the end of Friday 2026-12-04 (confirmed in entry #19, D-052).
 Mariam answers within about an hour while awake.
@@ -23,7 +23,7 @@ the old numbers is in the "Contains" column.
 | P4 | Crawl engine, proven on the test site: fetcher, robots.txt, tasks in the database, sweeper, shared rate limit, backoff, dead-letter list | old P4 + P5 | Tasks 2.1, 2.2, 3.1, 3.2 | done (merged 2026-12-01), tag `v0.5.0` | [#9](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/9) | [#10](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/10) |
 | P5 | Storage and extraction for the two static sites: cleaning, schema, tables, versions, links, contact removal, places, price rules; first real crawls | old P7 | Tasks 2.3, 4 | done (merged 2026-12-01), tag `v0.6.0` | [#13](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/13) | [#14](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/14) |
 | P6 | The JavaScript site: browser fetcher, Confidence Real Estate | old P6 | Task 2.1 | done (merged 2026-12-02), tag `v0.7.0` | [#16](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/16) (with the follow-ups of P5, [#15](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/15)) | [#17](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/17) |
-| P7 | API and web UI | old P8 + P9 | Tasks 5, 6 | API built and tested, shown to Mariam; UI not started | [#18](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/18) | |
+| P7 | API and web UI | old P8 + P9 | Tasks 5, 6 | API accepted; UI written but not yet built or opened in a browser (Docker down) | [#18](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/18) | |
 | P8 | Failure scenarios (with a killed browser worker, entry #22), scaling benchmark, full real crawls, re-crawl with versions, sample export; autoscaling only if time remains | old P10 + export from P11 | Tasks 3.2, 3.3, Deliverables | not started | | |
 | P9 | README, report (Markdown, for Mariam to export to PDF), video script | rest of old P11 | Report and video | not started | | |
 
@@ -43,8 +43,17 @@ crawl that fails on a blocked host; 7. the UI has four views.
 
 ## Current phase
 
-**P7 — API and web UI: the API is built (entry #23) and waits for
-Mariam's look before the UI is built on it.** P6 is merged and tagged
+**P7 — API and web UI: blocked on Docker Desktop since 2026-12-02
+18:00 (entry #24).** The computer restarted; Docker Desktop fails to
+start on a leftover socket file and waits for Mariam. The API is
+accepted (entry #24). Written since, and checked only as far as is
+possible without containers: raw pages admin-only and masked, the
+one-off clean-up of earlier versions (D-064), and the four views of
+the UI (D-065). Not known: whether crawl 83 ended before the
+restart.
+
+Earlier state of this phase: the API was built in entry #23 and
+shown to Mariam before the UI. P6 is merged and tagged
 `v0.7.0` (with the follow-ups of P5: D-053, D-056, D-058). Mariam
 confirmed D-055, D-056, D-057 and D-058 in entry #22 and the plan of
 P7 in entry #23 (D-059). The full crawl of Confidence (crawl 83, two
@@ -156,9 +165,14 @@ Design commitments that the phases must keep:
 
 Next:
 
-- Mariam tries the API on the test stack and answers the questions of
-  entry #23 (earlier versions that hold phone numbers; updating the
-  real-data stack after the crawl; the API accepted).
+- Mariam gets Docker Desktop running again (quit the error dialog,
+  never "Reset to factory defaults": it would delete the database).
+- Then, in this order: the state and final numbers of crawl 83; the
+  new scenarios on the test stack; the UI built and walked through
+  in a browser in both languages, with screenshots; a `pg_dump` of
+  the real data kept outside the repository; rebuild, migration,
+  `extract rerun` and `contacts clean-versions` on the real data,
+  with the counts per site (D-064).
 - The full crawl of Confidence finishes; its numbers are reported and
   the price thresholds reviewed (D-053). Then the real-data stack is
   rebuilt, migrated and its Confidence and iSOLD pages read again
@@ -175,6 +189,13 @@ Next:
   hours of Claude's working time (P7 6 to 8, P8 4 to 6, P9 4), plus
   reviews, crawling time and Mariam's work on the report and the
   video. That fits only if P7 is merged on Wednesday evening.
+- **Docker Desktop does not start** since the restart of the
+  computer on 2026-12-02 at 18:00. Both stacks are down; the
+  database volumes should be intact as long as Docker is not reset.
+  If crawl 83 was still running, its workers continue it when the
+  stack comes back.
+- **The UI has not been seen in a browser.** It passes the token,
+  language and type checks, and nothing else yet.
 - **Phone numbers in earlier versions.** Until D-063 the contact
   rules missed numbers written with a slash. Current versions are
   cleaned by `extract rerun`; earlier versions of the same listings

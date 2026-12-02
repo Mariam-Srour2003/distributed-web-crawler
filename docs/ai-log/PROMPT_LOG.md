@@ -2866,3 +2866,108 @@ No pull request yet: it is opened when the UI is done.
 **Next step:** Mariam tries the API on the test stack and answers the
 three questions. Claude reports the final numbers of crawl 83 when it
 ends.
+
+## Entry #24
+
+- **Date and time:** 2026-12-02 18:04 (UTC+02:00). The message was
+  written in the morning; work on it started after the computer had
+  restarted at 18:00 and the session was resumed. Stopped at about
+  18:25, blocked.
+- **Phase:** P7 — API and web UI
+- **Git branch:** `feat/api-and-ui`
+- **Model:** session on Fable 5.2 (`claude-fable-5-2`). No sub-agents.
+
+**Message:**
+
+```text
+Go, accept all three, with these conditions:
+
+1. Earlier versions: clean them in place, once, as you propose. Record it as the one exception in DECISIONS.md and the prompt log, with the count of versions changed per site.
+2. Real-data stack: yes, rebuild it when crawl 83 ends without waiting for me. Before the rebuild, the migration and the clean-up, take a pg_dump of the database and keep it outside the repo. Then send me the crawl's final numbers and the counts of numbers removed per site.
+3. Raw pages: the stored raw HTML still holds the phone numbers. Make GET /pages/{id}/raw admin-only, and mask phone numbers and e-mails in what it returns (the stored file stays as fetched). Add a scenario for it. Check the export path too, so no contact details leave the system.
+4. API: accepted as the base for the UI. Start the UI now on the test stack.
+
+Keep the rate-limit measurement and the docker compose up --build check for P8, as you said.
+```
+
+A second message followed during the work: a screenshot of Docker
+Desktop's error dialog ("An unexpected error occurred ... remove
+C:\Users\[REDACTED]\AppData\Local\Docker\run\dockerInference: The
+file cannot be accessed by the system"), without text.
+
+**Why I asked this:** To close every path by which a phone number
+could still be read or leave the system, to protect the crawled data
+with a backup before it is changed, and to start the UI.
+
+**What Claude did:**
+
+- Found Docker Desktop not running: the computer had restarted at
+  18:00. Started Docker Desktop; it failed with the error of the
+  screenshot. Told Mariam to press "Quit" and not "Reset to factory
+  defaults" (which deletes the database volumes), and gave her two
+  commands to remove the leftover file. Did not touch the file: it is
+  outside the project folder.
+- **Raw pages (condition 3):** `GET /pages/{id}/raw` now needs the
+  admin role. What it returns is masked: contact links (`tel:`,
+  `mailto:`, WhatsApp, Telegram and the like) wherever they stand,
+  then phone numbers and e-mail addresses; the answer says how many.
+  The stored page is not changed.
+- **Earlier versions (condition 1):** a job, `contacts
+  clean-versions`, cleans title, text, blocks and location text of
+  every stored version in place and reports, per site, versions seen,
+  versions changed and details removed. Hash, version number and
+  dates stay. Recorded as the one exception in D-064.
+- **Export path (condition 3):** no export code exists yet. The rule
+  for P8 is recorded in D-064: cleaned versions only, never raw pages,
+  with a test that searches the whole export for contact details.
+- **Tests written:** unit tests for the masking and for the viewer's
+  403; scenarios for the admin-only masked raw page (and that the
+  stored page is unchanged), for "no answer a viewer can get holds a
+  contact detail", and for the clean-up of an earlier version.
+- **UI (condition 4):** the four views, the API client, sign-in kept
+  for the browser tab, 209 texts in English and Arabic, the theme
+  tokens (D-065). The dashboard lists the dead letters with site, URL,
+  reason, attempts and a retry button for admins (entry #23).
+- README, architecture, decisions D-064 and D-065, progress tracker.
+
+**Results:**
+
+- Unit tests, run locally with `python -m pytest`: `350 passed`.
+- UI checks, run locally: no raw visual value outside the tokens
+  file; English and Arabic have the same 209 keys; the 13 tests of
+  the checks pass; the type check passes.
+- **Not run, because Docker is down:** every scenario (the three new
+  ones included); the UI build; any look at the UI in a browser; the
+  clean-up job on any data.
+- **Not done:** the `pg_dump`, the rebuild, the migration and the
+  clean-up of the real data (condition 2); the final numbers of crawl
+  83, whose state is unknown; the counts of versions changed per site
+  (condition 1); screenshots; the pull request.
+
+**Questions and answers:**
+
+Answered by this message: the three questions of entry #23 (D-064),
+with four conditions.
+
+Asked, waiting: Mariam restarts Docker Desktop (quit, remove the
+leftover file, start), or says that Claude should run the two
+commands.
+
+**Outcome:** Everything that needs no container is written, checked
+as far as possible, committed and pushed. The rest is blocked.
+
+**Files changed:** `src/crawler/api/` (`routes.py`, `schemas.py`),
+`src/crawler/core/` (`contacts.py`, `maintenance.py`, `extract.py`),
+`src/crawler/cli.py`, `tests/unit/` (`test_api_access.py`,
+`test_contacts.py`), `tests/scenarios/test_api.py`, `ui/` (`src/api.ts`,
+`src/auth.tsx`, `src/hooks.ts`, `src/components.tsx`, `src/App.tsx`,
+`src/main.tsx`, `src/views/` new, `src/i18n/`, `src/theme/tokens.css`,
+`src/styles/app.css`, `package.json`, `package-lock.json`),
+`README.md`, `docs/architecture/architecture.md`, `docs/ai-log/`.
+
+**Commits and pull requests:** `bfc69b9`, `67f50c9`, and the commit
+that holds this entry. No pull request yet.
+
+**Next step:** With Docker running: crawl 83's numbers; scenarios; the
+UI in a browser; the backup; the real-data stack; then the pull
+request.

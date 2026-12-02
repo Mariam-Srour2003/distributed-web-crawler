@@ -1455,3 +1455,73 @@ a decision that changes gets a new entry that refers to the old one.
 - **Who decided:** Claude (the rule is Mariam's; the open point is
   hers).
 - **Prompt log entry:** #23.
+
+## D-064 — Contact details: raw pages for admins and masked; earlier versions cleaned once
+
+- **Date:** 2026-12-02
+- **Question:** After D-063 two places still held phone numbers: the
+  earlier versions of the affected listings, and the stored raw HTML,
+  which `GET /pages/{id}/raw` returned to any signed-in user.
+- **Options considered:** leave earlier versions untouched, because
+  versions are never changed; delete them; clean them in place. For
+  raw pages: keep them readable by viewers; admin only; admin only and
+  masked.
+- **Choice:**
+  1. **The one exception to "a version is never changed".** A job,
+     `contacts clean-versions`, removes contact details from the
+     title, the text, the blocks and the location text of every
+     stored version, in place, once. The content hash, the version
+     number and the dates stay. It runs after `extract rerun`, which
+     gives each listing a clean current version with a new hash.
+  2. `GET /pages/{id}/raw` needs the admin role, and what it returns
+     has phone numbers, e-mail addresses and contact links replaced by
+     `[removed]`, with their count. The stored page stays as it was
+     fetched, so that extraction can always be run again on it.
+  3. The UI shows the raw page as text, to admins only.
+  4. The export of P8 reads cleaned versions only, never raw pages,
+     and gets a test that searches the whole export for contact
+     details. No export code exists yet; nothing leaves the system
+     today except through the API.
+- **Reason:** "Never store or export personal contact details" is a
+  rule of the project and weighs more than the immutability of a
+  version. The history loses nothing a reader needs: what the listing
+  said, when, and what changed are all kept.
+- **Versions changed per site:** not known yet. The job has not run
+  on any data: Docker Desktop stopped working after a restart of the
+  computer on 2026-12-02 at 18:00, before the job could be run. The
+  counts are added here when it has run on the real data.
+- **Who decided:** Mariam (entry #24), on Claude's recommendation for
+  point 1; points 2 and 4 are her own.
+- **Prompt log entry:** #23 (question), #24 (decision).
+
+## D-065 — How the UI is built
+
+- **Date:** 2026-12-02
+- **Question:** The four views were fixed in D-050 and D-059. What do
+  they hold, and how do they keep the two UI rules?
+- **Options considered:** a component library; hand-written
+  components on the tokens file.
+- **Choice:**
+  - React Router for four addresses: `/login`, `/` (dashboard),
+    `/search`, `/documents/{id}`. The filters of the search and the
+    version shown are part of the address, so a view can be linked.
+  - One module (`api.ts`) talks to the API. The token lives in the
+    browser tab's session storage; a 401 signs the user out.
+  - Dashboard: health, the latest crawls with progress and their
+    failed requests, a start form and the dead letters with a retry
+    button for admins. It asks the API again every five seconds.
+  - Search: without words, the filters list the listings; with words,
+    the full-text search. The rent table is part of this view, and a
+    row leads to its listings.
+  - Document page: source URL, cleaned content block by block, the
+    fields with where each one comes from, the version history with
+    changed fields, and the masked raw page for admins.
+  - Snippets are split on the two `<mark>` tags and rendered as text
+    and elements; nothing a website wrote is used as HTML. Text of a
+    website gets its own direction (`dir="auto"`), so Arabic listings
+    read right to left inside an English page and the reverse.
+- **Reason:** Four views do not need a library, and hand-written
+  components are the only ones the token check can read.
+- **Who decided:** Claude, inside D-059; open to Mariam's review in
+  the pull request.
+- **Prompt log entry:** #24.
