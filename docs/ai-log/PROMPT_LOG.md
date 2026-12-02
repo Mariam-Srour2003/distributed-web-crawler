@@ -3689,3 +3689,51 @@ this entry, on `docs/readme-report-video`. Issue
 
 **Next step:** On "crawl": the Confidence re-crawl and page 87, the
 numbers filled in, the tag `v0.9.0`, then the pull request of P9.
+
+## Entry #34
+
+- **Date and time:** 2026-12-03 01:09 (UTC+02:00)
+- **Phase:** P9 — README, report, video script
+- **Git branch:** `docs/readme-report-video`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+
+```text
+The diagram images are in docs/report/diagrams/: architecture, url-life and crash-sequence, each as .svg and .png (drawn with mermaid.ink). Commit them on the P9 branch. In the report, link the PNG files, because the SVGs use HTML labels that some PDF exporters drop; keep the Mermaid source next to them.
+
+Nothing else tonight. In the morning I'll write "crawl".
+```
+
+**Why I asked this:** To get the diagram images into the report in a
+form every PDF exporter keeps, since Claude could not draw them.
+
+**What Claude did:**
+
+- Checked the six files before committing them: the three PNG files
+  are images of 2000 pixels wide and were looked at one by one; they
+  show the three diagrams as written in the `.mmd` sources. The SVG
+  files contain no script.
+- In the report, replaced the three Mermaid blocks of figures 1 to 3
+  with the PNG images; each caption links its `.mmd` source. Figure 4
+  (the data model) stays as Mermaid in the report, because it has no
+  image yet.
+- Rewrote `docs/report/diagrams/README.md`: which file is the source,
+  which the image used, which the vector copy, and how to draw them
+  again.
+- Nothing else; waiting for "crawl".
+
+**Questions and answers:** Asked, waiting: figure 4 (data model) is
+still Mermaid, which some PDF exporters do not draw; draw it with
+mermaid.ink as well? Recommended: yes, from the block in the report.
+
+**Outcome:** The diagrams are committed and linked as PNG.
+
+**Files changed:** `docs/report/diagrams/` (six images, README),
+`docs/report/report.md`, `docs/ai-log/PROMPT_LOG.md`.
+
+**Commits and pull requests:** the commit that holds this entry, on
+`docs/readme-report-video`.
+
+**Next step:** On "crawl": the Confidence re-crawl and page 87, the
+numbers filled in, the tag `v0.9.0`, then the pull request of P9.

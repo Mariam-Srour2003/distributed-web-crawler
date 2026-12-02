@@ -60,34 +60,10 @@ Every component is its own container, started by one command
 (`docker compose up --build`). Workers are scaled with
 `--scale worker=4`; the browser workers with `--scale worker-browser=2`.
 
-```mermaid
-flowchart LR
-    user["Browser"] --> ui["ui<br/>nginx + React"]
-    ui -- "/api" --> api["api<br/>FastAPI"]
-    api --> pg[("postgres<br/>tasks, pages, raw HTML,<br/>documents, versions, links")]
-    api --> redis[("redis<br/>rate limits, seen set,<br/>robots cache, pauses,<br/>breakers, heartbeats")]
-    api --> mq
-    migrate["migrate<br/>(runs once)"] --> pg
-    sched["scheduler<br/>single instance:<br/>publishes, sweeps, retries"] -- "task ids" --> mq[["rabbitmq<br/>one queue per site"]]
-    sched --> pg
-    sched --> redis
-    subgraph http ["worker × N (static sites)"]
-      w1["worker"]
-      w2["worker"]
-    end
-    subgraph browser ["worker-browser × M (JavaScript site)"]
-      b1["worker-browser<br/>+ Chromium"]
-    end
-    mq --> w1 & w2
-    mq --> b1
-    w1 & w2 & b1 --> pg
-    w1 & w2 & b1 --> redis
-    w1 & w2 --> static["iSOLD, PBM<br/>(HTTP)"]
-    b1 --> js["Confidence<br/>(headless browser)"]
-    w1 & b1 -.-> test["testsite<br/>(local test website)"]
-```
+![Containers](diagrams/architecture.png)
 
-*Figure 1 — Containers. SVG copy: `docs/report/diagrams/architecture.svg`.*
+*Figure 1 — Containers. Mermaid source:
+[`diagrams/architecture.mmd`](diagrams/architecture.mmd).*
 
 - **Workers are stateless and share only the queue, the database and
   Redis.** Each worker container runs one Celery process with a
@@ -114,48 +90,10 @@ flowchart LR
 
 ### The life of a URL
 
-```mermaid
-flowchart TD
-    A["URL found on a list page, or a start URL"] --> B["Normalize the URL"]
-    B --> C{"Allowed host, depth,<br/>not yet a task in this crawl?"}
-    C -- no --> X1["not added"]
-    C -- yes --> E["Task inserted: pending"]
-    E --> F{"Page limit reached?"}
-    F -- yes --> SK["skipped"]
-    F -- no --> G["Scheduler publishes the task id: queued"]
-    G --> H["A worker receives it"]
-    H --> I{"Claim: queued → in_progress,<br/>with a lock token"}
-    I -- "already taken or done" --> DROP["acknowledge and drop"]
-    I -- claimed --> L{"robots.txt allows it?"}
-    L -- no --> SK2["skipped: robots"]
-    L -- yes --> M{"Host paused or<br/>circuit breaker open?"}
-    M -- yes --> RW["retry_wait until the pause ends"]
-    M -- no --> N["Take a token from the host's<br/>shared bucket in Redis"]
-    N --> O["Fetch: HTTP or browser, per site"]
-    O --> P{"Answer"}
-    P -- "429 / 503" --> T["Pause the host for every worker<br/>(Retry-After honoured)"]
-    P -- "timeout, connection error,<br/>5xx, page not rendered" --> U["attempts + 1"]
-    T --> U
-    U --> V{"attempts ≥ 5?"}
-    V -- yes --> DEAD["dead: dead-letter list<br/>(URL, last error, attempts)<br/>admin can retry"]
-    V -- no --> RB["retry_wait:<br/>exponential backoff with jitter"]
-    RB --> G
-    RW --> G
-    P -- "401 / 403" --> DEAD
-    P -- "404 / 410 / not-found page" --> MISS["done: missing"]
-    P -- "304" --> NM["done: not modified"]
-    P -- "200" --> X["Clean, extract, validate"]
-    X -- invalid --> REJ["done: rejected,<br/>reason logged"]
-    X -- valid --> Y{"Content hash changed?"}
-    Y -- no --> SAME["done: unchanged"]
-    Y -- yes --> NEW["done: new version stored"]
-    SAME & NEW --> Z["List page: its links become pending tasks"]
-    Z & MISS & NM & REJ --> COMMIT["One transaction commits<br/>(only if the lock token is still ours)"]
-    COMMIT --> ACK["acknowledge"]
-```
+![The life of a URL, with retries](diagrams/url-life.png)
 
-*Figure 2 — The life of a URL, with retries. SVG copy:
-`docs/report/diagrams/url-life.svg`.*
+*Figure 2 — The life of a URL, with retries. Mermaid source:
+[`diagrams/url-life.mmd`](diagrams/url-life.mmd).*
 
 Three rules keep a crawl inside its site:
 
@@ -177,41 +115,10 @@ when the generated next page number shows page 1 again.
 
 ## 3. A worker crashing mid-job
 
-```mermaid
-sequenceDiagram
-    participant S as scheduler
-    participant Q as rabbitmq
-    participant W1 as worker 1
-    participant W2 as worker 2
-    participant R as redis
-    participant D as postgres
-    S->>D: task 42 is pending
-    S->>Q: publish task 42
-    S->>D: task 42 → queued
-    Q->>W1: deliver (not yet acknowledged)
-    W1->>D: claim: queued → in_progress, token A
-    W1->>R: take a token for the host
-    W1->>W1: fetching the page...
-    Note over W1: docker kill worker 1
-    Q-->>Q: connection lost: message back in the queue
-    Q->>W2: deliver again
-    W2->>D: claim fails: task is in_progress
-    W2->>Q: acknowledge and drop
-    Note over R: worker 1's heartbeat expires (15 s)
-    S->>R: sweeper: no heartbeat from worker 1
-    S->>D: task 42 → queued, token cleared
-    S->>Q: publish task 42
-    Q->>W2: deliver
-    W2->>D: claim: queued → in_progress, token B
-    W2->>R: take a token for the host
-    W2->>W2: fetch, clean, validate
-    W2->>D: one transaction, checked against token B:<br/>fetch, raw body, version, links, task done
-    W2->>Q: acknowledge
-    Note over D: one fetch stored, one version: nothing lost, nothing twice
-```
+![A worker killed mid-job](diagrams/crash-sequence.png)
 
-*Figure 3 — A worker killed mid-job. SVG copy:
-`docs/report/diagrams/crash-sequence.svg`.*
+*Figure 3 — A worker killed mid-job. Mermaid source:
+[`diagrams/crash-sequence.mmd`](diagrams/crash-sequence.mmd).*
 
 Two variants are covered by the same rules. If worker 1 had died
 *after* its commit but before acknowledging, the redelivered message
