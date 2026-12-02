@@ -210,10 +210,11 @@ The three variables shorten the waits between retries so that the
 scenarios finish in about three minutes. Without them the system uses
 the values of the design.
 
-One scenario needs a real `docker kill` and is a script:
+Two scenarios need a real `docker kill` and are scripts:
 
 ```sh
-scripts/scenario-kill-worker.sh
+scripts/scenario-kill-worker.sh            # a worker, while it waits for a slow page
+scripts/scenario-kill-browser-worker.sh    # a browser worker, while Chromium loads a page
 ```
 
 It kills a worker while it waits for a slow page, then shows that
@@ -234,6 +235,21 @@ uv sync
 uv run ruff check .
 uv run pytest
 ```
+
+## Evidence
+
+- [`docs/evidence/failures.md`](docs/evidence/failures.md): killed
+  workers, a real crash of the whole engine, retries and dead letters,
+  with their real output.
+- [`docs/evidence/benchmark.md`](docs/evidence/benchmark.md): one, two
+  and four workers (`scripts/benchmark.sh`).
+- [`docs/export-sample/`](docs/export-sample/): the sample export, 100
+  cleaned documents per site and every version of the documents that
+  have more than one. Written with
+  `docker compose exec api python -m crawler.cli export --out /tmp/export`;
+  the export checks every text for contact details and writes nothing
+  if it finds one.
+- [`docs/screenshots/`](docs/screenshots/): the four views of the UI.
 
 ## How this project is built
 

@@ -1559,3 +1559,58 @@ a decision that changes gets a new entry that refers to the old one.
 - **Who decided:** Mariam (entry #27); the euro side effect follows
   from her wording and is Claude's reading of it.
 - **Prompt log entry:** #27.
+
+## D-067 — The sample export
+
+- **Date:** 2026-12-02
+- **Question:** The brief asks for a sample export of at least 100
+  documents per site and the versions of at least one document. Which
+  documents, in which format, and how is it kept free of contact
+  details?
+- **Options considered:** all documents; a sample. JSON, JSON Lines,
+  CSV. A check by a test only; a check inside the export itself.
+- **Choice:**
+  - JSON Lines, one cleaned document per line, with the fields of the
+    brief (ID, URL, site, title, content blocks, content hash, crawl
+    time, version) and the listing's fields with their sources and
+    place.
+  - Per site, the current version of the 100 newest listings that the
+    site still shows; and every version of every document that has
+    more than one (245 versions of 122 documents on 2026-12-02).
+  - The export checks every text of every record with the contact
+    rules before it writes anything; one finding and nothing is
+    written. Raw HTML, links and fetch records are never exported.
+  - The sample is committed in `docs/export-sample/` (1.6 MB).
+- **Reason:** JSON Lines keeps the blocks and fields as they are and
+  can be read line by line. A check inside the export protects every
+  later export, not only the one a test looked at (D-064).
+- **Known limit:** on 2026-12-02 the versions on real data are mostly
+  changes of our reading of a page (`change_source: extractor`, 123 of
+  245), not changes by the sites: one day was too short for listings
+  to change. Changes by a site are shown on the test site.
+- **Who decided:** Claude, inside the plan Mariam accepted (entry
+  #28); open to her review in the pull request.
+- **Prompt log entry:** #28.
+
+## D-068 — Benchmark method, and the rate limit under load
+
+- **Date:** 2026-12-02
+- **Question:** How to measure scaling on a laptop, and does the rate
+  limit hold when the machine is busy?
+- **Choice:**
+  - The benchmark crawls 200 pages of the test site's large catalogue,
+    each answered after 0.5 s, three times each with 1, 2 and 4
+    workers, with the site's limit lifted for these crawls only. A
+    page delay that the benchmark sets on the test site (default 0)
+    makes the cost of a page like a real website's.
+  - The shared rate limit was measured ten times with four workers
+    while a fresh clone of the system was being built on the same
+    machine.
+- **Results:** 1.74, 3.37 and 6.26 pages per second (1.9× and 3.6×).
+  Rate limit: the observed rate stayed below the limit in all ten runs
+  (3.06 to 3.30 per second against 4); the smallest gap between two
+  requests was below the limit once (0.248 s against 0.250 s), as on
+  2026-12-02 in the morning (0.249 s). The limiter was not changed;
+  Mariam is asked (entry #28).
+- **Who decided:** Claude; the margin is Mariam's to decide.
+- **Prompt log entry:** #28.
