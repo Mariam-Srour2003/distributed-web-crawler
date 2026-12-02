@@ -2628,3 +2628,105 @@ pull request
 **Next step:** Mariam reviews and merges the pull request and answers
 the questions of entries #20 and #21. Then the full crawl of
 Confidence, the tag `v0.7.0` if she agrees, and the plan of P7.
+
+## Entry #22
+
+- **Date and time:** 2026-12-02 07:33 (UTC+02:00)
+- **Phase:** between P6 (merged) and P7 — API and web UI (plan)
+- **Git branch:** `main`. The message arrived after the merge, so this
+  entry is logged uncommitted and is committed on the branch of P7.
+- **Model:** session on Fable 5.2 (`claude-fable-5-2`). No sub-agents:
+  the work was a tag, one command and a plan.
+
+**Message:**
+
+```text
+Merged, go.
+
+Answers:
+1. Render proof: accept. Price plus the first detail value is enough; rooms and area can be missing on offices.
+2. Period next to an amount that agrees with the price: accept.
+3. The 26 localities: I checked them, the districts and Arabic names are correct. Keep Aramoun out.
+4. One pull request for #15 and #16: accept.
+5. Full Confidence crawl: start it now in the background with two browser workers.
+6. Tag v0.7.0 on the merge commit: yes.
+
+While the crawl runs, plan P7 (API and UI) and show me the plan before building.
+Add the "kill a browser worker" scenario to P8 with the other failure demos.
+The crawls took twice your estimate, so use the measured times in later estimates.
+```
+
+**Why I asked this:** To close P6, start the last real crawl while I
+am awake to watch it, and see the plan of the API and the UI before
+any of it is built.
+
+**What Claude did:**
+
+- Checked pull request #17: merged on 2026-12-02 at 05:32:56 UTC
+  (merge commit `bdbfff5`), all three CI checks green, including the
+  first run that builds the browser image and expects three workers.
+- Switched to `main` and pulled. Created the tag `v0.7.0` on the merge
+  commit and pushed it.
+- Rebuilt the stack that holds the real data (`lr-dev`) from `main`,
+  with two workers and two browser workers; `/health` reported four
+  active workers.
+- Started the full crawl of Confidence: crawl 83, at 07:35. After 70
+  seconds: 7 pages stored, no failed attempt, no dead letter.
+- Read the design of the API and the UI (architecture, sections 10
+  and 11; data model, sections 9 and 11) against the code: the
+  `users` table, the two search columns and every endpoint except
+  `/health` do not exist yet; the UI is a placeholder with the tokens
+  file, the language files and their two checks.
+- Wrote the plan of P7 and its questions (below, and in the reply).
+- Progress tracker: P6 done and tagged; the killed-browser-worker
+  scenario added to P8; a note that estimates start from measured
+  times; the time risk recalculated with the measured pace.
+
+**Plan of P7 shown to Mariam (summary):**
+
+1. Migration: `users`; two search columns with GIN indexes on the
+   versions; fill them for the stored versions.
+2. Accounts and tokens: the two accounts created at start-up from the
+   environment, passwords hashed, a signed token that expires.
+3. Endpoints of the design: login; crawls (start, list, one); raw
+   page; documents (list with filters, one, versions); search with
+   snippets; dead letters (list, retry); plus the rent per place.
+4. UI: login, dashboard, search, document page; English and Arabic,
+   right-to-left; tokens only.
+5. Tests: unit tests, API scenarios on the running stack, the UI
+   checks, and a walk through the four views in a browser with
+   screenshots.
+
+**Questions and answers:**
+
+Answered by this message: the render proof (D-055), the description
+rule (D-057), the localities (D-056, Aramoun stays out), one pull
+request (D-058), the full crawl, the tag.
+
+Asked, waiting:
+
+1. Rent by area: an endpoint and a table inside the search view, no
+   fifth view. Recommended: yes.
+2. A property that has an English and an Arabic page counts once in
+   the comparisons and is one search result with both languages
+   linked. Recommended: yes.
+3. Libraries: PyJWT and bcrypt in the API; React Router in the UI; no
+   component or chart library. Recommended: accept.
+4. Sign-in: a token valid for 8 hours, kept for the browser tab only;
+   no refresh token. Recommended: accept.
+5. Version history: the list of versions, any version can be opened,
+   and the fields that changed between two versions are listed; no
+   word-by-word comparison of the text. Recommended: accept.
+6. One issue and one pull request for P7; the API is shown to Mariam
+   on the running stack before the UI is built. Recommended: accept.
+
+**Outcome:** P6 is closed and tagged `v0.7.0`. The full crawl of
+Confidence runs. The plan of P7 waits for "go". Nothing was built.
+
+**Files changed:** `docs/ai-log/PROGRESS.md`,
+`docs/ai-log/PROMPT_LOG.md` (both uncommitted on `main`).
+
+**Commits and pull requests:** none. Tag `v0.7.0` on `bdbfff5`.
+
+**Next step:** Mariam answers the six questions and says "go". Claude
+reports the result of the Confidence crawl when it ends.
