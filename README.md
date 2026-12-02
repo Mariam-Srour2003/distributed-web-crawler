@@ -243,6 +243,9 @@ uv run pytest
   with their real output.
 - [`docs/evidence/benchmark.md`](docs/evidence/benchmark.md): one, two
   and four workers (`scripts/benchmark.sh`).
+- [`docs/evidence/rate-limit.md`](docs/evidence/rate-limit.md): the
+  shared rate limit on a busy machine, when sent and when arrived
+  (`scripts/measure_rate.py`).
 - [`docs/export-sample/`](docs/export-sample/): the sample export, 100
   cleaned documents per site and every version of the documents that
   have more than one. Written with

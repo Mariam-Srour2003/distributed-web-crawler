@@ -3403,3 +3403,91 @@ model; everything after the two kill demonstrations was done on Opus
 **Commits and pull requests:** see entry #28.
 
 **Next step:** see entry #28.
+
+## Entry #30
+
+- **Date and time:** 2026-12-02 22:08 (UTC+02:00)
+- **Phase:** P8 — Failure demonstrations, benchmark, re-crawl, export
+- **Git branch:** `main`, then `fix/price-per-m2-and-margin`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+
+```text
+Merged, go.
+
+1. Price rule: apply "homes 50, commercial 100", land always held. Record the counts (5 released, 12 newly held, 36 land) in DECISIONS.md.
+2. Rate-limit margin: the failure is about the smallest gap, not the average rate, so 0.80 may not fix it. Run the ten runs again with 0.80. Keep it only if the smallest gap rises above 0.250 s. If the gaps of 1 to 2 ms are clock jitter between processes, explain that in the evidence document instead of changing the margin.
+3. Arabic prices: yes, fix the thousands separator in P9.
+4. Thursday morning: the Confidence re-crawl and the one load of page 87, as agreed. Then P9.
+```
+
+**Why I asked this:** To apply the price rule I accepted, and to test
+the margin change against the right measure before keeping it.
+
+**What Claude did:**
+
+- Pull request #23 was merged at 22:07 with all checks green. Pulled
+  `main`, cut `fix/price-per-m2-and-margin` (issue #22 stays open).
+  No tag yet: P8 ends after the Confidence re-crawl.
+- **Price rule (point 1, D-069):** 50 USD per m² for homes, 100 for
+  commercial types; a price stated as monthly with a known area is
+  judged by the area alone; a price without a period must pass the
+  threshold and the area; land keeps its price and never gets a
+  monthly one. Extractor version 7. Saved a snapshot of the listings,
+  rebuilt the real-data stack, ran `extract rerun` on the three sites,
+  and compared.
+- **The counts differ from the message by one:** 6 released, not 5.
+  The sixth is a PBM commercial listing in Dbayeh, 60,000 a month for
+  613 m² (98 USD per m²), released by the commercial limit of 100. The
+  list of entry #28 had been computed with 50 for every type, so it
+  could not show this one. Recorded as computed, with the difference
+  explained, and asked.
+- **Margin (point 2, D-070):** wrote `scripts/measure_rate.py`, which
+  takes for every request the time the worker sent it and the time the
+  test site received it. Ten runs at 0.85 and ten at 0.80, each while
+  four containers kept a processor busy. Wrote
+  `docs/evidence/rate-limit.md` and kept the raw runs.
+
+**Results:**
+
+- Unit tests: `359 passed`.
+- Price rule on the real data: `extract rerun` stored new versions for
+  Confidence 23, iSOLD 20, PBM 11 listings; compared with the
+  snapshot: released 6 (Confidence 1, iSOLD 4, PBM 1), newly held 12
+  (Confidence 6, iSOLD 3, PBM 3), land held 36 (Confidence 16, iSOLD
+  13, PBM 7). Afterwards 2,568 of 2,677 listings have a monthly price.
+- Margin: sent gaps never below the token spacing (0.289 to 0.294 s at
+  0.85; 0.306 to 0.313 s at 0.80). Arrival gaps below 0.250 s: 3 of 10
+  runs at 0.85 (0.136, 0.236, 0.239); at 0.80 none below, the smallest
+  exactly 0.2500 s. Requests were held up for up to 94 ms between the
+  worker and the site. By Mariam's rule the margin stays at 0.85.
+- The short gaps are not jitter between clocks (all containers read
+  one kernel clock); they are delivery delays on a busy machine.
+
+**Questions and answers:**
+
+Answered by this message: the price rule, the margin test, the Arabic
+thousands separator (P9), Thursday morning.
+
+Asked, waiting:
+
+1. The sixth released listing (PBM, Dbayeh, commercial, 60,000 a
+   month for 613 m²): keep it released, as the rule says? Recommended:
+   yes; the rule is the rule, and 98 USD per m² is within it.
+2. Review and merge the pull request.
+
+**Outcome:** The price rule is applied to the real data. The margin
+stays at 0.85, explained. Thursday morning: the Confidence re-crawl
+and page 87.
+
+**Files changed:** `src/crawler/core/` (`prices.py`, `extract.py`),
+`tests/unit/test_prices.py`, `scripts/measure_rate.py` (new),
+`docs/evidence/` (`rate-limit.md`, `rate-limit-runs.jsonl`, new),
+`README.md`, `docs/ai-log/`.
+
+**Commits and pull requests:** `92d41cb` and the commits that follow
+it on the branch; the pull request is linked in the next entry.
+
+**Next step:** Mariam reviews the pull request and answers question 1.
+Thursday morning: the Confidence re-crawl and page 87, then P9.
