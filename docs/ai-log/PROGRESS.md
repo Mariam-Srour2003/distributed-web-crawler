@@ -1,6 +1,6 @@
 # Progress tracker
 
-Last updated: 2026-12-02 (prompt log entry #27).
+Last updated: 2026-12-02 (prompt log entry #28).
 
 Deadline: the end of Friday 2026-12-04 (confirmed in entry #19, D-052).
 Mariam answers within about an hour while awake.
@@ -24,7 +24,7 @@ the old numbers is in the "Contains" column.
 | P5 | Storage and extraction for the two static sites: cleaning, schema, tables, versions, links, contact removal, places, price rules; first real crawls | old P7 | Tasks 2.3, 4 | done (merged 2026-12-01), tag `v0.6.0` | [#13](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/13) | [#14](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/14) |
 | P6 | The JavaScript site: browser fetcher, Confidence Real Estate | old P6 | Task 2.1 | done (merged 2026-12-02), tag `v0.7.0` | [#16](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/16) (with the follow-ups of P5, [#15](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/15)) | [#17](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/17) |
 | P7 | API and web UI | old P8 + P9 | Tasks 5, 6 | done (merged 2026-12-02), tag `v0.8.0` | [#18](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/18) | [#19](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/19) |
-| P8 | Failure scenarios (with a killed browser worker, entry #22), scaling benchmark, full real crawls, re-crawl with versions, sample export; autoscaling only if time remains | old P10 + export from P11 | Tasks 3.2, 3.3, Deliverables | not started | | |
+| P8 | Failure scenarios (with a killed browser worker, entry #22), scaling benchmark, full real crawls, re-crawl with versions, sample export; autoscaling only if time remains | old P10 + export from P11 | Tasks 3.2, 3.3, Deliverables | built except the Confidence re-crawl (Thursday morning); pull request open | [#22](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/22) | |
 | P9 | README, report (Markdown, for Mariam to export to PDF), video script | rest of old P11 | Report and video | not started | | |
 
 Estimates of Claude's working time (entry #13; estimates, not
@@ -43,9 +43,34 @@ crawl that fails on a blocked host; 7. the UI has four views.
 
 ## Current phase
 
-**P8 — plan shown in entry #27, waiting for Mariam's "go".** P7 is
-merged and tagged `v0.8.0`. A small pull request with the follow-ups
-of the Confidence crawl is open (issue #20, D-066).
+**P8 — built on 2026-12-02 evening (entry #28), pull request open.**
+Results:
+
+- Kill a worker, kill a browser worker: both recover with exactly one
+  stored result (`docs/evidence/failures.md`, with the crash of 2
+  December as a real example).
+- Benchmark: 1.74, 3.37 and 6.26 pages per second with 1, 2 and 4
+  workers (`docs/evidence/benchmark.md`).
+- Rate limit under load, ten runs: observed rate below the limit
+  every time; one gap of 0.248 s against 0.250 s (D-068).
+- `docker compose up --build` from a fresh clone of the branch, own
+  project name and ports: 52 s with Docker's layer cache warm, every
+  service up, two workers alive (a first build without cache still
+  downloads Chromium, about 20 to 30 minutes).
+- Incremental re-crawls on real data: iSOLD 36 requests, 3 new
+  listings; PBM 105 requests, nothing new or changed.
+- Sample export, 100 cleaned documents per site and 245 versions,
+  checked for contact details (`docs/export-sample/`, D-067).
+- The Arabic UI keeps one script per place name; snippets start in
+  the listing's own words.
+- 68 scenarios and 357 unit tests pass.
+
+Not done: the Confidence re-crawl and the one load of its list page 87
+(Thursday morning, when the site is fast); the price rule per square
+metre (its list of changes waits for Mariam, entry #28).
+
+Earlier: P7 merged and tagged `v0.8.0`; the follow-ups of the
+Confidence crawl merged (pull request #21, D-066).
 
 **List of P8 (entries #22 to #27):** scenario that kills a browser
 worker; the crash of 2 December as a real example; the rate-limit
@@ -236,18 +261,11 @@ Design commitments that the phases must keep:
 
 Next:
 
-- Mariam reviews the small pull request of issue #20, answers the
-  questions of entry #27 and says "go" for P8.
-- Mariam decides whether list page 87 of Confidence is retried once
-  (one to five page loads), to learn whether the list ends at 86.
-- The price thresholds are reviewed now that Confidence is stored
-  (D-053).
-- The full crawl of Confidence finishes; its numbers are reported and
-  the price thresholds reviewed (D-053). Then the real-data stack is
-  rebuilt, migrated and its Confidence and iSOLD pages read again
-  with the new contact rules.
-- The four views of the UI, then the pull request of P7.
-- P8 includes the scenario that kills a browser worker (entry #22).
+- Mariam reviews the list of listings that the price rule per square
+  metre would change, and the pull request of P8.
+- Thursday morning: the incremental re-crawl of Confidence and one
+  load of its list page 87.
+- P9: README, report, video script.
 
 ## Open risks
 
@@ -268,13 +286,15 @@ Next:
   answer is awaited (entry #23). The real-data stack is cleaned only
   after crawl 83 ends.
 - **`docker compose up --build` stopped after building** three times
-  on the test stack on 2026-12-02 and never started the containers;
-  `build` followed by `up --no-build` worked. Cause unknown. The
-  one-command start must be checked again from a fresh clone in P8.
-- **Rate-limit scenario failed once in four runs** (two requests
-  0.249 s apart, limit 0.250 s) while the machine also ran the real
-  crawl with two browsers. The limiter was not changed; the margin
-  (0.85) may be too thin on a loaded machine. To measure in P8.
+  on the test stack on 2026-12-02. From a fresh clone it worked (entry
+  #28). Cause of the earlier stops unknown.
+- **Docker Desktop stopped twice on 2026-12-02** (09:00 and before
+  20:30), both times on the same stale socket file. The data survived
+  both times.
+- **Rate limit on a loaded machine:** two gaps in fourteen runs were
+  1 to 2 ms shorter than the limit, measured where the test site
+  receives the requests; the rate itself never exceeded the limit.
+  Margin change asked in entry #28.
 - **Any change of the lock file downloads Chromium again** for the
   browser image (about 20 minutes).
 - **Building the browser image is slow.** The first build downloads

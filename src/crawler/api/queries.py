@@ -325,8 +325,14 @@ def search(
                   FROM best ORDER BY rank DESC, hit_id LIMIT :limit OFFSET :offset
                 )
                 SELECT {SUMMARY_COLUMNS}, page.rank, page.total,
-                  CASE WHEN v.search_en @@ q.en
-                    THEN ts_headline('english', v.text, q.en, '{HEADLINE_OPTIONS}')
+                  CASE
+                    WHEN to_tsvector('english', prose.text) @@ q.en
+                      THEN ts_headline('english', prose.text, q.en, '{HEADLINE_OPTIONS}')
+                    WHEN to_tsvector('simple', search_normalize(prose.text)) @@ q.simple
+                      THEN ts_headline('simple', search_normalize(prose.text), q.simple,
+                                       '{HEADLINE_OPTIONS}')
+                    WHEN v.search_en @@ q.en
+                      THEN ts_headline('english', v.text, q.en, '{HEADLINE_OPTIONS}')
                     ELSE ts_headline('simple', search_normalize(v.text), q.simple,
                                      '{HEADLINE_OPTIONS}')
                   END AS snippet,
@@ -337,6 +343,19 @@ def search(
                                      'StartSel={MARK_START}, StopSel={MARK_END}, HighlightAll=true')
                   END AS title_marked
                 {CURRENT} JOIN page ON page.hit_id = d.id CROSS JOIN q
+                -- The snippet is cut from the listing's own words (headings,
+                -- paragraphs, lists) when they hold the found words, so that
+                -- it does not start inside a table of rooms and area.
+                CROSS JOIN LATERAL (
+                  SELECT coalesce(string_agg(
+                    coalesce(block ->> 'text',
+                             (SELECT string_agg(item, ' ')
+                              FROM jsonb_array_elements_text(block -> 'items') AS item)),
+                    E'
+' ORDER BY position), '') AS text
+                  FROM jsonb_array_elements(v.blocks) WITH ORDINALITY AS b(block, position)
+                  WHERE block ->> 'type' IN ('heading', 'paragraph', 'list')
+                ) AS prose
                 ORDER BY page.rank DESC, d.id
                 """
             ),

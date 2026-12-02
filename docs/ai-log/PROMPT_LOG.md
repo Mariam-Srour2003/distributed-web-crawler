@@ -3225,3 +3225,181 @@ the pull request is linked in the next entry. Tag `v0.8.0` on
 
 **Next step:** Mariam reviews the small pull request and answers the
 four questions. Then P8.
+
+## Entry #28
+
+- **Date and time:** 2026-12-02 20:31 (UTC+02:00)
+- **Phase:** P8 — Failure demonstrations, benchmark, re-crawl, export
+- **Git branch:** `main`, then `feat/failure-demos-benchmark-export`
+- **Model:** session on Fable 5.2 (`claude-fable-5-2`) until about
+  20:40, then on Opus 5.5 (`claude-opus-5-5`), which Mariam selected
+  in the app (see entry #29). No sub-agents.
+
+**Message:**
+
+```text
+Merged, go.
+
+1. Thresholds: the 50 USD per m² rule is a good idea, but by my count it releases five listings from table B, not two (650 m² at about 17, 750 m² at about 17, 1,120 m² at about 21, 600 m² at about 25, 1,780 m² at about 14). Before applying it, show me every listing whose status would change, both directions, including any listing below the thresholds that it would now hold out. Land is never a rental type, whatever its price. Apply it only after I accept the list.
+2. Page 87: yes, one more load on Thursday morning.
+3. Euros rejected: accept.
+4. P8: go as planned. Run the Confidence re-crawl in the morning, as you suggested.
+```
+
+**Why I asked this:** To see the whole effect of the new price rule
+before it changes the comparisons, and to start the last technical
+phase.
+
+**What Claude did:**
+
+- Pull request #21 was merged at 20:25 with all checks green.
+  Switched to `main` and pulled.
+- Docker Desktop had stopped again (no restart of the computer; the
+  same stale socket file was there). Started it; the engine and both
+  stacks came back with their data.
+- **Point 1, the price rule:** computed, read-only, every listing of
+  the three sites whose status would change; nothing applied. Mariam
+  was right: the rule releases five listings from table B, not two.
+  It also holds out 22 listings below the thresholds and 36 land
+  listings. The full list is in the reply and below.
+- Opened issue #22 and the branch of P8.
+- **Kill a browser worker:** the kill script now takes the service,
+  catalogue and page as variables; a browser variant kills a browser
+  worker while Chromium loads a JavaScript page. Both recover with one
+  stored result. The first browser run reported "NOT as expected"
+  although the task had recovered: the script accepted only the
+  outcome "stored", and the listing was "unchanged". Corrected. The
+  script also recreated the other workers at its end; it now starts
+  only the killed container again.
+- **Failures write-up:** `docs/evidence/failures.md`, with the two
+  kills and the crash of 2 December.
+- **Sample export:** `crawler.cli export`; 100 cleaned documents per
+  site and every version of the documents that have more than one;
+  every text checked for contact details before anything is written
+  (D-067). Written from the real data into `docs/export-sample/`; a
+  second, independent check of the files found no contact detail,
+  link or HTML. Two scenarios: the export of the test site's pages
+  holds no contact detail; a planted number stops the export.
+- **UI items (entry #27, point 4):** in Arabic a place line uses Arabic
+  only when every name has it, otherwise English alone; snippets are
+  cut from headings, paragraphs and lists when they hold the found
+  words. Seen in the browser.
+- **Benchmark:** `scripts/benchmark.sh`, with a page delay that the
+  benchmark sets on the test site (D-068, `docs/evidence/benchmark.md`).
+- **Fresh clone:** cloned the branch from GitHub into the scratchpad
+  and ran `docker compose up -d --build` under the project `lr-fresh`
+  with its own ports; then removed that stack and its empty volumes.
+- **Rate limit under load:** ten runs while the fresh clone was built.
+- **Incremental re-crawls** of iSOLD and PBM on the real data.
+
+**Results:**
+
+- Unit tests: `357 passed`. Scenarios on the test stack:
+  `68 passed in 366.83s (0:06:06)`. UI checks pass.
+- Kill a worker: recovered, one stored result, the page asked twice,
+  31.4 s from the kill to the finished task. Kill a browser worker:
+  the same, 27.8 s.
+- Benchmark, pages per second (three runs each): 1 worker 1.73, 1.74,
+  1.76; 2 workers 3.35, 3.37, 3.39; 4 workers 5.98, 6.26, 6.59.
+- Fresh clone: `exit=0 seconds=52`, every service up, UI 200; the two
+  workers reported alive a few seconds after the first health check.
+  Docker's layer cache was warm, so this was not a first-time build.
+- Rate limit, ten runs with four workers on a loaded machine: 9
+  passed, 1 failed with a smallest gap of 0.248 s against 0.250 s; the
+  observed rate was 3.06 to 3.30 per second against a limit of 4.
+- Incremental re-crawls: iSOLD 36 requests (33 list pages, 3 new
+  listings), 171 s; PBM 105 requests (list pages only), nothing new or
+  changed, 404 s. Every answer was a 200. One of the three new iSOLD
+  listings is offered for rent and for sale; it is stored as a rental
+  with "also for sale".
+- Export: 300 documents, 245 versions of 122 documents, 33,131 texts
+  checked, 0 contact details.
+
+**The price rule per square metre, as computed (read-only):**
+
+Rule as proposed: a price stated as monthly counts as monthly when the
+area is known and the price is at most 50 USD per m², whatever the
+threshold; a price without a period must pass both the threshold and
+50 USD per m²; land never counts as a monthly rent.
+
+- Released (5): Confidence apartment 10,800 for 650 m² (16.6/m²);
+  iSOLD villa 12,500 for 750 m² (16.7); iSOLD villa 24,000 for
+  1,120 m² (21.4); iSOLD, no type, 15,000 for 600 m² (25.0); iSOLD, no
+  type, 25,000 for 1,780 m² (14.0).
+- Newly held out (22), all below the thresholds today: 5 chalets of 28
+  to 60 m² (2,125 to 7,750 a month, 53 to 250/m²); 1 listing without a
+  type, 1,800 for 35 m² (51.4); 1 building, 2,000 for 32 m² (62.5); 11
+  commercial (750 for 12 m² to 22,501 for 400 m², 52 to 400/m²); 1
+  office, 15,600 for 130 m² (120); 3 shops, 6,250 to 18,000 (52 to
+  69/m²).
+- Land held out (36): Confidence 16, iSOLD 13, PBM 7; 29 of them are
+  counted today as monthly rents of 500 to 8,333.
+
+**Questions and answers:**
+
+Answered by this message: thresholds (list first), page 87 (Thursday
+morning), euros (accepted), P8 (go).
+
+Asked, waiting:
+
+1. Accept the list, or apply 50 USD per m² to homes only and 100 USD
+   per m² to commercial types, which would hold out 12 instead of 22?
+   Recommended: the second, because several shops and offices of
+   Beirut ask 50 to 70 USD per m².
+2. Rate-limit margin: change 0.85 to 0.80? Recommended: yes; it costs
+   about 6% of the pace and covers the 1 to 2 ms seen twice.
+3. Review and merge the pull request of P8.
+
+**Outcome:** P8 is built except the Confidence re-crawl and page 87,
+which wait for Thursday morning; the price rule waits for Mariam.
+
+**Files changed:** `scripts/` (`scenario-kill-worker.sh`,
+`scenario-kill-browser-worker.sh` new, `benchmark.sh` new),
+`src/crawler/core/export.py` (new), `src/crawler/cli.py`,
+`src/crawler/api/queries.py`, `src/crawler/testsite/app.py`,
+`ui/src/` (`components.tsx`, `views/Search.tsx`), `tests/unit/test_export.py`
+(new), `tests/scenarios/` (`test_export.py` new, `test_api.py`),
+`docs/export-sample/` (new), `docs/evidence/` (new), `README.md`,
+`docs/ai-log/`.
+
+**Commits and pull requests:** `bde45b4`, `a4929e8`, `1878638`,
+`b5fb310`, and the commit that holds this entry; issue
+[#22](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/22);
+the pull request is linked in the next entry.
+
+**Next step:** Mariam answers the three questions. Thursday morning:
+the Confidence re-crawl and page 87.
+
+## Entry #29
+
+- **Date and time:** 2026-12-02 20:40 (UTC+02:00), while the work of
+  entry #28 was running
+- **Phase:** P8
+- **Git branch:** `feat/failure-demos-benchmark-export`
+- **Model:** Opus 5.5 (`claude-opus-5-5`), selected by Mariam in the
+  app just before this message. No sub-agents.
+
+**Message:**
+
+```text
+continue
+```
+
+(Sent with the app command `/model claude-opus-5-5`.)
+
+**Why I asked this:** To change the session's model and let the work
+of entry #28 go on.
+
+**What Claude did:** Went on with the work of entry #28 on the new
+model; everything after the two kill demonstrations was done on Opus
+5.5. Nothing else changed.
+
+**Questions and answers:** none.
+
+**Outcome:** As in entry #28.
+
+**Files changed:** see entry #28.
+
+**Commits and pull requests:** see entry #28.
+
+**Next step:** see entry #28.
