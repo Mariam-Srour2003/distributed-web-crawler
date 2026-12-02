@@ -2971,3 +2971,48 @@ that holds this entry. No pull request yet.
 **Next step:** With Docker running: crawl 83's numbers; scenarios; the
 UI in a browser; the backup; the real-data stack; then the pull
 request.
+
+## Entry #25
+
+- **Date and time:** 2026-12-02 18:45 (UTC+02:00)
+- **Phase:** P7 — API and web UI (blocked on Docker Desktop)
+- **Git branch:** `feat/api-and-ui`
+- **Model:** session on Fable 5.2 (`claude-fable-5-2`). No sub-agents.
+
+**Message:**
+
+```text
+(A screenshot without text: the same error dialog of Docker Desktop as
+in entry #24, "starting services: initializing Inference manager: ...
+remove ...\Docker\run\dockerInference: The file cannot be accessed by
+the system." This time the button "Gather diagnostics" shows
+"Gathering diagnostics" and is busy. The buttons "Reset to factory
+defaults" and "Quit" are still there.)
+```
+
+**Why I asked this:** To show that Docker Desktop still does not
+start, and that I pressed "Gather diagnostics".
+
+**What Claude did:**
+
+- Checked the state, read-only: it is the same dialog as at 18:05
+  (the Docker Desktop processes are the ones started then), a
+  diagnostics process started at 18:45, and the leftover file is
+  still there. The engine is not running.
+- Answered: gathering diagnostics changes nothing and nothing needs
+  to be uploaded; press "Quit", never "Reset to factory defaults";
+  then remove the file with the two commands of entry #24 and start
+  Docker Desktop.
+- Did not remove the file: it is outside the project folder and
+  Mariam has not said that Claude should.
+
+**Questions and answers:** Asked again, waiting: does Mariam run the
+two commands, or should Claude?
+
+**Outcome:** Nothing changed. Still blocked.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md`.
+
+**Commits and pull requests:** the commit that holds this entry.
+
+**Next step:** As in entry #24, once Docker Desktop runs.
