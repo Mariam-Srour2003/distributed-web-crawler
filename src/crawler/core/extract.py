@@ -19,8 +19,10 @@ from bs4 import BeautifulSoup, Tag
 
 from crawler.core.contacts import is_contact_link, remove_contacts
 from crawler.core.prices import (
+    LAND_IS_NOT_RENTED,
     NOT_PLAUSIBLE,
     PriceText,
+    is_land,
     monthly_price,
     parse_price,
     plausible_monthly,
@@ -30,7 +32,7 @@ from crawler.core.sites import DetailsRule, ExtractConfig, Site, TitleLocationRu
 from crawler.core.urls import NotCrawlable, host_of, normalize_url
 
 # Raise this when extraction changes in a way that can change its result.
-EXTRACTOR_VERSION = "6"
+EXTRACTOR_VERSION = "7"
 
 
 def extractor_version(site: Site) -> str:
@@ -639,17 +641,23 @@ def extract_listing(
             property_type=fields.get("property_type"),
             home_threshold=home_threshold,
             commercial_threshold=commercial_threshold,
+            area_m2=fields.get("area_m2"),
         )
         fields["price_period"] = resolved.period
         sources["price_period"] = resolved.source
         monthly = monthly_price(fields["price_amount"], resolved.period)
-        if resolved.period == "month" and not plausible_monthly(
+        if is_land(fields.get("property_type")):
+            # The price is kept as stated; land is not compared as a rental.
+            sources["price_monthly"] = LAND_IS_NOT_RENTED
+        elif resolved.period == "month" and not plausible_monthly(
             fields["price_amount"],
             fields.get("property_type"),
             home_threshold,
             commercial_threshold,
+            area_m2=fields.get("area_m2"),
+            stated=resolved.source.startswith("stated"),
         ):
-            # Stated as monthly, and too high to be one month's rent.
+            # Too high to be one month's rent, in all or per square metre.
             sources["price_monthly"] = NOT_PLAUSIBLE
         elif monthly is not None:
             fields["price_monthly"] = monthly
