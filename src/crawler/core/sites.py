@@ -166,6 +166,9 @@ class Site(BaseModel):
 
     name: str = Field(min_length=1)
     fetcher: Literal["http", "browser"]
+    # A catalogue of the local test site. Its documents stay out of
+    # the search and the rent comparison unless the site is asked for.
+    test: bool = False
     allowed_hosts: list[str] = Field(min_length=1)
 
     # Everything below is needed to crawl. A site without start URLs is
