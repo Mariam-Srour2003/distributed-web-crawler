@@ -59,9 +59,8 @@ docker compose up --build --scale worker=4 --scale worker-browser=2
 
 The three real websites are configured: `isold` (iSOLD Real Estate,
 static), `pbm` (PBM Real Estate, static) and `confidence` (Confidence
-Real Estate, a JavaScript application loaded in a browser). The API
-endpoints come in the next phase; until then, crawls are started from
-the command line:
+Real Estate, a JavaScript application loaded in a browser). Crawls
+are started through the API (next section) or from the command line:
 
 ```sh
 docker compose exec api python -m crawler.cli crawl start isold --max-pages 60
@@ -96,6 +95,42 @@ docker compose exec api python -m crawler.cli places rematch             # after
 docker compose exec api python -m crawler.cli places unmatched           # location texts that match no place
 docker compose exec api python -m crawler.cli prices                     # prices per site, type and period
 ```
+
+## Use the API
+
+Every endpoint is described at http://localhost:8000/docs. Only
+`GET /health` and `POST /auth/login` are public.
+
+1. Sign in with `POST /auth/login`. A clean checkout has two accounts,
+   `admin` and `viewer`; their development-only passwords are in
+   [`.env.example`](.env.example). The answer holds a token that is
+   valid for eight hours.
+2. On the documentation page, press **Authorize** and paste the token.
+   Other clients send it as `Authorization: Bearer <token>`.
+
+| Endpoint | Role | What it does |
+|----------|------|--------------|
+| `POST /crawls` | admin | Starts a crawl of a site, `full` or `incremental`. 409 while that site has a crawl running |
+| `GET /crawls`, `GET /crawls/{id}` | viewer | Progress, counts by task state, latest failed requests |
+| `GET /documents` | viewer | Cleaned documents; filters by site, place, type, price, bedrooms, language; paginated |
+| `GET /documents/{id}` | viewer | One document: content blocks, fields, and where each field comes from. `?version=N` opens an older version |
+| `GET /documents/{id}/versions` | viewer | Version history with the fields that changed each time |
+| `GET /pages/{id}/raw` | viewer | Raw HTML and fetch details. Contains the agency's contact details; never exported |
+| `GET /search?q=` | viewer | Full-text search with highlighted snippets, in English and Arabic |
+| `GET /stats/rents` | viewer | Median monthly asking rent per place and property type |
+| `GET /dlq`, `POST /dlq/{id}/retry` | admin | Jobs that failed for good, and another chance for one of them |
+| `GET /sites`, `GET /places`, `GET /auth/me` | viewer | Lists for the filters; who the token belongs to |
+
+The search is PostgreSQL full-text search over GIN indexes, not a
+`LIKE` scan. It runs in two configurations at once: `english` finds
+"apartment" for "apartments"; `simple`, over normalized text, finds an
+Arabic word in any of its spellings, and references and numbers as
+written. A query may hold words, `"a phrase"` and `-excluded` words.
+
+A property that a site publishes in English and in Arabic is one search
+result and counts once in the rents. The catalogues of the local test
+site stay out of the lists, the search and the rents unless one is
+asked for with `?site=`.
 
 The local test site has catalogues for testing: `testsite_bench` (600
 listings on 24 pages), `testsite_edit` (listings that can be changed,

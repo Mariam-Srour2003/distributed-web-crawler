@@ -2730,3 +2730,139 @@ Confidence runs. The plan of P7 waits for "go". Nothing was built.
 
 **Next step:** Mariam answers the six questions and says "go". Claude
 reports the result of the Confidence crawl when it ends.
+
+## Entry #23
+
+- **Date and time:** 2026-12-02 07:38 (UTC+02:00). Work on the API
+  ended at about 08:45; crawl 83 was still running.
+- **Phase:** P7 — API and web UI (API part)
+- **Git branch:** `feat/api-and-ui`
+- **Model:** session on Fable 5.2 (`claude-fable-5-2`). No sub-agents:
+  the migration, the queries and the endpoints depended on each other.
+
+**Message:**
+
+```text
+Go, accept all six.
+
+Two additions:
+1. Crawl 83 must not be disturbed. Until it ends, do not restart or rebuild the workers, the browser workers or RabbitMQ. If the migration or API tests need the stack, run them in a way that leaves the crawl untouched, or wait for it to finish. Tell me the crawl's final numbers as soon as it ends.
+2. The dashboard must list the dead letters (site, URL, reason, attempts) with the admin-only retry button, since there is no separate view for them.
+
+Commit the log entry #22 on the P7 branch, not on main.
+Show me the API on the running stack before you build the UI, as you proposed.
+```
+
+**Why I asked this:** To start P7 without risking the real crawl that
+was running, to make sure failed jobs stay visible although the UI has
+only four views, and to see the API before the UI is built on it.
+
+**What Claude did:**
+
+- Opened issue #18, cut `feat/api-and-ui` from `main` and committed
+  entry #22 there.
+- **Crawl 83 left alone (D-062).** Nothing on its stack was rebuilt,
+  restarted or migrated. Everything below ran on the separate compose
+  project `lr-p6`; the stack with the real data got read-only queries
+  only. A background command waits for the crawl to end.
+- **Migration 0004:** the `users` table; two generated full-text
+  columns on the document versions (`english` and `simple`), each
+  with a GIN index; the Arabic normalization as a database function
+  used for the stored text and for the query (D-060).
+- **Sign-in:** the two accounts are created at start-up from the
+  environment; bcrypt hashes; a token valid for eight hours.
+- **Endpoints:** login; crawls (start, list, one with its latest
+  failed requests); documents (list with filters and pages, one, any
+  older version, version history with the changed fields); raw page;
+  search with highlighted snippets; rents per place and property
+  type; dead letters with site, URL, reason and attempts, and retry;
+  plus `/sites`, `/places` and `/auth/me` for the UI (D-061).
+- **Choices made while building (D-061):** the API cannot change a
+  site's request rate; the catalogues of the test site are marked and
+  stay out of lists, search and rents unless asked for; a property
+  with two language pages is one result and counts once.
+- **Tests:** 11 unit tests (hashes, tokens, 401 on every protected
+  endpoint, 403 for a viewer, snippet escaping, changed fields) and 14
+  scenarios that ask the API over HTTP after real crawls of the test
+  site.
+- **Tried by hand** on the pilot data of Confidence: English and
+  Arabic searches, the rents by district.
+- **Found by that trial: a phone number in a snippet (D-063).**
+  Confidence writes numbers as a prefix, a slash and six digits; the
+  contact rules missed that form. Rules widened, every stored text
+  audited with masked digits, two more forms added, extractor version
+  raised to 5, `extract rerun` run on the test stack.
+- README (new section "Use the API"), architecture (section 10.1),
+  data model (section 14), decisions D-059 to D-063, progress tracker.
+
+**Problems met:**
+
+- `docker compose up --build` on the test stack stopped after the
+  images were built and never started the containers, three times.
+  Building first and then `up --no-build` worked. The cause is not
+  found; the same command had worked on the other stack an hour
+  earlier.
+- The changed lock file made Docker download Chromium again for the
+  browser image (about 20 minutes).
+- One run of the full scenario suite failed in the rate-limit
+  scenario: two requests arrived 0.249 s apart against a limit of
+  0.250 s, while the machine was also running the real crawl with two
+  browsers. Three more runs of that scenario passed (smallest gaps
+  0.263 to 0.268 s). The code of the rate limit was not changed.
+
+**Results:**
+
+- Unit tests (container): `349 passed`.
+- Full scenario suite on `lr-p6`, two workers and one browser worker:
+  `1 failed, 63 passed in 395.68s`; the failure is the rate-limit
+  measurement above, which then passed three times.
+- API scenarios alone: `14 passed in 54.69s`.
+- Trial on 53 Confidence pilot listings: "furnished apartments" 21
+  results, "شقه للايجار" 22 results (typed without hamza and taa
+  marbuta), answers in about 100 ms.
+- Contact audit on the real data (read-only): 104 numbers in the 260
+  Confidence listings stored so far, 2 in iSOLD's 777, none in PBM.
+  They are cleaned on that stack after crawl 83 ends.
+- Crawl 83 at 08:38, after 64 minutes: 541 page loads, all 200; 529
+  stored, 3 rejected (a price without a currency), 1 dead letter (a
+  listing whose price never appears). About 7.1 s per page load, so
+  the crawl should end around 10:50.
+
+**Questions and answers:**
+
+Answered by this message: the six questions of entry #22 (D-059).
+
+Asked, waiting:
+
+1. Earlier versions of the affected listings still hold the phone
+   numbers, because versions are never changed. Recommended: clean
+   the title, the text and the blocks of earlier versions in place
+   with the current rules, once, and record it as the one exception
+   to "versions are never changed".
+2. After crawl 83 ends: rebuild the stack with the real data, run the
+   migration and `extract rerun` there. Recommended: yes, without
+   waiting for another message.
+3. Is the API accepted, so that the UI can be built on it?
+
+**Outcome:** The API is built and tested on the test stack, where
+Mariam can try it. The UI is not started. The real-data stack still
+runs the old API until crawl 83 ends.
+
+**Files changed:** `migrations/versions/0004_users_and_search.py`
+(new), `src/crawler/api/` (`auth.py`, `queries.py`, `routes.py`,
+`schemas.py` new; `main.py`), `src/crawler/core/` (`models.py`,
+`crawls.py`, `sites.py`, `contacts.py`, `extract.py`),
+`config/sites.yaml`, `pyproject.toml`, `uv.lock`,
+`tests/unit/test_api_access.py` (new), `tests/unit/test_contacts.py`,
+`tests/scenarios/test_api.py` (new), `README.md`,
+`docs/architecture/`, `docs/ai-log/`.
+
+**Commits and pull requests:** `f394d0f`, `9a83cc4`, `5571cbc`,
+`3fc32c4`, `503bdb6`, `6e982c7`, `34c2c3c`, `e40d505`, and the commit
+that holds this entry. Issue
+[#18](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/18).
+No pull request yet: it is opened when the UI is done.
+
+**Next step:** Mariam tries the API on the test stack and answers the
+three questions. Claude reports the final numbers of crawl 83 when it
+ends.

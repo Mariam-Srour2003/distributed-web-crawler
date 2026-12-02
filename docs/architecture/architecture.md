@@ -797,6 +797,32 @@ contains the agency's contact details. The brief requires this endpoint.
 It needs a login, raw HTML is never part of an export, and the report
 states this.
 
+### 10.1 What building it added (P7)
+
+Recorded in decisions D-059 to D-061.
+
+- **Three more endpoints:** `GET /sites` and `GET /places`, which the
+  UI needs for its filters, and `GET /auth/me`. `GET /stats/rents`
+  gives the median and the quartiles of the monthly asking rent per
+  place and property type: the comparison this project is about.
+- **Tokens:** JWT signed with HS256, valid for eight hours, no refresh
+  token. Passwords are bcrypt hashes. A wrong username and a wrong
+  password get the same answer.
+- **The request rate cannot be changed through the API.** A crawl is
+  started with a site, a mode and a page limit only.
+- **Search:** two generated `tsvector` columns kept by PostgreSQL,
+  each with a GIN index. The Arabic normalization is a database
+  function applied to the stored text and to the query alike. Found
+  words are marked by PostgreSQL with private-use characters; the API
+  escapes the snippet and only then turns the marks into `<mark>`.
+- **One property, two languages:** a listing with an English and an
+  Arabic page is one search result and counts once in the rents.
+- **Test catalogues** are marked in the sites file and stay out of the
+  lists, the search and the rents unless asked for by name.
+- **For the dashboard:** `GET /crawls/{id}` also returns the latest
+  failed requests; `GET /dlq` returns the site, the URL, the reason
+  and the attempts of each dead letter.
+
 ## 11. Web UI
 
 React with Vite, built into static files and served by nginx.

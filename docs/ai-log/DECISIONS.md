@@ -1305,3 +1305,153 @@ a decision that changes gets a new entry that refers to the old one.
   needed two reviews for one result. It bends "one branch per feature".
 - **Who decided:** Claude; Mariam can ask for a split.
 - **Prompt log entry:** #21.
+
+## D-059 — Scope and choices of P7 (API and web UI)
+
+- **Date:** 2026-12-02
+- **Question:** What do the API and the UI contain beyond the design
+  (architecture, sections 10 and 11), and with which libraries?
+- **Options considered:** for each point, the recommendation below or
+  its opposite: a fifth view for the rents; each language version as
+  its own result; a refresh token; a word-by-word comparison of
+  versions; two pull requests.
+- **Choice:**
+  1. Rent by area: one endpoint, `GET /stats/rents` (median and
+     quartiles of the monthly asking rent per place and property
+     type), shown as a table inside the search view. No fifth view.
+  2. A property that a site publishes in English and in Arabic counts
+     once in the rents and is one search result, with the other
+     language linked.
+  3. PyJWT and bcrypt in the API; React Router in the UI; no component
+     or chart library.
+  4. A token valid for eight hours, kept for the browser tab only; no
+     refresh token.
+  5. Version history: the list of versions, any version can be opened,
+     and the fields that changed between two versions are listed. No
+     word-by-word comparison of the text.
+  6. One issue (#18) and one pull request; the API is shown to Mariam
+     on the running stack before the UI is built.
+  7. The dashboard lists the dead letters (site, URL, reason,
+     attempts) with a retry button for admins only, because there is
+     no separate view for them (Mariam's addition, entry #23).
+- **Reason:** Rent by area is the point of the project, and the cut to
+  four views (D-050) stays. The rest keeps the phase inside one day.
+- **Who decided:** Mariam (points 1 to 6 on Claude's recommendation in
+  entry #22; point 7 her own, entry #23).
+- **Prompt log entry:** #22, #23.
+
+## D-060 — How the search is built
+
+- **Date:** 2026-12-02
+- **Question:** D-030 fixed two configurations, `english` and
+  `simple`, with Arabic normalized. Where does the normalization live,
+  who keeps the vectors up to date, and how do snippets reach a
+  browser safely?
+- **Options considered:** vectors written by the Python code at each
+  store, with the normalization in Python; generated columns kept by
+  PostgreSQL, with the normalization as a database function. For
+  snippets: HTML from PostgreSQL as it is; escaped by the API.
+- **Choice:**
+  - Two generated `tsvector` columns on `document_versions`, each with
+    a GIN index. The title weighs more than the text.
+  - `search_normalize` is a database function (marks and elongation
+    removed; forms of alef, alef maqsura and taa marbuta unified;
+    Arabic-Indic digits turned into Western digits). The same function
+    is applied to the query.
+  - Only the current version of a document is searched; removed
+    listings are left out unless asked for.
+  - The query is read by `websearch_to_tsquery`: words, "a phrase",
+    -excluded.
+  - PostgreSQL marks the found words with two private-use characters;
+    the API escapes the snippet and only then turns the marks into
+    `<mark>`. Text of a website can never become HTML in the UI.
+- **Reason:** A generated column cannot be forgotten by a code path
+  (crawl, re-extraction, a later script) and is filled for the stored
+  versions by the migration itself. One normalization for both sides
+  cannot drift apart.
+- **Known limit:** when a result is found only through the normalized
+  Arabic text, its snippet is cut from that normalized text, so the
+  snippet shows the unified letters (for example haa for taa
+  marbuta). The document page shows the original.
+- **Who decided:** Claude; open to Mariam's review in the pull
+  request.
+- **Prompt log entry:** #23.
+
+## D-061 — What the API adds to the design, and what it refuses
+
+- **Date:** 2026-12-02
+- **Question:** Building the endpoints of section 10 raised four
+  points the design had left open.
+- **Options considered:** leave each one out; add it.
+- **Choice:**
+  - Three small endpoints the UI needs: `GET /sites`, `GET /places`
+    and `GET /auth/me`.
+  - The catalogues of the local test site are marked `test: true` in
+    the sites file. Their documents stay out of the document list, the
+    search and the rents unless the site is asked for by name.
+  - `POST /crawls` takes a site, a mode and a page limit. It cannot
+    change the request rate: that stays in the sites file.
+  - `GET /crawls/{id}` also returns the latest failed requests, and
+    `GET /dlq` the site of each dead letter, for the dashboard.
+  - A wrong username and a wrong password give the same answer after
+    the same work.
+- **Reason:** The stack that holds the real data also holds test
+  catalogues, which would otherwise appear in rent comparisons. A
+  rate that an API call could raise would be a way around the
+  politeness rules.
+- **Who decided:** Claude; open to Mariam's review in the pull
+  request.
+- **Prompt log entry:** #23.
+
+## D-062 — A running real crawl is not disturbed by development
+
+- **Date:** 2026-12-02
+- **Question:** The full crawl of Confidence (crawl 83) runs for about
+  three hours on the stack that holds the real data, while the API is
+  built. May that stack be rebuilt or migrated meanwhile?
+- **Options considered:** rebuild only the API container there;
+  develop and test on a second compose project and touch the real
+  stack after the crawl has ended.
+- **Choice:** Until crawl 83 ends, nothing on its stack is restarted,
+  rebuilt or migrated: not the workers, the browser workers or
+  RabbitMQ, and not the database schema. The migration, the API and
+  the scenarios run on the separate project `lr-p6`. Only read-only
+  queries touch the real stack.
+- **Reason:** The migration rewrites the versions table that the
+  crawl writes to; a restart in the middle would cost page loads on a
+  real website for nothing.
+- **Who decided:** Mariam (entry #23).
+- **Prompt log entry:** #23.
+
+## D-063 — Phone numbers written with a slash were stored; rules widened
+
+- **Date:** 2026-12-02
+- **Question:** The first search on stored Confidence listings showed
+  a phone number in a snippet. The contact rules (D-015) did not know
+  the form "prefix, slash, six digits".
+- **Options considered:** add the form; also audit every stored text
+  for other forms the rules leave in place.
+- **Choice:**
+  - Three forms added: a prefix, one separator and six or seven
+    digits; a prefix, a slash and groups of digits; a full prefix
+    followed by four and two digits or two and four.
+  - Every stored text of the three sites was read again with the new
+    rules, with the digits masked, to look for what still remains:
+    dates, property IDs and amounts in Lebanese pounds only.
+  - The extractor version is raised to 5, so that `extract rerun`
+    writes a cleaned version of each affected listing from its stored
+    page, without any request.
+- **Reason:** "Never store personal contact details" is a rule of the
+  project. The numbers were in cleaned text, which the search, the
+  API and the export read.
+- **What it touched:** on the stack with the real data, at the time
+  of the audit, 104 numbers in the 260 Confidence listings stored so
+  far and 2 in the 777 of iSOLD; none in PBM. On the pilot data of the
+  test stack, 16 of 53 listings got a new version and none holds such
+  a number any more.
+- **Open:** the earlier versions of those listings still hold the
+  numbers, because versions are never changed (data model, section
+  4). Whether to clean them in place is asked in entry #23.
+- **Who decided:** Claude (the rule is Mariam's; the open point is
+  hers).
+- **Prompt log entry:** #23.

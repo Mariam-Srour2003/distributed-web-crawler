@@ -1,6 +1,6 @@
 # Progress tracker
 
-Last updated: 2026-12-02 (prompt log entry #22).
+Last updated: 2026-12-02 (prompt log entry #23).
 
 Deadline: the end of Friday 2026-12-04 (confirmed in entry #19, D-052).
 Mariam answers within about an hour while awake.
@@ -23,7 +23,7 @@ the old numbers is in the "Contains" column.
 | P4 | Crawl engine, proven on the test site: fetcher, robots.txt, tasks in the database, sweeper, shared rate limit, backoff, dead-letter list | old P4 + P5 | Tasks 2.1, 2.2, 3.1, 3.2 | done (merged 2026-12-01), tag `v0.5.0` | [#9](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/9) | [#10](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/10) |
 | P5 | Storage and extraction for the two static sites: cleaning, schema, tables, versions, links, contact removal, places, price rules; first real crawls | old P7 | Tasks 2.3, 4 | done (merged 2026-12-01), tag `v0.6.0` | [#13](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/13) | [#14](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/14) |
 | P6 | The JavaScript site: browser fetcher, Confidence Real Estate | old P6 | Task 2.1 | done (merged 2026-12-02), tag `v0.7.0` | [#16](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/16) (with the follow-ups of P5, [#15](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/15)) | [#17](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/17) |
-| P7 | API and web UI | old P8 + P9 | Tasks 5, 6 | plan shown, waiting for "go" | | |
+| P7 | API and web UI | old P8 + P9 | Tasks 5, 6 | API built and tested, shown to Mariam; UI not started | [#18](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/18) | |
 | P8 | Failure scenarios (with a killed browser worker, entry #22), scaling benchmark, full real crawls, re-crawl with versions, sample export; autoscaling only if time remains | old P10 + export from P11 | Tasks 3.2, 3.3, Deliverables | not started | | |
 | P9 | README, report (Markdown, for Mariam to export to PDF), video script | rest of old P11 | Report and video | not started | | |
 
@@ -43,11 +43,26 @@ crawl that fails on a blocked host; 7. the UI has four views.
 
 ## Current phase
 
-**P7 — API and web UI: plan shown in entry #22, waiting for Mariam's
-"go".** P6 is merged and tagged `v0.7.0` (with the follow-ups of P5:
-D-053, D-056, D-058). Mariam confirmed D-055, D-056, D-057 and D-058
-in entry #22. The full crawl of Confidence (crawl 83, two browser
-workers) was started on 2026-12-02 at 07:35.
+**P7 — API and web UI: the API is built (entry #23) and waits for
+Mariam's look before the UI is built on it.** P6 is merged and tagged
+`v0.7.0` (with the follow-ups of P5: D-053, D-056, D-058). Mariam
+confirmed D-055, D-056, D-057 and D-058 in entry #22 and the plan of
+P7 in entry #23 (D-059). The full crawl of Confidence (crawl 83, two
+browser workers) was started on 2026-12-02 at 07:35 and must not be
+disturbed until it ends (D-062).
+
+What runs since the API part of P7 (349 unit tests; 64 scenarios on a
+separate test stack, one of which failed once on a timing
+measurement, see the risks):
+
+- Sign-in with two roles and a token valid for eight hours.
+- Endpoints for crawls, documents, versions, raw pages, dead letters,
+  full-text search with snippets in English and Arabic, and the
+  median rent per place and property type.
+- Contact removal knows three more forms of phone numbers (D-063).
+
+Crawl 83 at 08:38, after 64 minutes: 541 page loads, all 200; 529
+stored, 3 rejected, 1 dead letter; about 7.1 seconds per page load.
 
 **Estimates use measured times (entry #22).** The first estimates
 were about half of what the work and the crawls took (P6: 2 hours
@@ -141,10 +156,14 @@ Design commitments that the phases must keep:
 
 Next:
 
-- Mariam answers the questions of the P7 plan (entry #22) and says
-  "go".
+- Mariam tries the API on the test stack and answers the questions of
+  entry #23 (earlier versions that hold phone numbers; updating the
+  real-data stack after the crawl; the API accepted).
 - The full crawl of Confidence finishes; its numbers are reported and
-  the price thresholds reviewed (D-053).
+  the price thresholds reviewed (D-053). Then the real-data stack is
+  rebuilt, migrated and its Confidence and iSOLD pages read again
+  with the new contact rules.
+- The four views of the UI, then the pull request of P7.
 - P8 includes the scenario that kills a browser worker (entry #22).
 
 ## Open risks
@@ -156,6 +175,22 @@ Next:
   hours of Claude's working time (P7 6 to 8, P8 4 to 6, P9 4), plus
   reviews, crawling time and Mariam's work on the report and the
   video. That fits only if P7 is merged on Wednesday evening.
+- **Phone numbers in earlier versions.** Until D-063 the contact
+  rules missed numbers written with a slash. Current versions are
+  cleaned by `extract rerun`; earlier versions of the same listings
+  still hold the numbers and can be opened through the API. Mariam's
+  answer is awaited (entry #23). The real-data stack is cleaned only
+  after crawl 83 ends.
+- **`docker compose up --build` stopped after building** three times
+  on the test stack on 2026-12-02 and never started the containers;
+  `build` followed by `up --no-build` worked. Cause unknown. The
+  one-command start must be checked again from a fresh clone in P8.
+- **Rate-limit scenario failed once in four runs** (two requests
+  0.249 s apart, limit 0.250 s) while the machine also ran the real
+  crawl with two browsers. The limiter was not changed; the margin
+  (0.85) may be too thin on a loaded machine. To measure in P8.
+- **Any change of the lock file downloads Chromium again** for the
+  browser image (about 20 minutes).
 - **Building the browser image is slow.** The first build downloads
   Chromium and took about 30 minutes on Mariam's connection; later
   builds reuse it. A grader's first `docker compose up --build` will
