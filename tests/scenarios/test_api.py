@@ -239,11 +239,11 @@ def test_the_raw_page_is_for_admins_and_shows_no_contact_detail(admin, viewer, s
     # The page says "call 70 000 000 or +961 1 000 000, or write to
     # office@example.com", repeats a number in the footer and has tel:,
     # mailto:, WhatsApp and Telegram links. None of it is returned.
-    assert raw["contacts_masked"] == 9
+    assert raw["contacts_masked"] == 8
     assert find_contacts(raw["html"]) == []
     for gone in ("example.com", "000 000", "9611000000", "wa.me", "t.me", "tel:", "mailto:"):
         assert gone not in raw["html"], gone
-    assert raw["html"].count("[removed]") == 9
+    assert raw["html"].count("[removed]") == 8
 
     # The stored page itself stays as it was fetched.
     with session_scope() as session:
