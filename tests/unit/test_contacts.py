@@ -25,6 +25,11 @@ from crawler.core.contacts import REMOVED, find_contacts, is_contact_link, remov
         # the form on an iSOLD listing: four pairs
         "kindly contact us on 71 00 00 00 or message us",
         "Call 76.000.000 for a visit",
+        # the forms in Confidence descriptions: a slash after the prefix
+        "contact us: 81/000000 for a visit",
+        "contact us: 03/000000 for a visit",
+        "contact us: 70/000 000 for a visit",
+        "contact us: 03-000000 for a visit",
         "Write to office@example.com for a visit",
         "Write to first.last+rent@agency.example.com.lb for a visit",
         # Arabic-Indic digits, as on Arabic pages
@@ -69,6 +74,9 @@ def test_several_contacts_in_one_text():
         "Ref TK59.A.415",
         "Zalka Highway, Zalka 690 Bld. 6th Floor",
         "updated 27 Nov 2026",
+        "updated 03/12/2026, open 24/7",
+        "3/4 of the floor, 1/2 share, plot 71/2045",
+        "3 bedrooms, 250000 USD; 5 100000",
         "33.87266, 35.60462",
         "",
     ],

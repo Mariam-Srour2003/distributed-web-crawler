@@ -29,6 +29,14 @@ _PHONES = [
     re.compile(rf"(?:\+|00)\s?\d{{1,3}}(?:{_SEP}?\(?\d\)?){{6,12}}"),
     # national with separators: 03 123 456, 70-123-456, 71 66 55 71, 01 993 399
     re.compile(rf"(?<![\d,.])0?{_PREFIX}{_SEP}\d{{2,3}}(?:{_SEP}\d{{2,3}}){{1,2}}(?![\d,])"),
+    # prefix, one separator, six digits: 81/000760, 03-000000 (found in
+    # stored Confidence descriptions on 2026-12-02). Without a slash, the
+    # prefix must be a full one, so that "3 250000" stays a price.
+    re.compile(
+        rf"(?<![\d,.])(?:(?:0{_PREFIX}|70|71|76|78|79|81)[\s.\-/]|{_PREFIX}/)\d{{6}}(?![\d,])"
+    ),
+    # prefix, a slash, then groups: 03/000 000, 70/000-000
+    re.compile(rf"(?<![\d,.])0?{_PREFIX}/\d{{2,3}}(?:{_SEP}\d{{2,3}}){{1,2}}(?![\d,])"),
     # national written together: 03123456, 70123456
     re.compile(r"(?<![\d,.])(?:0[13-9]\d{6}|(?:70|71|76|78|79|81)\d{6})(?![\d,.])"),
 ]
