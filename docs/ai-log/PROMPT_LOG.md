@@ -3491,3 +3491,55 @@ it on the branch; the pull request is linked in the next entry.
 
 **Next step:** Mariam reviews the pull request and answers question 1.
 Thursday morning: the Confidence re-crawl and page 87, then P9.
+
+## Entry #31
+
+- **Date and time:** 2026-12-02 23:32 (UTC+02:00)
+- **Phase:** P8 — Failure demonstrations, benchmark, re-crawl, export
+- **Git branch:** `main`, then `docs/price-rule-evidence`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+
+```text
+Merged. Yes, keep it: the rule applies the same way to every listing, no manual exceptions. Mention this listing in the evidence document as an edge case at 98 USD per m².
+
+Rate limit: your explanation is accepted, keep 0.85.
+
+Tomorrow morning, when I write "go": start the Confidence re-crawl and the one load of page 87. Then tag v0.9.0 and start P9 (README, report draft, video script, Arabic thousands separator). Show me the P9 outline before writing the report.
+```
+
+**Why I asked this:** To keep the price rule free of hand-made
+exceptions, close the margin question, and fix the order of Thursday
+morning.
+
+**What Claude did:**
+
+- Pull request #24 was merged at 23:31 with all checks green. Pulled
+  `main`; cut `docs/price-rule-evidence`.
+- Wrote `docs/evidence/price-rules.md`: the price rules in order, what
+  the rule per square metre changed, and the PBM listing in Dbayeh as
+  an edge case at 98 USD per m².
+- Found while writing it, and recorded without changing anything: PBM
+  lists seven other commercial spaces at exactly 60,000 USD, all per
+  year, so this one may be a yearly rent with the wrong label. With 186
+  commercial listings in the Metn it does not move the median (1,500
+  USD with and without it).
+- D-069 records Mariam's answer; README links the new document;
+  progress tracker updated.
+- Nothing started for Thursday: it waits for "go".
+
+**Questions and answers:** Answered by this message: the sixth
+released listing stays; the margin stays at 0.85. None asked.
+
+**Outcome:** The edge case is documented. Waiting for "go" on Thursday
+morning.
+
+**Files changed:** `docs/evidence/price-rules.md` (new), `README.md`,
+`docs/ai-log/`.
+
+**Commits and pull requests:** the commit that holds this entry; the
+pull request is linked in the next entry.
+
+**Next step:** Mariam reviews the small pull request. On her "go": the
+Confidence re-crawl and page 87, the tag `v0.9.0`, the P9 outline.
