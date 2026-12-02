@@ -19,6 +19,12 @@
   --color-ok: #1a7f37;
   --color-warning: #9a6700;
   --color-danger: #b42318;
+  --color-ok-soft: #e6f4ea;
+  --color-warning-soft: #fff4d6;
+  --color-danger-soft: #fdecea;
+  --color-accent-soft: #e2f1f0;
+  --color-mark: #ffe58a;
+  --color-code-background: #f0efea;
 
   /* Type */
   --font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans Arabic", Tahoma, sans-serif;
@@ -39,7 +45,12 @@
   --space-8: 2rem;
 
   /* Size */
-  --content-width: 48rem;
+  --content-width: 72rem;
+  --content-width-narrow: 26rem;
+  --field-width: 12rem;
+  --progress-width: 6rem;
+  --raw-height: 28rem;
+  --font-family-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
 
   /* Border */
   --border-width: 1px;
