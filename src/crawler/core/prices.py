@@ -17,7 +17,21 @@ _CURRENCIES = [
     ("LBP", re.compile(r"LBP|L\.\s?L\.?|\bLL\b|ل\.\s?ل\.?|ليرة", re.IGNORECASE)),
     ("EUR", re.compile(r"EUR|€", re.IGNORECASE)),
 ]
+# Any other currency, so that a rejected price can say which one it was:
+# a symbol, or a three-letter code next to the amount ("AED 60,000").
+_OTHER_SYMBOLS = {"£": "GBP", "¥": "JPY", "₺": "TRY", "درهم": "AED", "ريال": "SAR"}
+_OTHER_CODE = re.compile(r"(?<![A-Za-z])([A-Z]{3})\s?\d|\d\s?([A-Z]{3})(?![A-Za-z])")
 _AMOUNT = re.compile(r"\d[\d,.\s]*\d|\d")
+
+
+def _other_currency(text: str) -> str | None:
+    for symbol, code in _OTHER_SYMBOLS.items():
+        if symbol in text:
+            return code
+    match = _OTHER_CODE.search(text)
+    return (match.group(1) or match.group(2)) if match else None
+
+
 _PERIODS = [
     ("month", re.compile(r"month|/\s?mo\b|\bpcm\b|شهري", re.IGNORECASE)),
     ("year", re.compile(r"year|annual|/\s?yr\b|سنوي", re.IGNORECASE)),
@@ -50,6 +64,7 @@ def parse_price(text: str | None) -> PriceText:
     "US$12,000 / Yearly" -> 12000, USD, year
     "$1,700 / month"     -> 1700, USD, month
     "USD 2,500"          -> 2500, USD, no period
+    "AED 60,000"         -> 60000, AED, no period (rejected later: not a rent in Lebanon)
     "Price on request"   -> nothing
     """
     if not text:
@@ -57,6 +72,7 @@ def parse_price(text: str | None) -> PriceText:
     western = text.translate(_DIGITS)
 
     currency = next((code for code, pattern in _CURRENCIES if pattern.search(western)), None)
+    currency = currency or _other_currency(western)
     period = next((name for name, pattern in _PERIODS if pattern.search(western)), None)
 
     amount = None
