@@ -1,6 +1,6 @@
 # Progress tracker
 
-Last updated: 2026-12-02 (prompt log entry #26).
+Last updated: 2026-12-02 (prompt log entry #27).
 
 Deadline: the end of Friday 2026-12-04 (confirmed in entry #19, D-052).
 Mariam answers within about an hour while awake.
@@ -23,7 +23,7 @@ the old numbers is in the "Contains" column.
 | P4 | Crawl engine, proven on the test site: fetcher, robots.txt, tasks in the database, sweeper, shared rate limit, backoff, dead-letter list | old P4 + P5 | Tasks 2.1, 2.2, 3.1, 3.2 | done (merged 2026-12-01), tag `v0.5.0` | [#9](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/9) | [#10](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/10) |
 | P5 | Storage and extraction for the two static sites: cleaning, schema, tables, versions, links, contact removal, places, price rules; first real crawls | old P7 | Tasks 2.3, 4 | done (merged 2026-12-01), tag `v0.6.0` | [#13](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/13) | [#14](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/14) |
 | P6 | The JavaScript site: browser fetcher, Confidence Real Estate | old P6 | Task 2.1 | done (merged 2026-12-02), tag `v0.7.0` | [#16](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/16) (with the follow-ups of P5, [#15](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/15)) | [#17](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/17) |
-| P7 | API and web UI | old P8 + P9 | Tasks 5, 6 | built; pull request open, waiting for review | [#18](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/18) | |
+| P7 | API and web UI | old P8 + P9 | Tasks 5, 6 | done (merged 2026-12-02), tag `v0.8.0` | [#18](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/18) | [#19](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/19) |
 | P8 | Failure scenarios (with a killed browser worker, entry #22), scaling benchmark, full real crawls, re-crawl with versions, sample export; autoscaling only if time remains | old P10 + export from P11 | Tasks 3.2, 3.3, Deliverables | not started | | |
 | P9 | README, report (Markdown, for Mariam to export to PDF), video script | rest of old P11 | Report and video | not started | | |
 
@@ -43,7 +43,32 @@ crawl that fails on a blocked host; 7. the UI has four views.
 
 ## Current phase
 
-**P7 — API and web UI: built, pull request open (entry #26).** Docker
+**P8 — plan shown in entry #27, waiting for Mariam's "go".** P7 is
+merged and tagged `v0.8.0`. A small pull request with the follow-ups
+of the Confidence crawl is open (issue #20, D-066).
+
+**List of P8 (entries #22 to #27):** scenario that kills a browser
+worker; the crash of 2 December as a real example; the rate-limit
+measurement on a loaded machine; `docker compose up --build` from a
+fresh clone; scaling benchmark with 1, 2 and 4 workers; re-crawl with
+versions on the real sites; sample export with a test that searches it
+for contact details (D-064); Arabic names for places learned from
+websites, or the English name alone in the Arabic UI instead of a mix;
+search snippets that start inside the "Rooms and area" table.
+
+**Confidence list page 87 (entry #27):** loaded once on 2026-12-02 at
+19:55; the site did not answer within 40 seconds, so it is still not
+known whether the rental list ends at page 86. Crawl 83 stays marked
+"not complete". During the evening the site answered about three
+times slower than in the morning (30 s per page load against 10 s),
+with 23 of 110 loads failing between 19:00 and 19:31.
+
+**Price thresholds (entry #27):** reviewed and shown to Mariam;
+nothing changed. 45 prices without a stated period are at or above a
+threshold, 13 stated monthly prices are held out, and 4 inferred
+monthly prices lie just below. Her decision is awaited.
+
+**Earlier in this phase — P7, API and web UI: built (entry #26).** Docker
 Desktop runs again since 2026-12-02 18:56. On the test stack: 350
 unit tests, 66 scenarios, the UI checks, and a walk through the four
 views in English and Arabic, as admin and as viewer (screenshots in
@@ -211,7 +236,8 @@ Design commitments that the phases must keep:
 
 Next:
 
-- Mariam reviews and merges the pull request of P7.
+- Mariam reviews the small pull request of issue #20, answers the
+  questions of entry #27 and says "go" for P8.
 - Mariam decides whether list page 87 of Confidence is retried once
   (one to five page loads), to learn whether the list ends at 86.
 - The price thresholds are reviewed now that Confidence is stored

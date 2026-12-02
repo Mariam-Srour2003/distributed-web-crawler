@@ -1534,3 +1534,28 @@ a decision that changes gets a new entry that refers to the old one.
 - **Who decided:** Claude, inside D-059; open to Mariam's review in
   the pull request.
 - **Prompt log entry:** #24.
+
+## D-066 — A price in another currency is rejected by name
+
+- **Date:** 2026-12-02
+- **Question:** Twelve listings of the Confidence crawl are priced in
+  UAE dirhams ("AED 130,000"): properties abroad, listed among the
+  rentals. They were rejected, rightly, but with the reason "a price
+  needs a currency", because the currency was not recognized at all.
+- **Options considered:** leave the reason; read any currency and
+  say which one caused the rejection.
+- **Choice:** The price reader names any currency it finds (a symbol,
+  or a three-letter code next to the amount). A listing whose price is
+  in a currency other than USD or LBP is rejected with the reason
+  "price in a currency other than USD or LBP (AED)". The extractor
+  version is raised to 6; `extract rerun` wrote the new reason for the
+  twelve listings from their stored pages. The earlier reject rows
+  stay as history.
+- **A side effect to know:** euros were accepted by the schema until
+  now and are rejected from now on. No stored listing is priced in
+  euros.
+- **Reason:** The project compares rents in Lebanon in US dollars. A
+  reject reason should say what is wrong with the page.
+- **Who decided:** Mariam (entry #27); the euro side effect follows
+  from her wording and is Claude's reading of it.
+- **Prompt log entry:** #27.
