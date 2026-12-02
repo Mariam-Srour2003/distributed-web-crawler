@@ -17,6 +17,7 @@ Usage, inside the running system (scenarios image):
     docker compose run --rm --no-deps scenarios python scripts/measure_rate.py
 """
 
+import itertools
 import json
 import statistics
 import sys
@@ -59,7 +60,7 @@ def main() -> None:
         )
 
     def gaps(times: list[float]) -> list[float]:
-        return [later - earlier for earlier, later in zip(times, times[1:], strict=False)]
+        return [later - earlier for earlier, later in itertools.pairwise(times)]
 
     # The robots.txt request is in the site's log but is not a page fetch.
     pages = sorted(entry["at"] for entry in log if not entry["path"].endswith("robots.txt"))
