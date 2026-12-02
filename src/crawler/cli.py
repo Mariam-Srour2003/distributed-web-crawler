@@ -8,6 +8,7 @@
     places seed | rematch | unmatched
     extract rerun [--site SITE]
     contacts clean-versions
+    export [--out DIR] [--per-site N]
     prices [--site SITE]
 
 The API endpoints for the same actions come with the API phase.
@@ -26,6 +27,7 @@ from crawler.core.crawls import (
     retry_dead_letter,
     start_crawl,
 )
+from crawler.core.export import ExportError, write_export
 
 
 def _print(data: object) -> None:
@@ -80,6 +82,10 @@ def build_parser() -> argparse.ArgumentParser:
         "clean-versions", help="remove contact details from every stored version, in place"
     )
 
+    export = groups.add_parser("export", help="write the sample export of cleaned documents")
+    export.add_argument("--out", default="export")
+    export.add_argument("--per-site", type=int, default=100)
+
     prices = groups.add_parser("prices", help="prices per site, type and period")
     prices.add_argument("--site")
 
@@ -115,9 +121,11 @@ def main(argv: list[str] | None = None) -> int:
             _print(maintenance.reextract(args.site))
         elif args.group == "contacts" and action == "clean-versions":
             _print(maintenance.clean_stored_versions())
+        elif args.group == "export":
+            _print(write_export(args.out, per_site=args.per_site))
         elif args.group == "prices":
             _print(maintenance.price_report(args.site))
-    except CrawlError as error:
+    except (CrawlError, ExportError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 2
     return 0
