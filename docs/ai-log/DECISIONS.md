@@ -1647,7 +1647,9 @@ a decision that changes gets a new entry that refers to the old one.
   50 USD per m² for every type, could not show: a PBM commercial
   listing in Dbayeh at 60,000 a month for 613 m² (98 USD per m²),
   released by the commercial limit of 100. Asked in entry #30 whether
-  it stays.
+  it stays; Mariam's answer (entry #31): it stays, the rule applies the
+  same way to every listing, without exceptions made by hand. It is
+  described as an edge case in `docs/evidence/price-rules.md`.
 - **After the rule:** 2,568 of the 2,677 listings of the three sites
   have a monthly price (Confidence 728, iSOLD 759, PBM 1,081).
 - **Known limit:** one land listing of iSOLD still shows the older

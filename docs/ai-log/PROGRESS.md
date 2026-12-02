@@ -1,6 +1,6 @@
 # Progress tracker
 
-Last updated: 2026-12-02 (prompt log entry #30).
+Last updated: 2026-12-02 (prompt log entry #31).
 
 Deadline: the end of Friday 2026-12-04 (confirmed in entry #19, D-052).
 Mariam answers within about an hour while awake.
@@ -265,10 +265,10 @@ Design commitments that the phases must keep:
 
 Next:
 
-- Mariam reviews the pull request of entry #30 and says whether the
-  sixth released listing stays (D-069).
-- Thursday morning: the incremental re-crawl of Confidence and one
-  load of its list page 87.
+- When Mariam writes "go" on Thursday morning (entry #31): the
+  Confidence re-crawl and one load of its list page 87, then the tag
+  `v0.9.0`, then P9, whose outline is shown before the report is
+  written.
 - P9: README, report, video script; the thousands separator of the
   Arabic UI (entry #30).
 

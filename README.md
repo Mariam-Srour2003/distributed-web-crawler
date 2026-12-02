@@ -243,6 +243,8 @@ uv run pytest
   with their real output.
 - [`docs/evidence/benchmark.md`](docs/evidence/benchmark.md): one, two
   and four workers (`scripts/benchmark.sh`).
+- [`docs/evidence/price-rules.md`](docs/evidence/price-rules.md): which
+  prices count as monthly rents, and an edge case.
 - [`docs/evidence/rate-limit.md`](docs/evidence/rate-limit.md): the
   shared rate limit on a busy machine, when sent and when arrived
   (`scripts/measure_rate.py`).
