@@ -3610,3 +3610,82 @@ pull request is linked in the next entry.
 
 **Next step:** Mariam answers. Then the Confidence re-crawl and page
 87, the tag `v0.9.0`, and P9.
+
+## Entry #33
+
+- **Date and time:** 2026-12-03 00:31 (UTC+02:00)
+- **Phase:** P9 — README, report, video script
+- **Git branch:** `main`, then `docs/readme-report-video`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+
+```text
+Merged #25 and #26.
+
+Re-crawl: at 08:00, as agreed. Start the Confidence re-crawl and the one load of page 87 when I write "crawl" in the morning.
+
+P9 outline: accept all three (Mermaid plus SVG copies, about 10 to 12 pages, you write the script and I record). Start now with the README, the Arabic thousands separator and the report sections that do not depend on the re-crawl. Leave a placeholder for the re-crawl numbers and fill it in tomorrow. Tag v0.9.0 after the re-crawl, not before.
+```
+
+**Why I asked this:** To use the night for the written deliverables and
+keep the real crawl for the morning.
+
+**What Claude did:**
+
+- Checked both merges; pulled `main`; opened issue #27 and the branch.
+- **Arabic thousands separator:** numbers are written with Western
+  digits, a comma between thousands and a dot before decimals in both
+  languages ("1.650" became "1,650"). UI checks pass.
+- **README:** a "What it does" section with the three sites and their
+  numbers, the first-build time, the corrected scenario time, the
+  benchmark link, and a "Report and video" section.
+- **Diagrams:** the architecture (updated: two kinds of worker, no
+  autoscaler), the life of a URL with retries, and the crash sequence,
+  in Mermaid (`docs/report/diagrams/`).
+- **SVG copies: not made.** The command that downloads the Mermaid
+  command-line image and runs it was refused by Claude Code's safety
+  check ("Undermining Oversight"). Claude did not try another way. The
+  three commands are in `docs/report/diagrams/README.md`, for Mariam
+  to run, or to allow.
+- **Report draft** (`docs/report/report.md`, about 3,800 words, five
+  figures): the seven points of the brief, departures from the brief
+  and limits, and how the work was done. The re-crawl numbers are
+  marked **[RE-CRAWL]** in three places.
+- Checked the facts of the draft against the data and the code before
+  committing; corrected four: the timeout scenario (times out twice,
+  stored at the third attempt), the share of listings with a place
+  (97.6%), the number of re-extractions (not counted, so not stated),
+  and the pagination end.
+- **Video script** (`docs/report/video-script.md`): 9 min 30 s, seven
+  parts in the brief's order, with every command and what to say.
+
+**Results:** UI checks pass; linter clean. Nothing crawled; no real
+website requested.
+
+**Questions and answers:**
+
+Answered by this message: the re-crawl at 08:00 on "crawl"; the three
+points of the outline; the tag after the re-crawl.
+
+Asked, waiting:
+
+1. The SVG copies of the diagrams: run the three commands in
+   `docs/report/diagrams/README.md` yourself, or allow Claude to run
+   them? Recommended: run them yourself; they are one download and
+   three short runs.
+
+**Outcome:** README, separator fix, diagrams, report draft and video
+script are written and pushed; no pull request yet, because the
+re-crawl numbers are missing.
+
+**Files changed:** `ui/src/i18n/index.tsx`, `README.md`,
+`docs/report/` (new: `report.md`, `video-script.md`, `diagrams/`),
+`docs/ai-log/`.
+
+**Commits and pull requests:** `07f8196` and the commit that holds
+this entry, on `docs/readme-report-video`. Issue
+[#27](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/27).
+
+**Next step:** On "crawl": the Confidence re-crawl and page 87, the
+numbers filled in, the tag `v0.9.0`, then the pull request of P9.

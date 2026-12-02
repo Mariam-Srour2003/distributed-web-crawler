@@ -1,6 +1,6 @@
 # Progress tracker
 
-Last updated: 2026-12-02 (prompt log entry #32).
+Last updated: 2026-12-02 (prompt log entry #33).
 
 Deadline: the end of Friday 2026-12-04 (confirmed in entry #19, D-052).
 Mariam answers within about an hour while awake.
@@ -25,7 +25,7 @@ the old numbers is in the "Contains" column.
 | P6 | The JavaScript site: browser fetcher, Confidence Real Estate | old P6 | Task 2.1 | done (merged 2026-12-02), tag `v0.7.0` | [#16](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/16) (with the follow-ups of P5, [#15](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/15)) | [#17](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/17) |
 | P7 | API and web UI | old P8 + P9 | Tasks 5, 6 | done (merged 2026-12-02), tag `v0.8.0` | [#18](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/18) | [#19](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/19) |
 | P8 | Failure scenarios (with a killed browser worker, entry #22), scaling benchmark, full real crawls, re-crawl with versions, sample export; autoscaling only if time remains | old P10 + export from P11 | Tasks 3.2, 3.3, Deliverables | built except the Confidence re-crawl (Thursday morning); pull request open | [#22](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/22) | |
-| P9 | README, report (Markdown, for Mariam to export to PDF), video script | rest of old P11 | Report and video | not started | | |
+| P9 | README, report (Markdown, for Mariam to export to PDF), video script | rest of old P11 | Report and video | drafts written; waiting for the Confidence re-crawl numbers | [#27](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/27) | |
 
 Estimates of Claude's working time (entry #13; estimates, not
 promises): P4 3 to 4 hours; P5 3 to 4 hours; P6 2 hours; P7 3 to 4

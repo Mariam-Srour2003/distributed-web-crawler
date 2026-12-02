@@ -4,13 +4,27 @@ A distributed, fault-tolerant web crawler that extracts, cleans, versions
 and serves rental listings from three Lebanese real-estate websites,
 through an authenticated API and a basic web UI.
 
-> **Status: work in progress.** The three real websites are crawled by
-> several workers that share one rate limit per website, survive a
-> killed worker and keep a dead-letter list. Listings are stored as
-> cleaned, versioned documents and served by an authenticated API and
-> a web UI with four views. Still to come: the failure demonstrations,
-> the benchmark, the sample export and the report. See
-> [`docs/ai-log/PROGRESS.md`](docs/ai-log/PROGRESS.md).
+Built as Phase 1 of a course assignment. The report is in
+[`docs/report/report.md`](docs/report/report.md).
+
+## What it does
+
+| Site | Kind | How it is fetched | Listings stored (2 December 2026) |
+|------|------|-------------------|----------------------------------:|
+| [iSOLD Real Estate](https://www.isoldrealestate.com) | mostly static HTML | HTTP | 780 |
+| [Confidence Real Estate](https://confidencerealestate.com) | drawn by JavaScript | headless Chromium | 754 |
+| [PBM Real Estate](https://pbm-leb.com) | 500+ pages of pagination | HTTP | 1,143 (100 in Arabic) |
+
+- Several worker containers crawl together through a job queue, share
+  one rate limit per website, and survive a worker killed mid-job.
+- Each listing becomes a cleaned, validated document made of blocks
+  (headings, paragraphs, lists, tables), with its fields (price,
+  period, area, rooms, place) and where each field comes from. Phone
+  numbers and e-mail addresses are removed.
+- A re-crawl stores a new version only when a listing changed; old
+  versions are kept, and listings that disappear are marked removed.
+- An API with two roles and a web UI in English and Arabic serve the
+  documents, full-text search and the median rent by place.
 
 ## Run it
 
@@ -20,6 +34,10 @@ local Python or Node.
 ```sh
 docker compose up --build
 ```
+
+The first build downloads Chromium for the browser worker and takes
+20 to 30 minutes on a home connection; later starts take under a
+minute.
 
 Then open:
 
@@ -207,7 +225,7 @@ docker compose run --rm scenarios
 ```
 
 The three variables shorten the waits between retries so that the
-scenarios finish in about three minutes. Without them the system uses
+scenarios finish in about six minutes. Without them the system uses
 the values of the design.
 
 Two scenarios need a real `docker kill` and are scripts:
@@ -217,8 +235,8 @@ scripts/scenario-kill-worker.sh            # a worker, while it waits for a slow
 scripts/scenario-kill-browser-worker.sh    # a browser worker, while Chromium loads a page
 ```
 
-It kills a worker while it waits for a slow page, then shows that
-another worker finished the task and that exactly one result is stored.
+Each kills a worker in the middle of a page and shows that another
+worker finished the task and that exactly one result is stored.
 
 The UI has two rules that CI enforces:
 
@@ -241,8 +259,9 @@ uv run pytest
 - [`docs/evidence/failures.md`](docs/evidence/failures.md): killed
   workers, a real crash of the whole engine, retries and dead letters,
   with their real output.
-- [`docs/evidence/benchmark.md`](docs/evidence/benchmark.md): one, two
-  and four workers (`scripts/benchmark.sh`).
+- [`docs/evidence/benchmark.md`](docs/evidence/benchmark.md): the same
+  624 pages with one, two and four workers, with a chart
+  (`scripts/benchmark.sh`, `scripts/benchmark_chart.py`).
 - [`docs/evidence/price-rules.md`](docs/evidence/price-rules.md): which
   prices count as monthly rents, and an edge case.
 - [`docs/evidence/rate-limit.md`](docs/evidence/rate-limit.md): the
@@ -255,6 +274,13 @@ uv run pytest
   the export checks every text for contact details and writes nothing
   if it finds one.
 - [`docs/screenshots/`](docs/screenshots/): the four views of the UI.
+
+## Report and video
+
+- [`docs/report/report.md`](docs/report/report.md): the report of Phase
+  1 (Markdown; exported to PDF for submission).
+- [`docs/report/video-script.md`](docs/report/video-script.md): the
+  script of the demonstration video, with every command.
 
 ## How this project is built
 

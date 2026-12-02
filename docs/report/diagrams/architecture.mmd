@@ -1,0 +1,28 @@
+flowchart LR
+    user["Browser"] --> ui["ui<br/>nginx + React"]
+    ui -- "/api" --> api["api<br/>FastAPI"]
+    api --> pg[("postgres<br/>tasks, pages, raw HTML,<br/>documents, versions, links")]
+    api --> redis[("redis<br/>rate limits, seen set,<br/>robots cache, pauses,<br/>breakers, heartbeats")]
+    api --> mq
+
+    migrate["migrate<br/>(runs once)"] --> pg
+    sched["scheduler<br/>single instance:<br/>publishes, sweeps, retries"] -- "task ids" --> mq[["rabbitmq<br/>one queue per site"]]
+    sched --> pg
+    sched --> redis
+
+    subgraph http ["worker × N (static sites)"]
+      w1["worker"]
+      w2["worker"]
+    end
+    subgraph browser ["worker-browser × M (JavaScript site)"]
+      b1["worker-browser<br/>+ Chromium"]
+    end
+
+    mq --> w1 & w2
+    mq --> b1
+    w1 & w2 & b1 --> pg
+    w1 & w2 & b1 --> redis
+
+    w1 & w2 --> static["iSOLD, PBM<br/>(HTTP)"]
+    b1 --> js["Confidence<br/>(headless browser)"]
+    w1 & b1 -.-> test["testsite<br/>(local test website)"]
