@@ -145,3 +145,34 @@ def test_the_period_word_closest_to_the_amount_wins():
     resolved = resolve(PriceText(2000, "USD", None), text=text)
 
     assert (resolved.period, resolved.source) == ("month", "stated:description")
+
+
+def test_the_rent_per_square_metre_decides_when_the_area_is_known():
+    from crawler.core.prices import plausible_monthly
+
+    def check(amount, kind, area, stated):
+        return plausible_monthly(amount, kind, 10_000, 25_000, area_m2=area, stated=stated)
+
+    # Stated as monthly: large homes at real rents are kept (released by D-069) ...
+    assert check(24_000, "villa", 1_120, stated=True)  # 21.4 per m²
+    assert check(10_800, "apartment", 650, stated=True)  # 16.6 per m²
+    # ... small places at impossible rents are held out, below the thresholds too.
+    assert not check(7_000, "chalet", 28, stated=True)  # 250 per m²
+    assert not check(1_800, "apartment", 35, stated=True)  # 51 per m²
+    # Commercial types may ask up to 100 per m².
+    assert check(12_500, "shop", 180, stated=True)  # 69 per m²
+    assert not check(11_000, "commercial", 30, stated=True)  # 367 per m²
+    # Without a period, the threshold and the area must both agree.
+    assert not check(12_000, "villa", 600, stated=False)  # 20 per m², above 10,000
+    assert not check(7_750, "chalet", 60, stated=False)  # under 10,000, 129 per m²
+    assert check(2_000, "apartment", 120, stated=False)
+    # Without an area, only the threshold.
+    assert check(9_000, "apartment", None, stated=True)
+    assert not check(18_000, "apartment", None, stated=True)
+
+
+def test_land_never_has_a_monthly_rent():
+    from crawler.core.prices import is_land
+
+    assert is_land("land") and is_land("Land")
+    assert not is_land("apartment") and not is_land(None)

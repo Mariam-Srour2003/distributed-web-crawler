@@ -1,6 +1,6 @@
 # Progress tracker
 
-Last updated: 2026-12-02 (prompt log entry #28).
+Last updated: 2026-12-02 (prompt log entry #30).
 
 Deadline: the end of Friday 2026-12-04 (confirmed in entry #19, D-052).
 Mariam answers within about an hour while awake.
@@ -65,9 +65,13 @@ Results:
   the listing's own words.
 - 68 scenarios and 357 unit tests pass.
 
-Not done: the Confidence re-crawl and the one load of its list page 87
-(Thursday morning, when the site is fast); the price rule per square
-metre (its list of changes waits for Mariam, entry #28).
+Merged on 2026-12-02 (pull request #23). After it (entry #30): the
+price rule per square metre applied to the real data (D-069: 6
+released, 12 newly held, 36 land held); the margin stays at 0.85
+(D-070, `docs/evidence/rate-limit.md`).
+
+Not done: the Confidence re-crawl and the one load of its list page
+87 (Thursday morning, when the site is fast).
 
 Earlier: P7 merged and tagged `v0.8.0`; the follow-ups of the
 Confidence crawl merged (pull request #21, D-066).
@@ -261,11 +265,12 @@ Design commitments that the phases must keep:
 
 Next:
 
-- Mariam reviews the list of listings that the price rule per square
-  metre would change, and the pull request of P8.
+- Mariam reviews the pull request of entry #30 and says whether the
+  sixth released listing stays (D-069).
 - Thursday morning: the incremental re-crawl of Confidence and one
   load of its list page 87.
-- P9: README, report, video script.
+- P9: README, report, video script; the thousands separator of the
+  Arabic UI (entry #30).
 
 ## Open risks
 
@@ -291,10 +296,10 @@ Next:
 - **Docker Desktop stopped twice on 2026-12-02** (09:00 and before
   20:30), both times on the same stale socket file. The data survived
   both times.
-- **Rate limit on a loaded machine:** two gaps in fourteen runs were
-  1 to 2 ms shorter than the limit, measured where the test site
-  receives the requests; the rate itself never exceeded the limit.
-  Margin change asked in entry #28.
+- **The rate-limit scenario can fail on a very busy machine**
+  (D-070): requests held up on their way arrive closer than they were
+  sent. The limiter is right; the explanation is in
+  `docs/evidence/rate-limit.md`.
 - **Any change of the lock file downloads Chromium again** for the
   browser image (about 20 minutes).
 - **Building the browser image is slow.** The first build downloads

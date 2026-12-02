@@ -163,6 +163,7 @@ def resolve_period(
     property_type: str | None,
     home_threshold: float,
     commercial_threshold: float,
+    area_m2: float | None = None,
 ) -> ResolvedPeriod:
     """Decide the period of a rental price (decision D-036).
 
@@ -180,7 +181,9 @@ def resolve_period(
     stated = period_in_text(price.amount, listing_text)
     if stated is not None:
         return ResolvedPeriod(stated, "stated:description")
-    if not plausible_monthly(price.amount, property_type, home_threshold, commercial_threshold):
+    if not plausible_monthly(
+        price.amount, property_type, home_threshold, commercial_threshold, area_m2=area_m2
+    ):
         return ResolvedPeriod("unknown", "none:amount too high to be a monthly rent")
     return ResolvedPeriod("month", "inferred:default_month")
 
@@ -188,18 +191,49 @@ def resolve_period(
 NOT_PLAUSIBLE = "none:stated, not plausible"
 
 
+# The highest monthly rent per square metre taken as plausible (decision
+# D-069, prompt log entry #30). Above it, a "monthly" price is a yearly
+# rent with the wrong label, a sale price, or a typing error.
+HOME_PER_M2 = 50.0
+COMMERCIAL_PER_M2 = 100.0
+
+LAND_IS_NOT_RENTED = "none:land is not a rental type"
+
+
+def is_land(property_type: str | None) -> bool:
+    """Land is never compared as a rental, whatever its price (entry #28)."""
+    return (property_type or "").lower() == "land"
+
+
 def plausible_monthly(
-    amount: float, property_type: str | None, home_threshold: float, commercial_threshold: float
+    amount: float,
+    property_type: str | None,
+    home_threshold: float,
+    commercial_threshold: float,
+    *,
+    area_m2: float | None = None,
+    stated: bool = False,
 ) -> bool:
     """Can this amount be the rent of one month?
 
     Used for prices without a period, and for prices that a site states
     as monthly: "US$60,000 / Month" for a villa is a yearly rent with
     the wrong label. Such a price is kept as stated and stays out of
-    the monthly comparisons (decision D-053).
+    the monthly comparisons (decisions D-053 and D-069).
+
+    - With the area known, the rent per square metre decides: at most
+      50 USD for homes, 100 USD for commercial types.
+    - A price the site states as monthly is judged by the area alone
+      when the area is known: a villa of 1,120 m² can ask 24,000 a
+      month. Without the area, the threshold decides.
+    - A price without a period must pass both.
     """
     commercial = (property_type or "").lower() in COMMERCIAL_TYPES
-    return amount < (commercial_threshold if commercial else home_threshold)
+    under_threshold = amount < (commercial_threshold if commercial else home_threshold)
+    if area_m2 is None or area_m2 <= 0:
+        return under_threshold
+    under_per_m2 = amount / area_m2 <= (COMMERCIAL_PER_M2 if commercial else HOME_PER_M2)
+    return under_per_m2 if stated else (under_threshold and under_per_m2)
 
 
 COMMERCIAL_TYPES = frozenset(

@@ -1614,3 +1614,64 @@ a decision that changes gets a new entry that refers to the old one.
   Mariam is asked (entry #28).
 - **Who decided:** Claude; the margin is Mariam's to decide.
 - **Prompt log entry:** #28.
+
+## D-069 — A monthly rent per square metre, and land never rented
+
+- **Date:** 2026-12-02
+- **Question:** The thresholds of D-053 (10,000 USD for homes, 25,000
+  for commercial types) let through small places at impossible rents
+  and held out large homes at real ones. Can the area help?
+- **Options considered:** keep the thresholds alone; 50 USD per m² for
+  every type; 50 USD per m² for homes and 100 for commercial types.
+- **Choice (Mariam, entry #30):** 50 USD per m² for homes, 100 for
+  commercial types; land is never compared as a rental.
+  - A price stated as monthly, with the area known, counts as monthly
+    when it is at most the limit per m², whatever its total.
+  - A price without a period must pass the threshold and the limit.
+  - Without the area, the thresholds of D-053 decide, as before.
+  - Land keeps its stated price and period but never gets a monthly
+    price (source `none:land is not a rental type`).
+  - Extractor version 7; applied to the real data with `extract
+    rerun`, from the stored pages, without any request.
+- **Counts on the real data** (a snapshot of the listings was compared
+  with the result):
+
+  | Change | Confidence | iSOLD | PBM | All |
+  |--------|---:|---:|---:|---:|
+  | Released into the comparisons | 1 | 4 | 1 | **6** |
+  | Newly held out (below the thresholds) | 6 | 3 | 3 | **12** |
+  | Land held out | 16 | 13 | 7 | **36** |
+
+  Mariam's message asked to record 5 released. Six were released: the
+  5 of the list in entry #28 and one more that the list, computed with
+  50 USD per m² for every type, could not show: a PBM commercial
+  listing in Dbayeh at 60,000 a month for 613 m² (98 USD per m²),
+  released by the commercial limit of 100. Asked in entry #30 whether
+  it stays.
+- **After the rule:** 2,568 of the 2,677 listings of the three sites
+  have a monthly price (Confidence 728, iSOLD 759, PBM 1,081).
+- **Known limit:** one land listing of iSOLD still shows the older
+  source `none:stated, not plausible`: its fields did not change, so
+  `extract rerun` stored no new version. It is held out either way.
+- **Who decided:** Mariam (entries #28 and #30), on Claude's
+  proposal.
+- **Prompt log entry:** #28, #30.
+
+## D-070 — The rate-limit margin stays at 0.85
+
+- **Date:** 2026-12-02
+- **Question:** Two arrival gaps of 0.248 and 0.249 s against a limit
+  of 0.250 s (D-068). Should the margin go from 0.85 to 0.80?
+- **Rule set by Mariam (entry #30):** run ten times with 0.80; keep it
+  only if the smallest gap rises above 0.250 s; if the short gaps are
+  jitter, explain it in the evidence instead.
+- **Result:** with 0.80 the smallest gap of ten runs was 0.2500 s, not
+  above. A measurement of the send time and the arrival time of every
+  request showed that the limiter spaces every request correctly and
+  that the short gaps come from requests held up for 50 to 94 ms on
+  their way on a busy machine (`docs/evidence/rate-limit.md`).
+- **Choice:** the margin stays at 0.85; the explanation is in the
+  evidence document. The measuring script is kept
+  (`scripts/measure_rate.py`).
+- **Who decided:** Mariam's rule, applied by Claude.
+- **Prompt log entry:** #30.
