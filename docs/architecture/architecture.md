@@ -68,7 +68,8 @@ of them; `docker compose up --scale worker=4` adds workers.
 | `rabbitmq` | RabbitMQ, with a fixed host name and a volume | Job transport | no |
 | `migrate` | project image | Runs the database migrations and seeds the places table, then exits | one-shot |
 | `api` | project image | REST API, authentication, OpenAPI | no |
-| `worker` | project image with Chromium | Fetches, extracts, validates, stores. Stateless. **One Celery process per container** | **yes** |
+| `worker` | project image | Fetches static sites over HTTP, extracts, validates, stores. Stateless. **One Celery process per container** | **yes** |
+| `worker-browser` | project image with Chromium | The same for JavaScript sites: loads each page in a headless browser. Takes only those sites' queues (D-054) | **yes** |
 | `scheduler` | project image | The only publisher of jobs; runs the sweeper, the retry clock, crawl completion and removal checks | no (single instance) |
 | `ui` | nginx serving the built React app | Web UI | no |
 | `testsite` | project image | Local website for tests, failure injection, versioning and the benchmark | no |
@@ -79,11 +80,14 @@ of them; `docker compose up --scale worker=4` adds workers.
   so "four workers" means four containers doing one job each. Processes
   inside one container do not count as distribution in the brief, and
   they would falsify the benchmark.
-- **One worker image for both fetchers.** A worker starts Chromium only
-  when it receives a job for a JavaScript site, so static pages are
-  never rendered in a browser (D-021). Two worker services were
-  rejected because the brief asks for `--scale worker=4` on one
-  service.
+- **Two worker services, one per fetcher (D-054, which changes this
+  part of D-037).** The first design had one worker image that also
+  contained Chromium. Building it showed the cost: Chromium and its
+  libraries add about 1 GB to every worker container. `worker` takes
+  the queues of the static sites and `worker-browser` those of the
+  JavaScript sites; neither takes the other's.
+  `--scale worker=4` still gives four workers, as the brief asks;
+  `--scale worker-browser=2` scales the browser side.
 - **Workers share nothing** but the queue, the database and Redis. They
   keep no state between jobs.
 - **The scheduler is a single instance.** If it stops, no new jobs are
@@ -566,7 +570,36 @@ ourselves; the page does, as it would for any visitor. Its robots.txt
 is checked like any host's before the first crawl, and it is listed in
 the site's configuration.
 
-### 8.4 URL normalization
+**What building it added (P6).**
+
+- *The proof is the data, not the frame.* The rule names an element
+  that holds the page's data and a list of values that must not be
+  empty. On Confidence Real Estate the frame of a listing page, with
+  an empty price element, is there at once; a list page shows grey
+  placeholders for several seconds. Both were caught while saving
+  pages and are kept as test fixtures.
+- *Only allowed requests leave the browser.* Images, fonts and media
+  are not requested. A request to a host that is not the site's own
+  or one of its `page_request_hosts` is not sent (advertisements,
+  trackers, maps). Nor is a request that the host's robots.txt
+  disallows.
+- *A missing listing.* Confidence answers the data request of a
+  listing that does not exist with 400 and leaves the frame empty.
+  The rule lists such statuses (`data_missing_statuses`); the task
+  ends as `missing` instead of being retried.
+- *Pagination without links.* Confidence paginates with buttons. The
+  next list page is the same address with the page number increased
+  (`next_page`). A number past the end shows page 1 again; the
+  existing rule "a list page that brings nothing new ends the
+  pagination" stops the crawl there.
+- *Links are followed from list pages only*, and on Confidence only
+  from cards that say "Rental". A listing page's "Similar
+  Properties" mix sales in and are never followed.
+- *One browser per page load.* Chromium is started and closed for
+  each task. It costs about a second and leaves nothing behind: no
+  cookies, no cache, no process.
+
+### 8.4 URL normalization### 8.4 URL normalization
 
 Lower-case scheme and host; default ports removed; fragment removed;
 query parameters sorted; tracking parameters removed; only the

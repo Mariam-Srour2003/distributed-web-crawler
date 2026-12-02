@@ -13,6 +13,8 @@ entry in config/sites.yaml and has its own rate limit and robots.txt.
     slow.testsite    a page that takes about 12 seconds
     edit.testsite    listings that can be changed, removed and restored
                      between two crawls; one has a real HTML table
+    js.testsite      listings drawn in the browser by a script; over
+                     plain HTTP every page is an empty shell
 
 It also keeps a log of every request it receives. Tests read that log:
 what a website saw is the proof of how the crawler behaved.
@@ -59,6 +61,7 @@ async def log_requests(request: Request, call_next):
                     "path": request.url.path,
                     "query": request.url.query,
                     "user_agent": request.headers.get("user-agent", ""),
+                    "referer": request.headers.get("referer", ""),
                 }
             )
     return await call_next(request)
@@ -470,3 +473,143 @@ def edit_item(number: int, request: Request) -> Response:
     if request.headers.get("if-none-match") == etag:
         return Response(status_code=304, headers={"ETag": etag})
     return HTMLResponse(html, headers={"ETag": etag})
+
+
+# --- js.testsite: listings drawn in the browser --------------------------------
+#
+# Over plain HTTP every page is the same empty shell. A script asks the
+# site's own data service and draws the page. The crawler never calls
+# /js/api/ itself: only a page loaded in a browser does.
+
+JS_LISTINGS = 12
+JS_PER_PAGE = 6
+JS_SLOW_DATA = 10  # the frame of the page appears two seconds before its data
+JS_NEVER_FILLED = 11  # the data never arrives: price, rooms and area stay empty
+JS_THROTTLED = 12  # the data request answers 429 twice, then works
+JS_REMOVED = 9  # the page says "not found", with status 200
+JS_SLOW_DATA_SECONDS = 2.0
+# Not the places of the editable catalogue: each test learns its own.
+JS_PLACES = ["Broummana, Metn", "Amchit, Jbeil", "Tripoli", "Aley"]
+
+_JS_SHELL = (
+    '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Rentals</title></head>'
+    "<body><noscript>You need to enable JavaScript to run this app.</noscript>"
+    '<div id="root"></div><script src="/js/app.js"></script></body></html>'
+)
+
+_JS_APP = r"""
+const root = document.getElementById("root");
+const path = location.pathname;
+
+function el(html) {
+  const holder = document.createElement("div");
+  holder.innerHTML = html;
+  return holder.firstElementChild;
+}
+
+if (path === "/js/list") {
+  const page = new URLSearchParams(location.search).get("page") || "1";
+  fetch("/js/api/list?page=" + page).then((r) => r.json()).then((data) => {
+    const list = el('<ul class="cards"></ul>');
+    for (const item of data.items) {
+      list.appendChild(el(
+        '<li class="card"><a class="listing" href="/js/item/' + item.number + '">' +
+        'Apartment ' + item.number + '</a> <span class="offer">Rental</span> ' +
+        '<span>USD ' + item.rent + '</span></li>'));
+    }
+    root.appendChild(el("<h1>Apartments for rent</h1>"));
+    root.appendChild(list);
+    if (data.next) {
+      root.appendChild(el('<a class="next" href="/js/list?page=' + data.next + '">Next</a>'));
+    }
+  });
+} else if (path.startsWith("/js/item/")) {
+  const number = path.split("/").pop();
+  // The frame first: headings, labels and empty values.
+  root.appendChild(el(
+    '<main class="listing"><h1 class="title">Apartment ' + number + ' for rent</h1>' +
+    '<p class="price"></p>' +
+    '<ul class="facts">' +
+    '<li><span>Reference</span><b class="reference"></b></li>' +
+    '<li><span>Bedrooms</span><b class="rooms"></b></li>' +
+    '<li><span>Size</span><b class="area"></b></li>' +
+    '<li><span>Type</span><b>Apartment</b></li></ul>' +
+    '<h2>Description</h2><p class="description"></p></main>'));
+  root.appendChild(el(
+    '<section class="similar"><h2>Similar properties</h2>' +
+    '<a href="/js/item/99">Apartment 99, for sale</a></section>'));
+  // Then the data.
+  fetch("/js/api/item/" + number).then((r) => {
+    if (r.status === 404) {
+      root.innerHTML = '<p class="not-found">This listing is no longer available.</p>';
+      return null;
+    }
+    return r.ok ? r.json() : null;
+  }).then((data) => {
+    if (!data) return;
+    document.querySelector("h1.title").textContent =
+      "Apartment " + number + " for rent in " + data.where;
+    document.querySelector(".price").textContent = data.price;
+    document.querySelector(".reference").textContent = data.reference;
+    document.querySelector(".rooms").textContent = data.bedrooms;
+    document.querySelector(".area").textContent = data.area;
+    document.querySelector(".description").textContent = data.description;
+  });
+}
+"""
+
+
+@app.get("/js/app.js")
+def js_app() -> Response:
+    return Response(_JS_APP, media_type="application/javascript")
+
+
+@app.get("/js/list", response_class=HTMLResponse)
+def js_list() -> str:
+    return _JS_SHELL
+
+
+@app.get("/js/item/{number}", response_class=HTMLResponse)
+def js_item(number: int) -> str:
+    return _JS_SHELL
+
+
+@app.get("/js/api/list")
+def js_api_list(page: int = 1) -> Response:
+    pages = -(-JS_LISTINGS // JS_PER_PAGE)
+    if page < 1 or page > pages:
+        return JSONResponse({"items": [], "next": None}, status_code=404)
+    first = (page - 1) * JS_PER_PAGE + 1
+    numbers = range(first, min(first + JS_PER_PAGE, JS_LISTINGS + 1))
+    return JSONResponse(
+        {
+            "items": [{"number": number, "rent": 500 + 50 * number} for number in numbers],
+            "next": page + 1 if page < pages else None,
+        }
+    )
+
+
+@app.get("/js/api/item/{number}")
+async def js_api_item(number: int) -> Response:
+    if number == JS_REMOVED or not 1 <= number <= JS_LISTINGS:
+        return JSONResponse({"error": "not found"}, status_code=404)
+    if number == JS_THROTTLED and _count("js-throttled") <= 2:
+        return JSONResponse(
+            {"error": "too many requests"},
+            status_code=429,
+            headers={"Retry-After": str(THROTTLE_RETRY_AFTER_SECONDS)},
+        )
+    if number == JS_SLOW_DATA:
+        await asyncio.sleep(JS_SLOW_DATA_SECONDS)
+    never = number == JS_NEVER_FILLED
+    return JSONResponse(
+        {
+            "where": JS_PLACES[number % len(JS_PLACES)],
+            "price": "" if never else f"USD {500 + 50 * number} / month",
+            "reference": f"JS-{number:03d}",
+            "bedrooms": "" if never else str(1 + number % 4),
+            "area": "" if never else f"{60 + 10 * number} m²",
+            # Invented contact details, to be removed by the cleaning.
+            "description": "A bright apartment. Call 70 000 000 or write to office@example.com.",
+        }
+    )

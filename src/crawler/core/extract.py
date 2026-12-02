@@ -18,12 +18,19 @@ from typing import Any
 from bs4 import BeautifulSoup, Tag
 
 from crawler.core.contacts import is_contact_link, remove_contacts
-from crawler.core.prices import PriceText, monthly_price, parse_price, resolve_period
+from crawler.core.prices import (
+    NOT_PLAUSIBLE,
+    PriceText,
+    monthly_price,
+    parse_price,
+    plausible_monthly,
+    resolve_period,
+)
 from crawler.core.sites import DetailsRule, ExtractConfig, Site, TitleLocationRule
 from crawler.core.urls import NotCrawlable, host_of, normalize_url
 
 # Raise this when extraction changes in a way that can change its result.
-EXTRACTOR_VERSION = "1"
+EXTRACTOR_VERSION = "4"
 
 
 def extractor_version(site: Site) -> str:
@@ -232,7 +239,10 @@ def structured_fields(soup: BeautifulSoup) -> dict[str, Any]:
         if isinstance(listing.get(key), str):
             found[name] = listing[key][:10]
     if offer.get("price") not in (None, ""):
-        found["price_amount"] = _number(str(offer["price"]))
+        # Some listings carry a price of 0 for "price on request".
+        amount = _number(str(offer["price"]))
+        if amount is not None and amount > 0:
+            found["price_amount"] = amount
         if isinstance(offer.get("priceCurrency"), str):
             found["price_currency"] = offer["priceCurrency"].upper()
     business = str(offer.get("businessFunction", "")).lower()
@@ -294,7 +304,12 @@ def _detail_pairs(rule: DetailsRule, root: BeautifulSoup | Tag) -> list[tuple[Ta
             label, value = row.select_one(rule.label), row.select_one(rule.value)
             if label is None or value is None:
                 continue
-            pair = (label.get_text(" ", strip=True), value.get_text(" ", strip=True))
+            name = (
+                str(label.get(rule.label_attr, ""))
+                if rule.label_attr
+                else label.get_text(" ", strip=True)
+            )
+            pair = (name, value.get_text(" ", strip=True))
         else:
             text = " ".join(row.get_text(" ", strip=True).split())
             if ":" not in text:
@@ -538,6 +553,12 @@ def extract_listing(
     for selector in config.drop:
         for element in soup.select(selector):
             element.decompose()
+    for selector in config.headings:
+        for element in soup.select(selector):
+            element.name = "h2"
+    for selector in config.paragraphs:
+        for element in soup.select(selector):
+            element.name = "p"
 
     # Buttons and links whose target is a phone number, an e-mail address
     # or a messaging app are removed whole, with their label.
@@ -622,7 +643,15 @@ def extract_listing(
         fields["price_period"] = resolved.period
         sources["price_period"] = resolved.source
         monthly = monthly_price(fields["price_amount"], resolved.period)
-        if monthly is not None:
+        if resolved.period == "month" and not plausible_monthly(
+            fields["price_amount"],
+            fields.get("property_type"),
+            home_threshold,
+            commercial_threshold,
+        ):
+            # Stated as monthly, and too high to be one month's rent.
+            sources["price_monthly"] = NOT_PLAUSIBLE
+        elif monthly is not None:
             fields["price_monthly"] = monthly
             sources["price_monthly"] = (
                 "inferred:default_month"

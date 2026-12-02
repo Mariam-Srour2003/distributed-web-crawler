@@ -1174,3 +1174,134 @@ a decision that changes gets a new entry that refers to the old one.
 - **Reason:** Stated by Mariam.
 - **Who decided:** Mariam.
 - **Prompt log entry:** #19.
+
+## D-053 — A stated monthly price that cannot be monthly
+
+- **Date:** 2026-12-01
+- **Question:** PBM states "US$60,000 / Month" for a 340 m² villa. The
+  period is stated, so the rule of D-036 stored it as a monthly price.
+  Should it enter the monthly comparisons?
+- **Options considered:** keep what the site states; apply the
+  thresholds of D-036 to stated monthly prices too.
+- **Choice:** The thresholds (10,000 for homes, 25,000 for commercial
+  property) apply to stated monthly prices too. Such a listing keeps
+  its amount, currency and stated period; it gets no monthly price, and
+  the reason is recorded as "stated, not plausible". The thresholds
+  stay as they are and are reviewed once Confidence is stored. The
+  property types `commercial` and `factory` stay.
+- **Reason:** Entry #11: a price that is clearly a yearly or a sale
+  amount stays out of the monthly comparisons instead of being guessed.
+  After the full crawls the rule holds out 12 listings (5 on iSOLD, 7
+  on PBM).
+- **Who decided:** Mariam.
+- **Prompt log entry:** #20 (asked in #19).
+
+## D-054 — A separate worker service for browser sites (changes D-037)
+
+- **Date:** 2026-12-01
+- **Question:** D-037 accepted "one worker image that contains
+  Chromium". Is that still right now that the browser fetcher is built?
+- **Options considered:** one image for all workers (D-037); a second
+  service, `worker-browser`, with its own image.
+- **Choice:** Two services. `worker` takes the queues of the static
+  sites; `worker-browser` takes those of the JavaScript sites and is
+  the only image with Playwright and Chromium. Each is scaled on its
+  own. This replaces the first point of D-037; its other points (one
+  Celery process per container, one queue per site, Arabic search) are
+  unchanged.
+- **Reason:** Chromium and its libraries add about 1 GB to an image.
+  With one image every HTTP worker would carry it without ever using
+  it, and scaling to four workers would cost 4 GB more.
+  `--scale worker=4` still works as the brief asks.
+- **Who decided:** Mariam (accepted in entry #21; proposed by Claude in
+  the plan of P6).
+- **Prompt log entry:** #21.
+
+## D-055 — Rules of the browser fetcher and of Confidence Real Estate
+
+- **Date:** 2026-12-02
+- **Question:** When is a page rendered, which links are followed on
+  the JavaScript site, and how far may the crawler go with the site's
+  data service?
+- **Options considered:** —
+- **Choice:** Decided by Mariam: (1) the proof of rendering matches
+  the listing's data, not the page frame, and may differ per page
+  type; a page whose values are still empty is not rendered and is
+  retried; (2) listing links are followed only from the rental list
+  pages and their pagination, never from a listing page; (3) the
+  page's own data requests are observed for 429 and 5xx, and the data
+  service is never called directly; (4) one page load every 4 seconds,
+  the 1,500 newest rentals, up to 10 page loads to write the rules.
+  Added by Claude while building: the browser sends no request to a
+  host outside the configuration, and none that robots.txt disallows;
+  a data request answering 400 or 404 means "no such listing"; the
+  next list page is generated from the page number, because the site's
+  pagination has no links; only cards that say "Rental" are followed.
+- **One point differs from Mariam's wording and needs her answer.**
+  She asked that empty "price, area or rooms" count as not rendered.
+  On Confidence the proof requires the price and the first value of
+  the details, not rooms or area: one pilot listing (an office) states
+  neither and was dead-lettered by the stricter rule. All these values
+  arrive in the same answer of the data service.
+- **Reason:** As given by Mariam; the additions come from the saved
+  pages and the pilot.
+- **Who decided:** Mariam; the additions by Claude.
+- **Prompt log entry:** #21.
+
+## D-056 — Localities added to the places file
+
+- **Date:** 2026-12-02
+- **Question:** After the first full crawls 77% of PBM's listings
+  matched a place (iSOLD: 100%). PBM often names a locality without its
+  district, which cannot be learned. How are those matched?
+- **Options considered:** leave them; fuzzy matching; add the real
+  localities to the configuration.
+- **Choice:** The 26 localities behind the 30 most frequent unmatched
+  names are added to `config/places.yaml` with their district, their
+  Arabic name and the spellings the sites use. Seeding joins them with
+  the places the crawls had learned ("Dbaye" on iSOLD, "Dbayeh" on
+  PBM). A name that joins several places ("Antelias-Naccache") is a
+  spelling of the first one. Aramoun is left out: two villages have
+  that name. PBM is now at 94.3%.
+- **Reason:** Rent by area is the point of the project. Exact names
+  with their district are checkable; fuzzy matching was cut in D-050.
+- **Who decided:** Mariam asked for it; the districts, Arabic names and
+  the two rules were compiled by Claude and are hers to check.
+- **Prompt log entry:** #20.
+
+## D-057 — A period in the description counts only next to the price
+
+- **Date:** 2026-12-02
+- **Question:** The rule of D-036 took any period word in a listing's
+  text as the period of its price. A saved page of Confidence has the
+  label "USD 2,500" and, in Arabic, "the yearly rent: 30,000 $". The
+  rule made 2,500 a yearly price.
+- **Options considered:** drop the description as a source; require
+  the period word to stand next to an amount that agrees with the
+  price.
+- **Choice:** The word counts only within the same line and 60
+  characters of an amount equal to the price, to twelve times it (the
+  price is monthly) or to a twelfth of it (the price is yearly). If
+  several statements agree, the word closest to its amount wins.
+- **Reason:** Found by a unit test on a real page. In the Confidence
+  pilot 39 of 53 prices get their period this way; the other 14 are
+  inferred and marked as inferred.
+- **Who decided:** Claude; it tightens D-036 and is for Mariam to
+  confirm.
+- **Prompt log entry:** #21.
+
+## D-058 — One pull request for the follow-ups of P5 and for P6
+
+- **Date:** 2026-12-02
+- **Question:** The follow-ups of entry #20 (issue #15) and P6 (issue
+  #16) were started on two branches. Both change the price rules.
+- **Options considered:** two pull requests, the second waiting for
+  the first; one pull request.
+- **Choice:** `fix/pilot-follow-ups` was merged into
+  `feat/javascript-site`, and one pull request closes both issues. The
+  follow-up branch is kept, as every branch is.
+- **Reason:** The two sets of changes touch the same function and had
+  to be tested together on the same data. Two pull requests would have
+  needed two reviews for one result. It bends "one branch per feature".
+- **Who decided:** Claude; Mariam can ask for a split.
+- **Prompt log entry:** #21.

@@ -24,7 +24,8 @@ def worker_arguments(hostname: str, queue_names: list[str]) -> list[str]:
 
 
 def main() -> None:
-    queue_names = load_sites(get_settings().sites_file).queue_names
+    settings = get_settings()
+    queue_names = load_sites(settings.sites_file).queue_names_for(settings.worker_fetcher)
     celery_app.worker_main(worker_arguments(socket.gethostname(), queue_names))
 
 

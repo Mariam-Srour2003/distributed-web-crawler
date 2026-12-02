@@ -1,6 +1,6 @@
 """Turn a saved page of a real website into a test fixture.
 
-    python scripts/make_fixture.py <saved.html> <fixture.html> "<site name>" [--cards N]
+    python scripts/make_fixture.py <saved.html> <fixture.html> "<site name>" [--cards N] [--date D]
 
 A fixture keeps the structure of the real page, because that is what
 the extraction rules are tested against, and nothing personal:
@@ -30,7 +30,7 @@ FAKE_PHONE = "+961 1 000 000"
 FAKE_LOCAL = "70 000 000"
 FAKE_DIGITS = "9611000000"
 FAKE_EMAIL = "office@example.com"
-CARD_SELECTORS = ["a.card", "li.property"]
+CARD_SELECTORS = ["a.card", "li.property", 'a[href^="/property/"]']
 
 
 def fake(found: str, kind: str) -> str:
@@ -78,7 +78,7 @@ def leftovers(html: str) -> list[str]:
     return sorted(found - allowed)
 
 
-def make_fixture(source: Path, site_name: str, cards: int) -> str:
+def make_fixture(source: Path, site_name: str, cards: int, fetched: str) -> str:
     soup = BeautifulSoup(source.read_text(encoding="utf-8"), "lxml")
 
     for comment in soup.find_all(string=lambda text: isinstance(text, Comment)):
@@ -120,7 +120,7 @@ def make_fixture(source: Path, site_name: str, cards: int) -> str:
                 text.replace_with(cleaned)
 
     note = (
-        f"Test fixture. A trimmed copy of a page of {site_name}, as fetched on 2026-11-30. "
+        f"Test fixture. A trimmed copy of a page of {site_name}, as fetched on {fetched}. "
         "Scripts, styles and images were removed. Every phone number and e-mail address "
         "was replaced by an invented one. Made with scripts/make_fixture.py."
     )
@@ -140,8 +140,13 @@ def main() -> None:
         position = arguments.index("--cards")
         cards = int(arguments[position + 1])
         del arguments[position : position + 2]
+    fetched = "2026-11-30"
+    if "--date" in arguments:
+        position = arguments.index("--date")
+        fetched = arguments[position + 1]
+        del arguments[position : position + 2]
     source, target, site_name = Path(arguments[0]), Path(arguments[1]), arguments[2]
-    html = make_fixture(source, site_name, cards)
+    html = make_fixture(source, site_name, cards, fetched)
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(html, encoding="utf-8", newline="\n")
     print(f"{target}: {len(html):,} characters")

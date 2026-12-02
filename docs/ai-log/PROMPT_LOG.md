@@ -2327,3 +2327,304 @@ pull request
 
 **Next step:** Mariam reviews and merges the pull request and answers
 the four questions. Then the full crawls, and the plan of P6.
+
+## Entry #20
+
+- **Date and time:** 2026-12-01 22:42 (UTC+02:00). The work that
+  needed the full crawls ended on 2026-12-02 at about 01:20.
+- **Phase:** between P5 and P6; follow-ups of P5
+- **Git branch:** `main` (merge, tag), then `fix/pilot-follow-ups`,
+  later merged into `feat/javascript-site` (see entry #21, D-058)
+- **Model:** session on Fable 5.2 (`claude-fable-5-2`). No sub-agents.
+
+**Message:**
+
+```text
+Merged, go. Yes, tag v0.6.0.
+
+1. Accepted: apply the thresholds to stated monthly prices too, marked "stated, not plausible" and kept out of monthly comparisons.
+2. Accepted: keep 10,000 and 25,000, and review them once Confidence is stored.
+3. Accepted: keep "commercial" and "factory".
+4. Accepted: start the full crawls of iSOLD and PBM in the background now, and build P6 meanwhile.
+
+Places: a third of the PBM pilot listings matched no place, and rent by area is the point of this project. When the full crawls finish, run "places unmatched", show me the 30 most frequent unmatched place names with their counts, and add the real localities among them to the places configuration (with their district, and the English and Arabic spellings). Then run "places rematch" and tell me the new matched share per site.
+```
+
+**Why I asked this:** To close P5, start the real crawls, and fix the
+weakest result of the pilot: listings that match no area.
+
+**What Claude did:**
+
+- Checked on GitHub that pull request #14 was merged (2026-12-01
+  20:38:54 UTC, merge commit `206657f`, the three checks green),
+  switched to `main`, pulled, created and pushed the tag `v0.6.0`.
+- Rebuilt the stack from `main` and started the full crawls of iSOLD
+  (crawl 81) and PBM (crawl 82) with two workers.
+- Opened issue #15 and changed the price rule (D-053): a price stated
+  as monthly at or above the threshold keeps its amount, currency and
+  stated period, gets no monthly price, and is marked
+  `none:stated, not plausible`.
+- Did not start the code of P6: the working rules ask for the plan
+  first. Showed the plan with four questions; Mariam answered in
+  entry #21.
+- When the crawls had ended: listed the unmatched names, added 26
+  localities to `config/places.yaml` (D-056), made seeding join them
+  with the places the crawls had learned, ran `extract rerun` for both
+  sites and `places rematch`.
+- Changed one more rule the crawl showed: four PBM listings carry a
+  price of 0 ("price on request") and were rejected by the schema;
+  they are now stored without a price.
+
+**Results (real output):**
+
+- Full crawl of iSOLD: completed in 6,362 s; 810 tasks, all done; 33
+  list pages and 777 listings; 811 fetches; 0 dead letters.
+- Full crawl of PBM: completed in 5,757 s; 1,248 tasks, all done; 105
+  list pages and 1,143 listings (100 in Arabic); 0 dead letters; 4
+  documents rejected (price 0), stored after the fix.
+- Every page answer was a 200. One request got no answer and
+  succeeded on its retry.
+- The crawls took 106 and 96 minutes, about twice my estimate: image
+  builds for P6 ran on the same computer, and two workers share two
+  sites.
+- `extract rerun` after the rule changes: PBM `pages 1143, stored 11`;
+  iSOLD `pages 777, stored 5`; no request sent. The 16 new versions
+  are 12 implausible monthly prices (5 iSOLD, 7 PBM; amounts from
+  12,000 to 360,000 "per month") and the 4 listings with price 0.
+
+**Places: the 30 most frequent unmatched names before the change**
+(all on PBM; iSOLD names the district on every listing):
+
+| # | Name | Listings | # | Name | Listings |
+|--:|------|---------:|--:|------|---------:|
+| 1 | Dbayeh | 28 | 16 | Choueir | 4 |
+| 2 | Yarze | 10 | 17 | Daoura | 4 |
+| 3 | Borj Hammoud | 9 | 18 | Mzaar Kfardebian | 4 |
+| 4 | Mtaileb | 9 | 19 | Sahel Aalma | 4 |
+| 5 | Broumana | 8 | 20 | الحازمية | 4 |
+| 6 | Jall Ed Dib | 8 | 21 | حالات | 4 |
+| 7 | Mansourieh-Mkalles-Daychounieh | 8 | 22 | زلقا | 4 |
+| 8 | Mkalless | 8 | 23 | Antelias-Naccache | 3 |
+| 9 | Halate | 7 | 24 | Aramoun | 3 |
+| 10 | Jounieh-Haret El Sakhr | 7 | 25 | Beit el Chaar & Hadirat | 3 |
+| 11 | Mansouriye | 6 | 26 | Bikfayia | 3 |
+| 12 | Horch Tabet | 5 | 27 | Brazilia | 3 |
+| 13 | Jdaide el Meten | 5 | 28 | Jdeideh-Bauchrieh-El Sad | 3 |
+| 14 | Joumhour | 5 | 29 | Kornet El Hamra | 3 |
+| 15 | Tabarja-Adma-Dafne-Kfaryassine | 5 | 30 | الجديدة- البوشرية- السد | 3 |
+
+In all, 84 names on 250 listings matched nothing.
+
+**Localities added** (district; English; Arabic): Metn: Dbayeh ضبية,
+Borj Hammoud برج حمود, Mtayleb المطيلب, Broummana برمانا, Jal El Dib
+جل الديب, Mansourieh المنصورية, Mkalles المكلس, Horsh Tabet حرش تابت,
+Jdeideh الجديدة, Choueir الشوير, Dora الدورة, Zalka الزلقا, Antelias
+أنطلياس, Beit El Chaar بيت الشعار, Bikfaya بكفيا, Qornet El Hamra
+قرنة الحمرا, Rabieh الرابية. Baabda: Yarzeh اليرزة, Jamhour الجمهور,
+Hazmieh الحازمية, Brazilia برازيليا. Jbeil: Halat حالات. Keserwan:
+Haret Sakher حارة صخر, Tabarja طبرجا, Kfardebian كفردبيان, Sahel Alma
+ساحل علما. Not added: Aramoun (two villages of that name).
+
+**Matched share per site:**
+
+| Site | Listings | Matched before | Matched after |
+|------|---------:|---------------:|--------------:|
+| iSOLD | 777 | 777 (100%) | 777 (100%) |
+| PBM | 1,139, then 1,143 | 882 (77.4%) | 1,078 (94.3%) |
+
+24 of the 26 localities now hold listings of both sites (Hazmieh 46,
+Dbayeh 43, Zalka 33). Still unmatched on PBM: 65 listings; 7 have no
+location at all, the others are names seen once or twice.
+
+**Questions and answers:**
+
+Answered by this message: D-053 (stated monthly prices), the
+thresholds and the two property types kept, "go" for the full crawls,
+the tag.
+
+Asked, waiting: the districts, Arabic names and spellings of the 26
+localities were compiled by hand; Mariam should read the list in
+`config/places.yaml`. Recommended: accept, and tell me any that is
+wrong.
+
+**Outcome:** P5 is tagged. Both static sites are fully crawled and
+stored. PBM's matched share rose from 77.4% to 94.3%.
+
+**Files changed:** `src/crawler/core/prices.py`,
+`src/crawler/core/extract.py`, `src/crawler/core/places.py`,
+`config/places.yaml`, `tests/unit/test_prices.py`,
+`tests/unit/test_extract.py`, `tests/unit/test_documents_and_places.py`.
+
+**Commits and pull requests:** tag `v0.6.0` on `206657f`; `581a0a7`,
+`6d033dc`, `5efef8a`. Issue
+[#15](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/15);
+pull request
+[#17](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/17)
+(shared with P6).
+
+**Next step:** see entry #21.
+
+## Entry #21
+
+- **Date and time:** 2026-12-01 22:48 (UTC+02:00), received while the
+  full crawls of entry #20 were running. Work ended on 2026-12-02 at
+  about 01:40.
+- **Phase:** P6 — The JavaScript site
+- **Git branch:** `feat/javascript-site`
+- **Model:** session on Fable 5.2 (`claude-fable-5-2`). No sub-agents:
+  the fetcher, the worker and the rules depended on each other.
+
+**Message:**
+
+```text
+Go, accept all four, with three additions:
+
+1. Render proof: the "content has rendered" selector must match the listing's data itself (for example the price element on a listing page, or the listing cards on a list page), not the page frame, and it may differ per page type. A page whose price, area or rooms are still empty when the wait ends counts as not rendered and is retried. Add a scenario on js.testsite where the frame appears before the data.
+2. Follow rules: on Confidence, follow listing links only from the rental list pages and the pagination. Never follow links found on a listing page (such as "similar properties"), so the crawl cannot drift into sales or other areas.
+3. Data requests: observing the page's own data requests for 429 and 5xx is fine, but never call the site's data service directly. Only pages are loaded, as decided in P1.
+
+The separate browser worker changes part of D-037: record it as a new decision that refers to D-037.
+```
+
+**Why I asked this:** To start P6 with rules that keep the crawler
+from storing empty pages, from leaving the rental listings, and from
+touching the site's data service.
+
+**What Claude did:**
+
+- Opened issue #16 and the branch.
+- Browser fetcher (`core/browser_fetcher.py`): one page load in
+  headless Chromium per rate-limit token. The render rule of the site
+  names, per page type, an element that holds the data and the values
+  that must not be empty. A page that does not get there is not
+  rendered: the fetch fails and is retried; nothing is stored.
+- The page's own data requests are observed: 429, 503, 401, 403 and
+  5xx are handled like the same status on the page. The crawler sends
+  no request to the data service. The browser also sends no request
+  for images, fonts or media, none to a host outside the
+  configuration, and none that robots.txt disallows.
+- A second worker service, `worker-browser`, with its own image; each
+  kind of worker takes only its sites' queues (D-054, referring to
+  D-037).
+- Test site: a catalogue drawn by a script (`js.testsite`), with a
+  page whose frame appears two seconds before its data, a page whose
+  data never arrives, a data request that answers 429 twice, and a
+  page that says "not found".
+- Confidence Real Estate: 8 page loads, 4 seconds apart, after
+  robots.txt, to save rendered pages (budget: 10); then the rules in
+  `config/sites.yaml`; then a pilot of 60 page loads.
+- Fixtures: five trimmed copies of the saved pages, with invented
+  contact details. Two are frames caught before their data arrived.
+- Merged `fix/pilot-follow-ups` into this branch (D-058).
+
+**What the saved pages showed, and what was done about it:**
+
+- A list page shows grey placeholders for several seconds, and a
+  listing page shows its frame with an empty price at once: Mariam's
+  first addition, seen on the real site.
+- The pagination is made of buttons, not links. The next page number
+  is generated; a number past the end shows page 1 again, which the
+  existing rule takes as the end.
+- A listing that does not exist: the data request answers 400 and the
+  frame stays empty. The rule now takes that as "missing".
+- A listing page has ten "Similar Properties" links, sales among them.
+  No rule follows them; the follow rule takes only cards of the list
+  that say "Rental".
+- The data host is `api.mearealestate.com`; its robots.txt answers
+  404, so it has no rules. Only loaded pages called it.
+
+**Problems, as they happened:**
+
+- The browser image failed to build: Playwright's installer needs
+  `libatomic1`, which the slim base image lacks. Added.
+- I repeated the build with a shell here-document that dropped the
+  backslashes of the Dockerfile, and lost six minutes to a second
+  failed build. Files with backslashes are now edited with the editor
+  only.
+- The image downloaded Chromium again after every code change (about
+  30 minutes each time on this connection). The Dockerfile now
+  installs the dependencies before the code is copied; a rebuild takes
+  30 seconds.
+- First full scenario run: the JavaScript catalogue used the same
+  place names as the editable catalogue, so one test's learned places
+  reached the other. Gave it its own places and made the cleanup
+  robust. A test fault, not a product fault.
+- A unit test on a saved page failed, and was right: the label says
+  USD 2,500 and the Arabic description says "the yearly rent:
+  30,000 $". My rule made 2,500 a yearly price. Fixed (D-057).
+- Pilot: one listing (an office with neither rooms nor area) was
+  dead-lettered as not rendered, because my rule required a rooms or
+  area value. Relaxed to the price and the first detail value; the
+  page, loaded once more, passes. This differs from Mariam's wording
+  and is asked below.
+- Pilot: one description ("$2,000/month for the first year ...") was
+  read as yearly. The period word closest to its amount now wins.
+
+**Test results (real output):**
+
+- Unit tests in the test container: `329 passed, 1 warning`.
+- Scenarios against the running system (two workers and one browser
+  worker): `50 passed in 280.15s (0:04:40)` on the second run; the
+  first run had the test fault described above. Run again on the
+  final code: `50 passed in 275.77s (0:04:35)`.
+- After the scenarios the browser worker held no Chromium process.
+- Pilot of Confidence (crawl 142): completed in 627 s; 60 page loads
+  (7 list pages, 53 listings stored, 1 dead letter); every page
+  answered 200; 5 failed attempts, all on the one listing; a page load
+  took 9.5 s on average, 40.6 s at most. 0 rejected documents. No link
+  of a listing page was followed.
+- Of the 53 listings: 53 have price, monthly price, type, area,
+  location, reference and a matched place; 32 have bedrooms (the
+  others are commercial or land).
+- Price period: stated in the description for 39 (D-057), inferred and
+  marked as inferred for 14. Median price: apartments 1,200 USD (33),
+  commercial 625 USD (18).
+- Not done: the full crawl of Confidence. The scenario for a killed
+  browser worker was not written: `docker kill` removes the whole
+  container, and the check that no browser process stays behind was
+  made by hand after the scenarios.
+
+**Questions and answers:**
+
+Answered by this message: the four questions of the plan (separate
+browser worker; one page load every 4 seconds; 1,500 newest rentals;
+up to 10 page loads to write the rules) and the three additions
+(D-054, D-055).
+
+Asked, waiting:
+
+1. Render proof on Confidence: price and first detail value, without
+   requiring rooms or area, because some listings state neither.
+   Recommended: accept.
+2. The description rule of D-057. Recommended: accept.
+3. One pull request for issues #15 and #16 (D-058). Recommended:
+   accept.
+4. "Go" for the full crawl of Confidence: about 1,670 page loads, with
+   two browser workers about two and a half hours, in the background
+   while P7 is built. Recommended: yes, after the merge.
+
+**Outcome:** P6 is built and pushed. The three real sites are
+configured; Confidence was crawled for 60 page loads.
+
+**Files changed:** `src/crawler/core/browser_fetcher.py` (new),
+`src/crawler/core/` (`fetcher.py`, `sites.py`, `settings.py`,
+`links.py`, `extract.py`, `prices.py`), `src/crawler/worker/`
+(`job.py`, `__main__.py`), `src/crawler/testsite/app.py`,
+`config/sites.yaml`, `docker/backend.Dockerfile`, `docker-compose.yml`,
+`pyproject.toml`, `uv.lock`, `.github/workflows/ci.yml`,
+`scripts/make_fixture.py`, `tests/fixtures/confidence/` (new),
+`tests/unit/` (`test_browser_sites.py`, `test_confidence.py`,
+`test_prices.py`), `tests/scenarios/` (`test_javascript.py`,
+`conftest.py`), `README.md`, `docs/architecture/architecture.md`,
+`docs/ai-log/`.
+
+**Commits and pull requests:** `e14bd9c`, `cb6cd76`, `97346aa`,
+`f9fc755`, `f75d110`, `7459c00`, `176e254` (merge), `fe4ab5e`,
+`8683fa3`, and the commit that holds this entry. Issue
+[#16](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/16);
+pull request
+[#17](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/17).
+
+**Next step:** Mariam reviews and merges the pull request and answers
+the questions of entries #20 and #21. Then the full crawl of
+Confidence, the tag `v0.7.0` if she agrees, and the plan of P7.

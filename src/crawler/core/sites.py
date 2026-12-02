@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Literal
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 QUEUE_PREFIX = "site."
 
@@ -24,6 +24,21 @@ class FollowRule(BaseModel):
 
     selector: str = Field(min_length=1)
     to: PageKind
+
+
+class NextPage(BaseModel):
+    """Pagination without links: the next list page is the same address
+    with one query parameter increased by one.
+
+    Used when a site paginates with buttons that are not links. The
+    crawl still stops by the usual rule: a list page that brings no new
+    listing ends the pagination.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    param: str = Field(min_length=1)
+    max_page: int = Field(ge=1)
 
 
 class Rate(BaseModel):
@@ -50,6 +65,9 @@ class DetailsRule(BaseModel):
 
     rows: str = Field(min_length=1)
     label: str | None = None
+    # Read the label from this attribute of the label element instead of
+    # its text: an icon whose `alt` says "bedrooms icon".
+    label_attr: str | None = None
     value: str | None = None
     title: str | None = None
 
@@ -92,6 +110,24 @@ class LanguageVariants(BaseModel):
     limit: int = Field(default=100, ge=1)
 
 
+class RenderRule(BaseModel):
+    """When a page loaded in the browser counts as rendered (browser sites)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    # An element that holds the data of the page, not its frame: a
+    # listing card on a list page, the price on a listing page.
+    wait_for: str = Field(min_length=1)
+    # Elements that must exist and must not be empty: price, area, rooms.
+    filled: list[str] = Field(default_factory=list)
+    # What the site shows for a listing that does not exist.
+    not_found: str | None = None
+    # Answers of the page's own data request that mean "this listing
+    # does not exist", for sites that then leave the frame empty.
+    data_missing_statuses: list[int] = Field(default_factory=list)
+    timeout_seconds: float = Field(default=30.0, gt=0, le=60)
+
+
 class ExtractConfig(BaseModel):
     """How a listing page of one site is read. Selectors and rules only."""
 
@@ -101,6 +137,10 @@ class ExtractConfig(BaseModel):
     roots: list[str] = Field(min_length=1)
     # Parts inside the roots that are not content: forms, share buttons.
     drop: list[str] = Field(default_factory=list)
+    # Elements that are headings or paragraphs by their role but not by
+    # their tag: a site built of <div> only.
+    headings: list[str] = Field(default_factory=list)
+    paragraphs: list[str] = Field(default_factory=list)
     title: list[str] = Field(min_length=1)
     # Price labels, in order of preference. One that states a period wins.
     price: list[str] = Field(default_factory=list)
@@ -138,6 +178,7 @@ class Site(BaseModel):
     # Links are followed from list pages only, through these rules.
     # Links on listing pages are never followed.
     follow: list[FollowRule] = Field(default_factory=list)
+    next_page: NextPage | None = None
     # The element around a listing link on a list page. Its text is
     # hashed; an incremental crawl fetches a listing again only when its
     # card changed.
@@ -148,6 +189,21 @@ class Site(BaseModel):
     conditional_requests: bool = False
     language_variants: LanguageVariants | None = None
     extract: ExtractConfig | None = None
+    # Browser sites only. The rule per page type ("list", "listing").
+    render: dict[Literal["list", "listing"], RenderRule] = Field(default_factory=dict)
+    # Hosts the page itself reads its data from. The crawler never calls
+    # them; the browser may, after their robots.txt was read.
+    page_request_hosts: list[str] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def browser_sites_prove_rendering(self) -> "Site":
+        if self.fetcher == "browser" and self.start_urls:
+            missing = [kind for kind in ("list", "listing") if kind not in self.render]
+            if missing:
+                raise ValueError(f"a browser site needs a render rule for: {', '.join(missing)}")
+        if self.fetcher == "http" and (self.render or self.page_request_hosts):
+            raise ValueError("render rules and page_request_hosts are for browser sites")
+        return self
 
 
 class SitesConfig(BaseModel):
@@ -167,6 +223,12 @@ class SitesConfig(BaseModel):
     def queue_names(self) -> list[str]:
         """One queue per site, so a slow site cannot hold up the others."""
         return [queue_name(key) for key in sorted(self.sites)]
+
+    def queue_names_for(self, fetcher: str) -> list[str]:
+        """The queues of the sites that one kind of worker can fetch."""
+        return [
+            queue_name(key) for key, site in sorted(self.sites.items()) if site.fetcher == fetcher
+        ]
 
 
 def queue_name(site_key: str) -> str:

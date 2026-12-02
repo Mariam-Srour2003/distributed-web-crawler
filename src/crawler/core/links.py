@@ -2,10 +2,11 @@
 
 import hashlib
 from dataclasses import dataclass, field
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from bs4 import BeautifulSoup
 
-from crawler.core.sites import FollowRule
+from crawler.core.sites import FollowRule, NextPage
 from crawler.core.urls import NotCrawlable, host_of, normalize_url, url_hash
 
 
@@ -81,6 +82,21 @@ def discover_links(
         found.by_kind.setdefault(rule.to, []).extend(urls)
 
     return found
+
+
+def next_page_url(url: str, rule: NextPage) -> str | None:
+    """The address of the list page after `url`, or None after the last allowed one."""
+    parts = urlsplit(url)
+    query = parse_qsl(parts.query, keep_blank_values=True)
+    current = next((value for name, value in query if name == rule.param), "1")
+    if not current.isdigit() or int(current) >= rule.max_page:
+        return None
+    following = str(int(current) + 1)
+    if any(name == rule.param for name, _ in query):
+        query = [(name, following if name == rule.param else value) for name, value in query]
+    else:
+        query.append((rule.param, following))
+    return urlunsplit(parts._replace(query=urlencode(query)))
 
 
 def pagination_has_ended(

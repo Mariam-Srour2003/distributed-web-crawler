@@ -131,6 +131,23 @@ services:
     init: true
     depends_on: *after-migration
 
+  # Workers for the sites that need a browser. They take only those
+  # sites' queues; the workers above take only the others.
+  # Scale them the same way: --scale worker-browser=2
+  worker-browser:
+    build:
+      context: .
+      dockerfile: docker/backend.Dockerfile
+      target: browser
+    environment:
+      <<: *backend-environment
+      WORKER_FETCHER: browser
+    restart: unless-stopped
+    command: ["python", "-m", "crawler.worker"]
+    # The init process reaps Chromium's child processes.
+    init: true
+    depends_on: *after-migration
+
   scheduler:
     <<: *backend
     command: ["python", "-m", "crawler.scheduler.main"]
@@ -151,6 +168,7 @@ services:
           - fail.testsite
           - slow.testsite
           - edit.testsite
+          - js.testsite
 
   ui:
     build:

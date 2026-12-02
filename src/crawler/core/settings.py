@@ -7,6 +7,7 @@ at start-up while any of them is in use.
 """
 
 from functools import lru_cache
+from typing import Literal
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -25,6 +26,9 @@ class Settings(BaseSettings):
     broker_url: str = "amqp://crawler:dev-only-rabbitmq@rabbitmq:5672//"
 
     sites_file: str = "config/sites.yaml"
+    # Which sites this worker takes: those fetched over plain HTTP, or
+    # those that need a browser (decision D-054).
+    worker_fetcher: Literal["http", "browser"] = "http"
     places_file: str = "config/places.yaml"
 
     # Shown to every website in the User-Agent. The repository is public.

@@ -43,13 +43,24 @@ four:
 docker compose up --build --scale worker=4
 ```
 
-`GET /health` then reports `"active_workers": 4` and lists them.
+`GET /health` then reports `"active_workers": 5` and lists them: the
+four workers and the browser worker.
+
+Sites that draw their content with JavaScript are fetched by a second
+kind of worker, `worker-browser`, which loads each page in a headless
+Chromium. It takes only those sites' jobs, and the other workers never
+take them. It is scaled the same way:
+
+```sh
+docker compose up --build --scale worker=4 --scale worker-browser=2
+```
 
 ## Start a crawl
 
-Two of the three real websites are configured: `isold` (iSOLD Real
-Estate) and `pbm` (PBM Real Estate). The JavaScript site and the API
-endpoints come in the next phases; until then, crawls are started from
+The three real websites are configured: `isold` (iSOLD Real Estate,
+static), `pbm` (PBM Real Estate, static) and `confidence` (Confidence
+Real Estate, a JavaScript application loaded in a browser). The API
+endpoints come in the next phase; until then, crawls are started from
 the command line:
 
 ```sh
@@ -60,8 +71,11 @@ docker compose exec api python -m crawler.cli dlq list
 docker compose exec api python -m crawler.cli dlq retry 1
 ```
 
-A real site is fetched at one page every three seconds at most, after
-its robots.txt was read, with a User-Agent that names this repository.
+A real site is fetched at one page every three seconds at most (four
+on the JavaScript site, where one page load causes several requests),
+after its robots.txt was read, with a User-Agent that names this
+repository. On the JavaScript site only pages are loaded: the crawler
+never calls the site's data service itself.
 
 - A **full** crawl fetches every listing; a listing that is missing
   from three complete full crawls in a row is marked as removed, and
@@ -97,7 +111,8 @@ removed and restored) and others in
 | `rabbitmq` | Job queue, one queue per website |
 | `migrate` | Applies the database migrations, then exits |
 | `api` | REST API |
-| `worker` | Fetches and processes pages; the service you scale |
+| `worker` | Fetches and processes pages of static sites; the service you scale |
+| `worker-browser` | The same, for JavaScript sites: loads each page in a headless Chromium |
 | `scheduler` | Publishes jobs and recovers stuck ones |
 | `ui` | Web UI, served by nginx |
 | `testsite` | A local website to test the crawler against |

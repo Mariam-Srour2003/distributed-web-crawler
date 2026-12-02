@@ -75,6 +75,65 @@ def parse_price(text: str | None) -> PriceText:
     return PriceText(amount, currency if amount is not None else None, period)
 
 
+_NUMBER_IN_TEXT = re.compile(r"\d[\d,.]*\d|\d")
+_NEAR = 60  # characters around a period word, on the same line
+
+
+def _numbers(text: str) -> list[tuple[int, int, float]]:
+    """The numbers of a text, with where each one starts and ends."""
+    found = []
+    for match in _NUMBER_IN_TEXT.finditer(text.translate(_DIGITS)):
+        # "30,000" and "30.000" are thirty thousand; "2.5" is two and a half.
+        digits = re.sub(r"[.,](?=\d{3}(?:\D|$))", "", match.group()).replace(",", ".")
+        try:
+            found.append((match.start(), match.end(), float(digits)))
+        except ValueError:
+            continue
+    return found
+
+
+def period_in_text(amount: float, text: str) -> str | None:
+    """The period the listing's own text states for this price, if it does.
+
+    A period word alone proves nothing: a description may say "yearly
+    rent: 30,000 $" under a price label of 2,500. The word counts only
+    next to an amount that agrees with the price:
+
+    - the same amount: that period;
+    - twelve times the price, called yearly: the price is monthly;
+    - a twelfth of the price, called monthly: the price is yearly.
+
+    When several statements agree with the price, the one whose period
+    word is closest to its amount wins: in "$2,000/month for the first
+    year, then 2,000 more yearly" the price is monthly.
+    """
+    best: tuple[int, str] | None = None
+    for name, pattern in _PERIOD_IN_TEXT:
+        for match in pattern.finditer(text):
+            start = max(text.rfind("\n", 0, match.start()) + 1, match.start() - _NEAR)
+            line_end = text.find("\n", match.end())
+            end = min(len(text) if line_end == -1 else line_end, match.end() + _NEAR)
+            for number_start, number_end, number in _numbers(text[start:end]):
+                if _same(number, amount):
+                    period = name
+                elif name == "year" and _same(number, amount * 12):
+                    period = "month"
+                elif name == "month" and _same(number * 12, amount):
+                    period = "year"
+                else:
+                    continue
+                gap = max(
+                    match.start() - (start + number_end), (start + number_start) - match.end(), 0
+                )
+                if best is None or gap < best[0]:
+                    best = (gap, period)
+    return best[1] if best else None
+
+
+def _same(first: float, second: float) -> bool:
+    return abs(first - second) <= 0.005 * max(first, second, 1)
+
+
 @dataclass(frozen=True)
 class ResolvedPeriod:
     period: str  # month | year | week | day | unknown
@@ -92,23 +151,39 @@ def resolve_period(
     """Decide the period of a rental price (decision D-036).
 
     1. The price label states it: use it.
-    2. The listing's own text states it: use it.
+    2. The listing's own text states it, next to this very amount (or
+       next to twelve times it, or a twelfth of it): use it.
     3. The amount is clearly a yearly or a sale amount: leave it unknown,
        so that the listing stays out of monthly comparisons. No guess.
     4. Otherwise infer "month", and say that it was inferred.
     """
     if price.period:
         return ResolvedPeriod(price.period, "stated:page")
-    for name, pattern in _PERIOD_IN_TEXT:
-        if pattern.search(listing_text):
-            return ResolvedPeriod(name, "stated:description")
     if price.amount is None:
         return ResolvedPeriod("unknown", "none:no price")
-    commercial = (property_type or "").lower() in COMMERCIAL_TYPES
-    threshold = commercial_threshold if commercial else home_threshold
-    if price.amount >= threshold:
+    stated = period_in_text(price.amount, listing_text)
+    if stated is not None:
+        return ResolvedPeriod(stated, "stated:description")
+    if not plausible_monthly(price.amount, property_type, home_threshold, commercial_threshold):
         return ResolvedPeriod("unknown", "none:amount too high to be a monthly rent")
     return ResolvedPeriod("month", "inferred:default_month")
+
+
+NOT_PLAUSIBLE = "none:stated, not plausible"
+
+
+def plausible_monthly(
+    amount: float, property_type: str | None, home_threshold: float, commercial_threshold: float
+) -> bool:
+    """Can this amount be the rent of one month?
+
+    Used for prices without a period, and for prices that a site states
+    as monthly: "US$60,000 / Month" for a villa is a yearly rent with
+    the wrong label. Such a price is kept as stated and stays out of
+    the monthly comparisons (decision D-053).
+    """
+    commercial = (property_type or "").lower() in COMMERCIAL_TYPES
+    return amount < (commercial_threshold if commercial else home_threshold)
 
 
 COMMERCIAL_TYPES = frozenset(

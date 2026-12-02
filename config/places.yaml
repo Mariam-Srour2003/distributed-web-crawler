@@ -11,9 +11,10 @@
 # websites still write them, although they form a governorate of their
 # own since 2017.
 #
-# Localities (towns, neighbourhoods) are not listed here. They are
+# Most localities (towns, neighbourhoods) are not listed here. They are
 # learned from the websites: "Hadath, Baabda" teaches that Hadath is a
-# locality of the district of Baabda.
+# locality of the district of Baabda. The "localities" at the end of
+# this file are those a site names without their district.
 
 governorates:
   - en: Beirut
@@ -81,3 +82,55 @@ governorates:
       - { en: Marjeyoun, ar: مرجعيون, aliases: [Marjayoun, Marjaayoun] }
       - { en: Hasbaya, ar: حاصبيا, aliases: [Hasbaiya] }
       - { en: Bint Jbeil, ar: بنت جبيل, aliases: [Bint Jbail, Bent Jbeil] }
+
+# Localities that a website names alone, without a district, so that
+# they cannot be learned. Added on 2026-12-02 from the most frequent
+# unmatched names after the first full crawls (prompt log entry #20).
+# The district, the Arabic name and the spellings were compiled by hand.
+#
+# - "aliases" hold the spellings the sites use, including the one the
+#   other site taught ("Dbaye" on iSOLD, "Dbayeh" on PBM).
+# - A name that joins several places ("Antelias-Naccache") is an alias
+#   of the first place it names.
+# - Left out on purpose: Aramoun, because two villages have that name
+#   (in Aley and in Keserwan) and the site does not say which.
+localities:
+  # Metn
+  - { district: Metn, en: Dbayeh, ar: ضبية, aliases: [Dbaye, Dbayé] }
+  - { district: Metn, en: Borj Hammoud, ar: برج حمود, aliases: [Bourj Hammoud, Burj Hammoud] }
+  - { district: Metn, en: Mtayleb, ar: المطيلب, aliases: [Mtaileb] }
+  - { district: Metn, en: Broummana, ar: برمانا, aliases: [Broumana, Brummana, برمانا المتن] }
+  - { district: Metn, en: Jal El Dib, ar: جل الديب, aliases: [Jall Ed Dib, Jal el Dib-Bkenneya] }
+  - district: Metn
+    en: Mansourieh
+    ar: المنصورية
+    aliases: [Mansouriye, Mansourieh-Mkalles-Daychounieh]
+  - { district: Metn, en: Mkalles, ar: المكلس, aliases: [Mkalless] }
+  - { district: Metn, en: Horsh Tabet, ar: حرش تابت, aliases: [Horch Tabet] }
+  - district: Metn
+    en: Jdeideh
+    ar: الجديدة
+    aliases: [Jdaide, Jdeide, Jdaide el Meten, Jdeideh-Bauchrieh-El Sad, "الجديدة- البوشرية- السد"]
+  - { district: Metn, en: Choueir, ar: الشوير, aliases: [Chweir] }
+  - { district: Metn, en: Dora, ar: الدورة, aliases: [Daoura, Dawra] }
+  - { district: Metn, en: Zalka, ar: الزلقا, aliases: [Zalqa] }
+  - { district: Metn, en: Antelias, ar: أنطلياس, aliases: [Antelias-Naccache] }
+  - { district: Metn, en: Beit El Chaar, ar: بيت الشعار, aliases: ["Beit el Chaar & Hadirat"] }
+  - { district: Metn, en: Bikfaya, ar: بكفيا, aliases: [Bikfayia] }
+  - { district: Metn, en: Qornet El Hamra, ar: قرنة الحمرا, aliases: [Kornet El Hamra] }
+  - { district: Metn, en: Rabieh, ar: الرابية, aliases: [Rabie] }
+  # Baabda
+  - { district: Baabda, en: Yarzeh, ar: اليرزة, aliases: [Yarze] }
+  - { district: Baabda, en: Jamhour, ar: الجمهور, aliases: [Joumhour] }
+  - { district: Baabda, en: Hazmieh, ar: الحازمية, aliases: [Hazmiyeh, Hazmie] }
+  - { district: Baabda, en: Brazilia, ar: برازيليا, aliases: [Brasilia] }
+  # Jbeil
+  - { district: Jbeil, en: Halat, ar: حالات, aliases: [Halate] }
+  # Keserwan
+  - district: Keserwan
+    en: Haret Sakher
+    ar: حارة صخر
+    aliases: [Haret El Sakhr, Jounieh-Haret El Sakhr]
+  - { district: Keserwan, en: Tabarja, ar: طبرجا, aliases: [Tabarja-Adma-Dafne-Kfaryassine] }
+  - { district: Keserwan, en: Kfardebian, ar: كفردبيان, aliases: [Mzaar Kfardebian, Kfarzebian] }
+  - { district: Keserwan, en: Sahel Alma, ar: ساحل علما, aliases: [Sahel Aalma] }

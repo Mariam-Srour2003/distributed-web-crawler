@@ -20,6 +20,10 @@ dependencies = [
     "uvicorn>=0.32",
 ]
 
+[project.optional-dependencies]
+# Only the browser worker image installs this (decision D-054).
+browser = ["playwright>=1.49"]
+
 [dependency-groups]
 dev = [
     "pytest>=8.3",

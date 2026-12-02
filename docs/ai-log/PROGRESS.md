@@ -1,6 +1,6 @@
 # Progress tracker
 
-Last updated: 2026-12-01 (prompt log entry #19).
+Last updated: 2026-12-02 (prompt log entry #21).
 
 Deadline: the end of Friday 2026-12-04 (confirmed in entry #19, D-052).
 Mariam answers within about an hour while awake.
@@ -21,8 +21,8 @@ the old numbers is in the "Contains" column.
 | P2 | Architecture and data model | P2 | Tasks 1.1, 3.1, 4 | done (merged 2026-12-01), tag `v0.3.0` | [#5](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/5) | [#6](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/6) |
 | P3 | Skeleton: containers, compose, configuration, linter, tests, CI | P3 | Task 1 | done (merged 2026-12-01), tag `v0.4.0` | [#7](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/7) | [#8](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/8) |
 | P4 | Crawl engine, proven on the test site: fetcher, robots.txt, tasks in the database, sweeper, shared rate limit, backoff, dead-letter list | old P4 + P5 | Tasks 2.1, 2.2, 3.1, 3.2 | done (merged 2026-12-01), tag `v0.5.0` | [#9](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/9) | [#10](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/10) |
-| P5 | Storage and extraction for the two static sites: cleaning, schema, tables, versions, links, contact removal, places, price rules; first real crawls | old P7 | Tasks 2.3, 4 | pull request open, waiting for review | [#13](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/13) | [#14](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/14) |
-| P6 | The JavaScript site: browser fetcher, Confidence Real Estate | old P6 | Task 2.1 | not started | | |
+| P5 | Storage and extraction for the two static sites: cleaning, schema, tables, versions, links, contact removal, places, price rules; first real crawls | old P7 | Tasks 2.3, 4 | done (merged 2026-12-01), tag `v0.6.0` | [#13](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/13) | [#14](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/14) |
+| P6 | The JavaScript site: browser fetcher, Confidence Real Estate | old P6 | Task 2.1 | pull request open, waiting for review | [#16](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/16) (with the follow-ups of P5, [#15](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/15)) | [#17](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/17) |
 | P7 | API and web UI | old P8 + P9 | Tasks 5, 6 | not started | | |
 | P8 | Failure scenarios, scaling benchmark, full real crawls, re-crawl with versions, sample export; autoscaling only if time remains | old P10 + export from P11 | Tasks 3.2, 3.3, Deliverables | not started | | |
 | P9 | README, report (Markdown, for Mariam to export to PDF), video script | rest of old P11 | Report and video | not started | | |
@@ -43,9 +43,9 @@ crawl that fails on a blocked host; 7. the UI has four views.
 
 ## Current phase
 
-**P5 — Storage and extraction: built, pull request open.** The margin
-fix of D-048 is merged (pull request #12). Docker Desktop runs again
-(entry #19).
+**P6 — The JavaScript site: built, pull request open.** P5 is merged
+and tagged `v0.6.0`. The same pull request holds the follow-ups of P5
+(D-053, D-056, D-058).
 
 Theme (D-013): **housing rentals in Lebanon by area.** Sites (D-014):
 iSOLD Real Estate (A, static), Confidence Real Estate (B, JavaScript),
@@ -80,14 +80,32 @@ pilot crawl of 60 pages on each of the two static sites):
 - Extraction and place matching can be run again on stored pages
   without any request.
 
-Pilot results (entry #19): 60 pages per site, all answered 200, no
-retry, no dead letter, no rejected document. iSOLD: 54 listings, all
-with price, area, location and place. PBM: 48 listings (10 in
-Arabic), all with price and location, 32 matched to a place.
+Full crawls of the two static sites (entry #20, 2026-12-01):
 
-What does not exist yet: the full crawls of the real sites, the
-browser fetcher and the JavaScript site, API endpoints beyond
-`/health`, search, the UI views, the export.
+| Site | Pages fetched | Listings stored | Dead letters | Matched to a place |
+|------|--------------:|----------------:|-------------:|-------------------:|
+| iSOLD | 810 | 777 | 0 | 100% |
+| PBM | 1,248 | 1,143 (100 in Arabic) | 0 | 94.3% (77.4% before D-056) |
+
+Every answer was a 200. 12 stated monthly prices are held out of the
+comparisons as not plausible (D-053).
+
+What runs since P6 (329 unit tests, 50 scenarios with two workers and
+one browser worker, and a pilot of 60 page loads on Confidence):
+
+- A browser worker loads JavaScript sites in headless Chromium. A
+  page counts as rendered only when its data is there; a frame with
+  empty values is retried and never stored.
+- The page's own data requests are observed; the crawler never calls
+  the data service. Images, fonts and other hosts are not requested.
+- Confidence pilot (entry #21): 60 page loads, all 200; 53 listings
+  stored, all with price, type, area, location and a matched place;
+  0 rejects; 1 dead letter, caused by a render rule that was too
+  strict and is corrected. A page load takes 9.5 seconds on average.
+
+What does not exist yet: the full crawl of Confidence, API endpoints
+beyond `/health`, search, the UI views, the re-crawl with versions on
+the real sites, the benchmark, the export.
 
 On Mariam's computer, Windows Application Control blocks the test
 runner and the UI build tool. They run inside containers instead
@@ -116,30 +134,35 @@ Design commitments that the phases must keep:
 
 Next:
 
-- Mariam reviews and merges the pull request of P5, then says whether
-  to tag `v0.6.0`.
-- Mariam answers the three questions of entry #19: a stated monthly
-  price that is clearly not monthly; the thresholds; the two new
-  property type names.
-- With her "go": the full crawls of iSOLD and PBM run in the
-  background (about 50 minutes and 70 minutes) while P6 is built.
-- P6: its plan is shown first.
+- Mariam reviews and merges the pull request of P6, then says whether
+  to tag `v0.7.0`.
+- Mariam answers the questions of entry #21: the render proof without
+  rooms and area (D-055), the description rule (D-057), the
+  localities (D-056), and "go" for the full crawl of Confidence
+  (about 1,670 page loads; about two and a half hours with two
+  browser workers).
+- P7 (API and web UI): its plan is shown first.
 
 ## Open risks
 
-- **Time.** Four phases remain after P5 and the deadline is the end of
-  Friday 2026-12-04. P5 ended on Tuesday at about 22:30, half a day
-  later than the suggested days. The remaining estimates add up to 9
-  to 11 hours of Claude's working time, plus reviews, crawling time
-  and Mariam's work on the report and the video.
-- **Only 60 pages per real site so far.** The full crawls (about 800
-  and 1,100 pages) have not run. Limits or blocks that appear only
-  after more requests are unknown.
-- **Places.** A listing that names only a locality (PBM: "Halate")
-  is matched only if another listing taught that locality together
-  with its district. 16 of 48 PBM pilot listings are unmatched; the
-  full iSOLD crawl will teach more names, and spellings differ
-  between sites ("Halat", "Halate").
+- **Time.** Three phases remain after P6 (API and UI, failure
+  scenarios and benchmark, report) and the deadline is the end of
+  Friday 2026-12-04. P6 ended on Wednesday at about 01:40. The
+  remaining estimates add up to 7 to 9 hours of Claude's working
+  time, plus reviews, crawling time and Mariam's work on the report
+  and the video.
+- **Building the browser image is slow.** The first build downloads
+  Chromium and took about 30 minutes on Mariam's connection; later
+  builds reuse it. A grader's first `docker compose up --build` will
+  take that long too, and CI is slower by a few minutes.
+- **Confidence was loaded 68 times in this phase** (8 to write the
+  rules, 60 in the pilot), after about 23 research requests. The
+  full crawl has not run; limits that appear later are unknown.
+- **Places.** 65 PBM listings (5.7%) still match no place: names seen
+  once or twice, and Aramoun, which is ambiguous. The districts and
+  Arabic names of the 26 added localities were compiled by hand and
+  not checked by Mariam yet. Some neighbourhoods exist twice under
+  two spellings ("Gemmayze" and "Gemmayzeh").
 - **Arabic versions count twice.** A PBM listing and its Arabic page
   are two documents with one reference; comparisons in P7 must count
   the property once.

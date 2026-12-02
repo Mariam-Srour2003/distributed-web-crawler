@@ -457,3 +457,36 @@ def test_a_business_is_a_commercial_property():
 
     assert _property_type("Business") == "commercial"
     assert _property_type("Factory for rent in Zouk Mosbeh, Keserwan") == "factory"
+
+
+# --- a price stated as monthly that cannot be monthly ---------------------------------
+
+
+def pbm_with_price(label: str):
+    html = (FIXTURES / "pbm" / "listing_en.html").read_text(encoding="utf-8")
+    assert html.count("US$12,000 / Yearly") >= 1
+    return extract_listing(
+        html.replace("US$12,000 / Yearly", label),
+        url="https://pbm-leb.com/en/property/87602739",
+        site=SITES["pbm"],
+        carried={"offer_type": "rent"},
+    )
+
+
+def test_a_stated_monthly_price_that_is_too_high_stays_out_of_the_monthly_prices():
+    listing = pbm_with_price("US$60,000 / Month")
+
+    # Kept as the site states it ...
+    assert listing.fields["price_amount"] == 60000
+    assert listing.fields["price_period"] == "month"
+    assert listing.field_sources["price_period"] == "stated:page"
+    # ... and not comparable, with the reason.
+    assert "price_monthly" not in listing.fields
+    assert listing.field_sources["price_monthly"] == "none:stated, not plausible"
+
+
+def test_a_plausible_stated_monthly_price_is_a_monthly_price():
+    listing = pbm_with_price("US$1,500 / Month")
+
+    assert listing.fields["price_monthly"] == 1500
+    assert listing.field_sources["price_monthly"] == "derived:from month"

@@ -178,3 +178,24 @@ def test_the_seed_file_lists_the_governorates_and_their_districts():
     assert all(place["en"] and place["ar"] for place in governorates + districts)
     names = {district["en"] for district in districts}
     assert {"Beirut", "Baabda", "Metn", "Keserwan", "Jbeil", "Tripoli", "Zahle", "Sidon"} <= names
+
+
+def test_the_seed_file_lists_localities_with_their_district_and_both_names():
+    seed = yaml.safe_load((ROOT / "config" / "places.yaml").read_text(encoding="utf-8"))
+    districts = {
+        district["en"]
+        for governorate in seed["governorates"]
+        for district in governorate["districts"]
+    }
+    localities = seed["localities"]
+
+    assert len(localities) >= 25
+    for locality in localities:
+        assert locality["district"] in districts, locality
+        assert locality["en"] and locality["ar"], locality
+    # No spelling belongs to two localities of the same district.
+    seen = {}
+    for locality in localities:
+        for spelling in [locality["en"], locality["ar"], *locality.get("aliases", [])]:
+            key = (locality["district"], normalize_alias(spelling))
+            assert seen.setdefault(key, locality["en"]) == locality["en"], spelling
