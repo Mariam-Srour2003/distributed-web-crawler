@@ -1,6 +1,6 @@
 # Progress tracker
 
-Last updated: 2026-12-02 (prompt log entry #31).
+Last updated: 2026-12-02 (prompt log entry #32).
 
 Deadline: the end of Friday 2026-12-04 (confirmed in entry #19, D-052).
 Mariam answers within about an hour while awake.
@@ -49,8 +49,10 @@ Results:
 - Kill a worker, kill a browser worker: both recover with exactly one
   stored result (`docs/evidence/failures.md`, with the crash of 2
   December as a real example).
-- Benchmark: 1.74, 3.37 and 6.26 pages per second with 1, 2 and 4
-  workers (`docs/evidence/benchmark.md`).
+- Benchmark over all 624 pages of the test catalogue (the brief asks
+  for 500+): 107, 212 and 416 pages per minute with 1, 2 and 4
+  workers, with a chart (`docs/evidence/benchmark.md`; entry #32
+  replaced a first run of 200 pages).
 - Rate limit under load, ten runs: observed rate below the limit
   every time; one gap of 0.248 s against 0.250 s (D-068).
 - `docker compose up --build` from a fresh clone of the branch, own

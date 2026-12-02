@@ -3543,3 +3543,70 @@ pull request is linked in the next entry.
 
 **Next step:** Mariam reviews the small pull request. On her "go": the
 Confidence re-crawl and page 87, the tag `v0.9.0`, the P9 outline.
+
+## Entry #32
+
+- **Date and time:** 2026-12-02 23:35 (UTC+02:00); work ended on
+  2026-12-03 at about 00:15.
+- **Phase:** P8, then the outline of P9
+- **Git branch:** `main`, then `docs/benchmark-500-pages` (cut from
+  `docs/price-rule-evidence`, whose pull request #25 was still open)
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+
+```text
+Merged, go
+```
+
+**Why I asked this:** To start the morning steps agreed in entry #31.
+
+**What Claude did:**
+
+- Checked first: it was Wednesday 23:35, not Thursday morning, and
+  GitHub showed pull request #25 still open (all checks green, not
+  merged). The Confidence re-crawl was agreed for the morning because
+  the site was three times slower in the evening; so it was **not
+  started**, and the question is asked.
+- Read the brief again for the outline of P9 and found a gap in P8:
+  the brief asks to crawl **the same 500+ pages** with 1, 2 and 4
+  workers and to report time and pages per minute **in a chart**. The
+  benchmark of entry #28 had crawled 200 pages and had no chart.
+- Ran the benchmark again over all 624 pages of the test catalogue
+  (local test site only), three runs per worker count.
+- Wrote `scripts/benchmark_chart.py`, which draws the chart as SVG
+  with plain Python (no new library: compiled libraries are blocked on
+  this computer), and drew `docs/evidence/benchmark.svg`; looked at it
+  in the browser.
+- Rewrote `docs/evidence/benchmark.md` with times, pages per minute,
+  the chart, and where the speed-up stops growing and why.
+- Wrote the P9 outline (in the reply).
+
+**Results:**
+
+- Benchmark, 624 pages, three runs each: 1 worker 351.3, 348.9 and
+  349.1 s (median 107.1 pages per minute); 2 workers 179.5, 175.4 and
+  176.7 s (211.5); 4 workers 90.9, 89.9 and 89.7 s (415.8). Speed-up
+  1.98× and 3.88×.
+
+**Questions and answers:**
+
+Asked, waiting:
+
+1. Start the Confidence re-crawl and page 87 now, at night, or at
+   about 08:00 as agreed? Recommended: 08:00.
+2. Pull request #25 is still open on GitHub; this branch builds on it.
+3. The P9 outline: accept, with its questions.
+
+**Outcome:** The benchmark now meets the brief. The Confidence steps,
+the tag and P9 wait for Mariam's answer.
+
+**Files changed:** `scripts/benchmark_chart.py` (new),
+`docs/evidence/` (`benchmark.md`, `benchmark.svg` new,
+`benchmark-runs.txt` new), `docs/ai-log/`.
+
+**Commits and pull requests:** the commit that holds this entry; the
+pull request is linked in the next entry.
+
+**Next step:** Mariam answers. Then the Confidence re-crawl and page
+87, the tag `v0.9.0`, and P9.
