@@ -1,0 +1,14 @@
+workers=1 run=1 crawl=415 pages=624 seconds=351.3 pages_per_second=1.77
+workers=1 run=2 crawl=416 pages=624 seconds=348.9 pages_per_second=1.79
+workers=1 run=3 crawl=417 pages=624 seconds=349.1 pages_per_second=1.78
+workers=2 run=1 crawl=418 pages=624 seconds=179.5 pages_per_second=3.47
+workers=2 run=2 crawl=419 pages=624 seconds=175.4 pages_per_second=3.55
+workers=2 run=3 crawl=420 pages=624 seconds=176.7 pages_per_second=3.53
+workers=4 run=1 crawl=421 pages=624 seconds=90.9 pages_per_second=6.85
+workers=4 run=2 crawl=422 pages=624 seconds=89.9 pages_per_second=6.93
+workers=4 run=3 crawl=423 pages=624 seconds=89.7 pages_per_second=6.94
+
+workers | pages per second (each run) | median
+1 | 1.77 1.78 1.79 | 1.78
+2 | 3.47 3.53 3.55 | 3.53
+4 | 6.85 6.93 6.94 | 6.93

@@ -1606,7 +1606,12 @@ a decision that changes gets a new entry that refers to the old one.
   - The shared rate limit was measured ten times with four workers
     while a fresh clone of the system was being built on the same
     machine.
-- **Results:** 1.74, 3.37 and 6.26 pages per second (1.9× and 3.6×).
+- **Results:** 1.74, 3.37 and 6.26 pages per second (1.9× and 3.6×)
+  on 200 pages. **Corrected on 2026-12-03 (entry #32):** the brief asks
+  for the same 500+ pages and a chart of pages per minute; the run was
+  repeated on all 624 pages of the catalogue: 107, 212 and 416 pages
+  per minute (1.98× and 3.88×), with a chart drawn by
+  `scripts/benchmark_chart.py`.
   Rate limit: the observed rate stayed below the limit in all ten runs
   (3.06 to 3.30 per second against 4); the smallest gap between two
   requests was below the limit once (0.248 s against 0.250 s), as on
