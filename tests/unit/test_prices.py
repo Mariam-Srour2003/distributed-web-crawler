@@ -23,6 +23,12 @@ from crawler.core.prices import (
         ("١٢٬٠٠٠ US$ / سنوي", 12000, "USD", "year"),
         ("٨٠٠ $ شهرياً", 800, "USD", "month"),
         ("€ 900 monthly", 900, "EUR", "month"),
+        # currencies the project does not use are named, to be rejected by name
+        ("AED 60,000", 60000, "AED", None),
+        ("130,000 AED / Yearly", 130000, "AED", "year"),
+        ("£1,200 pcm", 1200, "GBP", "month"),
+        # three capital letters that are not next to the amount are not a currency
+        ("FOR RENT 900", 900, None, None),
         ("$ 120 / night", 120, "USD", "day"),
         ("12.000 USD", 12000, "USD", None),
         ("USD 1,250.50 / month", 1250.5, "USD", "month"),

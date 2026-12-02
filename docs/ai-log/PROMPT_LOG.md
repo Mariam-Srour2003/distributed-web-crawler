@@ -3106,3 +3106,122 @@ entry; issue
 
 **Next step:** Mariam reviews the pull request. Claude reports when
 crawl 83 ends and then updates the stack with the real data.
+
+## Entry #27
+
+- **Date and time:** 2026-12-02 19:54 (UTC+02:00)
+- **Phase:** between P7 (merged) and P8 (plan)
+- **Git branch:** `main`, then `fix/confidence-follow-ups`
+- **Model:** session on Fable 5.2 (`claude-fable-5-2`). No sub-agents.
+
+**Message:**
+
+```text
+Merged, go. Tag v0.8.0 on the merge commit: yes.
+
+1. Page 87: yes, retry once. If it is past the end of the list, mark crawl 83 complete and record that the rental list has 86 pages.
+2. The 12 AED listings: rejecting them is right, but store a clearer reason ("price in a currency other than USD or LBP") and re-label these 12.
+3. Price thresholds: do the review now that Confidence is stored, and show me the listings that cross each threshold before changing anything.
+4. Add to the P8 list: Arabic names for places learned from websites (or show the English name alone in the Arabic UI rather than mixing), and snippets that start inside the rooms and area table.
+5. I deleted the duplicate dump.
+
+Then show me the P8 plan with measured time estimates.
+```
+
+**Why I asked this:** To close P7, settle the loose ends of the
+Confidence crawl, see the price data before touching the thresholds,
+and plan the last technical phase with honest times.
+
+**Work done between entries #26 and #27, without a message** (started
+by the end of crawl 83, as allowed in entry #24; reported to Mariam
+at 19:45):
+
+- Crawl 83 ended at 19:31: 855 tasks, 888 page loads, 754 listings
+  stored, 12 rejected, 3 dead letters; marked "not complete" because
+  list page 87 did not render.
+- `pg_dump` of the real data, 55 MB, kept in
+  `D:\distributed-web-crawler-backups\`, checksum compared.
+- The stack with the real data rebuilt on the branch of P7; migration
+  0004; `extract rerun` on the three sites; `contacts clean-versions`.
+  Versions changed in place: Confidence 68 (123 contact details),
+  iSOLD 2 (2), PBM 0. A second run changed nothing; a check of all
+  2,797 stored versions found no contact detail. Recorded in D-064.
+- CI had failed twice on the "Containers" check of pull request #19,
+  both times on a mistake in a new test (a wrong count; a check that
+  read a content hash as a phone number). Corrected in `222de95` and
+  `0fdde7f`; the check then passed.
+- A wrong path in the first copy command left a duplicate of the dump
+  beside the backups folder; a safety check kept Claude from deleting
+  it, and Mariam deleted it (point 5 of this message).
+
+**What Claude did for this message:**
+
+- Pull request #19 was merged at 19:51 with all three checks green.
+  Switched to `main`, pulled, created and pushed the tag `v0.8.0` on
+  the merge commit `70490b8`.
+- **Page 87 (point 1):** loaded once, with the crawler's own conduct
+  (robots.txt first, the project's User-Agent). The site did not
+  answer the page within 40 seconds. The container reached another
+  website in 1.4 seconds, so the delay was the site's. No further
+  request was sent. Result: unknown; crawl 83 is not marked complete
+  and no page count is recorded.
+- **Reject reason (point 2, D-066):** opened issue #20 and the branch;
+  the price reader now names any currency; a price in a currency
+  other than USD or LBP is rejected with a reason that says so;
+  extractor version 6; rebuilt the real-data stack and ran `extract
+  rerun`: the 12 listings carry "price in a currency other than USD or
+  LBP (AED)". No stored version changed.
+- **Thresholds (point 3):** listed every price at or above a
+  threshold and the inferred monthly prices just below. Changed
+  nothing.
+- **P8 list (point 4):** the two items added to the progress tracker.
+- The plan of P8 with times measured in this project.
+
+**Results:**
+
+- Unit tests: `355 passed`. Linter and format clean.
+- `extract rerun` on the real data: Confidence 754 unchanged and 12
+  rejected with the new reason; iSOLD 777 unchanged; PBM 1,143
+  unchanged.
+- Threshold review, real data (2,674 listings with 2,665 prices):
+  - 45 prices without a stated period are at or above a threshold and
+    have no monthly price (Confidence 4, iSOLD 4, PBM 37). Most are
+    plainly sale prices on a rental list (apartments from 175,000 to
+    3,200,000).
+  - 13 prices stated as monthly are held out as not plausible
+    (Confidence 1, iSOLD 5, PBM 7), from 10,800 to 360,000.
+  - 4 inferred monthly prices lie in the upper range below the
+    thresholds and are counted: a chalet of 60 m² at 7,750, a shop of
+    88 m² at 20,000, a villa of 1,000 m² at 5,000, and one listing
+    without a type at 8,000.
+
+**Questions and answers:**
+
+Asked, waiting:
+
+1. Thresholds: keep 10,000 and 25,000, and add a second rule: a
+   monthly rent above 50 USD per m² is not taken as monthly.
+   Recommended: yes; it would release the two large homes that look
+   like real monthly rents and hold the small chalet and shop.
+2. Page 87: try once more on Thursday morning, when the site answered
+   in about 10 seconds. Recommended: yes, one load.
+3. Euros are now rejected like any currency other than USD and LBP.
+   Recommended: accept.
+4. "Go" for P8 as planned.
+
+**Outcome:** P7 is closed and tagged. The reject reason is clear for
+the twelve listings. Page 87 is still unknown. The thresholds are
+unchanged. P8 waits for "go".
+
+**Files changed:** `src/crawler/core/` (`prices.py`, `documents.py`,
+`extract.py`), `tests/unit/` (`test_prices.py`,
+`test_documents_and_places.py`), `docs/ai-log/`.
+
+**Commits and pull requests:** `17df268` and the commit that holds
+this entry; issue
+[#20](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/20);
+the pull request is linked in the next entry. Tag `v0.8.0` on
+`70490b8`.
+
+**Next step:** Mariam reviews the small pull request and answers the
+four questions. Then P8.

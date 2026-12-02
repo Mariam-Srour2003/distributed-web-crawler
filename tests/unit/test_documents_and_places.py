@@ -79,11 +79,23 @@ def test_a_price_without_a_currency_is_rejected():
     assert "a price needs a currency" in reasons_for(no_currency)
 
 
+def test_a_price_in_another_currency_is_rejected_with_a_reason_that_names_it():
+    # Confidence lists some properties in Dubai among its rentals, in dirhams.
+    def dirhams(document):
+        document.fields["price_currency"] = "AED"
+
+    def euros(document):
+        document.fields["price_currency"] = "EUR"
+
+    assert "price in a currency other than USD or LBP (AED)" in reasons_for(dirhams)
+    assert "price in a currency other than USD or LBP (EUR)" in reasons_for(euros)
+
+
 def test_an_unknown_currency_is_rejected():
     def odd_currency(document):
         document.fields["price_currency"] = "XYZ"
 
-    assert "price_currency" in reasons_for(odd_currency)
+    assert "other than USD or LBP (XYZ)" in reasons_for(odd_currency)
 
 
 def test_impossible_numbers_are_rejected():

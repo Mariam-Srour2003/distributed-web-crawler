@@ -26,6 +26,9 @@ logger = logging.getLogger("crawler.documents")
 DATE = r"^\d{4}-\d{2}-\d{2}$"
 
 
+ACCEPTED_CURRENCIES = ("USD", "LBP")
+
+
 class ListingFields(BaseModel):
     """The fields of a listing, with the bounds a sane value must respect."""
 
@@ -35,7 +38,8 @@ class ListingFields(BaseModel):
     also_for_sale: bool = False
     property_type: str | None = None
     price_amount: float | None = Field(default=None, gt=0, lt=1e10)
-    price_currency: Literal["USD", "LBP", "EUR"] | None = None
+    # Any code can arrive here; only the two below are accepted.
+    price_currency: str | None = Field(default=None, max_length=3)
     price_period: Literal["month", "year", "week", "day", "unknown"] | None = None
     price_monthly: float | None = Field(default=None, gt=0, lt=1e10)
     bedrooms: int | None = Field(default=None, ge=0, le=50)
@@ -55,6 +59,11 @@ class ListingFields(BaseModel):
     def price_is_complete(self) -> "ListingFields":
         if self.price_amount is not None and self.price_currency is None:
             raise ValueError("a price needs a currency")
+        if self.price_currency is not None and self.price_currency not in ACCEPTED_CURRENCIES:
+            # Rents in Lebanon are asked in dollars or in pounds. A price
+            # in dirhams belongs to a property abroad (Confidence lists
+            # some in Dubai among its rentals).
+            raise ValueError(f"price in a currency other than USD or LBP ({self.price_currency})")
         if self.price_amount is not None and self.price_period is None:
             raise ValueError("a price needs a period, even if it is 'unknown'")
         if self.price_monthly is not None and self.price_period not in ("month", "year"):
