@@ -1,4 +1,8 @@
-"""The HTTP API. In this phase it has one endpoint: GET /health."""
+"""The HTTP API (architecture, section 10).
+
+`GET /health` and `POST /auth/login` are public. Everything else needs a
+token; the endpoints are in `routes.py`.
+"""
 
 import logging
 from contextlib import asynccontextmanager
@@ -7,6 +11,8 @@ from fastapi import Depends, FastAPI
 from pydantic import BaseModel
 
 from crawler import __version__
+from crawler.api.auth import ensure_accounts
+from crawler.api.routes import ROUTERS
 from crawler.core import health
 from crawler.core.settings import Settings, get_settings
 from crawler.core.sites import load_sites
@@ -37,15 +43,26 @@ async def lifespan(_: FastAPI):
             "Development-only defaults are in use for: %s. Replace them outside a local demo.",
             ", ".join(settings.dev_only_values),
         )
+    try:
+        ensure_accounts(settings)
+    except Exception:
+        # The API still starts; the accounts are created at the first sign-in.
+        logger.exception("could not create the accounts at start-up")
     yield
 
 
 app = FastAPI(
     title="Lebanon rentals crawler",
     version=__version__,
-    description="Crawls rental listings from three Lebanese real-estate websites.",
+    description=(
+        "Crawls rental listings from three Lebanese real-estate websites.\n\n"
+        "Sign in with `POST /auth/login`, then press **Authorize** and paste the token. "
+        "Two roles: `viewer` reads; `admin` also starts crawls and retries failed jobs."
+    ),
     lifespan=lifespan,
 )
+for router in ROUTERS:
+    app.include_router(router)
 
 
 @app.get("/health", response_model=HealthResponse, tags=["health"])

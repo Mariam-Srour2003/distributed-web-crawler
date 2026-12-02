@@ -1,0 +1,269 @@
+"""The shapes of the API's requests and answers (shown at /docs)."""
+
+from datetime import datetime
+from typing import Any, Literal
+
+from pydantic import BaseModel, Field
+
+# --- sign-in ------------------------------------------------------------------
+
+
+class LoginRequest(BaseModel):
+    username: str = Field(min_length=1, max_length=64)
+    password: str = Field(min_length=1, max_length=200)
+
+
+class LoginResponse(BaseModel):
+    access_token: str
+    token_type: Literal["bearer"] = "bearer"  # noqa: S105
+    expires_at: datetime
+    username: str
+    role: Literal["admin", "viewer"]
+
+
+class Me(BaseModel):
+    username: str
+    role: Literal["admin", "viewer"]
+
+
+# --- sites and places -----------------------------------------------------------
+
+
+class SiteInfo(BaseModel):
+    key: str
+    name: str
+    fetcher: Literal["http", "browser"]
+    test: bool = Field(description="A catalogue of the local test site.")
+    can_crawl: bool
+    running_crawl_id: int | None
+    documents: int
+
+
+class PlaceInfo(BaseModel):
+    id: int
+    level: Literal["governorate", "district", "locality"]
+    name_en: str
+    name_ar: str | None
+    parent_id: int | None
+    listings: int = Field(description="Current listings matched to exactly this place.")
+
+
+# --- crawls and dead letters ------------------------------------------------------
+
+
+class CrawlStart(BaseModel):
+    site: str = Field(description="Key of the site, as listed by GET /sites.")
+    mode: Literal["full", "incremental"] = "full"
+    max_pages: int | None = Field(
+        default=None, ge=1, description="Stop after this many pages. Empty: the site's own limit."
+    )
+
+
+class CrawlStarted(BaseModel):
+    crawl_id: int
+
+
+class CrawlSummary(BaseModel):
+    id: int
+    site: str
+    mode: str
+    status: str
+    started_at: datetime
+    finished_at: datetime | None
+    seconds: float
+    capped: bool
+    complete: bool | None
+    failure_reason: str | None
+    tasks: int
+    by_state: dict[str, int]
+    by_outcome: dict[str, int]
+    by_kind: dict[str, int]
+    fetches: int
+    open_dead_letters: int
+
+
+class FetchError(BaseModel):
+    url: str
+    status_code: int | None
+    error: str | None
+    at: datetime
+    purpose: str
+
+
+class CrawlDetail(CrawlSummary):
+    recent_errors: list[FetchError]
+
+
+class DeadLetterInfo(BaseModel):
+    id: int
+    task_id: int
+    crawl_id: int
+    site: str
+    url: str
+    last_error: str | None = Field(description="Why the last attempt failed.")
+    attempts: int
+    unfinished_deliveries: int
+    death_no: int
+    status: Literal["open", "retried"]
+    failed_at: datetime
+    retried_at: datetime | None
+    retried_by: str | None
+
+
+class Retried(BaseModel):
+    task_id: int
+
+
+# --- documents ----------------------------------------------------------------
+
+
+class PlaceRef(BaseModel):
+    id: int
+    level: str
+    name_en: str
+    name_ar: str | None
+    district: str | None
+    district_ar: str | None
+    governorate: str | None
+    governorate_ar: str | None
+
+
+class Variant(BaseModel):
+    """The same property on the same site in another language."""
+
+    id: int
+    lang: str | None
+    url: str
+
+
+class DocumentSummary(BaseModel):
+    id: int
+    site: str
+    url: str
+    lang: str | None
+    reference: str | None
+    title: str
+    version: int = Field(description="Number of the current version.")
+    updated_at: datetime
+    removed: bool
+    page_id: int
+    property_type: str | None
+    price_amount: float | None
+    price_currency: str | None
+    price_period: str | None
+    price_period_source: str | None = Field(
+        description="stated:…, inferred:… or none:… — where the period comes from."
+    )
+    price_monthly: float | None
+    bedrooms: int | None
+    bathrooms: int | None
+    area_m2: float | None
+    furnished: bool | None
+    location_text: str | None
+    place: PlaceRef | None
+
+
+class DocumentPage(BaseModel):
+    total: int
+    limit: int
+    offset: int
+    items: list[DocumentSummary]
+
+
+class DocumentDetail(DocumentSummary):
+    shown_version: int
+    is_current: bool
+    blocks: list[dict[str, Any]] = Field(
+        description="Cleaned content in reading order: heading, paragraph, list, table."
+    )
+    fields: dict[str, Any]
+    field_sources: dict[str, str] = Field(
+        description="For each field: stated on the site, derived from a stated value, or inferred."
+    )
+    content_hash: str
+    crawl_time: datetime
+    crawl_id: int | None
+    extractor_version: str
+    change_source: str
+    variants: list[Variant]
+
+
+class FieldChange(BaseModel):
+    field: str
+    before: Any
+    after: Any
+
+
+class VersionInfo(BaseModel):
+    version: int
+    crawl_time: datetime
+    crawl_id: int | None
+    change_source: str = Field(
+        description="content: the website changed. extractor: the reading of it changed."
+    )
+    extractor_version: str
+    content_hash: str
+    title: str
+    first: bool
+    title_changed: bool
+    text_changed: bool
+    changed_fields: list[FieldChange]
+
+
+class SearchResult(DocumentSummary):
+    rank: float
+    title_html: str = Field(description="The title, escaped, found words inside <mark>.")
+    snippet_html: str = Field(description="Parts of the text, escaped, found words inside <mark>.")
+    variants: list[Variant]
+
+
+class SearchPage(BaseModel):
+    query: str
+    total: int
+    limit: int
+    offset: int
+    items: list[SearchResult]
+
+
+class RentPlace(BaseModel):
+    id: int
+    level: str
+    name_en: str
+    name_ar: str | None
+    parent_en: str | None
+    parent_ar: str | None
+
+
+class RentRow(BaseModel):
+    place: RentPlace
+    property_type: str
+    listings: int = Field(description="Properties counted; a property in two languages is one.")
+    sites: int
+    median_monthly: int
+    quarter_low: int = Field(description="A quarter of the listings ask less than this.")
+    quarter_high: int = Field(description="A quarter of the listings ask more than this.")
+    currency: str
+
+
+class FetchInfo(BaseModel):
+    id: int
+    fetched_at: datetime
+    status_code: int | None
+    fetcher: str
+    duration_ms: int
+    final_url: str | None
+    response_headers: dict[str, Any]
+
+
+class RawPage(BaseModel):
+    page_id: int
+    site: str
+    url: str
+    kind: str
+    state: str
+    fetch: FetchInfo | None
+    content_type: str | None
+    size: int | None = Field(description="Bytes of the body as it was received.")
+    html: str | None = Field(
+        description="The page as the website served it. It contains the agency's contact details."
+    )
