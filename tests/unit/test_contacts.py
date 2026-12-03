@@ -170,3 +170,53 @@ def test_raw_html_is_masked_in_text_attributes_and_scripts():
     assert "Rent: $1,700 / month, 345 m²" in masked
     assert masked.count("<a href=") == raw.count("<a href=")
     assert mask_html("<p>Nothing to hide</p>") == ("<p>Nothing to hide</p>", 0)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        # The sentence found in the export of 2026-12-03 (number invented).
+        "For further information, do not hesitate to contact us at 71000000.",
+        "For more info contact us at: 81000000.",
+        "For more information or to schedule a visit, call 71000000.",
+        "For mire info\n71000000.",
+        "لا تترددوا في التواصل معنا.81000000",
+        "لا تتردد في الاتصال بنا على: .81000000",
+        "لا تترددوا في التواصل معنا على الرقم 81000000.",
+        "يرجى الاتصال على: 71000000.",
+        # a mobile number a digit short, with and without a contact word
+        "DO NOT HESITATE TO CONTACT US AT: 8100000",
+        "This apartment consists of: 8100000",
+        # with the country code written as digits
+        "call 96171000000 for a visit",
+        # any 7 or 8 digits right after a contact word
+        "contact us on 01000000.",
+    ],
+)
+def test_a_number_written_as_one_run_of_digits_is_removed(text):
+    cleaned, count = remove_contacts(text)
+
+    assert count == 1, cleaned
+    assert REMOVED in cleaned
+    assert not any(character.isdigit() for character in cleaned), cleaned
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        # PBM's property IDs, in English and in Arabic
+        "Type: Office\nProperty ID: 11234567",
+        "نوع الملكية: مكتب\nمعرف الخاصية: 11234567",
+        # an amount in pounds, written without separators
+        "Common Charges : 3000000 LL",
+        # a hash or a code that holds a run of digits
+        "content hash 3f70123456ab9c00e1",
+        "REF#WS710000",
+        # decimals and amounts that end a sentence
+        "Area 71000000.5 m²",
+        "Price: 2500. 3 bedrooms.",
+        "Reference 1234567 for rent",
+    ],
+)
+def test_ids_amounts_and_hashes_are_not_taken_for_phone_numbers(text):
+    assert remove_contacts(text) == (text, 0)
