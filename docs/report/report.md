@@ -5,9 +5,8 @@
 Mariam Srour · Repository: https://github.com/Mariam-Srour2003/distributed-web-crawler ·
 December 2026
 
-> Draft of 3 December 2026. The numbers of the incremental re-crawl of
-> Confidence Real Estate are marked **[RE-CRAWL]** and are filled in
-> after that crawl.
+> Draft of 3 December 2026. Numbers are those of the stored data after
+> the incremental re-crawl of Confidence Real Estate on 3 December.
 
 ## Contents
 
@@ -33,10 +32,10 @@ of thing, rental listings with a price, an area, rooms and a place, so
 Phase 2 can answer questions that combine them ("median rent of a
 furnished apartment in the Metn, by site").
 
-| Slot in the brief | Site | What makes it fit | Stored on 2 December |
+| Slot in the brief | Site | What makes it fit | Stored on 3 December |
 |---|---|---|---:|
 | A — mostly static HTML | iSOLD Real Estate | Listings in plain HTML, with schema.org data | 780 listings |
-| B — rendered by JavaScript | Confidence Real Estate | A React application: the HTML sent by the server is an empty frame | 754 listings |
+| B — rendered by JavaScript | Confidence Real Estate | A React application: the HTML sent by the server is an empty frame; 165 list pages of rentals | 1,463 listings |
 | C — pagination, 500+ pages | PBM Real Estate | 105 list pages, 1,043 English listings, 100 Arabic versions | 1,143 listings |
 
 Thirteen themes and about forty sites were researched before this
@@ -48,9 +47,9 @@ were dropped (decisions D-009 to D-016).
 dollars where the site's price allows one, the place matched to a table
 of Lebanon's 8 governorates, 26 districts and 266 localities, and for
 every field whether the site stated it, it was calculated from a stated
-value, or it was inferred. On the stored data, 2,568 of 2,677 listings
-have a monthly price and 97.6% are matched to a place (iSOLD and
-Confidence 100%, PBM 94.3%).
+value, or it was inferred. On the stored data, 3,239 of 3,386 listings
+have a monthly price and 98.1% are matched to a place (iSOLD 100%,
+Confidence 99.9%, PBM 94.3%).
 
 ## 2. Architecture and the life of a URL
 
@@ -151,7 +150,7 @@ stored result for each (`docs/evidence/failures.md`).
 - **Raw data.** Every request is a `fetch`: URL, status, headers, time,
   duration, fetcher, error. Its body is stored once in `raw_bodies`,
   compressed and keyed by its SHA-256, so an unchanged page costs no
-  space twice. 3,821 distinct bodies take 293 MB.
+  space twice. 4,698 distinct bodies take 401 MB.
 - **Documents.** A listing page that passes validation is a
   `document`; what it said at one time is a `document_version`: title,
   content **blocks** in reading order (heading, paragraph, list, table
@@ -174,7 +173,7 @@ stored result for each (`docs/evidence/failures.md`).
   has a real table, and every real listing's details are stored as a
   table block (D-035).
 - **Links.** Every link of every page: source page, target URL, text,
-  internal or external, followed or not (4,195 on the real sites).
+  internal or external, followed or not (5,273 on the real sites).
 - **Versioning.** A re-crawl computes the content hash of the cleaned
   document (title, blocks, fields; not dates that change by
   themselves). Same hash: nothing is written. New hash: a new version;
@@ -191,13 +190,28 @@ stored result for each (`docs/evidence/failures.md`).
   after the first crawls, and each change is a version marked
   `extractor`.
 
-**Versions on real data.** On the real sites nothing changed between
-the full crawls of 1–2 December and the incremental re-crawls:
-iSOLD gave 3 new listings, PBM none, Confidence **[RE-CRAWL]**. The
-245 versions of 122 documents in the sample export are mostly changes
-of our reading. Changes made by a site are shown on the test site,
-whose listings are edited between two crawls, as the brief allows
-(video, part 5).
+**Versions on real data.** Between the full crawls of 1–2 December
+and the incremental re-crawls, iSOLD gave 3 new listings and PBM none.
+The incremental re-crawl of Confidence on 3 December (crawl 86) read
+all 165 list pages and fetched only new listings and listings whose
+card had changed: 1,480 listings seen, 744 skipped because their card
+was unchanged, 709 new ones stored, and **6 listings with a new version
+because the site changed them** — all six price cuts:
+
+| Listing (Confidence) | Version 1 | Version 2 |
+|---|---:|---:|
+| Apartment, 220 m², Batrakieh, Beirut | 1,300 | 1,200 |
+| Commercial, 80 m², Achrafieh, Beirut | 900 | 800 |
+| Shop, 350 m², Verdun, Beirut | 5,500 | 5,000 |
+| Commercial, 120 m², Achrafieh, Beirut | 1,100 | 900 |
+| Apartment, 190 m², Sahel Alma, Keserwan | 850 | 800 |
+| Shop, 80 m², Jbeil | 900 | 850 |
+
+*Monthly asking rent in USD, before and after; each listing keeps both
+versions.* The other versions on real data are changes of our reading
+(`extractor`). Changes made by a site on demand are also shown on the
+test site, whose listings are edited between two crawls, as the brief
+allows (video, part 5).
 
 ## 5. Technology choices
 
@@ -304,8 +318,9 @@ real sites, whose gaps are 3 to 4 seconds, this does not matter
   is found. The raw HTML keeps them, as fetched; it is readable by
   admins only, masked, and never exported (D-064).
 - **Requests made.** About 2,060 requests for the full crawls of iSOLD
-  and PBM, 888 page loads for Confidence, the pilots of 60 pages each,
-  and the incremental re-crawls; about 3,200 page requests in all,
+  and PBM, 888 page loads for the full crawl of Confidence and 914 for
+  its incremental re-crawl, the pilots of 60 pages each, and the other
+  incremental re-crawls; 4,120 page requests in all,
   every one at the limits above.
 
 ## 8. Departures from the brief, and limits
@@ -327,16 +342,20 @@ real sites, whose gaps are 3 to 4 seconds, this does not matter
 
 - **Asking rents, not agreed rents**, from three agencies; the same
   apartment can appear on two sites.
-- **Price periods.** 176 Confidence listings state no period; their
+- **Price periods.** 379 Confidence listings state no period; their
   price is taken as monthly and marked *inferred*. Prices that cannot
   be one month's rent are kept as stated and held out of comparisons
   (`docs/evidence/price-rules.md`), with one edge case at 98 USD per
   m².
 - **Places.** 65 PBM listings (5.7%) match no place: names seen once,
   and one ambiguous village.
-- **Confidence** had 3 dead letters in its full crawl, among them list
-  page 87, which did not render; whether the rental list ends at page
-  86 is **[RE-CRAWL]**.
+- **Confidence is slow and sometimes does not render.** Its full crawl
+  of 2 December stopped at list page 87, which did not render in five
+  attempts in the evening; on 3 December the same page rendered in 13
+  seconds with 9 listings, and the incremental re-crawl went on to the
+  end of the list (165 pages). Three listings never show their price
+  and stay in the dead-letter list; 18 listings are rejected: 17 priced
+  in AED, one with a price and no currency.
 - **Docker Desktop on Windows crashed twice** during the work; the
   data survived both times (section 3).
 

@@ -1,6 +1,6 @@
 # Progress tracker
 
-Last updated: 2026-12-02 (prompt log entry #33).
+Last updated: 2026-12-02 (prompt log entry #36).
 
 Deadline: the end of Friday 2026-12-04 (confirmed in entry #19, D-052).
 Mariam answers within about an hour while awake.
@@ -24,8 +24,8 @@ the old numbers is in the "Contains" column.
 | P5 | Storage and extraction for the two static sites: cleaning, schema, tables, versions, links, contact removal, places, price rules; first real crawls | old P7 | Tasks 2.3, 4 | done (merged 2026-12-01), tag `v0.6.0` | [#13](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/13) | [#14](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/14) |
 | P6 | The JavaScript site: browser fetcher, Confidence Real Estate | old P6 | Task 2.1 | done (merged 2026-12-02), tag `v0.7.0` | [#16](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/16) (with the follow-ups of P5, [#15](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/15)) | [#17](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/17) |
 | P7 | API and web UI | old P8 + P9 | Tasks 5, 6 | done (merged 2026-12-02), tag `v0.8.0` | [#18](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/18) | [#19](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/19) |
-| P8 | Failure scenarios (with a killed browser worker, entry #22), scaling benchmark, full real crawls, re-crawl with versions, sample export; autoscaling only if time remains | old P10 + export from P11 | Tasks 3.2, 3.3, Deliverables | built except the Confidence re-crawl (Thursday morning); pull request open | [#22](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/22) | |
-| P9 | README, report (Markdown, for Mariam to export to PDF), video script | rest of old P11 | Report and video | drafts written; waiting for the Confidence re-crawl numbers | [#27](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/27) | |
+| P8 | Failure scenarios (with a killed browser worker, entry #22), scaling benchmark, full real crawls, re-crawl with versions, sample export; autoscaling only if time remains | old P10 + export from P11 | Tasks 3.2, 3.3, Deliverables | done (merged 2026-12-02 and 03), tag `v0.9.0` | [#22](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/22) | [#23](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/23), #24, #25, #26 |
+| P9 | README, report (Markdown, for Mariam to export to PDF), video script | rest of old P11 | Report and video | drafts complete, numbers filled in; pull request open | [#27](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/27) | |
 
 Estimates of Claude's working time (entry #13; estimates, not
 promises): P4 3 to 4 hours; P5 3 to 4 hours; P6 2 hours; P7 3 to 4
@@ -72,8 +72,14 @@ price rule per square metre applied to the real data (D-069: 6
 released, 12 newly held, 36 land held); the margin stays at 0.85
 (D-070, `docs/evidence/rate-limit.md`).
 
-Not done: the Confidence re-crawl and the one load of its list page
-87 (Thursday morning, when the site is fast).
+**Confidence, 3 December (entry #36).** List page 87 loaded once at
+07:39: it rendered in 13 s with 9 rental listings, so it is not past
+the end, and crawl 83 stays "not complete" as it was. The incremental
+re-crawl (crawl 86, 07:40 to 09:08) read the whole rental list, **165
+pages**: 914 page loads, all 200; 709 new listings, 744 skipped
+unchanged, **6 new versions made by the site (six price cuts)**, 18
+rejected (17 in AED, 1 with no currency), 3 dead letters. Confidence
+now has 1,463 listings. Tag `v0.9.0` on `6b4dff1`.
 
 Earlier: P7 merged and tagged `v0.8.0`; the follow-ups of the
 Confidence crawl merged (pull request #21, D-066).
@@ -267,12 +273,8 @@ Design commitments that the phases must keep:
 
 Next:
 
-- When Mariam writes "go" on Thursday morning (entry #31): the
-  Confidence re-crawl and one load of its list page 87, then the tag
-  `v0.9.0`, then P9, whose outline is shown before the report is
-  written.
-- P9: README, report, video script; the thousands separator of the
-  Arabic UI (entry #30).
+- Mariam reviews the pull request of P9, exports the report to PDF and
+  records the video.
 
 ## Open risks
 

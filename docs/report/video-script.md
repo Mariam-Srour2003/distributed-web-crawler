@@ -86,8 +86,8 @@ crawled is refused."
 
 **Cut to:** the Search page, no words, site filter on each site in turn.
 
-**Say:** "From the full crawls of 1 and 2 December: 780 listings from
-iSOLD, 754 from Confidence, 1,143 from PBM."
+**Say:** "From the crawls of 1 to 3 December: 780 listings from
+iSOLD, 1,463 from Confidence, 1,143 from PBM."
 
 ## 4. Failure scenarios (3:00 – 6:30)
 
@@ -169,9 +169,14 @@ card changed, and fetches only that listing."
 the old version is kept and can be opened; the fields that changed are
 listed. The other listings still have one version."
 
-**Show briefly:** a real listing's history from the real re-crawl
-**[RE-CRAWL: name a Confidence or iSOLD listing that got a new version,
-if any; otherwise skip this sentence]**.
+**Show briefly:** a real listing changed by its site: search
+"350 SQM Prime Shop Verdun", open the Confidence listing, scroll to the
+version history.
+
+**Say:** "The same on a real site: the incremental re-crawl of
+Confidence on 3 December found six listings whose price had dropped.
+This shop in Verdun went from 5,500 to 5,000 dollars a month; both
+versions are kept."
 
 ## 6. The UI (8:00 – 9:30)
 

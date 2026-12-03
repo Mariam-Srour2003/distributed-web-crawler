@@ -9,10 +9,10 @@ Built as Phase 1 of a course assignment. The report is in
 
 ## What it does
 
-| Site | Kind | How it is fetched | Listings stored (2 December 2026) |
+| Site | Kind | How it is fetched | Listings stored (3 December 2026) |
 |------|------|-------------------|----------------------------------:|
 | [iSOLD Real Estate](https://www.isoldrealestate.com) | mostly static HTML | HTTP | 780 |
-| [Confidence Real Estate](https://confidencerealestate.com) | drawn by JavaScript | headless Chromium | 754 |
+| [Confidence Real Estate](https://confidencerealestate.com) | drawn by JavaScript | headless Chromium | 1,463 |
 | [PBM Real Estate](https://pbm-leb.com) | 500+ pages of pagination | HTTP | 1,143 (100 in Arabic) |
 
 - Several worker containers crawl together through a job queue, share

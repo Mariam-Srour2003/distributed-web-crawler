@@ -3782,3 +3782,74 @@ exporter keeps.
 
 **Next step:** On "crawl": the Confidence re-crawl and page 87, the
 numbers filled in, the tag `v0.9.0`, then the pull request of P9.
+
+## Entry #36
+
+- **Date and time:** 2026-12-03 07:39 (UTC+02:00)
+- **Phase:** P8 (the Confidence re-crawl), then P9
+- **Git branch:** `docs/readme-report-video`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+
+```text
+crawl
+```
+
+**Why I asked this:** To start the morning steps agreed in entries #31
+and #33.
+
+**What Claude did:**
+
+- Checked the time (Thursday 07:39), Docker and the real-data stack;
+  no crawl was running.
+- **List page 87, one load** with the crawler's conduct (robots.txt of
+  both hosts first, the project's User-Agent, no images or fonts): it
+  rendered in 12.9 s with 9 listings, all rental cards, none stored.
+  So page 87 is **not** past the end of the list; crawl 83 is not
+  marked complete. The evening failures were the site's slowness.
+- **Incremental re-crawl of Confidence** (crawl 86, 07:40 to 09:08).
+- Read the new versions through the API and the odd reject from its
+  stored page.
+- Filled in every **[RE-CRAWL]** of the report and the video script,
+  and the Confidence numbers of the README; checked that the video's
+  search finds the changed listing.
+- Created the tag `v0.9.0` on `main` (`6b4dff1`, the merge of pull
+  request #26) and pushed it.
+- Progress tracker; opened the pull request of P9.
+
+**Results:**
+
+- Crawl 86: complete; 166 list pages read, the 166th showing only
+  listings already seen, so the rental list has **165 pages**; 914
+  page loads, all answered 200 (15 load errors retried), 8.3 s on
+  average; 1,480 listings found, 744 skipped because their card was
+  unchanged, 709 new listings stored, **6 listings with a second
+  version, all price cuts made by the site** (1,300 → 1,200; 900 →
+  800; 5,500 → 5,000; 1,100 → 900; 850 → 800; 900 → 850); 18 rejected
+  (17 in AED; 1 whose price label is "1,500" with no currency); 3 dead
+  letters (listings whose price never appears; one of them also in
+  crawl 83).
+- Confidence now: 1,463 listings, 1,462 with a place, 1,399 with a
+  monthly price. All three sites: 3,386 listings, 98.1% with a place,
+  3,239 with a monthly price; 4,120 page requests in all.
+
+**Questions and answers:**
+
+Asked, waiting: the sample export of 2 December holds versions changed
+by our reading only; write it again so that it includes the six price
+cuts made by Confidence? Recommended: yes; one command, and the brief
+asks for a document "with several versions".
+
+**Outcome:** P8 is complete and tagged `v0.9.0`. The report, README and
+video script hold the final numbers.
+
+**Files changed:** `docs/report/report.md`,
+`docs/report/video-script.md`, `README.md`, `docs/ai-log/`.
+
+**Commits and pull requests:** the commit that holds this entry, on
+`docs/readme-report-video`; tag `v0.9.0`; the pull request of P9 is
+linked in the next entry.
+
+**Next step:** Mariam reviews the pull request of P9 and answers the
+question on the export.
