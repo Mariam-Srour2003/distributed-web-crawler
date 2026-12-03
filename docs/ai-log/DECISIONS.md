@@ -1697,7 +1697,7 @@ a decision that changes gets a new entry that refers to the old one.
   else did?
 - **Cause:** the rule for a number written as one run of digits did not
   accept a full stop or comma touching the number, to spare decimals
-  ("71000750.5"). A sentence ending after the number was enough to hide
+  ("71000000.5"). A sentence ending after the number was enough to hide
   it. The checks used the same rules, so they could not see it.
 - **What was searched:** every stored version of the three sites, with
   a net wider than the rules: any run of 7 or more digits within 60
