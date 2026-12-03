@@ -1588,6 +1588,11 @@ a decision that changes gets a new entry that refers to the old one.
   changes of our reading of a page (`change_source: extractor`, 123 of
   245), not changes by the sites: one day was too short for listings
   to change. Changes by a site are shown on the test site.
+  **Written again on 2026-12-03 (entry #37)**, after the Confidence
+  re-crawl: 358 versions of 175 documents, among them both versions
+  of six listings whose price the site cut (for example document 4441,
+  a shop in Verdun, 5,500 then 5,000 USD a month); 39,236 texts
+  checked, no contact detail.
 - **Who decided:** Claude, inside the plan Mariam accepted (entry
   #28); open to her review in the pull request.
 - **Prompt log entry:** #28.
@@ -1682,3 +1687,56 @@ a decision that changes gets a new entry that refers to the old one.
   (`scripts/measure_rate.py`).
 - **Who decided:** Mariam's rule, applied by Claude.
 - **Prompt log entry:** #30.
+
+## D-071 — Phone numbers the rules missed, found in the export
+
+- **Date:** 2026-12-03
+- **Question:** Mariam found a phone number in the export of 3 December
+  (property 2132 of Confidence: "contact us at" followed by 8 digits
+  and a full stop). Both checks had passed. How did it pass, and what
+  else did?
+- **Cause:** the rule for a number written as one run of digits did not
+  accept a full stop or comma touching the number, to spare decimals
+  ("71000000.5"). A sentence ending after the number was enough to hide
+  it. The checks used the same rules, so they could not see it.
+- **What was searched:** every stored version of the three sites, with
+  a net wider than the rules: any run of 7 or more digits within 60
+  characters after a contact word in English or Arabic. It found more
+  shapes: a full stop or colon right before the number, a number glued
+  to the word ("contact us on" and 8 digits), the country code without
+  "+" in groups, 9 digits, a slash with spaces or with only 5 digits
+  after it.
+- **Choice:**
+  1. Punctuation may touch a number on either side; a digit, a letter
+     or a decimal may not. Property IDs (PBM's "Property ID" and
+     "معرف الخاصية", 8 digits starting with 11), amounts in pounds and
+     hashes stay; unit tests cover both.
+  2. Right after a contact word, 7 to 12 digits on one line with any
+     of space, dot, slash or dash between them are a phone number.
+     A date right after a contact word is removed too; the rules
+     prefer to remove too much.
+  3. A mobile number one digit short (7 digits starting 70, 71, 76, 78,
+     79 or 81) is removed anywhere.
+  4. `scripts/check_export.py` keeps the wider net as a second check of
+     every export, independent of the rules.
+  5. Example numbers in code and tests are invented. A real office
+     number had been written in a code comment in P7 and is on `main`;
+     it is replaced now; published history is not rewritten.
+- **Applied to the real data** (after a `pg_dump` of 78 MB kept in
+  `D:\distributed-web-crawler-backups\`): 27 Confidence listings got a
+  new clean version from their stored pages (extractor version 8), and
+  24 earlier or current versions were cleaned in place, 27 numbers in
+  all; iSOLD and PBM had none. A second run of each job changed
+  nothing, and the wider net then found nothing in any of the 3,610
+  stored versions.
+- **A mistake on the way:** the first attempt to raise the extractor
+  version to 8 was in a command that was refused (its commit message
+  quoted the real number), and two later edits looked for a version
+  that was not there. Re-extraction therefore stored nothing new until
+  it was fixed; the in-place clean-up had already removed the numbers
+  meanwhile. The commit messages of `7c9a74c`, `f832b74` and `4cb03ef`
+  name extractor versions 8, 9 and 10 that never existed; the real
+  change is `7efa598` (version 8).
+- **Who decided:** Mariam set the rule and the steps (entry #39);
+  Claude widened it to the shapes the search found.
+- **Prompt log entry:** #39.

@@ -3610,3 +3610,420 @@ pull request is linked in the next entry.
 
 **Next step:** Mariam answers. Then the Confidence re-crawl and page
 87, the tag `v0.9.0`, and P9.
+
+## Entry #33
+
+- **Date and time:** 2026-12-03 00:31 (UTC+02:00)
+- **Phase:** P9 — README, report, video script
+- **Git branch:** `main`, then `docs/readme-report-video`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+
+```text
+Merged #25 and #26.
+
+Re-crawl: at 08:00, as agreed. Start the Confidence re-crawl and the one load of page 87 when I write "crawl" in the morning.
+
+P9 outline: accept all three (Mermaid plus SVG copies, about 10 to 12 pages, you write the script and I record). Start now with the README, the Arabic thousands separator and the report sections that do not depend on the re-crawl. Leave a placeholder for the re-crawl numbers and fill it in tomorrow. Tag v0.9.0 after the re-crawl, not before.
+```
+
+**Why I asked this:** To use the night for the written deliverables and
+keep the real crawl for the morning.
+
+**What Claude did:**
+
+- Checked both merges; pulled `main`; opened issue #27 and the branch.
+- **Arabic thousands separator:** numbers are written with Western
+  digits, a comma between thousands and a dot before decimals in both
+  languages ("1.650" became "1,650"). UI checks pass.
+- **README:** a "What it does" section with the three sites and their
+  numbers, the first-build time, the corrected scenario time, the
+  benchmark link, and a "Report and video" section.
+- **Diagrams:** the architecture (updated: two kinds of worker, no
+  autoscaler), the life of a URL with retries, and the crash sequence,
+  in Mermaid (`docs/report/diagrams/`).
+- **SVG copies: not made.** The command that downloads the Mermaid
+  command-line image and runs it was refused by Claude Code's safety
+  check ("Undermining Oversight"). Claude did not try another way. The
+  three commands are in `docs/report/diagrams/README.md`, for Mariam
+  to run, or to allow.
+- **Report draft** (`docs/report/report.md`, about 3,800 words, five
+  figures): the seven points of the brief, departures from the brief
+  and limits, and how the work was done. The re-crawl numbers are
+  marked **[RE-CRAWL]** in three places.
+- Checked the facts of the draft against the data and the code before
+  committing; corrected four: the timeout scenario (times out twice,
+  stored at the third attempt), the share of listings with a place
+  (97.6%), the number of re-extractions (not counted, so not stated),
+  and the pagination end.
+- **Video script** (`docs/report/video-script.md`): 9 min 30 s, seven
+  parts in the brief's order, with every command and what to say.
+
+**Results:** UI checks pass; linter clean. Nothing crawled; no real
+website requested.
+
+**Questions and answers:**
+
+Answered by this message: the re-crawl at 08:00 on "crawl"; the three
+points of the outline; the tag after the re-crawl.
+
+Asked, waiting:
+
+1. The SVG copies of the diagrams: run the three commands in
+   `docs/report/diagrams/README.md` yourself, or allow Claude to run
+   them? Recommended: run them yourself; they are one download and
+   three short runs.
+
+**Outcome:** README, separator fix, diagrams, report draft and video
+script are written and pushed; no pull request yet, because the
+re-crawl numbers are missing.
+
+**Files changed:** `ui/src/i18n/index.tsx`, `README.md`,
+`docs/report/` (new: `report.md`, `video-script.md`, `diagrams/`),
+`docs/ai-log/`.
+
+**Commits and pull requests:** `07f8196` and the commit that holds
+this entry, on `docs/readme-report-video`. Issue
+[#27](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/27).
+
+**Next step:** On "crawl": the Confidence re-crawl and page 87, the
+numbers filled in, the tag `v0.9.0`, then the pull request of P9.
+
+## Entry #34
+
+- **Date and time:** 2026-12-03 01:09 (UTC+02:00)
+- **Phase:** P9 — README, report, video script
+- **Git branch:** `docs/readme-report-video`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+
+```text
+The diagram images are in docs/report/diagrams/: architecture, url-life and crash-sequence, each as .svg and .png (drawn with mermaid.ink). Commit them on the P9 branch. In the report, link the PNG files, because the SVGs use HTML labels that some PDF exporters drop; keep the Mermaid source next to them.
+
+Nothing else tonight. In the morning I'll write "crawl".
+```
+
+**Why I asked this:** To get the diagram images into the report in a
+form every PDF exporter keeps, since Claude could not draw them.
+
+**What Claude did:**
+
+- Checked the six files before committing them: the three PNG files
+  are images of 2000 pixels wide and were looked at one by one; they
+  show the three diagrams as written in the `.mmd` sources. The SVG
+  files contain no script.
+- In the report, replaced the three Mermaid blocks of figures 1 to 3
+  with the PNG images; each caption links its `.mmd` source. Figure 4
+  (the data model) stays as Mermaid in the report, because it has no
+  image yet.
+- Rewrote `docs/report/diagrams/README.md`: which file is the source,
+  which the image used, which the vector copy, and how to draw them
+  again.
+- Nothing else; waiting for "crawl".
+
+**Questions and answers:** Asked, waiting: figure 4 (data model) is
+still Mermaid, which some PDF exporters do not draw; draw it with
+mermaid.ink as well? Recommended: yes, from the block in the report.
+
+**Outcome:** The diagrams are committed and linked as PNG.
+
+**Files changed:** `docs/report/diagrams/` (six images, README),
+`docs/report/report.md`, `docs/ai-log/PROMPT_LOG.md`.
+
+**Commits and pull requests:** the commit that holds this entry, on
+`docs/readme-report-video`.
+
+**Next step:** On "crawl": the Confidence re-crawl and page 87, the
+numbers filled in, the tag `v0.9.0`, then the pull request of P9.
+
+## Entry #35
+
+- **Date and time:** 2026-12-03 01:57 (UTC+02:00)
+- **Phase:** P9 — README, report, video script
+- **Git branch:** `docs/readme-report-video`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+
+```text
+Figure 4 is drawn: docs/report/diagrams/data-model.mmd (copied from the erDiagram block in section 4), data-model.png and data-model.svg. Link the PNG in the report the same way as figures 1 to 3, with the caption linking the .mmd source, and add it to the diagrams README. Commit and push.
+
+Nothing else tonight. In the morning I'll write "crawl".
+```
+
+**Why I asked this:** To close the last gap of entry #34: a figure that
+some PDF exporters would not draw.
+
+**What Claude did:**
+
+- Checked the three files before committing: the PNG (2000 × 1774)
+  was looked at and shows the twelve relations of the source; the SVG
+  contains no script; the `.mmd` file is the same, line for line, as
+  the block in section 4 of the report.
+- Replaced that block in the report with the PNG; the caption of
+  figure 4 links `diagrams/data-model.mmd` and still points to the full
+  data model document. The report has no Mermaid block left.
+- Added the diagram to the table in `docs/report/diagrams/README.md`
+  and removed the sentence saying figure 4 stays as Mermaid.
+
+**Questions and answers:** none.
+
+**Outcome:** All five figures of the report are images every PDF
+exporter keeps.
+
+**Files changed:** `docs/report/diagrams/` (`data-model.mmd`,
+`data-model.png`, `data-model.svg`, `README.md`),
+`docs/report/report.md`, `docs/ai-log/PROMPT_LOG.md`.
+
+**Commits and pull requests:** the commit that holds this entry, on
+`docs/readme-report-video`.
+
+**Next step:** On "crawl": the Confidence re-crawl and page 87, the
+numbers filled in, the tag `v0.9.0`, then the pull request of P9.
+
+## Entry #36
+
+- **Date and time:** 2026-12-03 07:39 (UTC+02:00)
+- **Phase:** P8 (the Confidence re-crawl), then P9
+- **Git branch:** `docs/readme-report-video`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+
+```text
+crawl
+```
+
+**Why I asked this:** To start the morning steps agreed in entries #31
+and #33.
+
+**What Claude did:**
+
+- Checked the time (Thursday 07:39), Docker and the real-data stack;
+  no crawl was running.
+- **List page 87, one load** with the crawler's conduct (robots.txt of
+  both hosts first, the project's User-Agent, no images or fonts): it
+  rendered in 12.9 s with 9 listings, all rental cards, none stored.
+  So page 87 is **not** past the end of the list; crawl 83 is not
+  marked complete. The evening failures were the site's slowness.
+- **Incremental re-crawl of Confidence** (crawl 86, 07:40 to 09:08).
+- Read the new versions through the API and the odd reject from its
+  stored page.
+- Filled in every **[RE-CRAWL]** of the report and the video script,
+  and the Confidence numbers of the README; checked that the video's
+  search finds the changed listing.
+- Created the tag `v0.9.0` on `main` (`6b4dff1`, the merge of pull
+  request #26) and pushed it.
+- Progress tracker; opened the pull request of P9.
+
+**Results:**
+
+- Crawl 86: complete; 166 list pages read, the 166th showing only
+  listings already seen, so the rental list has **165 pages**; 914
+  page loads, all answered 200 (15 load errors retried), 8.3 s on
+  average; 1,480 listings found, 744 skipped because their card was
+  unchanged, 709 new listings stored, **6 listings with a second
+  version, all price cuts made by the site** (1,300 → 1,200; 900 →
+  800; 5,500 → 5,000; 1,100 → 900; 850 → 800; 900 → 850); 18 rejected
+  (17 in AED; 1 whose price label is "1,500" with no currency); 3 dead
+  letters (listings whose price never appears; one of them also in
+  crawl 83).
+- Confidence now: 1,463 listings, 1,462 with a place, 1,399 with a
+  monthly price. All three sites: 3,386 listings, 98.1% with a place,
+  3,239 with a monthly price; 4,120 page requests in all.
+
+**Questions and answers:**
+
+Asked, waiting: the sample export of 2 December holds versions changed
+by our reading only; write it again so that it includes the six price
+cuts made by Confidence? Recommended: yes; one command, and the brief
+asks for a document "with several versions".
+
+**Outcome:** P8 is complete and tagged `v0.9.0`. The report, README and
+video script hold the final numbers.
+
+**Files changed:** `docs/report/report.md`,
+`docs/report/video-script.md`, `README.md`, `docs/ai-log/`.
+
+**Commits and pull requests:** the commit that holds this entry, on
+`docs/readme-report-video`; tag `v0.9.0`; the pull request of P9 is
+linked in the next entry.
+
+**Next step:** Mariam reviews the pull request of P9 and answers the
+question on the export.
+
+## Entry #37
+
+- **Date and time:** 2026-12-03 19:32 (UTC+02:00)
+- **Phase:** P9 — README, report, video script
+- **Git branch:** `docs/readme-report-video`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+
+```text
+Yes, re-export, on the P9 branch so it goes into pull request 28. Make sure the Verdun shop (5,500 → 5,000) is in it with both versions, and run the contact-details check on the new export. Update the README and report wherever they describe the export. Push and tell me when CI is green.
+```
+
+**Why I asked this:** So that the deliverable "one document with
+several versions" shows a change made by a real site.
+
+**What Claude did:**
+
+- Docker Desktop was not running (19:32). Claude started it; Mariam
+  confirmed it was running (entry #38). The real-data stack came back
+  with its data.
+- Wrote the export again from the real data with
+  `crawler.cli export --per-site 100` and replaced
+  `docs/export-sample/`.
+- Checked it twice: the export's own check (every text, before
+  writing) and a separate check of the written files for phone
+  numbers, e-mail addresses, contact links and HTML.
+- Checked that the Verdun shop (document 4441) is in `versions.jsonl`
+  with both versions, and listed the documents with a version made by
+  the site.
+- Described the export in the README (evidence section) and in a new
+  paragraph and table at the end of section 4 of the report; added a
+  note to D-067.
+- Pushed and checked CI on pull request #28.
+
+**Results:**
+
+- Export: 100 documents per site; `versions.jsonl` with 358 versions of
+  175 documents (181 versions made by the sites, 177 by our reading);
+  39,236 texts checked; 0 contact details; no raw HTML.
+- Separate check of the files: 0 phone numbers or e-mail addresses, 0
+  contact links or HTML, in all four files.
+- Document 4441, "350 SQM Prime Shop for rent ... VERDUN": version 1,
+  crawled 2026-12-02 06:01, 5,500 USD a month; version 2, crawled
+  2026-12-03 05:45, 5,000. All six site changes (documents 4257, 4440,
+  4441, 4452, 4487, 4556) are in the file with both versions.
+
+**Questions and answers:** none.
+
+**Outcome:** The sample export shows versions made by a real site. CI
+result in the reply.
+
+**Files changed:** `docs/export-sample/` (all five files), `README.md`,
+`docs/report/report.md`, `docs/ai-log/`.
+
+**Commits and pull requests:** the commit that holds this entry, on
+`docs/readme-report-video`, in pull request
+[#28](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/28).
+
+**Next step:** Mariam reviews and merges pull request #28.
+
+## Entry #38
+
+- **Date and time:** 2026-12-03 19:34 (UTC+02:00), during the work of
+  entry #37
+- **Phase:** P9
+- **Git branch:** `docs/readme-report-video`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+
+```text
+running now recheck
+```
+
+**Why I asked this:** To say that Docker Desktop was running again.
+
+**What Claude did:** Checked the engine and the real-data stack: both
+up, the data in place. Went on with entry #37.
+
+**Questions and answers:** none.
+
+**Outcome, files, commits, next step:** see entry #37.
+
+## Entry #39
+
+- **Date and time:** 2026-12-03 19:48 (UTC+02:00)
+- **Phase:** P9 — README, report, video script
+- **Git branch:** `docs/readme-report-video`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message** (the agency's phone number is replaced by `[REDACTED]`, by
+the rule on personal contact details):
+
+```text
+Do not merge yet: the export still holds a phone number. docs/export-sample/documents-confidence.jsonl, property 2132 (https://confidencerealestate.com/property/2132): "do not hesitate to contact us at [REDACTED]." It is 8 digits with no separator, and both of your checks missed it.
+
+1. Add this form to the contact rules: a Lebanese number written as one run of digits (7 or 8 digits, optionally with 961 or a leading 0), at least when it follows a contact word in English or Arabic. Make sure property IDs and hashes are not caught. Add a unit test with this exact sentence.
+2. Count how many stored versions hold this form on each site (read-only), then clean them the same way as on 2 December: a new clean version and the earlier versions cleaned in place. Take a pg_dump first.
+3. Write the export again and run both checks. Also add to your file check a search for any run of 7 or more digits next to a contact word.
+4. Record it in DECISIONS.md and the prompt log, push to pull request 28, and tell me when CI is green.
+```
+
+**Why I asked this:** A phone number had passed both checks into the
+deliverable; the rules and the checks had to be fixed, not only this
+one file.
+
+**What Claude did:**
+
+- Found the cause: the one-run rule refused a number touched by a full
+  stop. Measured, read-only, every run of 7 or 8 digits left in stored
+  texts: 17 near a contact word in Confidence, PBM's 1,190 property IDs
+  (starting with 11), one amount in pounds.
+- Widened the rules in three steps (D-071), each with unit tests: the
+  exact sentence with an invented number, the Arabic forms, and the
+  property IDs, amounts, decimals and hashes that must stay.
+- Wrote `scripts/check_export.py`: the rules, contact links, e-mail
+  shapes, and the wider net of point 3, each text on its own.
+- Took a `pg_dump` (78 MB, checksum compared) before any change.
+- Ran the wider net over every stored version of the three sites, not
+  only over the export. It found shapes the first fix still missed;
+  widened again; ran it again until it found nothing.
+- Re-extracted the three sites and cleaned earlier versions in place;
+  wrote the export again; ran both checks on it.
+- README, report (section 4), D-071, a note on D-067.
+
+**Questions and answers:** none asked.
+
+**Problems met:**
+
+- The first commit of the fix was refused by Claude Code's safety
+  check: its message quoted the real number. The number was also in
+  two code comments and one test written in this turn; all replaced by
+  invented numbers. A real office number of Confidence had been
+  written in a code comment in P7, already on `main`; replaced now.
+- The extractor version was not raised until `7efa598` (see D-071), so
+  the first re-extractions stored no new version; the in-place
+  clean-up removed the numbers meanwhile.
+- The first version of the file check joined a record's texts, and two
+  dates side by side looked like a number; it now checks each text on
+  its own. A temporary copy of the dump stays in the database
+  container's `/tmp`; its removal was refused by a safety check.
+
+**Results:**
+
+- Read-only count before cleaning, with the final rules: 19 Confidence
+  versions holding 21 numbers by the first count; the wider net found
+  more, 27 numbers in 24 versions in all; iSOLD 0, PBM 0.
+- Cleaning: 27 Confidence listings with a new clean version; 24
+  versions cleaned in place (18, then 1, then 5), 27 numbers removed;
+  a last run changed nothing.
+- Wider net over all 3,610 stored versions afterwards: nothing found.
+- Export: 100 documents per site, 431 versions of 207 documents, 43,484
+  texts checked by the export, 0 found; `scripts/check_export.py` on
+  the written files: 0 by the rules, 0 links or HTML, 0 e-mail shapes,
+  0 digit runs after a contact word.
+- Property 2132 (document 13754): "contact us at [removed]." in both
+  its versions. The Verdun shop (document 4441): both versions, 5,500
+  and 5,000. Unit tests: 384 passed.
+
+**Outcome:** No stored version and no exported text holds a phone
+number that the rules or the wider net can see. CI result in the reply.
+
+**Files changed:** `src/crawler/core/` (`contacts.py`, `extract.py`),
+`tests/unit/test_contacts.py`, `scripts/check_export.py` (new),
+`docs/export-sample/`, `README.md`, `docs/report/report.md`,
+`docs/ai-log/`.
+
+**Commits and pull requests:** `7c9a74c`, `f832b74`, `4cb03ef`,
+`7efa598`, and the commit that holds this entry, in pull request
+[#28](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/28).
+
+**Next step:** Mariam reviews pull request #28 again.

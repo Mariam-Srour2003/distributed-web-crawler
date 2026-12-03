@@ -1,0 +1,37 @@
+flowchart TD
+    A["URL found on a list page, or a start URL"] --> B["Normalize the URL"]
+    B --> C{"Allowed host, depth,<br/>not yet a task in this crawl?"}
+    C -- no --> X1["not added"]
+    C -- yes --> E["Task inserted: pending"]
+    E --> F{"Page limit reached?"}
+    F -- yes --> SK["skipped"]
+    F -- no --> G["Scheduler publishes the task id: queued"]
+    G --> H["A worker receives it"]
+    H --> I{"Claim: queued → in_progress,<br/>with a lock token"}
+    I -- "already taken or done" --> DROP["acknowledge and drop"]
+    I -- claimed --> L{"robots.txt allows it?"}
+    L -- no --> SK2["skipped: robots"]
+    L -- yes --> M{"Host paused or<br/>circuit breaker open?"}
+    M -- yes --> RW["retry_wait until the pause ends"]
+    M -- no --> N["Take a token from the host's<br/>shared bucket in Redis"]
+    N --> O["Fetch: HTTP or browser, per site"]
+    O --> P{"Answer"}
+    P -- "429 / 503" --> T["Pause the host for every worker<br/>(Retry-After honoured)"]
+    P -- "timeout, connection error,<br/>5xx, page not rendered" --> U["attempts + 1"]
+    T --> U
+    U --> V{"attempts ≥ 5?"}
+    V -- yes --> DEAD["dead: dead-letter list<br/>(URL, last error, attempts)<br/>admin can retry"]
+    V -- no --> RB["retry_wait:<br/>exponential backoff with jitter"]
+    RB --> G
+    RW --> G
+    P -- "401 / 403" --> DEAD
+    P -- "404 / 410 / not-found page" --> MISS["done: missing"]
+    P -- "304" --> NM["done: not modified"]
+    P -- "200" --> X["Clean, extract, validate"]
+    X -- invalid --> REJ["done: rejected,<br/>reason logged"]
+    X -- valid --> Y{"Content hash changed?"}
+    Y -- no --> SAME["done: unchanged"]
+    Y -- yes --> NEW["done: new version stored"]
+    SAME & NEW --> Z["List page: its links become pending tasks"]
+    Z & MISS & NM & REJ --> COMMIT["One transaction commits<br/>(only if the lock token is still ours)"]
+    COMMIT --> ACK["acknowledge"]

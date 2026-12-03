@@ -22,29 +22,62 @@ _EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 
 # Area codes and mobile prefixes of Lebanese numbers, without the leading 0.
 _PREFIX = r"(?:1|3|4|5|6|7|8|9|70|71|76|78|79|81)"
+_MOBILE = r"(?:70|71|76|78|79|81)"
 _SEP = r"[\s.\-]"
+
+# Where a number may start and end. Not inside a longer number, a
+# decimal ("71000000.5") or a word, hash or code ("a3f70123456b"); but a
+# full stop, comma or colon right before or after it is ordinary
+# punctuation: "contact us at 71000000." and "معنا.81000000" (found in
+# stored Confidence descriptions on 2026-12-03).
+_START = r"(?<![0-9A-Za-z])(?<![0-9][.,])"
+_END = r"(?![0-9A-Za-z])(?![.,][0-9])"
+
+# Words that announce a contact detail, in English and Arabic.
+_CONTACT_WORD = (
+    r"(?:call|contact|whats\s?app|phone|mobile|tel\b|text\s+us|reach|info\b|inquir\w*"
+    r"|اتصل|الاتصال|اتصال|التواصل|تواصل|هاتف|الهاتف|واتس\w*|الرقم|رقم|للاستفسار)"
+)
 
 _PHONES = [
     # international: +961 ..., 00961 ..., and any other +country number
     re.compile(rf"(?:\+|00)\s?\d{{1,3}}(?:{_SEP}?\(?\d\)?){{6,12}}"),
     # national with separators: 03 123 456, 70-123-456, 71 66 55 71, 01 993 399
-    re.compile(rf"(?<![\d,.])0?{_PREFIX}{_SEP}\d{{2,3}}(?:{_SEP}\d{{2,3}}){{1,2}}(?![\d,])"),
-    # prefix, one separator, six digits: 81/000760, 03-000000 (found in
+    re.compile(rf"{_START}0?{_PREFIX}{_SEP}\d{{2,3}}(?:{_SEP}\d{{2,3}}){{1,2}}{_END}"),
+    # prefix, one separator, six digits: 81/000000, 03-000000 (found in
     # stored Confidence descriptions on 2026-12-02). Without a slash, the
     # prefix must be a full one, so that "3 250000" stays a price.
-    re.compile(
-        rf"(?<![\d,.])(?:(?:0{_PREFIX}|70|71|76|78|79|81)[\s.\-/]|{_PREFIX}/)\d{{6,7}}(?![\d,])"
-    ),
+    re.compile(rf"{_START}(?:(?:0{_PREFIX}|{_MOBILE})[\s.\-/]|{_PREFIX}/)\d{{6,7}}{_END}"),
     # a full prefix, then four and two digits or two and four: 70 0000 00
     re.compile(
-        rf"(?<![\d,.])(?:0{_PREFIX}|70|71|76|78|79|81){_SEP}"
-        rf"(?:\d{{4}}{_SEP}\d{{2}}|\d{{2}}{_SEP}\d{{4}})(?![\d,])"
+        rf"{_START}(?:0{_PREFIX}|{_MOBILE}){_SEP}"
+        rf"(?:\d{{4}}{_SEP}\d{{2}}|\d{{2}}{_SEP}\d{{4}}){_END}"
     ),
-    # prefix, a slash, then groups: 03/000 000, 70/000-000
-    re.compile(rf"(?<![\d,.])0?{_PREFIX}/\d{{2,3}}(?:{_SEP}\d{{2,3}}){{1,2}}(?![\d,])"),
-    # national written together: 03123456, 70123456
-    re.compile(r"(?<![\d,.])(?:0[13-9]\d{6}|(?:70|71|76|78|79|81)\d{6})(?![\d,.])"),
+    # prefix, a slash, then groups: 03/000 000, 70/000-000, and with
+    # spaces around the slash, 81 / 000 000 (found in the export of
+    # 2026-12-03)
+    re.compile(rf"{_START}0?{_PREFIX}\s*/\s*\d{{2,3}}(?:{_SEP}\d{{2,3}}){{1,2}}{_END}"),
+    # written together, with or without 961 in front: 03123456, 70123456,
+    # 96171123456, and a mobile number a digit short, 8100076 (one seen
+    # in a stored Confidence description, 2026-12-03)
+    re.compile(rf"{_START}(?:961)?(?:0[13-9]\d{{6}}|{_MOBILE}\d{{5,6}}){_END}"),
 ]
+
+# A run of 7 or 8 digits (with 961 or a leading 0 in front, or not) right
+# after a contact word, whatever its first digits: "contact us at:
+# 71000000", "التواصل معنا على الرقم 81000000".
+#
+# Right after a contact word any shape counts, as long as it holds 7 to
+# 12 digits on one line: glued to the word ("contact us on71000000"),
+# the country code without "+" in groups ("961 71 00 000"), a slash and
+# a short group ("81/00000"), 9 digits (all found in stored Confidence
+# descriptions, 2026-12-03). Only a digit or a decimal before it, or a
+# letter or digit after it, stops it.
+_AFTER_CONTACT_WORD = re.compile(
+    rf"{_CONTACT_WORD}[^0-9\n]{{0,40}}\n?[^0-9\n]{{0,10}}?"
+    rf"(?<![0-9])(?<![0-9][.,])((?:\+|00)?[0-9](?:[ \t./\-]?[0-9]){{6,11}}){_END}",
+    re.IGNORECASE,
+)
 
 _CONTACT_SCHEMES = ("tel:", "mailto:", "sms:", "callto:", "whatsapp:", "viber:", "tg:", "skype:")
 _CONTACT_HOSTS = (
@@ -75,6 +108,8 @@ def find_contacts(text: str) -> list[tuple[int, int, str]]:
         for match in pattern.finditer(western):
             if sum(character.isdigit() for character in match.group()) >= 7:
                 spans.append((*match.span(), "phone"))
+    for match in _AFTER_CONTACT_WORD.finditer(western):
+        spans.append((*match.span(1), "phone"))
     spans.sort()
     merged: list[tuple[int, int, str]] = []
     for start, end, kind in spans:

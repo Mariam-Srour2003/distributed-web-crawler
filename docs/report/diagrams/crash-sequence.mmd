@@ -1,0 +1,31 @@
+sequenceDiagram
+    participant S as scheduler
+    participant Q as rabbitmq
+    participant W1 as worker 1
+    participant W2 as worker 2
+    participant R as redis
+    participant D as postgres
+
+    S->>D: task 42 is pending
+    S->>Q: publish task 42
+    S->>D: task 42 → queued
+    Q->>W1: deliver (not yet acknowledged)
+    W1->>D: claim: queued → in_progress, token A
+    W1->>R: take a token for the host
+    W1->>W1: fetching the page...
+    Note over W1: docker kill worker 1
+    Q-->>Q: connection lost: message back in the queue
+    Q->>W2: deliver again
+    W2->>D: claim fails: task is in_progress
+    W2->>Q: acknowledge and drop
+    Note over R: worker 1's heartbeat expires (15 s)
+    S->>R: sweeper: no heartbeat from worker 1
+    S->>D: task 42 → queued, token cleared
+    S->>Q: publish task 42
+    Q->>W2: deliver
+    W2->>D: claim: queued → in_progress, token B
+    W2->>R: take a token for the host
+    W2->>W2: fetch, clean, validate
+    W2->>D: one transaction, checked against token B:<br/>fetch, raw body, version, links, task done
+    W2->>Q: acknowledge
+    Note over D: one fetch stored, one version: nothing lost, nothing twice

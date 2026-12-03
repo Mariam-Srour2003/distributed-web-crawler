@@ -79,7 +79,10 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<I18n>(() => {
     const locale = language === "ar" ? "ar-LB-u-nu-latn" : "en-GB";
-    const numbers = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
+    // Numbers are written the same way in both languages: Western digits,
+    // a comma between thousands and a dot before decimals. The Arabic
+    // locale of Lebanon writes 1650 as "1.650", which reads as 1.65.
+    const numbers = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
     const dates = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" });
     return {
       language,
