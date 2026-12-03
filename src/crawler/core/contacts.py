@@ -47,16 +47,16 @@ _PHONES = [
     # prefix, one separator, six digits: 81/000000, 03-000000 (found in
     # stored Confidence descriptions on 2026-12-02). Without a slash, the
     # prefix must be a full one, so that "3 250000" stays a price.
-    re.compile(
-        rf"{_START}(?:(?:0{_PREFIX}|{_MOBILE})[\s.\-/]|{_PREFIX}/)\d{{6,7}}{_END}"
-    ),
+    re.compile(rf"{_START}(?:(?:0{_PREFIX}|{_MOBILE})[\s.\-/]|{_PREFIX}/)\d{{6,7}}{_END}"),
     # a full prefix, then four and two digits or two and four: 70 0000 00
     re.compile(
         rf"{_START}(?:0{_PREFIX}|{_MOBILE}){_SEP}"
         rf"(?:\d{{4}}{_SEP}\d{{2}}|\d{{2}}{_SEP}\d{{4}}){_END}"
     ),
-    # prefix, a slash, then groups: 03/000 000, 70/000-000
-    re.compile(rf"{_START}0?{_PREFIX}/\d{{2,3}}(?:{_SEP}\d{{2,3}}){{1,2}}{_END}"),
+    # prefix, a slash, then groups: 03/000 000, 70/000-000, and with
+    # spaces around the slash, 81 / 000 000 (found in the export of
+    # 2026-12-03)
+    re.compile(rf"{_START}0?{_PREFIX}\s*/\s*\d{{2,3}}(?:{_SEP}\d{{2,3}}){{1,2}}{_END}"),
     # written together, with or without 961 in front: 03123456, 70123456,
     # 96171123456, and a mobile number a digit short, 8100076 (one seen
     # in a stored Confidence description, 2026-12-03)

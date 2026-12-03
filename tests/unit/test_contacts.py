@@ -187,6 +187,8 @@ def test_raw_html_is_masked_in_text_attributes_and_scripts():
         # a mobile number a digit short, with and without a contact word
         "DO NOT HESITATE TO CONTACT US AT: 8100000",
         "This apartment consists of: 8100000",
+        # with spaces around the slash (found in the export of 2026-12-03)
+        "do not hesitate to contact us at: 81 / 000 000",
         # with the country code written as digits
         "call 96171000000 for a visit",
         # any 7 or 8 digits right after a contact word
