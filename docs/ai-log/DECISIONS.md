@@ -1588,6 +1588,11 @@ a decision that changes gets a new entry that refers to the old one.
   changes of our reading of a page (`change_source: extractor`, 123 of
   245), not changes by the sites: one day was too short for listings
   to change. Changes by a site are shown on the test site.
+  **Written again on 2026-12-03 (entry #37)**, after the Confidence
+  re-crawl: 358 versions of 175 documents, among them both versions
+  of six listings whose price the site cut (for example document 4441,
+  a shop in Verdun, 5,500 then 5,000 USD a month); 39,236 texts
+  checked, no contact detail.
 - **Who decided:** Claude, inside the plan Mariam accepted (entry
   #28); open to her review in the pull request.
 - **Prompt log entry:** #28.

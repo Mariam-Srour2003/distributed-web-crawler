@@ -3853,3 +3853,87 @@ linked in the next entry.
 
 **Next step:** Mariam reviews the pull request of P9 and answers the
 question on the export.
+
+## Entry #37
+
+- **Date and time:** 2026-12-03 19:32 (UTC+02:00)
+- **Phase:** P9 — README, report, video script
+- **Git branch:** `docs/readme-report-video`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+
+```text
+Yes, re-export, on the P9 branch so it goes into pull request 28. Make sure the Verdun shop (5,500 → 5,000) is in it with both versions, and run the contact-details check on the new export. Update the README and report wherever they describe the export. Push and tell me when CI is green.
+```
+
+**Why I asked this:** So that the deliverable "one document with
+several versions" shows a change made by a real site.
+
+**What Claude did:**
+
+- Docker Desktop was not running (19:32). Claude started it; Mariam
+  confirmed it was running (entry #38). The real-data stack came back
+  with its data.
+- Wrote the export again from the real data with
+  `crawler.cli export --per-site 100` and replaced
+  `docs/export-sample/`.
+- Checked it twice: the export's own check (every text, before
+  writing) and a separate check of the written files for phone
+  numbers, e-mail addresses, contact links and HTML.
+- Checked that the Verdun shop (document 4441) is in `versions.jsonl`
+  with both versions, and listed the documents with a version made by
+  the site.
+- Described the export in the README (evidence section) and in a new
+  paragraph and table at the end of section 4 of the report; added a
+  note to D-067.
+- Pushed and checked CI on pull request #28.
+
+**Results:**
+
+- Export: 100 documents per site; `versions.jsonl` with 358 versions of
+  175 documents (181 versions made by the sites, 177 by our reading);
+  39,236 texts checked; 0 contact details; no raw HTML.
+- Separate check of the files: 0 phone numbers or e-mail addresses, 0
+  contact links or HTML, in all four files.
+- Document 4441, "350 SQM Prime Shop for rent ... VERDUN": version 1,
+  crawled 2026-12-02 06:01, 5,500 USD a month; version 2, crawled
+  2026-12-03 05:45, 5,000. All six site changes (documents 4257, 4440,
+  4441, 4452, 4487, 4556) are in the file with both versions.
+
+**Questions and answers:** none.
+
+**Outcome:** The sample export shows versions made by a real site. CI
+result in the reply.
+
+**Files changed:** `docs/export-sample/` (all five files), `README.md`,
+`docs/report/report.md`, `docs/ai-log/`.
+
+**Commits and pull requests:** the commit that holds this entry, on
+`docs/readme-report-video`, in pull request
+[#28](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/28).
+
+**Next step:** Mariam reviews and merges pull request #28.
+
+## Entry #38
+
+- **Date and time:** 2026-12-03 19:34 (UTC+02:00), during the work of
+  entry #37
+- **Phase:** P9
+- **Git branch:** `docs/readme-report-video`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+
+```text
+running now recheck
+```
+
+**Why I asked this:** To say that Docker Desktop was running again.
+
+**What Claude did:** Checked the engine and the real-data stack: both
+up, the data in place. Went on with entry #37.
+
+**Questions and answers:** none.
+
+**Outcome, files, commits, next step:** see entry #37.

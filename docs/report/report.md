@@ -213,6 +213,23 @@ versions.* The other versions on real data are changes of our reading
 test site, whose listings are edited between two crawls, as the brief
 allows (video, part 5).
 
+**Sample export** (`docs/export-sample/`, written on 3 December after
+the re-crawl). JSON Lines, one cleaned document per line with the
+fields the brief names (ID, URL, site, title, content blocks, content
+hash, crawl time, version) and the listing's fields with their sources
+and place:
+
+| File | What it holds |
+|---|---|
+| `documents-isold.jsonl`, `documents-confidence.jsonl`, `documents-pbm.jsonl` | the current version of the 100 newest listings of each site |
+| `versions.jsonl` | every version of the 175 documents that have more than one: 358 versions, among them both versions of the six price cuts above (the Verdun shop is document 4441) |
+| `manifest.json` | counts, and the checks made: 39,236 texts checked, no contact detail, no raw HTML |
+
+The export checks every text with the contact rules before it writes
+anything, and writes nothing if one is found; a second check of the
+written files found no phone number, e-mail address, contact link or
+HTML.
+
 ## 5. Technology choices
 
 | Part | Chosen | Rejected alternative, and why |

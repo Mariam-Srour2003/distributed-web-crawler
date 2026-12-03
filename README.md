@@ -267,9 +267,15 @@ uv run pytest
 - [`docs/evidence/rate-limit.md`](docs/evidence/rate-limit.md): the
   shared rate limit on a busy machine, when sent and when arrived
   (`scripts/measure_rate.py`).
-- [`docs/export-sample/`](docs/export-sample/): the sample export, 100
-  cleaned documents per site and every version of the documents that
-  have more than one. Written with
+- [`docs/export-sample/`](docs/export-sample/): the sample export of
+  3 December 2026, JSON Lines: the 100 newest cleaned documents of
+  each site (`documents-<site>.jsonl`), and every version of the 175
+  documents that have more than one (`versions.jsonl`, 358 versions).
+  Six of them were changed by the site itself: Confidence price cuts,
+  for example the shop of 350 m² in Verdun (document 4441), version 1
+  at 5,500 USD a month and version 2 at 5,000. `manifest.json` says
+  what was checked: 39,236 texts, no contact detail, no raw HTML.
+  Written with
   `docker compose exec api python -m crawler.cli export --out /tmp/export`;
   the export checks every text for contact details and writes nothing
   if it finds one.
