@@ -176,6 +176,12 @@ class Site(BaseModel):
     start_urls: list[str] = Field(default_factory=list)
     rate: Rate = Rate(pages_per_second=0.33)
     limits: Limits = Limits(max_pages=1000)
+    # How many links away from a start URL a page may be. A list page and
+    # the pages of its pagination have depth 0 (they are siblings, not
+    # children); a listing found on them has depth 1; a redirect or a
+    # language version keeps the depth of the page it came from. 2 leaves
+    # one level of margin over every crawl so far (decision D-073).
+    max_depth: int = Field(default=2, ge=0)
     timeout_seconds: float = Field(default=10.0, gt=0)
     keep_query_params: list[str] | None = None
     # Links are followed from list pages only, through these rules.

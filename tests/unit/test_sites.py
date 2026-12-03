@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from crawler.core.sites import SitesConfig, load_sites
+from crawler.core.sites import Site, SitesConfig, load_sites
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
@@ -104,3 +104,18 @@ def test_a_rate_must_be_positive():
                 }
             }
         )
+
+
+def test_every_site_has_a_depth_limit_that_today_s_crawls_stay_within():
+    sites = load_sites(REPO_ROOT / "config" / "sites.yaml").sites
+
+    # List pages have depth 0 and listings depth 1: the real sites need 1.
+    for key in ("isold", "confidence", "pbm"):
+        assert sites[key].max_depth >= 1, key
+    assert sites["testsite_shallow"].max_depth == 0
+    assert Site.model_fields["max_depth"].default == 2
+
+
+def test_a_negative_depth_limit_is_refused():
+    with pytest.raises(ValidationError):
+        Site(name="x", fetcher="http", allowed_hosts=["x.test"], max_depth=-1)

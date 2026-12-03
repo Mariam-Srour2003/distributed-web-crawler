@@ -75,6 +75,30 @@ def test_the_page_limit_stops_a_crawl_and_marks_it_incomplete(system):
     assert sum(paths.values()) == 40
 
 
+def test_the_depth_limit_keeps_a_crawl_to_its_list_pages(system):
+    # The large catalogue with max_depth 0: list pages have depth 0,
+    # listings depth 1, so no listing may be requested.
+    summary = system.crawl("testsite_shallow")
+
+    assert summary["status"] == "completed"
+    assert summary["by_kind"] == {"list": 24, "listing": 600}
+    assert summary["by_state"] == {"done": 24, "skipped": 600}
+    assert summary["by_outcome"]["too_deep"] == 600
+
+    paths = system.log("bench.testsite").paths()
+    paths.pop("/robots.txt", None)
+    assert sum(paths.values()) == 24
+    assert all(path.startswith("/bench/list") for path in paths)
+
+    with session_scope() as session:
+        deep = session.scalars(
+            select(m.CrawlTask).where(
+                m.CrawlTask.crawl_id == summary["id"], m.CrawlTask.kind == "listing"
+            )
+        ).all()
+    assert {(task.depth, task.state, task.outcome) for task in deep} == {(1, m.SKIPPED, "too_deep")}
+
+
 def test_robots_txt_redirects_and_removed_pages(system):
     summary = system.crawl("testsite_static")
     crawl_id = summary["id"]
