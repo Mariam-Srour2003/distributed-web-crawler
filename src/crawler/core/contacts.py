@@ -66,9 +66,16 @@ _PHONES = [
 # A run of 7 or 8 digits (with 961 or a leading 0 in front, or not) right
 # after a contact word, whatever its first digits: "contact us at:
 # 71000000", "التواصل معنا على الرقم 81000000".
+#
+# Right after a contact word any shape counts, as long as it holds 7 to
+# 12 digits on one line: glued to the word ("contact us on71000000"),
+# the country code without "+" in groups ("961 71 00 000"), a slash and
+# a short group ("81/00000"), 9 digits (all found in stored Confidence
+# descriptions, 2026-12-03). Only a digit or a decimal before it, or a
+# letter or digit after it, stops it.
 _AFTER_CONTACT_WORD = re.compile(
     rf"{_CONTACT_WORD}[^0-9\n]{{0,40}}\n?[^0-9\n]{{0,10}}?"
-    rf"{_START}((?:\+?961|00961)?\s?0?\d{{7,8}}){_END}",
+    rf"(?<![0-9])(?<![0-9][.,])((?:\+|00)?[0-9](?:[ \t./\-]?[0-9]){{6,11}}){_END}",
     re.IGNORECASE,
 )
 

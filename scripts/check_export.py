@@ -32,7 +32,7 @@ EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
 CONTACT_THEN_DIGITS = re.compile(
     r"(call|contact|whats\s?app|phone|mobile|tel\b|reach|text\s+us|info|inquir"
     r"|اتصل|الاتصال|اتصال|التواصل|تواصل|هاتف|واتس|الرقم|رقم|للاستفسار)"
-    r"[^0-9]{0,60}?(\d[\d\s./-]{5,}\d)",
+    r"[^0-9]{0,60}?(\d[\d \t./-]{5,}\d)",
     re.I,
 )
 
