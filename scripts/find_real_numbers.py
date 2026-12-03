@@ -53,7 +53,7 @@ EXAMPLE_EMAIL = re.compile(r"@example\.(?:com|org|test)(?:\.\w+)?$", re.I)
 def tracked(paths: list[str]) -> list[Path]:
     # A fixed command; the paths are those given on the command line.
     command = ["git", "ls-files", *paths]
-    out = subprocess.run(command, capture_output=True, text=True, check=True)  # noqa: S603, S607
+    out = subprocess.run(command, capture_output=True, text=True, check=True)  # noqa: S603
     return [Path(line) for line in out.stdout.splitlines()]
 
 
