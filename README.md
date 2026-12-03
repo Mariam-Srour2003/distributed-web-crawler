@@ -90,6 +90,12 @@ docker compose exec api python -m crawler.cli dlq list
 docker compose exec api python -m crawler.cli dlq retry 1
 ```
 
+Every crawl is limited to the site's own host, to a number of pages
+(`limits.max_pages`) and to a depth (`max_depth`, 2 by default) set
+per site in [`config/sites.yaml`](config/sites.yaml): list pages and
+their pagination have depth 0, the listings found on them depth 1, and
+a link deeper than the limit is recorded as skipped, never fetched.
+
 A real site is fetched at one page every three seconds at most (four
 on the JavaScript site, where one page load causes several requests),
 after its robots.txt was read, with a User-Agent that names this
@@ -132,8 +138,8 @@ development-only passwords are in [`.env.example`](.env.example)).
   place and property type.
 - **Document page:** the cleaned content, the source URL, every field
   with where it comes from (stated, calculated or inferred), and the
-  version history with what changed. Admins can also read the raw
-  page, with contact details masked.
+  version history with what changed, and the raw page as the site
+  served it, with contact details masked.
 
 The button in the top bar switches between English and Arabic; Arabic
 turns the layout right to left.
@@ -157,7 +163,7 @@ Every endpoint is described at http://localhost:8000/docs. Only
 | `GET /documents` | viewer | Cleaned documents; filters by site, place, type, price, bedrooms, language; paginated |
 | `GET /documents/{id}` | viewer | One document: content blocks, fields, and where each field comes from. `?version=N` opens an older version |
 | `GET /documents/{id}/versions` | viewer | Version history with the fields that changed each time |
-| `GET /pages/{id}/raw` | admin | Raw HTML and fetch details, with phone numbers, e-mail addresses and contact links masked. The stored page stays as fetched; raw HTML is never exported |
+| `GET /pages/{id}/raw` | viewer | Raw HTML and fetch details, with phone numbers, e-mail addresses and contact links masked. The stored page stays as fetched; raw HTML is never exported |
 | `GET /search?q=` | viewer | Full-text search with highlighted snippets, in English and Arabic |
 | `GET /stats/rents` | viewer | Median monthly asking rent per place and property type |
 | `GET /dlq`, `POST /dlq/{id}/retry` | admin | Jobs that failed for good, and another chance for one of them |

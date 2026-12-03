@@ -199,9 +199,9 @@ where it comes from — stated on the site, calculated, or inferred —
 and the version history. Phone numbers and e-mail addresses were
 removed before anything was stored."
 
-**Do:** as admin, "Show the raw HTML".
+**Do:** "Show the raw HTML".
 
-**Say:** "Admins can read the raw page as the site served it, with
+**Say:** "The raw page is there too, as the site served it, with
 contact details masked."
 
 **Do:** switch to العربية.
@@ -211,9 +211,8 @@ layout to right to left."
 
 **Do:** sign out, sign in as `viewer`.
 
-**Say:** "A viewer reads everything but cannot start crawls, retry
-failed jobs or read raw pages. The API behind all this is documented
-at /docs."
+**Say:** "A viewer reads everything but cannot start crawls or retry
+failed jobs. The API behind all this is documented at /docs."
 
 ## 7. Close (9:30 – 9:45)
 

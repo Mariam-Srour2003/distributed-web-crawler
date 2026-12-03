@@ -782,7 +782,7 @@ do everything a viewer can.
 | `POST /auth/login` | public | Returns a signed token |
 | `POST /crawls` | admin | Start a crawl of a site, `full` or `incremental`. Refused while that site has a crawl running |
 | `GET /crawls`, `GET /crawls/{id}` | viewer | Progress, counts by task state, errors |
-| `GET /pages/{id}/raw` | admin (D-064) | Raw HTML and fetch details of the page's latest body, with contact details masked |
+| `GET /pages/{id}/raw` | viewer (D-072) | Raw HTML and fetch details of the page's latest body, with contact details masked |
 | `GET /documents`, `GET /documents/{id}` | viewer | Cleaned documents; filters by site, place, type, price; paginated |
 | `GET /documents/{id}/versions` | viewer | Version history |
 | `GET /search?q=` | viewer | Full-text search with highlighted snippets and a site filter |
@@ -794,9 +794,10 @@ created from environment variables at start-up.
 
 `GET /pages/{id}/raw` is required by the brief. The page is stored as
 the site served it, so it contains the agency's contact details. Since
-D-064 the endpoint needs the admin role and masks phone numbers, e-mail
-addresses and contact links in what it returns; the stored page is not
-changed. Raw HTML is never part of an export, and the report states
+D-064 the endpoint masks phone numbers, e-mail addresses and contact
+links in what it returns; the stored page is not changed. It needed the
+admin role from D-064 to D-072, and is a viewer endpoint again, as the
+brief lists it. Raw HTML is never part of an export, and the report states
 this.
 
 ### 10.1 What building it added (P7)

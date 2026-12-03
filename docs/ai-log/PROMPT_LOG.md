@@ -4027,3 +4027,93 @@ number that the rules or the wider net can see. CI result in the reply.
 [#28](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/28).
 
 **Next step:** Mariam reviews pull request #28 again.
+
+## Entry #40
+
+- **Date and time:** 2026-12-03 22:08 (UTC+02:00)
+- **Phase:** before submission (after P9)
+- **Git branch:** `main`, then `fix/before-submission`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+
+```text
+I tested main from a clean copy: 384 unit tests, the UI checks, the one-command start, 68 scenarios and both kill scripts all pass. Four things to fix before submission, in one pull request:
+
+1. Raw page for viewers: the brief lists GET /pages/{id}/raw as a viewer endpoint. Contact details are now masked in what it returns, so allow viewers too (admins still can). Remove this from the departures in report section 8, update D-064 or add a decision, the API scenario and the README.
+
+2. Depth limit: the brief says to limit each crawl by domain, depth and page count. Add a max_depth setting per site in the configuration (with a sensible default that does not change today's crawls), enforce it where links become tasks, add a unit test and a scenario on the test site, and remove "no numeric depth setting" from section 8.
+
+3. Report section 9 is out of date: prompt log entries now go to 39 or later, decisions to D-071 or later, unit tests are 384 (more after these fixes). Docker Desktop crashed three times, not twice (2 December morning, 2 December evening, 3 December evening); fix that in section 8 too. Check every other number in the report and README against the current data.
+
+4. Code comment in src/crawler/core/contacts.py: "71 66 55 71", "01 993 399" and "8100076" may be real numbers (the last one says it was seen in a Confidence listing). Replace them with invented ones like 70 000 000, and search the whole repository for any other number taken from real pages.
+
+Also set the version reported by /health to 0.9.0 or later.
+
+Run the unit tests and scenarios, push, and tell me when CI is green.
+```
+
+**Why I asked this:** To close the last gaps against the brief and
+make the report's numbers true before submission.
+
+**What Claude did:**
+
+- Checked that pull request #28 was merged; pulled `main`; opened issue
+  #29 and the branch.
+- **Raw page (point 1, D-072):** viewers may read it; the unit test and
+  the API scenario now check that a viewer and an admin get the same,
+  masked answer; the UI shows it to every signed-in user (one language
+  key removed); README, architecture, report section 8 and the video
+  script updated.
+- **Depth (point 2, D-073):** read the depth of every task so far: list
+  pages 0, listings 1, nothing deeper. `max_depth` per site, default 2;
+  a deeper link becomes a task skipped as `too_deep`. Unit tests; a
+  test-site catalogue with a limit of 0 and a scenario; README and
+  report sections 2 and 8.
+- **Numbers (point 3):** recounted every figure of the report and the
+  README from the data; corrected: localities 290 (not 266), page
+  loads of the Confidence full crawl 886 (not 888), the list of
+  requests made (the pilot of Confidence and the research requests are
+  not in the 4,120), scenarios 69, unit tests 386, entries 1 to 40,
+  decisions D-001 to D-073, three crashes of Docker Desktop; added the
+  limit of the contact rules (D-071) to section 8.
+- **Example numbers (point 4):** replaced the three in `contacts.py` by
+  numbers made of zeros; wrote `scripts/find_real_numbers.py`, which
+  reads every tracked file with the contact rules and prints what it
+  finds with the digits masked; ran it and the wider search (7+ digits
+  after a contact word) over the whole repository.
+- **Version:** `crawler.__version__` and `pyproject.toml` set to 1.0.0,
+  so `/health` and the API documentation report it.
+
+**Results:**
+
+- Unit tests: `386 passed`. UI checks: tokens, languages (208 keys
+  each), types.
+- Search of the repository: no phone number from a real page outside
+  the git history. Its 269 matches were times, hashes and listing
+  numbers in non-text fields of the sample export, coordinates in the
+  SVG diagrams, page sizes, book IDs and an ISBN in the research notes,
+  a commit hash, and the invented numbers of the tests. The wider
+  search found dates, image file names and invented numbers.
+- Scenarios and CI: in the reply.
+
+**Questions and answers:** none asked.
+
+**Outcome:** The four points and the version are done on the branch.
+
+**Files changed:** `src/crawler/` (`__init__.py`, `api/routes.py`,
+`core/sites.py`, `core/contacts.py`, `worker/job.py`), `config/sites.yaml`,
+`pyproject.toml`, `uv.lock`, `ui/src/` (`views/DocumentView.tsx`,
+`i18n/locales/`), `tests/unit/` (`test_api_access.py`,
+`test_sites.py`), `tests/scenarios/` (`test_api.py`,
+`test_crawling.py`), `scripts/find_real_numbers.py` (new),
+`README.md`, `docs/report/`, `docs/architecture/architecture.md`,
+`docs/ai-log/`.
+
+**Commits and pull requests:** `08cb103`, `17ca4c5`, `9dda0b6`,
+`64c2d0d`, `b08de14`, `55e06f6`, and the commit that holds this entry;
+issue [#29](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/29);
+the pull request is linked in the next entry.
+
+**Next step:** Mariam reviews and merges the pull request; then the tag
+`v1.0.0` if she agrees.
