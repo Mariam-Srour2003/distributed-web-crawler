@@ -1,16 +1,16 @@
 {
-  "exported_at": "2026-12-03T17:34:26.954754+00:00",
+  "exported_at": "2026-12-03T18:39:04.916806+00:00",
   "per_site": 100,
   "files": {
     "documents-confidence.jsonl": 100,
     "documents-isold.jsonl": 100,
     "documents-pbm.jsonl": 100,
-    "versions.jsonl": 358
+    "versions.jsonl": 431
   },
-  "documents_with_history": 175,
+  "documents_with_history": 207,
   "checks": {
     "contact_details_found": 0,
-    "texts_checked": 39236,
+    "texts_checked": 43484,
     "raw_html_included": false
   },
   "format": "JSON Lines, one cleaned document per line: id, url, site, lang, title, blocks, content_hash, crawl_time, version, change_source, extractor_version, fields, field_sources, place."

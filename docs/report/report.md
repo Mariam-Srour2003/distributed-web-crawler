@@ -222,13 +222,23 @@ and place:
 | File | What it holds |
 |---|---|
 | `documents-isold.jsonl`, `documents-confidence.jsonl`, `documents-pbm.jsonl` | the current version of the 100 newest listings of each site |
-| `versions.jsonl` | every version of the 175 documents that have more than one: 358 versions, among them both versions of the six price cuts above (the Verdun shop is document 4441) |
-| `manifest.json` | counts, and the checks made: 39,236 texts checked, no contact detail, no raw HTML |
+| `versions.jsonl` | every version of the 207 documents that have more than one: 431 versions, among them both versions of the six price cuts above (the Verdun shop is document 4441) |
+| `manifest.json` | counts, and the checks made: 43,484 texts checked, no contact detail, no raw HTML |
 
 The export checks every text with the contact rules before it writes
-anything, and writes nothing if one is found; a second check of the
-written files found no phone number, e-mail address, contact link or
-HTML.
+anything, and writes nothing if one is found. A second check
+(`scripts/check_export.py`) reads the written files again with the
+rules and with a wider net: any run of 7 or more digits after a contact
+word. It found nothing.
+
+That wider net exists because the rules had missed numbers. A review of
+the first export of 3 December found a phone number written as one run
+of digits and ending a sentence ("contact us at" and 8 digits, then a
+full stop). Searching every stored version for digits after a contact
+word then found 27 numbers in 24 Confidence versions in other shapes:
+glued to the word, in groups after the country code without "+", or
+around a slash. The rules were widened, every stored version was
+cleaned, and the export was written again (D-071).
 
 ## 5. Technology choices
 

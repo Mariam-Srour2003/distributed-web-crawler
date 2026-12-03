@@ -269,12 +269,14 @@ uv run pytest
   (`scripts/measure_rate.py`).
 - [`docs/export-sample/`](docs/export-sample/): the sample export of
   3 December 2026, JSON Lines: the 100 newest cleaned documents of
-  each site (`documents-<site>.jsonl`), and every version of the 175
-  documents that have more than one (`versions.jsonl`, 358 versions).
+  each site (`documents-<site>.jsonl`), and every version of the 207
+  documents that have more than one (`versions.jsonl`, 431 versions).
   Six of them were changed by the site itself: Confidence price cuts,
   for example the shop of 350 m² in Verdun (document 4441), version 1
   at 5,500 USD a month and version 2 at 5,000. `manifest.json` says
-  what was checked: 39,236 texts, no contact detail, no raw HTML.
+  what was checked: 43,484 texts, no contact detail, no raw HTML.
+  `scripts/check_export.py` checks the written files again, and also
+  searches for any run of 7 or more digits after a contact word.
   Written with
   `docker compose exec api python -m crawler.cli export --out /tmp/export`;
   the export checks every text for contact details and writes nothing

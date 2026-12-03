@@ -3937,3 +3937,93 @@ up, the data in place. Went on with entry #37.
 **Questions and answers:** none.
 
 **Outcome, files, commits, next step:** see entry #37.
+
+## Entry #39
+
+- **Date and time:** 2026-12-03 19:48 (UTC+02:00)
+- **Phase:** P9 — README, report, video script
+- **Git branch:** `docs/readme-report-video`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message** (the agency's phone number is replaced by `[REDACTED]`, by
+the rule on personal contact details):
+
+```text
+Do not merge yet: the export still holds a phone number. docs/export-sample/documents-confidence.jsonl, property 2132 (https://confidencerealestate.com/property/2132): "do not hesitate to contact us at [REDACTED]." It is 8 digits with no separator, and both of your checks missed it.
+
+1. Add this form to the contact rules: a Lebanese number written as one run of digits (7 or 8 digits, optionally with 961 or a leading 0), at least when it follows a contact word in English or Arabic. Make sure property IDs and hashes are not caught. Add a unit test with this exact sentence.
+2. Count how many stored versions hold this form on each site (read-only), then clean them the same way as on 2 December: a new clean version and the earlier versions cleaned in place. Take a pg_dump first.
+3. Write the export again and run both checks. Also add to your file check a search for any run of 7 or more digits next to a contact word.
+4. Record it in DECISIONS.md and the prompt log, push to pull request 28, and tell me when CI is green.
+```
+
+**Why I asked this:** A phone number had passed both checks into the
+deliverable; the rules and the checks had to be fixed, not only this
+one file.
+
+**What Claude did:**
+
+- Found the cause: the one-run rule refused a number touched by a full
+  stop. Measured, read-only, every run of 7 or 8 digits left in stored
+  texts: 17 near a contact word in Confidence, PBM's 1,190 property IDs
+  (starting with 11), one amount in pounds.
+- Widened the rules in three steps (D-071), each with unit tests: the
+  exact sentence with an invented number, the Arabic forms, and the
+  property IDs, amounts, decimals and hashes that must stay.
+- Wrote `scripts/check_export.py`: the rules, contact links, e-mail
+  shapes, and the wider net of point 3, each text on its own.
+- Took a `pg_dump` (78 MB, checksum compared) before any change.
+- Ran the wider net over every stored version of the three sites, not
+  only over the export. It found shapes the first fix still missed;
+  widened again; ran it again until it found nothing.
+- Re-extracted the three sites and cleaned earlier versions in place;
+  wrote the export again; ran both checks on it.
+- README, report (section 4), D-071, a note on D-067.
+
+**Questions and answers:** none asked.
+
+**Problems met:**
+
+- The first commit of the fix was refused by Claude Code's safety
+  check: its message quoted the real number. The number was also in
+  two code comments and one test written in this turn; all replaced by
+  invented numbers. A real office number of Confidence had been
+  written in a code comment in P7, already on `main`; replaced now.
+- The extractor version was not raised until `7efa598` (see D-071), so
+  the first re-extractions stored no new version; the in-place
+  clean-up removed the numbers meanwhile.
+- The first version of the file check joined a record's texts, and two
+  dates side by side looked like a number; it now checks each text on
+  its own. A temporary copy of the dump stays in the database
+  container's `/tmp`; its removal was refused by a safety check.
+
+**Results:**
+
+- Read-only count before cleaning, with the final rules: 19 Confidence
+  versions holding 21 numbers by the first count; the wider net found
+  more, 27 numbers in 24 versions in all; iSOLD 0, PBM 0.
+- Cleaning: 27 Confidence listings with a new clean version; 24
+  versions cleaned in place (18, then 1, then 5), 27 numbers removed;
+  a last run changed nothing.
+- Wider net over all 3,610 stored versions afterwards: nothing found.
+- Export: 100 documents per site, 431 versions of 207 documents, 43,484
+  texts checked by the export, 0 found; `scripts/check_export.py` on
+  the written files: 0 by the rules, 0 links or HTML, 0 e-mail shapes,
+  0 digit runs after a contact word.
+- Property 2132 (document 13754): "contact us at [removed]." in both
+  its versions. The Verdun shop (document 4441): both versions, 5,500
+  and 5,000. Unit tests: 384 passed.
+
+**Outcome:** No stored version and no exported text holds a phone
+number that the rules or the wider net can see. CI result in the reply.
+
+**Files changed:** `src/crawler/core/` (`contacts.py`, `extract.py`),
+`tests/unit/test_contacts.py`, `scripts/check_export.py` (new),
+`docs/export-sample/`, `README.md`, `docs/report/report.md`,
+`docs/ai-log/`.
+
+**Commits and pull requests:** `7c9a74c`, `f832b74`, `4cb03ef`,
+`7efa598`, and the commit that holds this entry, in pull request
+[#28](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/28).
+
+**Next step:** Mariam reviews pull request #28 again.
