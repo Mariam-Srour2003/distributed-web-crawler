@@ -222,12 +222,16 @@ def test_the_version_history_lists_what_changed(viewer, stored):
     assert [version["version"] for version in unchanged] == [1]
 
 
-def test_the_raw_page_is_for_admins_and_shows_no_contact_detail(admin, viewer, stored):
+def test_the_raw_page_is_for_every_role_and_shows_no_contact_detail(admin, viewer, stored):
     summary = by_item(viewer, 2)
     path = f"/pages/{summary['page_id']}/raw"
 
-    assert viewer.get(path).status_code == 403
+    # The brief lists it as a viewer endpoint; its contact details are
+    # masked (decision D-072). A viewer and an admin get the same answer.
+    as_viewer = viewer.get(path)
+    assert as_viewer.status_code == 200
     raw = admin.get(path).json()
+    assert as_viewer.json() == raw
 
     assert raw["url"] == summary["url"]
     assert raw["fetch"]["status_code"] == 200

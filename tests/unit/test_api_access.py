@@ -102,11 +102,9 @@ def test_a_viewer_is_refused_on_the_admin_endpoints(client):
         client.post("/crawls", json={"site": "isold"}, headers=viewer),
         client.get("/dlq", headers=viewer),
         client.post("/dlq/1/retry", headers=viewer),
-        # Raw pages hold the agencies' contact details (decision D-064).
-        client.get("/pages/1/raw", headers=viewer),
     ]
 
-    assert [response.status_code for response in attempts] == [403, 403, 403, 403]
+    assert [response.status_code for response in attempts] == [403, 403, 403]
 
 
 def test_the_api_cannot_raise_a_sites_request_rate(client):
