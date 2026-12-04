@@ -4449,3 +4449,74 @@ entry, on
 
 **Next step:** Mariam reviews and merges; the tag `v1.1.0` if she
 agrees.
+
+## Entry #48
+
+- **Date and time:** 2026-12-04 18:34 (UTC+02:00)
+- **Phase:** P10 — Autoscaling on queue length (bonus)
+- **Git branch:** `feat/autoscaler`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+
+```text
+I'm watching CI and will merge pull request 34 when it is green. I'll tell you when it's merged.
+```
+
+**Why I asked this:** To say that I watch CI and merge myself.
+
+**What Claude did:** Nothing on the code. Wrote this entry and left it
+uncommitted: a new commit on the branch would start CI again under the
+pull request Mariam is about to merge. It is committed on the next
+branch.
+
+**Questions and answers:** None.
+
+**Outcome:** Waiting for the merge of PR #34.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (uncommitted).
+
+**Commits and pull requests:** none yet.
+
+**Next step:** After the merge: switch to `main` and pull, mark P10
+done in `PROGRESS.md`, and propose the tag `v1.1.0`.
+
+## Entry #49
+
+- **Date and time:** 2026-12-04 18:45 (UTC+02:00)
+- **Phase:** P10 — Autoscaling on queue length (bonus), release
+- **Git branch:** `main`, then `chore/version-1.1.0`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+
+```text
+Merged, tag v1.1.0
+```
+
+**Why I asked this:** To mark the version with the autoscaling bonus.
+
+**What Claude did:** Switched to `main` and pulled the merge of pull
+request #34 (`8b6cffc`). Found that `src/crawler/__init__.py` and
+`pyproject.toml` still said 1.0.0, so `/health` would report 1.0.0
+under the tag; asked before tagging. Set 1.1.0 in both files and in
+`uv.lock` (only the project's own version line changes), marked P10
+done in `PROGRESS.md`, committed entries #48 and #49, ran the unit
+tests and `scripts/find_real_numbers.py`, pushed and opened a pull
+request. The tag waits for its merge.
+
+**Questions and answers:**
+
+1. Tag `8b6cffc` as it is, or set the version to 1.1.0 first?
+   Recommended: set it first. **Answer:** set it first.
+
+**Outcome:** Pull request for version 1.1.0 open; tag `v1.1.0` after
+Mariam merges it.
+
+**Files changed:** `src/crawler/__init__.py`, `pyproject.toml`,
+`uv.lock`, `docs/ai-log/PROGRESS.md`, `docs/ai-log/PROMPT_LOG.md`.
+
+**Commits and pull requests:** on branch `chore/version-1.1.0`; the
+pull request link is in the reply.
+
+**Next step:** Mariam merges; then `v1.1.0` on that merge.

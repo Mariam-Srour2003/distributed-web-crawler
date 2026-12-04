@@ -26,7 +26,7 @@ the old numbers is in the "Contains" column.
 | P7 | API and web UI | old P8 + P9 | Tasks 5, 6 | done (merged 2026-12-02), tag `v0.8.0` | [#18](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/18) | [#19](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/19) |
 | P8 | Failure scenarios (with a killed browser worker, entry #22), scaling benchmark, full real crawls, re-crawl with versions, sample export; autoscaling only if time remains | old P10 + export from P11 | Tasks 3.2, 3.3, Deliverables | done (merged 2026-12-02 and 03), tag `v0.9.0` | [#22](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/22) | [#23](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/23), #24, #25, #26 |
 | P9 | README, report (Markdown, for Mariam to export to PDF), video script | rest of old P11 | Report and video | done (merged 2026-12-03 and 04), tag `v1.0.0` | [#27](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/27), [#29](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/29) | [#28](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/28), [#30](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/30) |
-| P10 | Autoscaling on queue length (bonus), one stage (D-074) | — | Bonus | built, pull request open (entry #46) | [#33](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/33) | |
+| P10 | Autoscaling on queue length (bonus), one stage (D-074) | — | Bonus | done (merged 2026-12-04), tag `v1.1.0` after the version bump (entry #49) | [#33](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/33) | [#34](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/34) |
 
 Estimates of Claude's working time (entry #13; estimates, not
 promises): P4 3 to 4 hours; P5 3 to 4 hours; P6 2 hours; P7 3 to 4
@@ -43,6 +43,17 @@ configuration; 5. canonical handling simplified; 6. no scenario for a
 crawl that fails on a blocked host; 7. the UI has four views.
 
 ## Current phase
+
+**P10, the autoscaling bonus, is merged** (pull request #34, merge
+`8b6cffc`, 2026-12-04, entries #45 to #48, D-074). The version is set
+to 1.1.0 in a small pull request (entry #49); the tag `v1.1.0` goes on
+its merge. Measured: 1 to 4 workers 39 s after a 624-page crawl
+starts, back to 1 at 209 s; a rate-limited site held at 1 worker; the
+autoscaler killed mid-crawl lost nothing. Next steps left out: the
+drain protocol, the dashboard card, the benchmark comparison (report
+section 8).
+
+**State before P10, kept as it was:**
 
 **Phase 1 is complete: every work phase (P0 to P9) is merged, and the
 submitted version is tagged `v1.0.0`** on `378d194`, the merge of pull

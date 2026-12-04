@@ -1,6 +1,6 @@
 [project]
 name = "crawler"
-version = "1.0.0"
+version = "1.1.0"
 description = "Distributed crawler for rental listings in Lebanon"
 requires-python = ">=3.12,<3.13"
 dependencies = [
