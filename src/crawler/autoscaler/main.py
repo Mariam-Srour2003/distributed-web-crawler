@@ -173,6 +173,7 @@ def one_kind(
 
 def run_forever() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
+    logging.getLogger("httpx").setLevel(logging.WARNING)
     settings = get_settings()
     client = redis.Redis.from_url(settings.redis_url)
     lease = Lease(client, settings.autoscale_lease_seconds)

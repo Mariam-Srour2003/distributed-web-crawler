@@ -170,6 +170,8 @@ services:
   autoscaler:
     <<: *backend
     command: ["python", "-m", "crawler.autoscaler"]
+    # The socket belongs to root; this container alone runs as root.
+    user: root
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
     depends_on: *after-migration
