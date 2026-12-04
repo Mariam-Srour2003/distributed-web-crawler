@@ -1,6 +1,6 @@
 # Progress tracker
 
-Last updated: 2026-12-02 (prompt log entry #40).
+Last updated: 2026-12-04 (prompt log entry #44).
 
 Deadline: the end of Friday 2026-12-04 (confirmed in entry #19, D-052).
 Mariam answers within about an hour while awake.
@@ -25,7 +25,7 @@ the old numbers is in the "Contains" column.
 | P6 | The JavaScript site: browser fetcher, Confidence Real Estate | old P6 | Task 2.1 | done (merged 2026-12-02), tag `v0.7.0` | [#16](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/16) (with the follow-ups of P5, [#15](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/15)) | [#17](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/17) |
 | P7 | API and web UI | old P8 + P9 | Tasks 5, 6 | done (merged 2026-12-02), tag `v0.8.0` | [#18](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/18) | [#19](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/19) |
 | P8 | Failure scenarios (with a killed browser worker, entry #22), scaling benchmark, full real crawls, re-crawl with versions, sample export; autoscaling only if time remains | old P10 + export from P11 | Tasks 3.2, 3.3, Deliverables | done (merged 2026-12-02 and 03), tag `v0.9.0` | [#22](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/22) | [#23](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/23), #24, #25, #26 |
-| P9 | README, report (Markdown, for Mariam to export to PDF), video script | rest of old P11 | Report and video | done (merged 2026-12-03); fixes before submission in a pull request (entry #40) | [#27](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/27) | |
+| P9 | README, report (Markdown, for Mariam to export to PDF), video script | rest of old P11 | Report and video | done (merged 2026-12-03 and 04), tag `v1.0.0` | [#27](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/27), [#29](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/29) | [#28](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/28), [#30](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/30) |
 
 Estimates of Claude's working time (entry #13; estimates, not
 promises): P4 3 to 4 hours; P5 3 to 4 hours; P6 2 hours; P7 3 to 4
@@ -42,6 +42,27 @@ configuration; 5. canonical handling simplified; 6. no scenario for a
 crawl that fails on a blocked host; 7. the UI has four views.
 
 ## Current phase
+
+**Phase 1 is complete: every work phase (P0 to P9) is merged, and the
+submitted version is tagged `v1.0.0`** on `378d194`, the merge of pull
+request #30 (2026-12-04, entry #43). On that commit CI passed: the
+linter, 386 unit tests, the UI checks, the container builds and 69
+scenarios; `/health` reports version 1.0.0.
+
+What the submission holds (README, "Evidence" and "Report and video"):
+
+- the code and the one-command start (`docker compose up --build`);
+- the report in Markdown, `docs/report/report.md`, with its diagrams;
+- the video script, `docs/report/video-script.md`;
+- the sample export, `docs/export-sample/`;
+- the evidence: failures, benchmark, rate limit, price rules;
+- this AI log: entries 1 to 44, decisions D-001 to D-073.
+
+Left for Mariam: export the report to PDF, record and narrate the
+video, and submit the repository link, the PDF and the video link.
+
+**Earlier state of this tracker, kept as it was:**
+
 
 **P8 — built on 2026-12-02 evening (entry #28), pull request open.**
 Results:
@@ -273,8 +294,8 @@ Design commitments that the phases must keep:
 
 Next:
 
-- Mariam reviews the pull request of P9, exports the report to PDF and
-  records the video.
+- Mariam exports the report to PDF, records the video and submits
+  (entry #44).
 
 ## Open risks
 

@@ -4201,3 +4201,82 @@ pull request
 [#30](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/30).
 
 **Next step:** Mariam merges pull request #30; then the tag `v1.0.0`.
+
+## Entry #43
+
+- **Date and time:** 2026-12-04 13:07 (UTC+02:00)
+- **Phase:** submission
+- **Git branch:** `main` (logged uncommitted, to be committed on the
+  next branch)
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+
+```text
+Merged, tag v1.0.0
+```
+
+**Why I asked this:** To mark the submitted version.
+
+**What Claude did:** Checked pull request #30: merged on 2026-12-04 at
+09:51:55 UTC (merge commit `378d194`), all three checks green.
+Switched to `main`, pulled, created the annotated tag `v1.0.0` on
+`378d194` and pushed it. The package version on that commit is 1.0.0,
+as `/health` reports.
+
+**Questions and answers:** none.
+
+**Outcome:** `v1.0.0` marks the Phase 1 submission.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry, not yet
+committed: `main` is protected).
+
+**Commits and pull requests:** tag `v1.0.0` on `378d194`.
+
+**Next step:** Mariam submits: repository link, report PDF and video
+link. This entry is committed on the next branch.
+
+## Entry #44
+
+- **Date and time:** 2026-12-04 14:34 (UTC+02:00)
+- **Phase:** submission
+- **Git branch:** `main`, then `docs/final-log`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+
+```text
+Yes, open it. Include entry #43 and the final progress note, and run scripts/find_real_numbers.py before pushing. Tell me when CI is green.
+```
+
+**Why I asked this:** So that the repository submitted holds the whole
+log, up to the tag.
+
+**What Claude did:**
+
+- Opened issue #31 and cut `docs/final-log` from `main`, carrying entry
+  #43, which had been written on `main` without a commit.
+- Progress tracker: Phase 1 complete, every work phase merged, the tag
+  `v1.0.0` on `378d194` with what CI passed on it, what the submission
+  holds, and what is left for Mariam; the earlier notes kept below.
+- Ran `scripts/find_real_numbers.py` before pushing.
+- Pushed and opened the pull request; CI result in the reply.
+
+**Results:** `scripts/find_real_numbers.py`: 269 matches, exactly the
+same as the run of entry #42 (the same look-alikes: non-text fields of
+the sample export, SVG coordinates, page sizes and book IDs in the
+research notes, a commit hash, the invented test numbers); nothing in
+the two files changed here. CI: in the reply.
+
+**Questions and answers:** none.
+
+**Outcome:** The log and the tracker are complete up to the tag.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (entries #43 and #44),
+`docs/ai-log/PROGRESS.md`.
+
+**Commits and pull requests:** the commit that holds this entry; issue
+[#31](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/31).
+
+**Next step:** Mariam merges the pull request, exports the report to
+PDF, records the video and submits.
