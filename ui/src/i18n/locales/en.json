@@ -207,7 +207,6 @@
     "rawIntro": "The page as the website served it, shown as text. Phone numbers, e-mail addresses and contact links are masked.",
     "rawShow": "Show the raw HTML",
     "rawHide": "Hide the raw HTML",
-    "rawAdminOnly": "The raw page needs the admin role.",
     "rawFetched": "Fetched {time} — HTTP {code} — {size} bytes — {masked} contact details masked",
     "rawNone": "No raw page is stored.",
     "contactsNote": "Contact details were removed from this text and appear as [removed].",

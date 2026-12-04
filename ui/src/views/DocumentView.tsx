@@ -3,7 +3,6 @@ import { Link, useParams, useSearchParams } from "react-router-dom";
 
 import { api } from "../api";
 import type { Block, DocumentDetail, FieldValue, RawPage, VersionInfo } from "../api";
-import { useAuth } from "../auth";
 import { Waiting, usePlaceName } from "../components";
 import { useLoad } from "../hooks";
 import { useI18n } from "../i18n";
@@ -243,7 +242,6 @@ function Raw({ pageId }: { pageId: number }) {
 
 export function DocumentView() {
   const { t, label, date } = useI18n();
-  const { session } = useAuth();
   const placeName = usePlaceName();
   const { id } = useParams();
   const [params, setParams] = useSearchParams();
@@ -358,11 +356,7 @@ export function DocumentView() {
       <section className="card">
         <h2 className="card__title">{t("document.raw")}</h2>
         <p className="muted">{t("document.rawIntro")}</p>
-        {session?.role === "admin" ? (
-          <Raw pageId={document.page_id} />
-        ) : (
-          <p className="notice">{t("document.rawAdminOnly")}</p>
-        )}
+        <Raw pageId={document.page_id} />
       </section>
     </div>
   );

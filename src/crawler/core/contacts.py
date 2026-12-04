@@ -42,7 +42,8 @@ _CONTACT_WORD = (
 _PHONES = [
     # international: +961 ..., 00961 ..., and any other +country number
     re.compile(rf"(?:\+|00)\s?\d{{1,3}}(?:{_SEP}?\(?\d\)?){{6,12}}"),
-    # national with separators: 03 123 456, 70-123-456, 71 66 55 71, 01 993 399
+    # national with separators: 03 000 000, 70-000-000, 71 00 00 00, 01 000 000
+    # (every example number in this file is invented)
     re.compile(rf"{_START}0?{_PREFIX}{_SEP}\d{{2,3}}(?:{_SEP}\d{{2,3}}){{1,2}}{_END}"),
     # prefix, one separator, six digits: 81/000000, 03-000000 (found in
     # stored Confidence descriptions on 2026-12-02). Without a slash, the
@@ -57,8 +58,8 @@ _PHONES = [
     # spaces around the slash, 81 / 000 000 (found in the export of
     # 2026-12-03)
     re.compile(rf"{_START}0?{_PREFIX}\s*/\s*\d{{2,3}}(?:{_SEP}\d{{2,3}}){{1,2}}{_END}"),
-    # written together, with or without 961 in front: 03123456, 70123456,
-    # 96171123456, and a mobile number a digit short, 8100076 (one seen
+    # written together, with or without 961 in front: 03000000, 70000000,
+    # 96171000000, and a mobile number a digit short, 8100000 (a form seen
     # in a stored Confidence description, 2026-12-03)
     re.compile(rf"{_START}(?:961)?(?:0[13-9]\d{{6}}|{_MOBILE}\d{{5,6}}){_END}"),
 ]

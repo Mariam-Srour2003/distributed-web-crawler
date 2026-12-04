@@ -45,7 +45,7 @@ were dropped (decisions D-009 to D-016).
 
 **What the system adds to the raw pages:** a monthly price in US
 dollars where the site's price allows one, the place matched to a table
-of Lebanon's 8 governorates, 26 districts and 266 localities, and for
+of Lebanon's 8 governorates, 26 districts and 290 localities, and for
 every field whether the site stated it, it was calculated from a stated
 value, or it was inferred. On the stored data, 3,239 of 3,386 listings
 have a monthly price and 98.1% are matched to a place (iSOLD 100%,
@@ -104,8 +104,10 @@ Three rules keep a crawl inside its site:
    written per site, and **never from a listing page**: "similar
    properties" links cannot pull the crawl into sales or other areas.
    That fixes the depth by structure: a list page, then its listings.
-3. **Each crawl has a page limit** (1,200 to 1,700 per site) and only
-   follows links to the site's own host. A shared "seen" set in Redis
+3. **Each crawl has a page limit** (1,200 to 1,700 per site) and a
+   **depth limit** (2 by default: list pages and their pagination have
+   depth 0, listings depth 1; a deeper link becomes a task skipped as
+   too deep, D-073), and only follows links to the site's own host. A shared "seen" set in Redis
    records URLs once their result is committed (D-023).
 
 Pagination ends at the last page: when a page number past the end
@@ -260,7 +262,7 @@ cleaned, and the export was written again (D-071).
 
 Each scenario of the brief runs against the local test site, and the
 proof is the test site's own log of the requests it received, plus the
-database. The suite (68 scenarios) runs in CI on every push.
+database. The suite (69 scenarios) runs in CI on every push.
 
 | Scenario | What the system did | Evidence |
 |---|---|---|
@@ -342,25 +344,27 @@ real sites, whose gaps are 3 to 4 seconds, this does not matter
 - **Personal data.** Phone numbers, e-mail addresses and contact links
   (`tel:`, `mailto:`, WhatsApp, Telegram) are removed from every stored
   text; the export checks every text again and writes nothing if one
-  is found. The raw HTML keeps them, as fetched; it is readable by
-  admins only, masked, and never exported (D-064).
-- **Requests made.** About 2,060 requests for the full crawls of iSOLD
-  and PBM, 888 page loads for the full crawl of Confidence and 914 for
-  its incremental re-crawl, the pilots of 60 pages each, and the other
-  incremental re-crawls; 4,120 page requests in all,
-  every one at the limits above.
+  is found. The raw HTML keeps them, as fetched; what the API and the
+  UI return of it is masked, and it is never exported (D-064, D-072).
+- **Requests made.** 4,120 page requests are recorded with the real
+  data: 2,059 for the full crawls of iSOLD and PBM, 886 page loads for
+  the full crawl of Confidence and 914 for its incremental re-crawl,
+  the pilots of iSOLD and PBM (60 each) and the incremental re-crawls
+  of iSOLD and PBM (141). Besides them: the pilot of Confidence (60
+  page loads), the research requests of the first phase (at most 20
+  per site, 2 seconds apart), 9 page loads to write and check the
+  Confidence rules, and 2 single loads of its list page 87. Every one
+  at the limits above.
 
 ## 8. Departures from the brief, and limits
 
 **Departures, with their reason:**
 
-- `GET /pages/{id}/raw` is **admin only**, not viewer, and masks contact
-  details in what it returns: the raw pages hold the agencies' phone
-  numbers (D-064).
 - **Autoscaling (bonus) was not built**, to keep time for the required
   parts (D-050).
-- **Depth** is limited by structure (links followed only from list
-  pages) and a page limit, not by a numeric depth setting.
+- `GET /pages/{id}/raw` is a viewer endpoint as the brief asks, but
+  what it returns has phone numbers, e-mail addresses and contact links
+  masked; the stored page stays as fetched (D-064, D-072).
 - **Conditional requests** (`ETag`, `Last-Modified`) are implemented,
   but none of the three real sites sends these headers for listings;
   incremental crawls rely on the card hash and the content hash.
@@ -383,15 +387,23 @@ real sites, whose gaps are 3 to 4 seconds, this does not matter
   end of the list (165 pages). Three listings never show their price
   and stay in the dead-letter list; 18 listings are rejected: 17 priced
   in AED, one with a price and no currency.
-- **Docker Desktop on Windows crashed twice** during the work; the
-  data survived both times (section 3).
+- **Docker Desktop on Windows crashed three times** during the work
+  (2 December in the morning and in the evening, 3 December in the
+  evening), each time on a stale socket file of its own; the data
+  survived every time, and the first crash interrupted a running crawl
+  that then finished by itself (section 3).
+- **Contact rules can miss a new shape.** A phone number written in a
+  shape the rules did not know reached the first export of 3 December;
+  the rules were widened and a second, wider check now reads every
+  export (D-071). A shape neither of them knows could still pass.
 
 ## 9. How the work was done
 
 The system was built in nine phases with an AI pair programmer (Claude
 Code). Every prompt is recorded word for word with what was done in
-response (`docs/ai-log/PROMPT_LOG.md`, entries 1 to 33), every
+response (`docs/ai-log/PROMPT_LOG.md`, entries 1 to 40), every
 significant decision with its options and reason (`DECISIONS.md`, D-001
-to D-070), and each phase has an issue and a pull request reviewed and
-merged by the author. CI runs the linter, 359 unit tests, the UI checks,
-the container builds and the scenario suite on every push.
+to D-073), and each phase has an issue and a pull request reviewed and
+merged by the author. CI runs the linter, 386 unit tests, the UI checks,
+the container builds and the scenario suite (69 scenarios) on every
+push.

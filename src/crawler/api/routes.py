@@ -1,8 +1,8 @@
 """The endpoints behind a sign-in (architecture, section 10).
 
-Every endpoint here needs a token. Reading needs any role; starting a
-crawl, everything about dead letters and the raw page of a website
-need the admin role.
+Every endpoint here needs a token. Reading needs any role, the raw page
+of a website included (its contact details are masked, D-072); starting
+a crawl and everything about dead letters need the admin role.
 """
 
 from typing import Annotated, Literal
@@ -41,7 +41,7 @@ catalogue = APIRouter(tags=["sites and places"], dependencies=[Depends(current_u
 crawl = APIRouter(tags=["crawls"])
 dead = APIRouter(prefix="/dlq", tags=["dead letters"], responses=FORBIDDEN)
 documents = APIRouter(tags=["documents"], dependencies=[Depends(current_user)])
-raw = APIRouter(tags=["documents"], responses=FORBIDDEN)
+raw = APIRouter(tags=["documents"])
 find = APIRouter(tags=["search and rents"], dependencies=[Depends(current_user)])
 
 
@@ -306,8 +306,8 @@ def list_versions(document_id: int) -> list[dict]:
 
 
 @raw.get("/pages/{page_id}/raw", response_model=schemas.RawPage, responses=NOT_FOUND)
-def get_raw_page(page_id: int, _: Admin) -> schemas.RawPage:
-    """The raw HTML of a page and the details of its latest fetch. Admin only.
+def get_raw_page(page_id: int, _: Viewer) -> schemas.RawPage:
+    """The raw HTML of a page and the details of its latest fetch. Any role.
 
     The page is stored exactly as the website served it, with the
     agency's contact details. What this endpoint returns is masked:

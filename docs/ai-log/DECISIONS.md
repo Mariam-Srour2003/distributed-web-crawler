@@ -1740,3 +1740,46 @@ a decision that changes gets a new entry that refers to the old one.
 - **Who decided:** Mariam set the rule and the steps (entry #39);
   Claude widened it to the shapes the search found.
 - **Prompt log entry:** #39.
+
+## D-072 — The raw page is a viewer endpoint again (changes D-064)
+
+- **Date:** 2026-12-03
+- **Question:** D-064 made `GET /pages/{id}/raw` admin-only, because the
+  raw pages hold the agencies' contact details. The brief lists it as a
+  viewer endpoint.
+- **Choice:** Every signed-in user may read it, admins included. What
+  it returns stays masked: phone numbers, e-mail addresses and contact
+  links are replaced by `[removed]`; the stored page is not changed;
+  raw HTML is never exported. The document page of the UI shows it to
+  every signed-in user.
+- **Reason:** The masking is what protects the contact details; the
+  role added nothing once the answer was masked, and it was a
+  departure from the brief.
+- **Who decided:** Mariam (entry #40).
+- **Prompt log entry:** #40.
+
+## D-073 — A depth limit per site
+
+- **Date:** 2026-12-03
+- **Question:** The brief asks to limit each crawl by domain, depth and
+  page count. Depth was limited by structure only (links followed only
+  from list pages).
+- **Options considered:** count every link as one level, pagination
+  included; count only the step from a list page to a listing.
+- **Choice:** `max_depth` per site in `config/sites.yaml`, 2 by
+  default. A list page and the pages of its pagination have depth 0
+  (siblings, as the crawler already recorded them); a listing found on
+  them has depth 1; a redirect or a language version keeps the depth
+  of its page. A link deeper than the limit becomes a task with state
+  `skipped` and outcome `too_deep`: never published, never fetched,
+  counted in the crawl's progress. A test-site catalogue with a limit
+  of 0 (`testsite_shallow`) shows it: its 24 list pages are fetched and
+  its 600 listings are not.
+- **Reason:** Counting pagination as depth would need a limit of 166 on
+  Confidence and would say nothing; the step that can drift (from a list
+  to the pages it links to) is the one limited. No crawl so far had a
+  task deeper than 1, so the default of 2 changes none of them and
+  leaves one level of margin.
+- **Who decided:** Mariam asked for the setting (entry #40); the way
+  depth is counted and the default are Claude's, open to her review.
+- **Prompt log entry:** #40.

@@ -183,6 +183,22 @@ sites:
       - { selector: "a.listing", to: listing }
       - { selector: "a.page", to: list }
 
+  # The large catalogue again, with a depth limit of 0: its list pages
+  # (depth 0) are fetched, its listings (depth 1) never are.
+  testsite_shallow:
+    name: Test site, catalogue with a depth limit of 0
+    test: true
+    fetcher: http
+    allowed_hosts: [bench.testsite]
+    start_urls: ["http://bench.testsite:8000/bench/list?page=1"]
+    rate: { pages_per_second: 100 }
+    limits: { max_pages: 100 }
+    max_depth: 0
+    keep_query_params: [page]
+    follow:
+      - { selector: "a.listing", to: listing }
+      - { selector: "a.page", to: list }
+
   # 55 listings on 6 list pages. A page number past the end returns the
   # last page again, and every page has a "next" link: without the
   # pagination-end rule this crawl would never stop.

@@ -515,8 +515,13 @@ def _insert_tasks(
     state: str = m.PENDING,
     outcome: str | None = None,
     detail: str | None = None,
+    max_depth: int | None = None,
 ) -> int:
     """Insert tasks (as `pending` by default). Returns how many were new in this crawl.
+
+    A task deeper than `max_depth` is inserted as `skipped`, outcome
+    `too_deep`: it is never published or fetched, and the crawl shows how
+    many links the limit cut off.
 
     URLs that already have a task are left out before the insert. That is
     not an optimisation: inserting a URL whose task row is locked by the
@@ -539,6 +544,9 @@ def _insert_tasks(
     urls = [url for url in urls if hashes[url] not in known]
     if not urls:
         return 0
+    if max_depth is not None and depth > max_depth and state == m.PENDING:
+        state, outcome = m.SKIPPED, "too_deep"
+        detail = f"deeper than the depth limit of the site ({max_depth})"
     rows = [
         {
             "crawl_id": claimed.crawl_id,
@@ -622,6 +630,7 @@ def _enqueue_links(
         depth=claimed.depth + 1,
         carried=dict(site.carry),
         carried_by_url=carried_by_url,
+        max_depth=site.max_depth,
     )
     not_fetched = _insert_tasks(
         session,
@@ -678,6 +687,7 @@ def _enqueue_links(
         kind="list",
         depth=claimed.depth,
         carried={"parent_fingerprint": fingerprint},
+        max_depth=site.max_depth,
     )
     return f"{note}; {new_lists} new list pages"
 
