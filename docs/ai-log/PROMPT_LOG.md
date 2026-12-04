@@ -4046,7 +4046,7 @@ I tested main from a clean copy: 384 unit tests, the UI checks, the one-command 
 
 3. Report section 9 is out of date: prompt log entries now go to 39 or later, decisions to D-071 or later, unit tests are 384 (more after these fixes). Docker Desktop crashed three times, not twice (2 December morning, 2 December evening, 3 December evening); fix that in section 8 too. Check every other number in the report and README against the current data.
 
-4. Code comment in src/crawler/core/contacts.py: "71 66 55 71", "01 993 399" and "8100076" may be real numbers (the last one says it was seen in a Confidence listing). Replace them with invented ones like 70 000 000, and search the whole repository for any other number taken from real pages.
+4. Code comment in src/crawler/core/contacts.py: "[REDACTED]", "[REDACTED]" and "[REDACTED]" may be real numbers (the last one says it was seen in a Confidence listing). Replace them with invented ones like 70 000 000, and search the whole repository for any other number taken from real pages.
 
 Also set the version reported by /health to 0.9.0 or later.
 
@@ -4142,6 +4142,57 @@ of pull request #30, so that it is merged with it.
 then say "merged" again for the tag `v1.0.0` on its merge commit.
 
 **Outcome:** No tag yet.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md`.
+
+**Commits and pull requests:** the commit that holds this entry, in
+pull request
+[#30](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/30).
+
+**Next step:** Mariam merges pull request #30; then the tag `v1.0.0`.
+
+## Entry #42
+
+- **Date and time:** 2026-12-04 10:32 (UTC+02:00)
+- **Phase:** before submission
+- **Git branch:** `fix/before-submission` (pull request #30)
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message** (the three example numbers it names are replaced by
+`[REDACTED]`, by the rule on personal contact details):
+
+```text
+One fix before the merge: docs/ai-log/PROMPT_LOG.md line 4049 quotes my message with the three numbers from the contacts.py comment. Replace them with [REDACTED] in the log, as you did for the agency's number. Run scripts/find_real_numbers.py once more over the branch. Push and tell me when CI is green.
+```
+
+**Why I asked this:** The log is public; it must not hold numbers that
+may belong to real people, even inside a quoted message.
+
+**What Claude did:**
+
+- Replaced the three numbers in the message quoted in entry #40 by
+  `[REDACTED]`, at Mariam's request. This is a change to an earlier
+  entry, which the log rules allow only for secrets; contact details
+  are treated the same way (as in entry #39). Nothing else in entry #40
+  changed.
+- Checked that no tracked file on the branch holds any of the three
+  any more.
+- Ran `scripts/find_real_numbers.py` over the branch. Checked also
+  that the contact rules catch the three numbers in their original
+  line: they do. The search would have found them; it had last been
+  run before entry #40 was written.
+
+**Results:** 269 matches, the same as before and all of the same
+kinds: times, hashes and listing numbers in non-text fields of the
+sample export, drawing coordinates in the SVG diagrams, page sizes,
+book IDs and an ISBN in the research notes, a commit hash, and the
+invented numbers of the tests. No phone number. The three numbers stay
+in the git history of the branch (commit `99347da`), which is not
+rewritten.
+
+**Questions and answers:** none.
+
+**Outcome:** The log holds none of the three numbers.
 
 **Files changed:** `docs/ai-log/PROMPT_LOG.md`.
 
