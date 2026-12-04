@@ -25,6 +25,18 @@ class DependencyStatus(BaseModel):
     error: str | None = None
 
 
+class ScalingState(BaseModel):
+    """What the autoscaler last decided for one kind of worker."""
+
+    enabled: bool
+    current: int
+    desired: int
+    action: str
+    decision: str
+    capped_by_rate_limit: bool = False
+    at: float
+
+
 class HealthResponse(BaseModel):
     status: str
     version: str
@@ -33,6 +45,7 @@ class HealthResponse(BaseModel):
     queues: dict[str, int]
     active_workers: int
     workers: list[str]
+    autoscaler: dict[str, ScalingState]
 
 
 @asynccontextmanager
@@ -88,4 +101,5 @@ def get_health(settings: Settings = Depends(get_settings)) -> HealthResponse:  #
         queues=queues.lengths,
         active_workers=len(workers),
         workers=workers,
+        autoscaler=health.autoscaler_state(settings) if redis_ok else {},
     )

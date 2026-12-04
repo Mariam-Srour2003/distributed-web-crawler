@@ -1783,3 +1783,42 @@ a decision that changes gets a new entry that refers to the old one.
 - **Who decided:** Mariam asked for the setting (entry #40); the way
   depth is counted and the default are Claude's, open to her review.
 - **Prompt log entry:** #40.
+
+## D-074 — Autoscaling on queue length (bonus), in one stage
+
+- **Date:** 2026-12-04
+- **Question:** How do workers scale on queue length, and what fits
+  before the deadline of the same evening?
+- **Options considered:** a fixed step on queue length; a count from
+  measurements. Docker SDK or `httpx` over the socket. Compose CLI
+  inside the container or copies of a running worker. Three stages
+  (plan of entry #45) or one.
+- **Choice (Mariam, entry #46, on the plan of entry #45):**
+  - An `autoscaler` container, started by `docker compose up`, the
+    only one with the Docker socket; it runs as root to reach it (the
+    trade-off is in report section 2).
+  - `httpx` over the socket (no new library, no Chromium rebuild).
+    New workers are copies of a running worker of the same service,
+    with the compose labels.
+  - Per kind: desired = backlog ÷ (measured rate per worker × target
+    drain time), capped by the sum over sites with a backlog of
+    rate limit × margin × measured seconds per page, between the
+    kind's minimum and maximum (1–4, 1–2).
+  - Up at once after a 30 s cool-down; down one at a time after 3
+    agreeing checks and a 2-minute cool-down, only a worker with no
+    task in progress, stopped with a grace of 130 s so that Celery
+    finishes a task it took meanwhile.
+  - A lease in Redis, renewed every check: one copy acts. State is read
+    from Docker every check; dead workers are removed and replaced.
+  - `AUTOSCALE_ENABLED`, overridden by the Redis key
+    `autoscaler:enabled`; the scenario suite and CI keep it off, its
+    own scenarios turn it on. Last decision per kind in `/health`.
+  - Left out: the drain protocol, the dashboard card and the benchmark
+    comparison; listed as next steps in the report.
+- **Reason:** Measurements follow the real cost of a page; the cap
+  keeps the autoscaler from adding workers that would only wait for
+  tokens, which is the explanation of the benchmark. One stage fits the
+  evening and leaves `main` working at every push.
+- **Who decided:** Mariam (scope, entry #46; the five answers of entry
+  #45); the details are Claude's, open to her review.
+- **Prompt log entry:** #45, #46.

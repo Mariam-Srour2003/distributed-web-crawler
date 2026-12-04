@@ -4280,3 +4280,172 @@ the two files changed here. CI: in the reply.
 
 **Next step:** Mariam merges the pull request, exports the report to
 PDF, records the video and submits.
+
+## Entry #45
+
+- **Date and time:** 2026-12-04 17:45 (UTC+02:00)
+- **Phase:** P10 — Autoscaling on queue length (bonus), plan
+- **Git branch:** `main` (logged uncommitted, to be committed on the
+  branch of stage 1)
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+
+```text
+New phase: the bonus, autoscaling on queue length. I have time, so build a strong version, not the minimum. v1.0.0 stays as it is; this becomes v1.1.0.
+
+Build it in three stages, each with its own issue, branch, pull request and CI, and stop after each one for my review:
+- Stage 1 (core): points 1, 2, 3, 4, 6, the on/off switch from 8, the unit tests from 9 and the grow-and-shrink scenario.
+- Stage 2 (safety): points 5 and 7 with their scenarios.
+- Stage 3 (evidence): the rest of 8, point 10 and point 11.
+Each stage must leave main working. Before building, show me the plan for all three stages with time estimates, then wait for my "go".
+
+Requirements:
+1. An autoscaler service in its own container, started by the same docker compose up, scaling through the Docker API (docker socket only in this container; explain the security trade-off in the report).
+2. It scales the two kinds separately: worker (static sites) and worker-browser (the JavaScript site), each between its own minimum and maximum from environment variables.
+3. Desired workers come from measurements, not a fixed step: the backlog (ready and unacknowledged messages per queue), the measured processing rate per worker, and a target time to drain the backlog.
+4. Rate-limit aware: for each site, the number of workers that can be useful is capped by its shared rate limit and the measured time per page. Never scale past what the rate limits allow, and log when the cap is what stops it. This must agree with the benchmark explanation in the report.
+5. Safe scale-down: pick a worker, tell it to stop taking new tasks (Celery cancel_consumer or similar), wait until it has no task in progress, then remove that container. Never kill a worker mid-task; prove it with a test.
+6. Stability: hysteresis and a cool-down so it does not flap; scale up fast, scale down slowly.
+7. Fault tolerance of the autoscaler itself: if it dies, the workers keep running at their current number; when it comes back it reads the current state and continues. Only one autoscaler may act at a time (a lock in Redis), so two copies cannot fight. It also replaces a worker that died.
+8. Visibility: every decision is stored with its reason (backlog, rate, cap, cool-down). /health and the dashboard show the current and desired worker count and the last decisions. AUTOSCALE_ENABLED=false turns it off, and manual --scale still works.
+9. Tests: unit tests for the decision function (up, down, cool-down, limits, rate-limit cap, the lock). Scenarios on the test site:
+   - a large crawl grows from 1 worker to the maximum and shrinks back, with timings;
+   - a worker being drained finishes its task and is never killed mid-task;
+   - killing the autoscaler mid-crawl loses nothing, and it resumes;
+   - a site with a low rate limit is not given more workers than useful.
+10. Benchmark: the same 624-page crawl with autoscaling, against 1, 2 and 4 fixed workers (time, pages per minute, worker-minutes used), added to the chart.
+11. Docs: README, report sections 2, 6 and 8 (remove autoscaling from the departures), the architecture diagram (draw it again like the others), a decision record, a short new part in the video script.
+12. Run find_real_numbers.py before every push.
+```
+
+**Why I asked this:** To earn the bonus with a version that is
+measured, safe and visible, not a fixed step.
+
+**What Claude did:** Checked that pull request #32 was merged (15:06
+UTC, checks green) and pulled `main`. Read the parts the autoscaler
+builds on: queue lengths (only ready messages today), worker
+heartbeats in Redis, the Celery settings (late acknowledgement,
+prefetch 1, one process), the worker names (`worker@<container id>`),
+the compose services. Wrote the plan of the three stages with times
+and questions (in the reply). Built nothing.
+
+**Questions and answers:** Asked, waiting: the five questions of the
+plan, and "go".
+
+**Outcome:** Plan shown.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry,
+uncommitted on `main`).
+
+**Commits and pull requests:** none.
+
+**Next step:** Mariam answers and says "go"; then stage 1.
+
+## Entry #46
+
+- **Date and time:** 2026-12-04 17:51 (UTC+02:00)
+- **Phase:** P10 — Autoscaling on queue length (bonus)
+- **Git branch:** `feat/autoscaler`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+
+```text
+Accept the five recommended answers. But the deadline is tonight, so compress it to one stage that fits today, about 5 to 6 hours:
+
+Build: points 1, 2, 3, 4 and 6; scale-down only of a worker with no task in progress (as you proposed for stage 1); the Redis lock with renewal; restart reads the current state and replaces a worker that died; AUTOSCALE_ENABLED; /health shows current and desired worker count and the last decision with its reason.
+Tests: unit tests of the decision function and the lock; scenarios: grow from 1 to the maximum and shrink back with timings; a low-rate site gets no more workers than useful; the autoscaler killed mid-crawl resumes with nothing lost.
+Docs: README, report sections 2, 6 and 8 (autoscaling built, no longer a departure; the docker socket trade-off), a decision record, the .mmd update (I will draw it), and a short new part in the video script.
+Leave out for now: the separate drain protocol, the dashboard card and the benchmark comparison. List them in the report as possible next steps.
+
+One pull request, branch feat/autoscaler. Each push must leave things working. Tell me the time at each milestone. If it is not green by 19:00, stop and tell me, and I submit v1.0.0.
+
+Go.
+```
+
+**Why I asked this:** To try for the bonus before the deadline without
+putting the submitted version at risk.
+
+**What Claude did** (times in UTC+02:00):
+
+- 17:51 issue #33, branch `feat/autoscaler`, entry #45 committed.
+- 17:52 the decision function and the Redis lease, 12 unit tests.
+- 17:53 to 17:56 the Docker API client (httpx over the socket), the
+  measurements, the loop, the settings, `/health`, the compose service;
+  the scenario suite and CI keep the autoscaler off (a Redis switch
+  overrides `AUTOSCALE_ENABLED`); scenarios and a kill script.
+- 18:00 images built (without Chromium: the browser image kept).
+- 18:01 first run: the autoscaler could not open the socket (the image
+  runs as an unprivileged user); it now runs as root, the only
+  container that does. Then it held the lease and reported in
+  `/health`.
+- 18:11 grow and shrink passed; 18:12 low rate passed; 18:15 kill
+  passed. 18:16 pushed; the documents; D-074.
+
+**Results:**
+
+- Unit tests: `398 passed`.
+- Grow and shrink (624 pages, 0.5 s a page): 1 worker to 4 at 39 s;
+  crawl done at 128 s; back to 1 at 209 s.
+- Low rate (2 pages per second): held at 1, "the rate limits make only
+  1 useful".
+- Autoscaler killed: 3 workers before, 3 after 30 s; restarted, it took
+  the lease and went on to 4; 624 of 624 tasks, every page once.
+- `scripts/find_real_numbers.py` before each push: the same 269
+  look-alikes as before.
+
+**Questions and answers:** Asked: the diagram source is updated;
+Mariam draws the PNG and SVG.
+
+**Outcome:** The autoscaler is built and tested; the pull request is
+open. CI result in the reply.
+
+**Files changed:** `src/crawler/autoscaler/` (new), `src/crawler/api/main.py`,
+`src/crawler/core/` (`health.py`, `settings.py`), `docker-compose.yml`,
+`.env.example`, `.github/workflows/ci.yml`, `tests/unit/test_autoscaler.py`
+(new), `tests/scenarios/` (`test_autoscaler.py` new, `conftest.py`),
+`scripts/scenario-kill-autoscaler.sh` (new), `README.md`,
+`docs/report/`, `docs/ai-log/`.
+
+**Commits and pull requests:** `482258b`, `8015aca`, `926208a`, the
+fix of 18:15, and the commit that holds this entry; issue
+[#33](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/33).
+
+**Next step:** Mariam reviews; the tag `v1.1.0` if she agrees.
+
+## Entry #47
+
+- **Date and time:** 2026-12-04 18:31 (UTC+02:00)
+- **Phase:** P10 — Autoscaling on queue length (bonus)
+- **Git branch:** `feat/autoscaler`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+
+```text
+The architecture diagram is drawn: docs/report/diagrams/architecture.png and architecture.svg are updated in the working tree from your architecture.mmd. Commit and push them on feat/autoscaler, and tell me when CI is green.
+```
+
+**Why I asked this:** To have the report's architecture figure show
+the autoscaler before the pull request is merged.
+
+**What Claude did:** Looked at the PNG (the autoscaler node and its
+links to RabbitMQ, Postgres, Redis and both kinds of worker are there),
+committed both images, wrote this entry, ran
+`scripts/find_real_numbers.py` and pushed.
+
+**Questions and answers:** None.
+
+**Outcome:** The drawn diagram is on the branch. CI result in the
+reply.
+
+**Files changed:** `docs/report/diagrams/architecture.png`,
+`docs/report/diagrams/architecture.svg`, `docs/ai-log/PROMPT_LOG.md`.
+
+**Commits and pull requests:** `6ad5c34` and the commit that holds this
+entry, on
+[PR #34](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/34).
+
+**Next step:** Mariam reviews and merges; the tag `v1.1.0` if she
+agrees.

@@ -75,6 +75,29 @@ take them. It is scaled the same way:
 docker compose up --build --scale worker=4 --scale worker-browser=2
 ```
 
+## Autoscaling
+
+The `autoscaler` service, started by the same command, adds and stops
+workers of each kind on the queue's backlog, within the limits that the
+sites' rate limits make useful (decision D-074). `GET /health` shows,
+for `worker` and `worker-browser`, the current and desired counts and
+the last decision with its reason.
+
+| Setting | Default | |
+|---|---|---|
+| `AUTOSCALE_ENABLED` | `true` | `false` keeps the counts set with `--scale` |
+| `AUTOSCALE_WORKER_MIN`, `AUTOSCALE_WORKER_MAX` | 1, 4 | bounds for `worker` |
+| `AUTOSCALE_BROWSER_MIN`, `AUTOSCALE_BROWSER_MAX` | 1, 2 | bounds for `worker-browser` |
+| `AUTOSCALE_TARGET_SECONDS` | 300 | how fast the backlog should drain |
+| `AUTOSCALE_UP_COOLDOWN_SECONDS`, `AUTOSCALE_DOWN_COOLDOWN_SECONDS` | 30, 120 | waits between changes |
+
+The autoscaler is the only container with the Docker socket, and runs
+as root to reach it; the report (section 2) explains the trade-off.
+
+```sh
+AUTOSCALE_ENABLED=false docker compose up -d --scale worker=4   # fixed counts
+```
+
 ## Start a crawl
 
 The three real websites are configured: `isold` (iSOLD Real Estate,
@@ -226,7 +249,7 @@ system, with at least two workers, and check the database, Redis and
 the test site's own log of the requests it received:
 
 ```sh
-BACKOFF_BASE_SECONDS=0.3 BACKOFF_CAP_SECONDS=2 BREAKER_FAILURES=1000   docker compose up -d --build --scale worker=2
+AUTOSCALE_ENABLED=false BACKOFF_BASE_SECONDS=0.3 BACKOFF_CAP_SECONDS=2 BREAKER_FAILURES=1000   docker compose up -d --build --scale worker=2
 docker compose run --rm scenarios
 ```
 
@@ -239,6 +262,15 @@ Two scenarios need a real `docker kill` and are scripts:
 ```sh
 scripts/scenario-kill-worker.sh            # a worker, while it waits for a slow page
 scripts/scenario-kill-browser-worker.sh    # a browser worker, while Chromium loads a page
+scripts/scenario-kill-autoscaler.sh        # the autoscaler, in the middle of a crawl
+```
+
+The autoscaler's own scenarios take minutes and run apart, on a stack
+with short timings:
+
+```sh
+AUTOSCALE_TARGET_SECONDS=60 AUTOSCALE_UP_COOLDOWN_SECONDS=10 AUTOSCALE_DOWN_COOLDOWN_SECONDS=20 docker compose up -d --scale worker=1
+docker compose run --rm scenarios pytest tests/scenarios/test_autoscaler.py -m slow -s
 ```
 
 Each kills a worker in the middle of a page and shows that another

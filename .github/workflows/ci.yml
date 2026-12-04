@@ -87,8 +87,22 @@ jobs:
       - name: Build every image
         run: docker compose --profile tools build
 
+      # The scenarios count on the workers they start, so the autoscaler
+      # starts switched off here; its own scenarios turn it on.
       - name: Start the system with two workers, from a clean checkout and no .env file
-        run: docker compose up -d --wait --scale worker=2
+        run: AUTOSCALE_ENABLED=false docker compose up -d --wait --scale worker=2
+
+      - name: The autoscaler is running and answers in /health
+        run: |
+          for attempt in 1 2 3 4 5 6 7 8 9 10; do
+            body=$(curl -fsS http://localhost:8000/health || true)
+            if echo "$body" | python3 -c 'import json,sys; d=json.load(sys.stdin); sys.exit(0 if d["autoscaler"].get("worker", {}).get("action") == "off" else 1)'; then
+              echo "$body"; exit 0
+            fi
+            sleep 3
+          done
+          docker compose logs autoscaler
+          exit 1
 
       # Two HTTP workers and the browser worker.
       - name: The health endpoint reports three workers

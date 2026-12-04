@@ -116,6 +116,19 @@ class System:
             )
 
 
+@pytest.fixture(scope="session", autouse=True)
+def autoscaler_off():
+    """The scenarios count on the workers they started: no autoscaling.
+
+    The autoscaler reads this switch before every check; the scenarios
+    of the autoscaler turn it on for themselves.
+    """
+    client = Coordinator().redis
+    client.set("autoscaler:enabled", "0")
+    yield
+    client.delete("autoscaler:enabled")
+
+
 @pytest.fixture
 def system() -> System:
     system = System()
