@@ -85,6 +85,25 @@ class Settings(BaseSettings):
     price_home_threshold: float = Field(default=10_000, gt=0)
     price_commercial_threshold: float = Field(default=25_000, gt=0)
 
+    # --- Autoscaler (decision D-074) ---
+    autoscale_enabled: bool = True
+    autoscale_interval_seconds: float = Field(default=10.0, gt=0)
+    autoscale_worker_min: int = Field(default=1, ge=0)
+    autoscale_worker_max: int = Field(default=4, ge=1)
+    autoscale_browser_min: int = Field(default=1, ge=0)
+    autoscale_browser_max: int = Field(default=2, ge=1)
+    # The backlog should be gone within this time.
+    autoscale_target_seconds: float = Field(default=300.0, gt=0)
+    autoscale_up_cooldown_seconds: float = Field(default=30.0, ge=0)
+    autoscale_down_cooldown_seconds: float = Field(default=120.0, ge=0)
+    autoscale_down_after_checks: int = Field(default=3, ge=1)
+    # Seconds per page assumed for a site before any page was timed.
+    autoscale_default_seconds: float = Field(default=1.0, gt=0)
+    autoscale_lease_seconds: float = Field(default=30.0, gt=0)
+    # A stopped worker finishes its task first: more than the hard time limit.
+    autoscale_stop_grace_seconds: int = Field(default=130, ge=1)
+    rabbitmq_api_url: str = "http://rabbitmq:15672"
+
     @property
     def user_agent(self) -> str:
         return f"lebanon-rentals-crawler/0.1 (+{self.crawler_contact})"

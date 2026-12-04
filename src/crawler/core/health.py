@@ -102,3 +102,27 @@ def active_workers(settings: Settings) -> list[str]:
             client.close()
     except Exception:
         return []
+
+
+def autoscaler_state(settings: Settings) -> dict[str, dict]:
+    """The autoscaler's last decision per kind of worker, as it recorded it."""
+    import json
+
+    try:
+        client = redis.Redis.from_url(
+            settings.redis_url,
+            decode_responses=True,
+            socket_connect_timeout=settings.health_timeout_seconds,
+            socket_timeout=settings.health_timeout_seconds,
+        )
+        try:
+            state = {}
+            for service in ("worker", "worker-browser"):
+                raw = client.get(f"autoscaler:state:{service}")
+                if raw:
+                    state[service] = json.loads(raw)
+            return state
+        finally:
+            client.close()
+    except Exception:
+        return {}
