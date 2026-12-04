@@ -4117,3 +4117,36 @@ the pull request is linked in the next entry.
 
 **Next step:** Mariam reviews and merges the pull request; then the tag
 `v1.0.0` if she agrees.
+
+## Entry #41
+
+- **Date and time:** 2026-12-04 10:30 (UTC+02:00)
+- **Phase:** before submission
+- **Git branch:** `fix/before-submission` (pull request #30)
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+
+```text
+Merged, tag v1.0.0
+```
+
+**Why I asked this:** To mark the submitted version.
+
+**What Claude did:** Checked pull request #30 before tagging: GitHub
+showed it open, not merged, with all three checks green; there was no
+merge commit to tag. Created no tag. Recorded this entry on the branch
+of pull request #30, so that it is merged with it.
+
+**Questions and answers:** Asked: merge pull request #30 on GitHub,
+then say "merged" again for the tag `v1.0.0` on its merge commit.
+
+**Outcome:** No tag yet.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md`.
+
+**Commits and pull requests:** the commit that holds this entry, in
+pull request
+[#30](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/30).
+
+**Next step:** Mariam merges pull request #30; then the tag `v1.0.0`.
