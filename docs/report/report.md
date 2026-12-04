@@ -82,6 +82,17 @@ Every component is its own container, started by one command
   Redis, refilled at 85% of the site's limit; a 429 or 503 pauses the
   host for every worker; a circuit breaker stops a host that keeps
   failing (D-024).
+- **An autoscaler** (D-074) adds and stops workers of each kind on the
+  queue's backlog (section 6). It is the only container with the
+  Docker socket, and it runs as root to reach it. That is a real
+  trade-off: whoever controls that container controls the host's
+  Docker, so it can start any container. It is accepted because the
+  container runs only this project's code, exposes no port and takes
+  no input from outside. The safer alternatives, a socket proxy that
+  allows only the few calls it makes, or an orchestrator that scales
+  services itself, would add a container or a platform.
+  `AUTOSCALE_ENABLED=false` turns it off; `--scale` then sets the
+  counts as before.
 - **A local test site** (`testsite`) serves catalogues that are slow,
   fail, throttle, change between crawls, render with JavaScript, or
   never end, so that every failure can be shown without stressing a
@@ -320,6 +331,45 @@ held up for up to 94 ms on its way arrives close to the next. On the
 real sites, whose gaps are 3 to 4 seconds, this does not matter
 (`docs/evidence/rate-limit.md`).
 
+### Autoscaling on queue length (bonus)
+
+The autoscaler (D-074) checks every 10 seconds, for `worker` and for
+`worker-browser` separately:
+
+1. **Backlog:** ready and unacknowledged messages of the kind's site
+   queues (RabbitMQ's management API).
+2. **Measured rate:** tasks one worker finished per second over the
+   last 3 minutes.
+3. **Desired workers:** backlog ÷ (rate per worker × target drain
+   time, 5 minutes by default).
+4. **Rate-limit cap:** for each site with a backlog,
+   limit × margin × measured seconds per page workers can be busy at
+   once; more would only wait for tokens. This is the same limit as in
+   the benchmark above: on iSOLD (one page every 3 s, 8 s a page) it is
+   0.33 × 0.85 × 8 ≈ 2.2, so 3 workers. When the cap is what stops it,
+   the decision says so.
+5. **Bounds and stability:** between each kind's minimum and maximum
+   (1–4 and 1–2 by default); up at once to the desired count after a
+   30 s cool-down; down one worker at a time, after 3 agreeing checks
+   and a 2-minute cool-down, and only a worker with no task in
+   progress, stopped gracefully so that Celery finishes what it runs.
+
+Only one copy acts: it holds a lease in Redis and renews it on every
+check. It keeps nothing in memory that Docker cannot tell again, so a
+restarted autoscaler simply reads the running containers and goes on.
+A worker container that exited without the autoscaler stopping it is
+removed and replaced. Every decision and its reason are in `/health`.
+
+**Measured** on the test site (`tests/scenarios/test_autoscaler.py`,
+`scripts/scenario-kill-autoscaler.sh`, 4 December, timings shortened
+for the test: 60 s drain target, 10 s and 20 s cool-downs):
+
+| Scenario | Result |
+|---|---|
+| The 624-page crawl from 1 worker | 4 workers 39 s after the start; crawl done at 128 s; back to 1 worker at 209 s |
+| A crawl limited to 2 pages per second | held at 1 worker: "the rate limits make only 1 useful" |
+| The autoscaler killed mid-crawl | the 3 workers kept running; restarted, it took the lease again and went on to 4; 624 of 624 tasks done, every page requested once |
+
 ## 7. Compliance
 
 | Site | robots.txt (for every agent) | Terms of use | Limit used | Notes |
@@ -360,14 +410,23 @@ real sites, whose gaps are 3 to 4 seconds, this does not matter
 
 **Departures, with their reason:**
 
-- **Autoscaling (bonus) was not built**, to keep time for the required
-  parts (D-050).
 - `GET /pages/{id}/raw` is a viewer endpoint as the brief asks, but
   what it returns has phone numbers, e-mail addresses and contact links
   masked; the stored page stays as fetched (D-064, D-072).
 - **Conditional requests** (`ETag`, `Last-Modified`) are implemented,
   but none of the three real sites sends these headers for listings;
   incremental crawls rely on the card hash and the content hash.
+
+**Possible next steps** (left out of the autoscaler to keep it inside
+one day, D-074):
+
+- a drain protocol for scale-down (stop consuming, wait, then remove),
+  instead of stopping a worker that has no task in progress at that
+  moment and relying on Celery's graceful stop;
+- a dashboard card with the current and desired counts and the last
+  decisions (they are in `/health` today);
+- the 624-page benchmark with autoscaling against 1, 2 and 4 fixed
+  workers, with worker-minutes used.
 
 **Limits a reader should know:**
 
@@ -401,9 +460,10 @@ real sites, whose gaps are 3 to 4 seconds, this does not matter
 
 The system was built in nine phases with an AI pair programmer (Claude
 Code). Every prompt is recorded word for word with what was done in
-response (`docs/ai-log/PROMPT_LOG.md`, entries 1 to 40), every
+response (`docs/ai-log/PROMPT_LOG.md`, entries 1 to 46), every
 significant decision with its options and reason (`DECISIONS.md`, D-001
-to D-073), and each phase has an issue and a pull request reviewed and
-merged by the author. CI runs the linter, 386 unit tests, the UI checks,
-the container builds and the scenario suite (69 scenarios) on every
+to D-074), and each phase has an issue and a pull request reviewed and
+merged by the author. CI runs the linter, 398 unit tests, the UI checks,
+the container builds and the scenario suite (69 scenarios; the
+autoscaler's 2 slower scenarios and its kill script run apart) on every
 push.

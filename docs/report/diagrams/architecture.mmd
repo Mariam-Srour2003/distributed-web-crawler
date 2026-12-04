@@ -26,3 +26,9 @@ flowchart LR
     w1 & w2 --> static["iSOLD, PBM<br/>(HTTP)"]
     b1 --> js["Confidence<br/>(headless browser)"]
     w1 & b1 -.-> test["testsite<br/>(local test website)"]
+
+    auto["autoscaler<br/>one copy acts (lease in Redis)"] -. "backlog" .-> mq
+    auto -. "rate, time per page" .-> pg
+    auto -. "lease, last decision" .-> redis
+    auto == "Docker API (socket):<br/>add / stop workers" ==> http
+    auto == "Docker API (socket)" ==> browser

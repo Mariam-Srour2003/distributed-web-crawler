@@ -214,6 +214,21 @@ layout to right to left."
 **Say:** "A viewer reads everything but cannot start crawls or retry
 failed jobs. The API behind all this is documented at /docs."
 
+## 6b. Autoscaling (bonus, add 0:45 if time allows; cut part 4c to make room)
+
+```sh
+docker compose up -d --scale worker=1
+docker compose exec api python -m crawler.cli crawl start testsite_bench --rate 1000
+```
+
+**Show:** `/health` refreshed every few seconds: `autoscaler.worker`
+going from current 1 to 4, with its reason; then `docker compose ps`.
+
+**Say:** "The autoscaler measures the backlog and how fast one worker
+works, and adds workers to drain it in time, but never more than the
+sites' rate limits make useful. When the queue is empty it removes them
+one at a time, only workers that have nothing in progress."
+
 ## 7. Close (9:30 – 9:45)
 
 **Say:** "Every prompt, decision and test result of this project is in

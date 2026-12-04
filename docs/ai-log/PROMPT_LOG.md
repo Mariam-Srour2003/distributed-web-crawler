@@ -4341,3 +4341,75 @@ uncommitted on `main`).
 **Commits and pull requests:** none.
 
 **Next step:** Mariam answers and says "go"; then stage 1.
+
+## Entry #46
+
+- **Date and time:** 2026-12-04 17:51 (UTC+02:00)
+- **Phase:** P10 — Autoscaling on queue length (bonus)
+- **Git branch:** `feat/autoscaler`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+
+```text
+Accept the five recommended answers. But the deadline is tonight, so compress it to one stage that fits today, about 5 to 6 hours:
+
+Build: points 1, 2, 3, 4 and 6; scale-down only of a worker with no task in progress (as you proposed for stage 1); the Redis lock with renewal; restart reads the current state and replaces a worker that died; AUTOSCALE_ENABLED; /health shows current and desired worker count and the last decision with its reason.
+Tests: unit tests of the decision function and the lock; scenarios: grow from 1 to the maximum and shrink back with timings; a low-rate site gets no more workers than useful; the autoscaler killed mid-crawl resumes with nothing lost.
+Docs: README, report sections 2, 6 and 8 (autoscaling built, no longer a departure; the docker socket trade-off), a decision record, the .mmd update (I will draw it), and a short new part in the video script.
+Leave out for now: the separate drain protocol, the dashboard card and the benchmark comparison. List them in the report as possible next steps.
+
+One pull request, branch feat/autoscaler. Each push must leave things working. Tell me the time at each milestone. If it is not green by 19:00, stop and tell me, and I submit v1.0.0.
+
+Go.
+```
+
+**Why I asked this:** To try for the bonus before the deadline without
+putting the submitted version at risk.
+
+**What Claude did** (times in UTC+02:00):
+
+- 17:51 issue #33, branch `feat/autoscaler`, entry #45 committed.
+- 17:52 the decision function and the Redis lease, 12 unit tests.
+- 17:53 to 17:56 the Docker API client (httpx over the socket), the
+  measurements, the loop, the settings, `/health`, the compose service;
+  the scenario suite and CI keep the autoscaler off (a Redis switch
+  overrides `AUTOSCALE_ENABLED`); scenarios and a kill script.
+- 18:00 images built (without Chromium: the browser image kept).
+- 18:01 first run: the autoscaler could not open the socket (the image
+  runs as an unprivileged user); it now runs as root, the only
+  container that does. Then it held the lease and reported in
+  `/health`.
+- 18:11 grow and shrink passed; 18:12 low rate passed; 18:15 kill
+  passed. 18:16 pushed; the documents; D-074.
+
+**Results:**
+
+- Unit tests: `398 passed`.
+- Grow and shrink (624 pages, 0.5 s a page): 1 worker to 4 at 39 s;
+  crawl done at 128 s; back to 1 at 209 s.
+- Low rate (2 pages per second): held at 1, "the rate limits make only
+  1 useful".
+- Autoscaler killed: 3 workers before, 3 after 30 s; restarted, it took
+  the lease and went on to 4; 624 of 624 tasks, every page once.
+- `scripts/find_real_numbers.py` before each push: the same 269
+  look-alikes as before.
+
+**Questions and answers:** Asked: the diagram source is updated;
+Mariam draws the PNG and SVG.
+
+**Outcome:** The autoscaler is built and tested; the pull request is
+open. CI result in the reply.
+
+**Files changed:** `src/crawler/autoscaler/` (new), `src/crawler/api/main.py`,
+`src/crawler/core/` (`health.py`, `settings.py`), `docker-compose.yml`,
+`.env.example`, `.github/workflows/ci.yml`, `tests/unit/test_autoscaler.py`
+(new), `tests/scenarios/` (`test_autoscaler.py` new, `conftest.py`),
+`scripts/scenario-kill-autoscaler.sh` (new), `README.md`,
+`docs/report/`, `docs/ai-log/`.
+
+**Commits and pull requests:** `482258b`, `8015aca`, `926208a`, the
+fix of 18:15, and the commit that holds this entry; issue
+[#33](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/33).
+
+**Next step:** Mariam reviews; the tag `v1.1.0` if she agrees.
