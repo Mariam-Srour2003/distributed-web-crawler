@@ -4413,3 +4413,39 @@ fix of 18:15, and the commit that holds this entry; issue
 [#33](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/33).
 
 **Next step:** Mariam reviews; the tag `v1.1.0` if she agrees.
+
+## Entry #47
+
+- **Date and time:** 2026-12-04 18:31 (UTC+02:00)
+- **Phase:** P10 — Autoscaling on queue length (bonus)
+- **Git branch:** `feat/autoscaler`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+
+```text
+The architecture diagram is drawn: docs/report/diagrams/architecture.png and architecture.svg are updated in the working tree from your architecture.mmd. Commit and push them on feat/autoscaler, and tell me when CI is green.
+```
+
+**Why I asked this:** To have the report's architecture figure show
+the autoscaler before the pull request is merged.
+
+**What Claude did:** Looked at the PNG (the autoscaler node and its
+links to RabbitMQ, Postgres, Redis and both kinds of worker are there),
+committed both images, wrote this entry, ran
+`scripts/find_real_numbers.py` and pushed.
+
+**Questions and answers:** None.
+
+**Outcome:** The drawn diagram is on the branch. CI result in the
+reply.
+
+**Files changed:** `docs/report/diagrams/architecture.png`,
+`docs/report/diagrams/architecture.svg`, `docs/ai-log/PROMPT_LOG.md`.
+
+**Commits and pull requests:** `6ad5c34` and the commit that holds this
+entry, on
+[PR #34](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/34).
+
+**Next step:** Mariam reviews and merges; the tag `v1.1.0` if she
+agrees.
