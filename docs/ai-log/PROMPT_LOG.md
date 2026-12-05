@@ -5033,3 +5033,34 @@ the demo video work` (61b5826); pull request
 [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
 
 **Next step:** Mariam reviews and merges the pull request.
+
+## Entry #62
+- **Date and time:** 2026-12-05 14:00 (UTC+02:00)
+- **Phase:** P10 done; the submission (report and video)
+- **Git branch:** `docs/video-log`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`), run from Mariam's second account. No sub-agents.
+
+**Message:**
+```text
+how to submit?
+```
+
+**Why I asked this:** To know the steps to hand in the assignment.
+
+**What Claude did:** Explained the steps from the brief's
+"Deliverables" list: merge pull request #37, export the report to
+PDF, re-export and upload the narrated video as an unlisted link,
+then hand in the repository link, the PDF and the video link. Noted
+that the brief does not say where to hand them in, so that comes from
+the course page or the instructor.
+
+**Questions and answers:** None.
+
+**Outcome:** No files changed except this log entry.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry).
+
+**Commits and pull requests:** `docs(ai-log): record entry 62`, on
+pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
+
+**Next step:** Mariam merges #37 and submits.
