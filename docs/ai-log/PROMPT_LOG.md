@@ -5680,3 +5680,44 @@ fzyx03 and revoke pitch-pi-01.
 pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
 
 **Next step:** Mariam's answer.
+
+## Entry #79
+- **Date and time:** 2026-12-05 20:53 (UTC+02:00)
+- **Phase:** outside this project (Raspberry Pi set-up for the pitch occupancy project)
+- **Git branch:** `docs/video-log`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+```text
+Yes, move and revoke
+```
+
+**Why I asked this:** To give all cameras to the new Pi and disable the
+removed one.
+
+**What Claude did:**
+- On the website (Mariam signed in), ticked the 10 cameras of
+  pitch-pi-01 on fzyx03 (now all 19 plus `cam-111-test`) and saved;
+  then revoked pitch-pi-01 (its own Revoke button, checked by the form
+  address `/admin/devices/1/revoke`). `pitch devices list`: fzyx03
+  online with 20 cameras, pitch-pi-01 revoked.
+- Waited 2.5 minutes: cam-140 is no longer paused on fzyx03 but is not
+  sent. In `server/devices.py`, the server sends a camera's address only
+  when the device link has one (`device_cameras.source_enc`); otherwise
+  the Pi's own config file is used. pitch-pi-01 read cam-140 from its
+  file (now gone); fzyx03's file has no cameras.
+
+**Questions and answers:** Asked Mariam to run `discover --user admin
+--add-to-config venue1` on fzyx03 and type the camera password herself.
+
+**Outcome:** The pitch is still not counted; one command left for
+Mariam.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry). On the
+server: fzyx03's cameras, pitch-pi-01 revoked (in the audit log).
+
+**Commits and pull requests:** `docs(ai-log): record entry 79`, on
+pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
+
+**Next step:** Mariam runs the discover command; Claude restarts the
+service and checks cam-140.
