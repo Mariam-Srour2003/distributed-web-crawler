@@ -5226,3 +5226,35 @@ for Mariam to copy. Nothing was sent.
 pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
 
 **Next step:** Mariam sends the message and merges #37.
+
+## Entry #67
+- **Date and time:** 2026-12-05 (UTC+02:00)
+- **Phase:** P10 done; the submission (report and video)
+- **Git branch:** `docs/video-log`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+```text
+where is the football project
+```
+
+**Why I asked this:** To find a football project.
+
+**What Claude did:** Searched this repository for "football" and
+"soccer". The only matches are two property listings in
+`docs/export-sample/` (amenities such as "football table"). There is
+no football project in this repository. Claude did not look in other
+folders, as CLAUDE.md requires.
+
+**Questions and answers:** None.
+
+**Outcome:** Told Mariam the football project is not in this folder
+and how to open it in its own session.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry).
+
+**Commits and pull requests:** `docs(ai-log): record entry 67`, on
+pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
+
+**Next step:** Mariam opens the football project's folder in a new
+session if she needs it.
