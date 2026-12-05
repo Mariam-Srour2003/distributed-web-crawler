@@ -5329,3 +5329,37 @@ crawled listings are kept.
 pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
 
 **Next step:** Mariam reviews and merges pull request #37.
+
+## Entry #69
+- **Date and time:** 2026-12-05 18:03 (UTC+02:00)
+- **Phase:** outside this project (Raspberry Pi set-up for the pitch occupancy project)
+- **Git branch:** `docs/video-log`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+```text
+@"D:\Downloads\Pitch-Occupancy-Server-and-Pi-Guide.docx" @"D:\Downloads\Pitch-Occupancy-Server-and-Pi-Guide-2026-11-17.docx"
+here they are check them
+```
+
+**Why I asked this:** To have Claude follow the Raspberry Pi guide for
+the new Pi.
+
+**What Claude did:** Mariam chose to do this here. Read both guides
+(the 2026-11-17 one is the newer copy of the same guide); section 5
+Parts B to E set up a new Pi. Found the new Pi on Tailscale as
+`fzyx03` (100.95.97.83). A key-only SSH login reached it, but Tailscale
+SSH asked for a browser approval; nothing was run on the Pi.
+
+**Questions and answers:** Asked for the approval, the venue and Pi
+names, the server, and what the `fady-mac` key is for. Waiting.
+
+**Outcome:** Not started on the Pi yet.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry).
+
+**Commits and pull requests:** `docs(ai-log): record entry 69`, on
+pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
+
+**Next step:** Mariam approves the Tailscale link and answers the
+questions.
