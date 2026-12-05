@@ -5258,3 +5258,41 @@ pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/p
 
 **Next step:** Mariam opens the football project's folder in a new
 session if she needs it.
+
+## Entry #68
+- **Date and time:** 2026-12-05 18:01 (UTC+02:00)
+- **Phase:** P10 done; the submission (report and video)
+- **Git branch:** `docs/video-log`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+```text
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINKbb1ZBt21CjhKycORHlxZkgprWK248i1tJOqpdVNdv fady-mac
+
+user name: fzyx03
+pass [REDACTED]
+
+this is a new rasphery pi i want you to configure it and download on it there is a guide rasbery pi check where it is and do what it says
+```
+
+**Why I asked this:** To have a new Raspberry Pi set up by following a
+guide.
+
+**What Claude did:** Searched this repository for a Raspberry Pi guide;
+the only match is one passing mention in `docs/research/websites.md`
+(line 429), not a guide. Did not log in to the Pi: Claude does not
+enter passwords to sign in, no address for the Pi was given, and the
+work is outside this project's folder, which CLAUDE.md does not allow.
+
+**Questions and answers:** None yet; Claude asked for the Pi's address,
+the guide's location and key-based access.
+
+**Outcome:** Nothing was done on the Pi.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry).
+
+**Commits and pull requests:** `docs(ai-log): record entry 68`, on
+pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
+
+**Next step:** Mariam sets up SSH key access to the Pi and opens a new
+session in the folder that holds the guide.
