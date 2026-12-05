@@ -5029,6 +5029,7 @@ work into the repository before submission.
 `docs/ai-log/PROGRESS.md`.
 
 **Commits and pull requests:** `docs(ai-log): record entries 51 to 61,
-the demo video work`; pull request link added in a follow-up commit.
+the demo video work` (61b5826); pull request
+[#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
 
 **Next step:** Mariam reviews and merges the pull request.
