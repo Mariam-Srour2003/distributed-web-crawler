@@ -306,8 +306,13 @@ Design commitments that the phases must keep:
 
 Next:
 
-- Mariam exports the report to PDF, records the video and submits
-  (entry #44).
+- The demo video is edited (9:44, no sound, outside the repository
+  in `D:\crawl-video\final`) with a voice-over script, and Mariam has
+  recorded the narration (entries #51–#57).
+- Left before submitting: fix two narration lines, export the
+  narrated video at 1920x1080, upload it as an unlisted link, export
+  the report to PDF, then submit the repository link, the PDF and the
+  video link (entries #57, #60).
 
 ## Open risks
 
