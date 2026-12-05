@@ -4520,3 +4520,709 @@ Mariam merges it.
 pull request link is in the reply.
 
 **Next step:** Mariam merges; then `v1.1.0` on that merge.
+
+## Entry #50
+
+- **Date and time:** 2026-12-04 18:56 (UTC+02:00)
+- **Phase:** P10 — Autoscaling on queue length (bonus), release
+- **Git branch:** `main`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+
+```text
+Merged, tag v1.1.0
+```
+
+**Why I asked this:** To tag the release with the autoscaling bonus,
+now that the version says 1.1.0.
+
+**What Claude did:** Switched to `main` and pulled the merge of pull
+request #35 (`989c5bc`), which sets version 1.1.0. Its branch head
+`b1f1f01` passed all three CI checks. Created the annotated tag
+`v1.1.0` ("Phase 1 submission with the autoscaling bonus") on
+`989c5bc` and pushed it.
+
+**Questions and answers:** None.
+
+**Outcome:** `v1.1.0` is on GitHub, on `989c5bc`. `v1.0.0` stays on
+`378d194`.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry, uncommitted
+on `main`; committed on the next branch).
+
+**Commits and pull requests:** none; tag `v1.1.0`.
+
+**Next step:** Mariam chooses which tag to submit, exports the report
+to PDF and records the video.
+
+## Entry #51
+
+- **Date and time:** 2026-12-05 02:45 (UTC+02:00)
+- **Phase:** P10 done; the submission video (work outside the repository, in `D:\crawl-video`)
+- **Git branch:** `main`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`), run from Mariam's second account. No sub-agents.
+
+**Message:**
+
+```text
+you are my 2nd account do this 
+
+The prompt for your other account is ready at D:\crawl-video\HANDOFF-PROMPT.md. Open it, copy everything below the line, and paste it into the new session. The video itself isn't made yet.
+What the prompt gives the new session:
+
+* The project: what it is, the GitHub link, the code folder, the report and the recording guide, with their paths.
+* How to run it: the setup lines for Git Bash, the addresses and the dev logins. Also the warnings: never `down -v`, and how to fix a Docker crash.
+* Your recordings: a table of all 19 slides with each video's length and what it shows.
+   * It says to cut the RabbitMQ clip from 0:00 to 0:31, because the browser's autofill shows your e-mail addresses and a "Save password?" popup.
+   * It says to trim the recorder toolbar at the end of media10.
+* What's missing and must be recorded:
+   * the raw HTML and the Arabic switch,
+   * the viewer role and `/docs` with the 401,
+   * the export, the whole autoscaling bonus, and CI and the prompt log.
+   * It asks for the same look as your clips: a real browser with a mouse pointer, and Git Bash–style terminal clips built only from real runs.
+* The tools and scripts I already set up on D, so it doesn't start from zero: ffmpeg, Playwright, and scripts for title cards, capturing real terminal runs, replaying them as Git Bash video, and recording the browser.
+* The final video: about 10 minutes with no sound, title and scene cards, labels for each point, a "4x" badge on sped-up parts, and the results never cut.
+* What it hands back:
+   * the video,
+   * a voice-over Word file in easy English with start–end times and what to say,
+   * edit notes listing which clip was used for each part.
+* At the end: it moves the PowerPoint from C to D and tells you where everything is.
+
+The autoscaling demo I started may still be running. If it ends cleanly it leaves D:\crawl-video\capture\scale.json. If not, the prompt tells the new session to run it again.
+```
+
+**Why I asked this:** To have a second account edit the demo video
+from my recordings and record the parts that were missing.
+
+**What Claude did:** Followed `D:\crawl-video\HANDOFF-PROMPT.md`,
+working only on drive D, with nothing committed or pushed from the
+video work.
+- Restarted Docker Desktop once, by renaming its stale `run` folder
+  (no factory reset, no `down -v`).
+- Captured real terminal runs of the autoscaling bonus: scale-up,
+  scale-down, the `--rate 2` cap and `scripts/scenario-kill-autoscaler.sh`.
+  Rendered them as Git Bash–style clips from the captured output only.
+- Recorded the missing browser parts with Playwright and Edge: the
+  document page with raw HTML, Arabic, the viewer role, the `/docs`
+  401, the export sample, GitHub Actions, closed pull requests and
+  the prompt log.
+- Assembled 69 segments into the final video with cards, labels and
+  speed badges.
+- Checked a frame every 10 s for privacy, black frames and
+  readability.
+- Found the RabbitMQ autofill popup still visible until 33.9 s
+  (not 0:31), so cut that clip to start at 34.2 s. Also cut a
+  right-click menu in media10 and the recorder toolbar at the end of
+  every clip.
+- Delayed the viewer label until the viewer's dashboard is on screen.
+- Wrote the voice-over script, with each row checked against a
+  frame, and the edit notes.
+- Moved the PowerPoint from the C desktop to `D:\crawl-video\source\`
+  (SHA-256 checked before deleting the original) and deleted the
+  temporary frame folders in `D:\crawl-video\tmp`.
+
+**Questions and answers:** None.
+
+**Outcome:**
+- `D:\crawl-video\final\Crawler-Demo-Phase1.mp4`: 10:16.9, 1920x1080,
+  30 fps, H.264, no audio.
+- `D:\crawl-video\final\Voice-Over-Script.docx`: 62 rows.
+- `D:\crawl-video\final\EDIT-NOTES.md`.
+- Not in the video:
+  - step 22 (a second crawl refused) and step 57 (the RabbitMQ queue
+    during the bonus), because neither is in the recordings;
+  - the guide's "780 / 3,386" became "783 / 3,389", the numbers on
+    screen;
+  - the kill-autoscaler run printed 501 distinct pages for 624
+    fetches, which is noted for Mariam to check.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry,
+uncommitted on `main`; committed on the next branch). The video
+files are outside the repository.
+
+**Commits and pull requests:** None.
+
+**Next step:** Mariam watches the video, records the voice-over from
+the script, and checks the notes in `EDIT-NOTES.md` section 5.
+
+## Entry #52
+- **Date and time:** 2026-12-05 10:00 (UTC+02:00)
+- **Phase:** P10 done; the submission video (work outside the repository, in `D:\crawl-video`)
+- **Git branch:** `main`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`), run from Mariam's second account. No sub-agents.
+
+**Message:**
+```text
+I want you to record the missing parts and to create the video
+```
+
+**Why I asked this:** Steps 22 and 57 of the recording guide were
+still missing from the video.
+
+**What Claude did:**
+- Recorded step 22 in the UI (Playwright and Edge, as admin): a real
+  iSOLD crawl started (Full, page limit 20, crawl 101), then Start
+  again showed "This site already has a crawl running."
+- Recorded step 57: a second real run of the bonus crawl (one worker,
+  0.5 s page delay, autoscaler on, 624 pages, crawl 104) while the
+  RabbitMQ Queues page, filtered to `site.` and zoomed, showed
+  `site.testsite_bench` rise to 569 and fall to 0. Afterwards set the
+  test site's page delay back to 0 and removed the
+  `autoscaler:enabled` key.
+- Fixed the sign-in helper in `D:\crawl-video\work\record_browser.py`
+  (it read the session before the UI had stored it).
+- Added both clips to the edit (3:05.1 and 8:25.4). To stay under
+  10:30, sped up five parts with no result line in them.
+- Rebuilt the video, the voice-over script (64 rows, two new) and the
+  edit notes with the new times; checked the new parts and every
+  protected result (RESULT lines, worker counts, version history,
+  Retry, 401) on frames of the final video.
+
+**Questions and answers:** None.
+
+**Outcome:**
+- `D:\crawl-video\final\Crawler-Demo-Phase1.mp4`: 10:29.6, 1920x1080,
+  30 fps, H.264, no audio. Every guide step is now in the video.
+- `Voice-Over-Script.docx` and `EDIT-NOTES.md` updated.
+- The step 57 clip comes from a second run of the bonus crawl, not
+  the run shown in the terminal clips; its label says so.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry). Outside
+the repository: `D:\crawl-video\final\*`, `D:\crawl-video\work\`
+(`record_missing.py` new; `record_browser.py`, `make_edl.py`,
+`vo_rows.py` changed), `D:\crawl-video\rec\refuse`,
+`D:\crawl-video\rec\rabbit`.
+
+**Commits and pull requests:** None (on `main`; committed with the
+next branch).
+
+**Next step:** Mariam watches the video and records the voice-over.
+
+## Entry #53
+- **Date and time:** 2026-12-05 11:10 (UTC+02:00)
+- **Phase:** P10 done; the submission video (work outside the repository, in `D:\crawl-video`)
+- **Git branch:** `main`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`), run from Mariam's second account. No sub-agents.
+
+**Message:**
+```text
+@"C:\Users\maria\Downloads\Distributed Web Scraper — Phase 1 Crawling, Queuing & Distributed Workers (2).pdf"
+they mentioned that i should be recording my voice ?
+```
+
+**Why I asked this:** To check what the brief says about the video's
+narration.
+
+**What Claude did:** Read the brief. Its "Report and video" section
+asks for a video of "at most 10 minutes, narrated".
+
+**Questions and answers:** Answered: yes, the video must be narrated.
+Also pointed out that the current cut (10:29.6) is over the brief's
+10-minute limit; the handoff's 9:30–10:30 target allowed it. Asked
+Mariam whether to cut it to about 9:45.
+
+**Outcome:** No files changed except this log entry.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry).
+
+**Commits and pull requests:** None (on `main`; committed with the
+next branch).
+
+**Next step:** Cut the video under 10 minutes if Mariam agrees.
+
+## Entry #54
+- **Date and time:** 2026-12-05 11:13 (UTC+02:00)
+- **Phase:** P10 done; the submission video (work outside the repository, in `D:\crawl-video`)
+- **Git branch:** `main`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`), run from Mariam's second account. No sub-agents.
+
+**Message:**
+```text
+Yes, cut to 9:45
+```
+
+**Why I asked this:** The brief allows a video of at most 10 minutes,
+and the cut was 10:29.6.
+
+**What Claude did:**
+- Shortened the cards (scene cards 2.6 → 2.0 s, title and end cards
+  3.5 s) and three stills, and sped up waiting and scrolling parts a
+  little (README, report figures, `up -d`, scaling, search, the
+  failures crawl, the incremental crawl, search EN/AR, RabbitMQ, the
+  GitHub pages).
+- Left the RESULT stills, the worker counts, the version history, the
+  Retry, the 401 and every terminal clip unchanged.
+- Re-timed the voice-over script and shortened the wording of eight
+  rows that had become too fast to read (same numbers).
+- Re-timed the edit notes and checked the key moments on frames of
+  the new cut.
+
+**Questions and answers:** None.
+
+**Outcome:** `D:\crawl-video\final\Crawler-Demo-Phase1.mp4` is now
+9:44.2 (1920x1080, 30 fps, H.264, no audio).
+`Voice-Over-Script.docx` (64 rows) and `EDIT-NOTES.md` match it.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry). Outside
+the repository: `D:\crawl-video\final\*`, `D:\crawl-video\work\`
+(`make_edl.py`, `vo_rows.py`, `make_vo_docx.py`).
+
+**Commits and pull requests:** None (on `main`; committed with the
+next branch).
+
+**Next step:** Mariam records the narration over the video.
+
+## Entry #55
+- **Date and time:** 2026-12-05 11:20 (UTC+02:00)
+- **Phase:** P10 done; the submission video (work outside the repository, in `D:\crawl-video`)
+- **Git branch:** `main`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`), run from Mariam's second account. No sub-agents.
+
+**Message:**
+```text
+update the script what to talk based on the video and make it in very easy english
+```
+
+**Why I asked this:** To have narration lines that are easy to say
+and match what the video shows.
+
+**What Claude did:**
+- Rewrote every spoken line of `Voice-Over-Script.docx` in very easy
+  English: short sentences, common words, technical words explained
+  (for example "429 means too many requests").
+- Each line now says only what is on screen at that time. Dropped
+  "found six listings whose rent dropped", which the video does not
+  show.
+- Kept every row at 2 words a second or slower (792 words in 9:44),
+  with the same times as the video, and kept all numbers as shown on
+  screen.
+- Updated `EDIT-NOTES.md` to match.
+
+**Questions and answers:** None.
+
+**Outcome:** `D:\crawl-video\final\Voice-Over-Script.docx` (64 rows)
+has the new easy-English lines. The video is unchanged (9:44.2).
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry). Outside
+the repository: `D:\crawl-video\final\Voice-Over-Script.docx`,
+`D:\crawl-video\final\EDIT-NOTES.md`, `D:\crawl-video\work\vo_rows.py`.
+
+**Commits and pull requests:** None (on `main`; committed with the
+next branch).
+
+**Next step:** Mariam records the narration over the video.
+
+## Entry #56
+- **Date and time:** 2026-12-05 13:25 (UTC+02:00)
+- **Phase:** P10 done; the submission video (work outside the repository, in `D:\crawl-video`)
+- **Git branch:** `main`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`), run from Mariam's second account. No sub-agents.
+
+**Message:**
+```text
+"C:\Users\maria\Downloads\WhatsApp Video 2026-12-05 at 1.22.43 PM.mp4"
+check this is it done and the voiceover is correct what i am saying and so on
+```
+
+**Why I asked this:** To check the narrated video before submitting
+it.
+
+**What Claude did:**
+- Read the file: 9:44.3, 1024x576, 30 fps, H.264, with a stereo AAC
+  audio track.
+- Compared its picture with `Crawler-Demo-Phase1.mp4` one frame a
+  second: same length, no offset, same content; the only differences
+  are compression blur.
+- Found where Mariam speaks with the Silero voice detector that ships
+  with the installed `faster-whisper` (no download), and compared it
+  with the 64 script rows (`D:\crawl-video\work\check_vad.py`).
+- Could not check the words: no speech-to-text model is on the
+  computer, and getting one needs a download, so asked first.
+
+**Questions and answers:** Asked whether to download a speech-to-text
+model to `D:\crawl-video\tools\` to check the words. Not answered yet.
+
+**Outcome:**
+- The narration covers the whole video (about 402 s of speech in
+  9:44).
+- WhatsApp reduced the video to 1024x576; the copy to submit should
+  be the full-quality export, not the WhatsApp file.
+- Timing notes for Mariam: speech often runs a few seconds past its
+  row and over the 2-second scene cards; row 5:09–5:23 has little
+  speech.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry). Outside
+the repository: `D:\crawl-video\work\check_vo.py` and
+`check_vad.py` (new).
+
+**Commits and pull requests:** None (on `main`; committed with the
+next branch).
+
+**Next step:** With Mariam's yes, download the model and check the
+words against the script.
+
+## Entry #57
+- **Date and time:** 2026-12-05 13:42 (UTC+02:00)
+- **Phase:** P10 done; the submission video (work outside the repository, in `D:\crawl-video`)
+- **Git branch:** `main`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`), run from Mariam's second account. No sub-agents. Speech-to-text: faster-whisper `small.en` (Systran), run locally on the CPU.
+
+**Message:**
+```text
+Yes, download it
+```
+
+**Why I asked this:** To check that the words of the narration match
+the script.
+
+**What Claude did:**
+- Downloaded `Systran/faster-whisper-small.en` (484 MB) from Hugging
+  Face to `D:\crawl-video\tools\models\` (drive D only).
+- Transcribed the narration of the WhatsApp copy with word timings
+  and compared it, row by row, with the 64 script rows
+  (`D:\crawl-video\work\check_words.py`; transcript in
+  `D:\crawl-video\tmp\vo\`).
+
+**Questions and answers:** None.
+
+**Outcome:**
+- The narration follows the script closely, in order and on time.
+  Most differences are the speech model mishearing names (iSOLD,
+  PBM) or small wording changes.
+- Flagged for Mariam:
+  - about 1:58: "it still needs UI work, I will be working on it for
+    the next phase", which is not in the script and says the UI is
+    unfinished;
+  - about 3:12: the total heard as "3383"; the screen shows 3,389;
+  - the copy to submit must be the full-quality export, not the
+    1024x576 WhatsApp file.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry). Outside
+the repository: `D:\crawl-video\tools\models\faster-whisper-small.en\`
+(downloaded), `D:\crawl-video\work\check_words.py` (new).
+
+**Commits and pull requests:** None (on `main`; committed with the
+next branch).
+
+**Next step:** Mariam fixes the two lines if she wants, exports at
+1920x1080 and submits.
+
+## Entry #58
+- **Date and time:** 2026-12-05 13:45 (UTC+02:00)
+- **Phase:** P10 done; the submission (report and video)
+- **Git branch:** `main`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`), run from Mariam's second account. No sub-agents.
+
+**Message:**
+```text
+where is the report?
+```
+
+**Why I asked this:** To find the report file for the submission.
+
+**What Claude did:** Listed the two places the report lives:
+`C:\Users\maria\OneDrive\Desktop\crawler-submission\Phase1-Report-Mariam-Srour.docx`
+(the written report, Word) and `docs/report/report.md` in the
+repository (its Markdown source, with `docs/report/diagrams/`).
+Noted that no PDF exists yet, while the brief asks for "Report (PDF)".
+
+**Questions and answers:** Offered to export the Word report to PDF.
+Not answered yet.
+
+**Outcome:** No files changed except this log entry.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry).
+
+**Commits and pull requests:** None (on `main`; committed with the
+next branch).
+
+**Next step:** Export the report to PDF if Mariam agrees.
+
+## Entry #59
+- **Date and time:** 2026-12-05 13:47 (UTC+02:00)
+- **Phase:** P10 done; the submission (report and video)
+- **Git branch:** `main`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`), run from Mariam's second account. No sub-agents.
+
+**Message:**
+```text
+Not now
+```
+
+**Why I asked this:** To leave the PDF export of the report for later.
+
+**What Claude did:** Nothing; no PDF was made.
+
+**Questions and answers:** None.
+
+**Outcome:** The report stays as the Word file only. The brief still
+asks for a PDF before submission.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry).
+
+**Commits and pull requests:** None (on `main`; committed with the
+next branch).
+
+**Next step:** Export the report to PDF before submitting.
+
+## Entry #60
+- **Date and time:** 2026-12-05 13:50 (UTC+02:00)
+- **Phase:** P10 done; the submission (report and video)
+- **Git branch:** `main`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`), run from Mariam's second account. No sub-agents.
+
+**Message:**
+```text
+what should i submit?
+```
+
+**Why I asked this:** To know the full list of deliverables.
+
+**What Claude did:** Listed the four deliverables from the brief and
+checked each one: CI on `main` passes (last three runs green),
+`README.md` explains setup and scaling, `docs/export-sample/` holds
+the three site files, `versions.jsonl` and `manifest.json`. The report
+PDF and the video link are still to do. Noted that log entries #51–#60
+are not yet committed.
+
+**Questions and answers:** Offered to commit the log entries on a new
+branch with a pull request. Not answered yet.
+
+**Outcome:** No files changed except this log entry.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry).
+
+**Commits and pull requests:** None (on `main`; committed with the
+next branch).
+
+**Next step:** Mariam makes the report PDF, uploads the video, and
+merges the log-entry pull request.
+
+## Entry #61
+- **Date and time:** 2026-12-05 13:52 (UTC+02:00)
+- **Phase:** P10 done; the submission (report and video)
+- **Git branch:** `docs/video-log` (the message came on `main`)
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`), run from Mariam's second account. No sub-agents.
+
+**Message:**
+```text
+Yes, open the PR
+```
+
+**Why I asked this:** To get the prompt log entries from the video
+work into the repository before submission.
+
+**What Claude did:**
+- Opened issue #36 (label `docs`, milestone "Phase 1").
+- Updated the "Next" list in `PROGRESS.md`: the video is edited and
+  narrated; what is left before submitting.
+- Created `docs/video-log` from an up-to-date `main` and committed
+  entries #51 to #61 with the PROGRESS update; pushed it and opened a
+  pull request for Mariam to review and merge.
+
+**Questions and answers:** None.
+
+**Outcome:** Pull request open, waiting for Mariam's review.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md`,
+`docs/ai-log/PROGRESS.md`.
+
+**Commits and pull requests:** `docs(ai-log): record entries 51 to 61,
+the demo video work` (61b5826); pull request
+[#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
+
+**Next step:** Mariam reviews and merges the pull request.
+
+## Entry #62
+- **Date and time:** 2026-12-05 14:00 (UTC+02:00)
+- **Phase:** P10 done; the submission (report and video)
+- **Git branch:** `docs/video-log`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`), run from Mariam's second account. No sub-agents.
+
+**Message:**
+```text
+how to submit?
+```
+
+**Why I asked this:** To know the steps to hand in the assignment.
+
+**What Claude did:** Explained the steps from the brief's
+"Deliverables" list: merge pull request #37, export the report to
+PDF, re-export and upload the narrated video as an unlisted link,
+then hand in the repository link, the PDF and the video link. Noted
+that the brief does not say where to hand them in, so that comes from
+the course page or the instructor.
+
+**Questions and answers:** None.
+
+**Outcome:** No files changed except this log entry.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry).
+
+**Commits and pull requests:** `docs(ai-log): record entry 62`, on
+pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
+
+**Next step:** Mariam merges #37 and submits.
+
+## Entry #63
+- **Date and time:** 2026-12-05 14:08 (UTC+02:00)
+- **Phase:** P10 done; the submission (report and video)
+- **Git branch:** `docs/video-log`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`), run from Mariam's second account. No sub-agents.
+
+**Message:**
+```text
+C:\Users\maria\Desktop\phase 1 i will send this and folder make the report in it pdf instead of the word document 
+and i mean how to submit things idk
+```
+
+**Why I asked this:** To have the report as a PDF in the folder I will
+send, and to learn how to hand everything in.
+
+**What Claude did:**
+- Looked at `C:\Users\maria\Desktop\phase 1`: the report (an exact
+  copy of the one in `crawler-submission`, same SHA-256) and
+  `phase 1 video.mp4`, which is the 1024x576 WhatsApp copy checked in
+  entry #56.
+- Exported the report to `Phase1-Report-Mariam-Srour.pdf` with Word
+  (opened read-only): 14 pages, 0.9 MB. Rendered every page and
+  checked the diagrams, tables and chart.
+- Moved the Word copy in that folder to the Recycle Bin, as asked;
+  the original stays in `crawler-submission`.
+- Explained how to submit: upload the video as a link, then hand in
+  the PDF with the repository and video links on the course's
+  platform or by e-mail, with a text ready to paste.
+
+**Questions and answers:** Asked where the course takes submissions.
+Not answered yet.
+
+**Outcome:** The folder holds `Phase1-Report-Mariam-Srour.pdf` and
+`phase 1 video.mp4`. The video there is still the low-resolution
+WhatsApp copy with the two lines to fix.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry). Outside
+the repository: `C:\Users\maria\Desktop\phase 1\` (PDF added, Word
+copy to the Recycle Bin).
+
+**Commits and pull requests:** `docs(ai-log): record entry 63`, on
+pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
+
+**Next step:** Mariam replaces the video with the full-quality
+export, uploads it, merges #37 and submits.
+
+## Entry #64
+- **Date and time:** 2026-12-05 14:15 (UTC+02:00)
+- **Phase:** P10 done; the submission (report and video)
+- **Git branch:** `docs/video-log`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`), run from Mariam's second account. No sub-agents.
+
+**Message:**
+```text
+put the pdf and the video on github
+```
+
+**Why I asked this:** To have the report and the video on GitHub with
+the code.
+
+**What Claude did:**
+- Asked two questions: where (a GitHub Release on `v1.1.0`, or
+  committed into the repository) and which video (the WhatsApp copy
+  now, or the fixed full-quality export later).
+- Created the GitHub Release `v1.1.0: Phase 1 submission` on the
+  existing tag `v1.1.0` and attached `Phase1-Report-Mariam-Srour.pdf`.
+- Downloaded the PDF from the release without signing in: HTTP 200,
+  same SHA-256 as the file in `C:\Users\maria\Desktop\phase 1`.
+
+**Questions and answers:**
+- Where should the files go? Mariam: the Release on `v1.1.0`
+  (recommended), so the files stay out of the Git history.
+- Which video? Mariam: wait for the fixed 1920x1080 export
+  (recommended); the WhatsApp copy is not uploaded.
+
+**Outcome:** https://github.com/Mariam-Srour2003/distributed-web-crawler/releases/tag/v1.1.0
+holds the report PDF. The video is added when Mariam has the fixed
+export.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry). On
+GitHub: release `v1.1.0` with one asset.
+
+**Commits and pull requests:** `docs(ai-log): record entry 64`, on
+pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
+
+**Next step:** Mariam puts the fixed video in the `phase 1` folder;
+Claude adds it to the release.
+
+## Entry #65
+- **Date and time:** 2026-12-05 14:25 (UTC+02:00)
+- **Phase:** P10 done; the submission (report and video)
+- **Git branch:** `docs/video-log`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`), run from Mariam's second account. No sub-agents.
+
+**Message:**
+```text
+put this i re checked it is okayy sumit it
+```
+
+**Why I asked this:** I checked the video again and want it on GitHub
+as it is.
+
+**What Claude did:**
+- Found that `phase 1 video.mp4` is unchanged (the 1024x576 WhatsApp
+  copy, same SHA-256 as before); Mariam re-checked it and chose it.
+- Uploaded it to the `v1.1.0` release as
+  `Phase1-Demo-Video-Mariam-Srour.mp4` (70 MB) and replaced "Demo
+  video: to be added here" in the release text with a description.
+- Checked the video link without signing in: HTTP 200, 70,179,732
+  bytes.
+- Explained that Claude cannot hand the assignment in on the course's
+  platform; Mariam does that with the links.
+
+**Questions and answers:** None.
+
+**Outcome:** The release
+https://github.com/Mariam-Srour2003/distributed-web-crawler/releases/tag/v1.1.0
+holds the report PDF and the demo video.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry). On
+GitHub: release `v1.1.0` (video added, text updated).
+
+**Commits and pull requests:** `docs(ai-log): record entry 65`, on
+pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
+
+**Next step:** Mariam merges #37 and hands in the links on the
+course's platform.
+
+## Entry #66
+- **Date and time:** 2026-12-05 14:30 (UTC+02:00)
+- **Phase:** P10 done; the submission (report and video)
+- **Git branch:** `docs/video-log`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`), run from Mariam's second account. No sub-agents.
+
+**Message:**
+```text
+write the following to send to mustafa:
+hello mustafa hope you are well sorry for being late on submission i thought video would take me less time than it took so i could not finish it yesterday 
+the following is my github link
+the report link:
+the video link 
+i do not know if i was supposed to submit it in a way and i missed how and so on
+```
+
+**Why I asked this:** To send my submission links to the instructor
+with an apology for the delay.
+
+**What Claude did:** Wrote the message in clear English with the
+repository, report and video links from the `v1.1.0` release, ready
+for Mariam to copy. Nothing was sent.
+
+**Questions and answers:** None.
+
+**Outcome:** Message drafted in the reply.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry).
+
+**Commits and pull requests:** `docs(ai-log): record entry 66`, on
+pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
+
+**Next step:** Mariam sends the message and merges #37.
