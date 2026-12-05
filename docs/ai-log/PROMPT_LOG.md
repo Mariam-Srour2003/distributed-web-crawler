@@ -5192,3 +5192,37 @@ pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/p
 
 **Next step:** Mariam merges #37 and hands in the links on the
 course's platform.
+
+## Entry #66
+- **Date and time:** 2026-12-05 14:30 (UTC+02:00)
+- **Phase:** P10 done; the submission (report and video)
+- **Git branch:** `docs/video-log`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`), run from Mariam's second account. No sub-agents.
+
+**Message:**
+```text
+write the following to send to mustafa:
+hello mustafa hope you are well sorry for being late on submission i thought video would take me less time than it took so i could not finish it yesterday 
+the following is my github link
+the report link:
+the video link 
+i do not know if i was supposed to submit it in a way and i missed how and so on
+```
+
+**Why I asked this:** To send my submission links to the instructor
+with an apology for the delay.
+
+**What Claude did:** Wrote the message in clear English with the
+repository, report and video links from the `v1.1.0` release, ready
+for Mariam to copy. Nothing was sent.
+
+**Questions and answers:** None.
+
+**Outcome:** Message drafted in the reply.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry).
+
+**Commits and pull requests:** `docs(ai-log): record entry 66`, on
+pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
+
+**Next step:** Mariam sends the message and merges #37.
