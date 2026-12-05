@@ -5152,3 +5152,43 @@ pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/p
 
 **Next step:** Mariam puts the fixed video in the `phase 1` folder;
 Claude adds it to the release.
+
+## Entry #65
+- **Date and time:** 2026-12-05 14:25 (UTC+02:00)
+- **Phase:** P10 done; the submission (report and video)
+- **Git branch:** `docs/video-log`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`), run from Mariam's second account. No sub-agents.
+
+**Message:**
+```text
+put this i re checked it is okayy sumit it
+```
+
+**Why I asked this:** I checked the video again and want it on GitHub
+as it is.
+
+**What Claude did:**
+- Found that `phase 1 video.mp4` is unchanged (the 1024x576 WhatsApp
+  copy, same SHA-256 as before); Mariam re-checked it and chose it.
+- Uploaded it to the `v1.1.0` release as
+  `Phase1-Demo-Video-Mariam-Srour.mp4` (70 MB) and replaced "Demo
+  video: to be added here" in the release text with a description.
+- Checked the video link without signing in: HTTP 200, 70,179,732
+  bytes.
+- Explained that Claude cannot hand the assignment in on the course's
+  platform; Mariam does that with the links.
+
+**Questions and answers:** None.
+
+**Outcome:** The release
+https://github.com/Mariam-Srour2003/distributed-web-crawler/releases/tag/v1.1.0
+holds the report PDF and the demo video.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry). On
+GitHub: release `v1.1.0` (video added, text updated).
+
+**Commits and pull requests:** `docs(ai-log): record entry 65`, on
+pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
+
+**Next step:** Mariam merges #37 and hands in the links on the
+course's platform.
