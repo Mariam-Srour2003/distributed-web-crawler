@@ -5110,3 +5110,45 @@ pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/p
 
 **Next step:** Mariam replaces the video with the full-quality
 export, uploads it, merges #37 and submits.
+
+## Entry #64
+- **Date and time:** 2026-12-05 14:15 (UTC+02:00)
+- **Phase:** P10 done; the submission (report and video)
+- **Git branch:** `docs/video-log`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`), run from Mariam's second account. No sub-agents.
+
+**Message:**
+```text
+put the pdf and the video on github
+```
+
+**Why I asked this:** To have the report and the video on GitHub with
+the code.
+
+**What Claude did:**
+- Asked two questions: where (a GitHub Release on `v1.1.0`, or
+  committed into the repository) and which video (the WhatsApp copy
+  now, or the fixed full-quality export later).
+- Created the GitHub Release `v1.1.0: Phase 1 submission` on the
+  existing tag `v1.1.0` and attached `Phase1-Report-Mariam-Srour.pdf`.
+- Downloaded the PDF from the release without signing in: HTTP 200,
+  same SHA-256 as the file in `C:\Users\maria\Desktop\phase 1`.
+
+**Questions and answers:**
+- Where should the files go? Mariam: the Release on `v1.1.0`
+  (recommended), so the files stay out of the Git history.
+- Which video? Mariam: wait for the fixed 1920x1080 export
+  (recommended); the WhatsApp copy is not uploaded.
+
+**Outcome:** https://github.com/Mariam-Srour2003/distributed-web-crawler/releases/tag/v1.1.0
+holds the report PDF. The video is added when Mariam has the fixed
+export.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry). On
+GitHub: release `v1.1.0` with one asset.
+
+**Commits and pull requests:** `docs(ai-log): record entry 64`, on
+pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
+
+**Next step:** Mariam puts the fixed video in the `phase 1` folder;
+Claude adds it to the release.
