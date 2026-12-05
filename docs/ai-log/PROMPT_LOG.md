@@ -5547,3 +5547,37 @@ pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/p
 
 **Next step:** Mariam signs in; Claude unticks the cameras and checks
 with `pitch devices list`.
+
+## Entry #75
+- **Date and time:** 2026-12-05 18:58 (UTC+02:00)
+- **Phase:** outside this project (Raspberry Pi set-up for the pitch occupancy project)
+- **Git branch:** `docs/video-log`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+```text
+Signed in
+```
+
+**Why I asked this:** To let Claude finish the camera split on the
+website after I signed in.
+
+**What Claude did:** On Users → Devices, unticked cameras 11, 12, 151,
+152, 153, 156, 157, 159, 228 on pitch-pi-01, checked that exactly 10
+stayed ticked, and saved ("Cameras saved."). Checked with `pitch devices
+list`: pitch-pi-01 has 111, 140, 150, 154, 155, 158, 160, 161, 163,
+164; fzyx03 has the other 9; both online. Restarted pitch-pi-01: 10
+cameras, cam-140 live, the rest paused (areas off).
+
+**Questions and answers:** None.
+
+**Outcome:** The split is done on the server and on both Pis.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry). On the
+server: pitch-pi-01's cameras (in the website's audit log).
+
+**Commits and pull requests:** `docs(ai-log): record entry 75`, on
+pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
+
+**Next step:** When Garden, Parking or Entrance is switched on, check
+that fzyx03 sends its cameras.
