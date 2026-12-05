@@ -5296,3 +5296,36 @@ pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/p
 
 **Next step:** Mariam sets up SSH key access to the Pi and opens a new
 session in the folder that holds the guide.
+
+## Entry #69
+- **Date and time:** 2026-12-05 20:02 (UTC+02:00)
+- **Phase:** P10 done; the submission (report and video)
+- **Git branch:** `docs/video-log`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+```text
+stop the running of the project
+```
+
+**Why I asked this:** To make sure nothing from the project keeps
+running on the laptop.
+
+**What Claude did:** Checked what was running. `docker ps` could not
+reach the Docker engine; `wsl -l -v` shows the `docker-desktop` and
+`Ubuntu` distributions as Stopped; no Docker, Python, ffmpeg or
+headless Edge process was running (the open Edge windows are Mariam's
+own browser). So the project's containers were already stopped and
+there was nothing to stop. No `docker compose down -v` was run, so the
+crawled listings are kept.
+
+**Questions and answers:** None.
+
+**Outcome:** The project is not running.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry).
+
+**Commits and pull requests:** `docs(ai-log): record entry 69`, on
+pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
+
+**Next step:** Mariam reviews and merges pull request #37.
