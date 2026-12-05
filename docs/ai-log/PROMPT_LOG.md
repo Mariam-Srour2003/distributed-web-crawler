@@ -5620,3 +5620,31 @@ pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/p
 
 **Next step:** Someone at the venue unplugs pitch-pi-01 for 10 seconds
 and plugs it back; then Claude checks it.
+
+## Entry #77
+- **Date and time:** 2026-12-05 20:48 (UTC+02:00)
+- **Phase:** outside this project (Raspberry Pi set-up for the pitch occupancy project)
+- **Git branch:** `docs/video-log`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+```text
+what should do?
+```
+
+**Why I asked this:** To know the exact steps to bring pitch-pi-01
+back.
+
+**What Claude did:** Gave the guide's section 7.1 as plain steps for
+the person at the venue, and what to send back.
+
+**Questions and answers:** None.
+
+**Outcome:** Steps given.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry).
+
+**Commits and pull requests:** `docs(ai-log): record entry 77`, on
+pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
+
+**Next step:** Mariam says when pitch-pi-01 has been power-cycled.
