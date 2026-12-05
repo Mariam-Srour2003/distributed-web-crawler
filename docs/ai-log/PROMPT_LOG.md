@@ -5064,3 +5064,49 @@ the course page or the instructor.
 pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
 
 **Next step:** Mariam merges #37 and submits.
+
+## Entry #63
+- **Date and time:** 2026-12-05 14:08 (UTC+02:00)
+- **Phase:** P10 done; the submission (report and video)
+- **Git branch:** `docs/video-log`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`), run from Mariam's second account. No sub-agents.
+
+**Message:**
+```text
+C:\Users\maria\Desktop\phase 1 i will send this and folder make the report in it pdf instead of the word document 
+and i mean how to submit things idk
+```
+
+**Why I asked this:** To have the report as a PDF in the folder I will
+send, and to learn how to hand everything in.
+
+**What Claude did:**
+- Looked at `C:\Users\maria\Desktop\phase 1`: the report (an exact
+  copy of the one in `crawler-submission`, same SHA-256) and
+  `phase 1 video.mp4`, which is the 1024x576 WhatsApp copy checked in
+  entry #56.
+- Exported the report to `Phase1-Report-Mariam-Srour.pdf` with Word
+  (opened read-only): 14 pages, 0.9 MB. Rendered every page and
+  checked the diagrams, tables and chart.
+- Moved the Word copy in that folder to the Recycle Bin, as asked;
+  the original stays in `crawler-submission`.
+- Explained how to submit: upload the video as a link, then hand in
+  the PDF with the repository and video links on the course's
+  platform or by e-mail, with a text ready to paste.
+
+**Questions and answers:** Asked where the course takes submissions.
+Not answered yet.
+
+**Outcome:** The folder holds `Phase1-Report-Mariam-Srour.pdf` and
+`phase 1 video.mp4`. The video there is still the low-resolution
+WhatsApp copy with the two lines to fix.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry). Outside
+the repository: `C:\Users\maria\Desktop\phase 1\` (PDF added, Word
+copy to the Recycle Bin).
+
+**Commits and pull requests:** `docs(ai-log): record entry 63`, on
+pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
+
+**Next step:** Mariam replaces the video with the full-quality
+export, uploads it, merges #37 and submits.
