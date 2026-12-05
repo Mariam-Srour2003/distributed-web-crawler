@@ -5444,3 +5444,34 @@ pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/p
 **Next step:** Mariam confirms the split, adds the device, pastes the
 token; Claude starts fzyx03 and removes the moved cameras from
 pitch-pi-01.
+
+## Entry #72
+- **Date and time:** 2026-12-05 18:40 (UTC+02:00)
+- **Phase:** outside this project (Raspberry Pi set-up for the pitch occupancy project)
+- **Git branch:** `docs/video-log`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+```text
+Yes, use that split
+```
+
+**Why I asked this:** To confirm which cameras each Pi reads.
+
+**What Claude did:** Recorded the split: pitch-pi-01 keeps 140, 150,
+154, 155, 160, 161, 158, 111, 163, 164; fzyx03 takes 151, 152, 153,
+156, 159, 11, 12, 157, 228. Checked fzyx03's settings file without
+showing the token: it still holds the placeholder, so nothing was
+started and pitch-pi-01 was not changed.
+
+**Questions and answers:** None.
+
+**Outcome:** Waiting for Mariam's website steps and the token.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry).
+
+**Commits and pull requests:** `docs(ai-log): record entry 72`, on
+pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
+
+**Next step:** Mariam adds the device, unticks the 9 cameras on
+pitch-pi-01, pastes the token, and says "done".
