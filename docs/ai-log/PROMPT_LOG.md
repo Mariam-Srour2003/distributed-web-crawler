@@ -5363,3 +5363,44 @@ pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/p
 
 **Next step:** Mariam approves the Tailscale link and answers the
 questions.
+
+## Entry #70
+- **Date and time:** 2026-12-05 18:22 (UTC+02:00)
+- **Phase:** outside this project (Raspberry Pi set-up for the pitch occupancy project)
+- **Git branch:** `docs/video-log`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+```text
+Approved, use defaults
+```
+
+**Why I asked this:** To let Claude set up the Pi with the recommended
+answers.
+
+**What Claude did:**
+- Logged in to `fzyx03` over Tailscale SSH: a Raspberry Pi Zero W
+  (ARMv6, 32-bit Raspbian 13, 426 MB memory), power fine
+  (`throttled=0x0`), passwordless sudo already set, the `fady-mac`
+  key already in `authorized_keys`.
+- Sent the `pi/` folder from `main` of `C:\Users\maria\Desktop\football`
+  (same as `origin/main` for that folder) and ran `install.sh`:
+  pitch-device 0.4.0 installed, not started (no server or token yet).
+- Ran `pitch-device discover --no-test` (no camera login): 17 cameras
+  and 2 recorders on 192.168.10.x, the same cameras as venue1, which
+  `pitch-pi-01` already sends. Cameras .11 and .12 did not answer.
+- Stopped before registering "venue2", since it would duplicate venue1.
+
+**Questions and answers:** Asked what this Pi is for at venue1.
+
+**Outcome:** Software installed; no configuration, nothing sent to the
+server.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry). On the Pi:
+`~/pitch-device-src/pi`, `/opt/pitch-device`, `/etc/pitch-device`.
+
+**Commits and pull requests:** `docs(ai-log): record entry 70`, on
+pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
+
+**Next step:** Mariam says whether the Pi replaces pitch-pi-01, is a
+spare, or takes some of the cameras.
