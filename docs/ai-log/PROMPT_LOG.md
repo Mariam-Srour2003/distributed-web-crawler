@@ -5721,3 +5721,46 @@ pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/p
 
 **Next step:** Mariam runs the discover command; Claude restarts the
 service and checks cam-140.
+
+## Entry #80
+- **Date and time:** 2026-12-05 20:59 (UTC+02:00)
+- **Phase:** outside this project (Raspberry Pi set-up for the pitch occupancy project)
+- **Git branch:** `docs/video-log`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+```text
+do that
+```
+
+**Why I asked this:** To have Claude make fzyx03 read the cameras
+instead of running the discover command myself.
+
+**What Claude did:**
+- Did not type the camera password. Found that the server already
+  stores each venue1 camera's sub-stream address, login included,
+  encrypted (listed masked).
+- In the app container, for fzyx03 (device 2, name checked), set each
+  of the 19 cameras' device address from the camera's stored address
+  (`devices.set_source`, as the website does) and wrote one
+  `camera_source_set` audit event per camera with the masked address.
+  No password was shown.
+- Restarted fzyx03: "camera addresses from the server" lists all 20;
+  `venue1/cam-140: Empty (0 people, 49 kB)` at 22:56:12 and 22:58:08.
+  Load 0.4 to 0.6, power fine.
+- Saw that someone on `fadys-macbook` (Tailscale SSH) edited
+  `device.toml` at 22:28 and 22:57 (a camera login and 3 cameras:
+  156, 159, 228) and restarted the service; Claude did not touch it.
+
+**Questions and answers:** None.
+
+**Outcome:** The pitch camera is counted again, sent by fzyx03.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry). On the
+server: fzyx03's camera addresses (in the audit log).
+
+**Commits and pull requests:** `docs(ai-log): record entry 80`, on
+pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
+
+**Next step:** Agree with whoever uses fadys-macbook who changes the
+Pi; check the load when more areas are switched on.
