@@ -5475,3 +5475,45 @@ pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/p
 
 **Next step:** Mariam adds the device, unticks the 9 cameras on
 pitch-pi-01, pastes the token, and says "done".
+
+## Entry #73
+- **Date and time:** 2026-12-05 18:45 (UTC+02:00)
+- **Phase:** outside this project (Raspberry Pi set-up for the pitch occupancy project)
+- **Git branch:** `docs/video-log`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+```text
+add it you
+```
+
+**Why I asked this:** To have Claude add the device and its token
+instead of doing it on the website.
+
+**What Claude did:**
+- On the server (SSH key, no password), ran `pitch devices add fzyx03
+  --venue venue1` with cameras 11, 12, 151, 152, 153, 156, 157, 159,
+  228. The token went to a private file, was piped to the Pi's
+  `device.toml` without being shown, and the server copy was shredded.
+- On fzyx03: `pitch-device doctor` all ok (token "this device is
+  'fzyx03'"), service enabled and started, WebSocket open, its 9
+  cameras paused (areas off). The server lists it online.
+- On pitch-pi-01: backed up `device.toml` as
+  `device.toml.before-split-2026-12-05`, removed the 9 moved cameras
+  (10 left), restarted; cam-140 still sends.
+- The server CLI cannot remove cameras from a device; the website does,
+  with an audit-log record. Claude did not change the database directly,
+  so pitch-pi-01 is still linked to the 9 cameras on the server.
+
+**Questions and answers:** None.
+
+**Outcome:** fzyx03 online with its 9 cameras; one website step left.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry). On the
+server: device `fzyx03`. On the Pis: `/etc/pitch-device/device.toml`.
+
+**Commits and pull requests:** `docs(ai-log): record entry 73`, on
+pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
+
+**Next step:** Mariam unticks the 9 cameras on pitch-pi-01 on the
+website (Users → Devices).
