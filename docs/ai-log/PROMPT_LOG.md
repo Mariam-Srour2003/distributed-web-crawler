@@ -5517,3 +5517,33 @@ pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/p
 
 **Next step:** Mariam unticks the 9 cameras on pitch-pi-01 on the
 website (Users → Devices).
+
+## Entry #74
+- **Date and time:** 2026-12-05 18:54 (UTC+02:00)
+- **Phase:** outside this project (Raspberry Pi set-up for the pitch occupancy project)
+- **Git branch:** `docs/video-log`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+```text
+do that you
+```
+
+**Why I asked this:** To have Claude untick the 9 cameras on
+pitch-pi-01 on the website.
+
+**What Claude did:** Opened `/admin/devices` in the built-in browser;
+it went to the sign-in page. Claude does not type passwords, so it
+showed the browser pane for Mariam to sign in there herself.
+
+**Questions and answers:** Asked Mariam to sign in in the pane.
+
+**Outcome:** Nothing changed yet.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry).
+
+**Commits and pull requests:** `docs(ai-log): record entry 74`, on
+pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
+
+**Next step:** Mariam signs in; Claude unticks the cameras and checks
+with `pitch devices list`.
