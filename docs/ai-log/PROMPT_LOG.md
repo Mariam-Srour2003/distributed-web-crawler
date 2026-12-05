@@ -5581,3 +5581,42 @@ pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/p
 
 **Next step:** When Garden, Parking or Entrance is switched on, check
 that fzyx03 sends its cameras.
+
+## Entry #76
+- **Date and time:** 2026-12-05 20:47 (UTC+02:00)
+- **Phase:** outside this project (Raspberry Pi set-up for the pitch occupancy project)
+- **Git branch:** `docs/video-log`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+```text
+it is working? and taking images and everything?
+```
+
+**Why I asked this:** To know if both Pis really take and send
+pictures.
+
+**What Claude did:**
+- fzyx03: service active, power fine, online on the server. A camera
+  `venue1/cam-111-test` (added on the website, not by Claude) gets its
+  address from the server and is sent every 2 minutes ("Empty (0
+  people, 64 kB)", "People, not playing (2 people)"). Its 9 split
+  cameras are paused (areas off).
+- pitch-pi-01: offline on the server since 20:58:50, about 30 s after
+  Claude's restart at 20:58:19, whose log showed a normal start.
+  Tailscale offline; from fzyx03, 192.168.10.30 does not answer on the
+  venue Wi-Fi. So cam-140 (the pitch) is not being sent. The cause is
+  not known from here (power, Wi-Fi or a freeze; guide 7.1).
+
+**Questions and answers:** None.
+
+**Outcome:** fzyx03 works end to end; pitch-pi-01 needs someone at the
+venue.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry).
+
+**Commits and pull requests:** `docs(ai-log): record entry 76`, on
+pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
+
+**Next step:** Someone at the venue unplugs pitch-pi-01 for 10 seconds
+and plugs it back; then Claude checks it.
