@@ -5404,3 +5404,43 @@ pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/p
 
 **Next step:** Mariam says whether the Pi replaces pitch-pi-01, is a
 spare, or takes some of the cameras.
+
+## Entry #71
+- **Date and time:** 2026-12-05 18:38 (UTC+02:00)
+- **Phase:** outside this project (Raspberry Pi set-up for the pitch occupancy project)
+- **Git branch:** `docs/video-log`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+```text
+Split the cameras
+```
+
+**Why I asked this:** To share venue1's cameras between pitch-pi-01 and
+the new Pi.
+
+**What Claude did:**
+- Read pitch-pi-01 (hostname `fzyx01`, pitch-device 0.3.0, power
+  fine, load 0.03): it holds all 19 cameras, but only cam-140 is sent;
+  the other 18 are paused because their areas are off on the server.
+- Found in `device.example.toml` that a camera attached on the website
+  needs no block or password on the Pi: the server sends its address.
+- On fzyx03, set `server` to the live site and `every_seconds = 120`,
+  removed the example camera; kept `device.toml.before-setup`. The
+  token is still the placeholder.
+
+**Questions and answers:** Proposed a split by area and asked Mariam
+to add the device on the website. Waiting.
+
+**Outcome:** fzyx03 is ready except for its token; nothing changed on
+pitch-pi-01 or the server.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry). On
+fzyx03: `/etc/pitch-device/device.toml`.
+
+**Commits and pull requests:** `docs(ai-log): record entry 71`, on
+pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
+
+**Next step:** Mariam confirms the split, adds the device, pastes the
+token; Claude starts fzyx03 and removes the moved cameras from
+pitch-pi-01.
