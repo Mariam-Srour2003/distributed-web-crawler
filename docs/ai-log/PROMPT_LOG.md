@@ -5648,3 +5648,35 @@ the person at the venue, and what to send back.
 pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
 
 **Next step:** Mariam says when pitch-pi-01 has been power-cycled.
+
+## Entry #78
+- **Date and time:** 2026-12-05 20:49 (UTC+02:00)
+- **Phase:** outside this project (Raspberry Pi set-up for the pitch occupancy project)
+- **Git branch:** `docs/video-log`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+```text
+the old raspery pi is removed check the new one only
+```
+
+**Why I asked this:** pitch-pi-01 was taken away; to check only fzyx03.
+
+**What Claude did:** Checked fzyx03: service active, `doctor` all ok
+(power steady, 36 C, Wi-Fi -62 dBm, server and token ok), load 0.34,
+273 MB free. It sends `cam-111-test` every 2 minutes (Empty / People,
+not playing). Its 9 cameras are paused (areas off). The server still
+links the other 10 cameras, cam-140 (the pitch) among them, to the
+removed pitch-pi-01, so no Pi sends them.
+
+**Questions and answers:** Asked whether to move those 10 cameras to
+fzyx03 and revoke pitch-pi-01.
+
+**Outcome:** fzyx03 healthy and sending; the pitch camera is not sent.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry).
+
+**Commits and pull requests:** `docs(ai-log): record entry 78`, on
+pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
+
+**Next step:** Mariam's answer.
