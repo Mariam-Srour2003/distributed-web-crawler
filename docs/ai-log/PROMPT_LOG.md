@@ -6294,3 +6294,43 @@ answers (asked).
 request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
 
 **Next step:** Mariam answers the questions and says "go".
+
+## Entry #96
+- **Date and time:** 2026-12-06 21:17 (UTC+02:00)
+- **Phase:** outside this project (pitch occupancy project, Jira tasks)
+- **Git branch:** `docs/video-log`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+```text
+Go, as recommended
+```
+
+**Why I asked this:** To have Claude build all 20 Jira tasks with the
+recommended answers to the nine questions.
+
+**What Claude did:** Built the tasks on 9 branches of the football
+repository, each in its own worktree with its own test database, with
+new tests per branch. Ran every full suite (at most three at once:
+seven at once ran PostgreSQL out of connections). Opened pull requests
+#11 to #18 on `Mariam-Srour2003/multi-pitch-occupancy` (#15 is built on
+#11). In Jira, moved each covered task and KAN-15 to In Progress and
+commented its pull request link.
+
+**Questions and answers:** None.
+
+**Outcome:** Branches 1-8: full suites pass except the test that also
+fails on `main` (plus timing failures under load that pass alone, noted
+in #12 and #14). Branch 9 (`feat/alerts-and-account-figma`, KAN-11,
+KAN-12) is committed; its full suite was still running when the usage
+limit was reached, so it is not pushed and has no pull request yet.
+KAN-11, KAN-12 and KAN-4 are not yet updated in Jira.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (football repository:
+the 9 branches).
+
+**Commits and pull requests:** `docs(ai-log): record entry 96`, on pull
+request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
+
+**Next step:** Read branch 9's suite, push it, open its pull request,
+update KAN-11, KAN-12 and KAN-4; Mariam reviews #11 to #18.
