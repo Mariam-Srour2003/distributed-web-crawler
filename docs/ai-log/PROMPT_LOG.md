@@ -5980,3 +5980,37 @@ Excel), back end and database only.
 pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
 
 **Next step:** Mariam answers the questions and says "go".
+
+## Entry #87
+- **Date and time:** 2026-12-06 14:35 (UTC+02:00)
+- **Phase:** outside this project (pitch occupancy project, bookings plan)
+- **Git branch:** `docs/video-log`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+```text
+Yes, use them
+```
+
+**Why I asked this:** To accept the recommended answers to the four
+booking-plan questions.
+
+**What Claude did:** Recorded the decisions in the plan. Did not
+implement anything, since Mariam asked to give the go separately.
+
+**Questions and answers:**
+1. Club's own system: both ways (we call their API, and their system
+   sends to us).
+2. A cancelled booking is kept with status "cancelled", not deleted.
+3. Reading a shared sheet link: later; Excel upload covers it now.
+4. API keys are made by Fady (platform admin) only.
+
+**Outcome:** The bookings plan is final and waits for "go".
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry).
+
+**Commits and pull requests:** `docs(ai-log): record entry 87`, on
+pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
+
+**Next step:** Mariam says "go" to implement it on a new branch of the
+football project.
