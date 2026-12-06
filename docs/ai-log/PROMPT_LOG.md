@@ -5903,3 +5903,43 @@ pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/p
 
 **Next step:** Mariam chooses which features to bring into the FZYX
 pages.
+
+## Entry #85
+- **Date and time:** 2026-12-06 14:15 (UTC+02:00)
+- **Phase:** outside this project (pitch occupancy project, front-end review)
+- **Git branch:** `docs/video-log`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+```text
+No, I do not want you to add anything, but some of them are added in another way. I think the user can know if booked or not, and so on. Like if they were playing at that hour or not. So you mentioned that it is not implemented well. I think it is implemented. Also, I want you to check other things. Things that changed, but maybe having the features. So check the features that aren't found, like for a camera, uh, adding a camera, is it found? Like having the inputs for a camera, like if I want to sum them, the playground, adding a playground, adding, and so on. You got my point? Like check the ideas that aren't found, not that changed their UI or pages and so on.
+```
+
+**Why I asked this:** To know which abilities are really gone from the
+new UI, not which ones only moved to another page.
+
+**What Claude did:**
+- Read `main` (a15703a) without changing it: compared the fields and
+  server calls of the old pages (Areas, Cameras, Opening hours, Rules,
+  Devices, Bookings, Account, client page) with the new FZYX forms
+  (Setup block, New client wizard, Account cards, Bookings, Results,
+  Live, Clients, Server).
+- Kept as present every ability that moved: add or edit pitch, area,
+  camera (address, login, pitch), device with key, rules, boundaries,
+  booked and played per hour, confirm a result, add, import and delete
+  bookings, trial start, pause and renew, backups, demo reset.
+- Found the abilities with no place in the new UI, for example the
+  "add the counts" and "vote" ways of combining cameras.
+
+**Questions and answers:** None.
+
+**Outcome:** A list of abilities that are really missing, in the reply.
+Nothing was added to the UI or to the file.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry).
+
+**Commits and pull requests:** `docs(ai-log): record entry 85`, on
+pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
+
+**Next step:** Mariam decides whether the list goes into
+`docs/hidden_pages.md`.
