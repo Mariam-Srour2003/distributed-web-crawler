@@ -6223,3 +6223,36 @@ nothing changed in Jira. Closed the tab.
 request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
 
 **Next step:** Mariam picks which tasks to work on.
+
+## Entry #94
+- **Date and time:** 2026-12-06 21:05 (UTC+02:00)
+- **Phase:** outside this project (pitch occupancy project, Jira tasks)
+- **Git branch:** `docs/video-log`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+```text
+all of them
+```
+
+**Why I asked this:** To have Claude work on all 20 Jira tasks.
+
+**What Claude did:** Started reading each task's description in Chrome
+to write the plan (the rules ask for a plan and a "go" first). Read
+KAN-5. Jira then kept sending every page to its "What kind of work do
+you do?" welcome question. Claude did not answer it (it changes
+Mariam's Jira settings) and did not try to get round it. A read through
+Jira's own API from the page was blocked by the browser extension.
+
+**Questions and answers:** Asked Mariam to answer Jira's welcome
+question herself in the open Chrome tab.
+
+**Outcome:** Paused; only KAN-5's description read.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md`.
+
+**Commits and pull requests:** `docs(ai-log): record entry 94`, on pull
+request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
+
+**Next step:** Read the other 19 descriptions, look at the code, and
+show the plan.
