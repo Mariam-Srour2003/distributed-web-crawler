@@ -5943,3 +5943,40 @@ pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/p
 
 **Next step:** Mariam decides whether the list goes into
 `docs/hidden_pages.md`.
+
+## Entry #86
+- **Date and time:** 2026-12-06 14:30 (UTC+02:00)
+- **Phase:** outside this project (pitch occupancy project, bookings plan)
+- **Git branch:** `docs/video-log`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+```text
+I want to have an idea also. I don't know if we have to change on the database, like only change as back and don't change as front and now. That idea is the booking. I want the subscriber to be able to add the bookings on this website too. Um, and can also, if it has its own booking system, then can call APIs from their systems to know if they are booked or not. And also the third way is that they have their bookings on an Excel sheet. So we want a way that we can know their bookings and so on. Uh, like it should have those three ways. Also, uh, like if it does have Excel sheets, I want to import the data from the Excel to the database we have and work on it. Got my point? Don't implement now. Make the plan, and I'll tell you to implement it. Make it as back end and database. Leave the front end now. Uh, in order for them to finish, they are working on the front end on another repo, I think, on another branch, I mean. So when they finish, we may add that point to the front end and so on. I don't know if they have added it already. I may be the one who added it. If it was from the user interface they sent me to do. So you can check if that points were already found. If yes, use those. If no, we can wait until they finish and also we can add it then, not now.
+```
+
+**Why I asked this:** To plan three ways for a client's bookings
+(typed on the website, read from its booking system, imported from
+Excel), back end and database only.
+
+**What Claude did:**
+- Read the football project's `main` (a15703a) without changing it:
+  `pitch_bookings` (with `source`, `feed_id`, `external_id`, `phone`),
+  `booking_feeds` (one feed per client, SportsZone reader only),
+  `server/booking_import.py` (Excel or CSV, preview then confirm),
+  `/api/v1/bookings-day` (add, delete), `booking_sources.py` (read-only
+  CSV, SQLite or SQL set in a config file).
+- Checked every branch: none has booking work that is not on `main`.
+- Wrote a back-end and database plan: what each way already has and
+  what to add, with questions for Mariam. Nothing implemented.
+
+**Questions and answers:** Asked in the reply (open).
+
+**Outcome:** A plan in the reply, waiting for Mariam's "go".
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry).
+
+**Commits and pull requests:** `docs(ai-log): record entry 86`, on
+pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
+
+**Next step:** Mariam answers the questions and says "go".
