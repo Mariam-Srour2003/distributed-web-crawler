@@ -6190,3 +6190,36 @@ log entries (#86 to #92). No issue exists for this work, so no
 request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
 
 **Next step:** Mariam reviews and merges pull request #10.
+
+## Entry #93
+- **Date and time:** 2026-12-06 21:02 (UTC+02:00)
+- **Phase:** outside this project (pitch occupancy project, Jira tasks)
+- **Git branch:** `docs/video-log`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+```text
+you have access to the laptop open chrom jira is opened already in my chrom and it does have tasks for mr marioam check them
+```
+
+**Why I asked this:** To see the Jira tasks Fady assigned to Mariam.
+
+**What Claude did:** In Chrome (a new tab; Mariam's own Jira tab is not
+visible to Claude), opened Atlassian Home, accepted only the necessary
+cookies, and listed the work assigned to Mariam on
+`khazzakafady.atlassian.net`: 20 tasks, KAN-4 to KAN-23, all "To Do",
+reported by Fady on 6 Dec 2026. Two groups: KAN-4 "Dashboard vs Figma
+design: gaps found" (KAN-5 to KAN-14) and KAN-15 "Dashboard is slow"
+(KAN-16 to KAN-23, numbered 1 to 8 with time estimates). Read only;
+nothing changed in Jira. Closed the tab.
+
+**Questions and answers:** Which task to start with (asked).
+
+**Outcome:** The list is in the reply.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md`.
+
+**Commits and pull requests:** `docs(ai-log): record entry 93`, on pull
+request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
+
+**Next step:** Mariam picks which tasks to work on.
