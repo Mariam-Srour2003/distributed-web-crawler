@@ -6159,3 +6159,34 @@ of the pitch occupancy project to GitHub. No pull request opened.
 request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
 
 **Next step:** Mariam says whether to open a pull request for the branch.
+
+## Entry #92
+- **Date and time:** 2026-12-06 20:57 (UTC+02:00)
+- **Phase:** outside this project (pitch occupancy project, bookings back end)
+- **Git branch:** `docs/video-log`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+```text
+Yes, open it
+```
+
+**Why I asked this:** To have the bookings work reviewed and merged.
+
+**What Claude did:** Opened pull request
+[#10](https://github.com/Mariam-Srour2003/multi-pitch-occupancy/pull/10)
+on the pitch occupancy project, `feat/bookings-three-ways` into `main`,
+with Summary, Why, How it was tested, Screenshots, Checklist and Prompt
+log entries (#86 to #92). No issue exists for this work, so no
+`Closes`. Not merged.
+
+**Questions and answers:** None.
+
+**Outcome:** The pull request is open and waits for Mariam's review.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md`.
+
+**Commits and pull requests:** `docs(ai-log): record entry 92`, on pull
+request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
+
+**Next step:** Mariam reviews and merges pull request #10.
