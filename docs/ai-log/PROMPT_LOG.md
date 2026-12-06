@@ -5764,3 +5764,40 @@ pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/p
 
 **Next step:** Agree with whoever uses fadys-macbook who changes the
 Pi; check the load when more areas are switched on.
+
+## Entry #81
+- **Date and time:** 2026-12-06 13:40 (UTC+02:00)
+- **Phase:** outside this project (pitch occupancy project, front-end review)
+- **Git branch:** `docs/video-log`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+```text
+i want you to give me the ideas that the new front done does not have them those ideas are written in a file but i want you to check get the
+```
+
+**Why I asked this:** To know which of Fady's ideas the new FZYX
+front end still leaves out.
+
+**What Claude did:**
+- Took the ideas file to be `Downloads/Developer brief 2026-11-22.md`
+  (Fady's 45 points), since the message was cut off.
+- Read the football project's `origin/main` (a15703a) without changing
+  it: the menus (`api/menus.py`), `docs/hidden_pages.md` and the FZYX
+  page scripts (Results, Live, Analysis, Bookings, Account, Clients,
+  Setup), checking each point.
+- Sorted the points into "missing from the new pages", "built but
+  hidden from the menu" and "in the new pages".
+
+**Questions and answers:** None.
+
+**Outcome:** A list of the brief's ideas the new front end does not
+show, in the reply.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry).
+
+**Commits and pull requests:** `docs(ai-log): record entry 81`, on
+pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
+
+**Next step:** Mariam confirms the file and chooses which ideas to
+bring into the FZYX pages.
