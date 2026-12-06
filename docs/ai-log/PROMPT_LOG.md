@@ -4520,3 +4520,1497 @@ Mariam merges it.
 pull request link is in the reply.
 
 **Next step:** Mariam merges; then `v1.1.0` on that merge.
+
+## Entry #50
+
+- **Date and time:** 2026-12-04 18:56 (UTC+02:00)
+- **Phase:** P10 — Autoscaling on queue length (bonus), release
+- **Git branch:** `main`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+
+```text
+Merged, tag v1.1.0
+```
+
+**Why I asked this:** To tag the release with the autoscaling bonus,
+now that the version says 1.1.0.
+
+**What Claude did:** Switched to `main` and pulled the merge of pull
+request #35 (`989c5bc`), which sets version 1.1.0. Its branch head
+`b1f1f01` passed all three CI checks. Created the annotated tag
+`v1.1.0` ("Phase 1 submission with the autoscaling bonus") on
+`989c5bc` and pushed it.
+
+**Questions and answers:** None.
+
+**Outcome:** `v1.1.0` is on GitHub, on `989c5bc`. `v1.0.0` stays on
+`378d194`.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry, uncommitted
+on `main`; committed on the next branch).
+
+**Commits and pull requests:** none; tag `v1.1.0`.
+
+**Next step:** Mariam chooses which tag to submit, exports the report
+to PDF and records the video.
+
+## Entry #51
+
+- **Date and time:** 2026-12-05 02:45 (UTC+02:00)
+- **Phase:** P10 done; the submission video (work outside the repository, in `D:\crawl-video`)
+- **Git branch:** `main`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`), run from Mariam's second account. No sub-agents.
+
+**Message:**
+
+```text
+you are my 2nd account do this 
+
+The prompt for your other account is ready at D:\crawl-video\HANDOFF-PROMPT.md. Open it, copy everything below the line, and paste it into the new session. The video itself isn't made yet.
+What the prompt gives the new session:
+
+* The project: what it is, the GitHub link, the code folder, the report and the recording guide, with their paths.
+* How to run it: the setup lines for Git Bash, the addresses and the dev logins. Also the warnings: never `down -v`, and how to fix a Docker crash.
+* Your recordings: a table of all 19 slides with each video's length and what it shows.
+   * It says to cut the RabbitMQ clip from 0:00 to 0:31, because the browser's autofill shows your e-mail addresses and a "Save password?" popup.
+   * It says to trim the recorder toolbar at the end of media10.
+* What's missing and must be recorded:
+   * the raw HTML and the Arabic switch,
+   * the viewer role and `/docs` with the 401,
+   * the export, the whole autoscaling bonus, and CI and the prompt log.
+   * It asks for the same look as your clips: a real browser with a mouse pointer, and Git Bash–style terminal clips built only from real runs.
+* The tools and scripts I already set up on D, so it doesn't start from zero: ffmpeg, Playwright, and scripts for title cards, capturing real terminal runs, replaying them as Git Bash video, and recording the browser.
+* The final video: about 10 minutes with no sound, title and scene cards, labels for each point, a "4x" badge on sped-up parts, and the results never cut.
+* What it hands back:
+   * the video,
+   * a voice-over Word file in easy English with start–end times and what to say,
+   * edit notes listing which clip was used for each part.
+* At the end: it moves the PowerPoint from C to D and tells you where everything is.
+
+The autoscaling demo I started may still be running. If it ends cleanly it leaves D:\crawl-video\capture\scale.json. If not, the prompt tells the new session to run it again.
+```
+
+**Why I asked this:** To have a second account edit the demo video
+from my recordings and record the parts that were missing.
+
+**What Claude did:** Followed `D:\crawl-video\HANDOFF-PROMPT.md`,
+working only on drive D, with nothing committed or pushed from the
+video work.
+- Restarted Docker Desktop once, by renaming its stale `run` folder
+  (no factory reset, no `down -v`).
+- Captured real terminal runs of the autoscaling bonus: scale-up,
+  scale-down, the `--rate 2` cap and `scripts/scenario-kill-autoscaler.sh`.
+  Rendered them as Git Bash–style clips from the captured output only.
+- Recorded the missing browser parts with Playwright and Edge: the
+  document page with raw HTML, Arabic, the viewer role, the `/docs`
+  401, the export sample, GitHub Actions, closed pull requests and
+  the prompt log.
+- Assembled 69 segments into the final video with cards, labels and
+  speed badges.
+- Checked a frame every 10 s for privacy, black frames and
+  readability.
+- Found the RabbitMQ autofill popup still visible until 33.9 s
+  (not 0:31), so cut that clip to start at 34.2 s. Also cut a
+  right-click menu in media10 and the recorder toolbar at the end of
+  every clip.
+- Delayed the viewer label until the viewer's dashboard is on screen.
+- Wrote the voice-over script, with each row checked against a
+  frame, and the edit notes.
+- Moved the PowerPoint from the C desktop to `D:\crawl-video\source\`
+  (SHA-256 checked before deleting the original) and deleted the
+  temporary frame folders in `D:\crawl-video\tmp`.
+
+**Questions and answers:** None.
+
+**Outcome:**
+- `D:\crawl-video\final\Crawler-Demo-Phase1.mp4`: 10:16.9, 1920x1080,
+  30 fps, H.264, no audio.
+- `D:\crawl-video\final\Voice-Over-Script.docx`: 62 rows.
+- `D:\crawl-video\final\EDIT-NOTES.md`.
+- Not in the video:
+  - step 22 (a second crawl refused) and step 57 (the RabbitMQ queue
+    during the bonus), because neither is in the recordings;
+  - the guide's "780 / 3,386" became "783 / 3,389", the numbers on
+    screen;
+  - the kill-autoscaler run printed 501 distinct pages for 624
+    fetches, which is noted for Mariam to check.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry,
+uncommitted on `main`; committed on the next branch). The video
+files are outside the repository.
+
+**Commits and pull requests:** None.
+
+**Next step:** Mariam watches the video, records the voice-over from
+the script, and checks the notes in `EDIT-NOTES.md` section 5.
+
+## Entry #52
+- **Date and time:** 2026-12-05 10:00 (UTC+02:00)
+- **Phase:** P10 done; the submission video (work outside the repository, in `D:\crawl-video`)
+- **Git branch:** `main`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`), run from Mariam's second account. No sub-agents.
+
+**Message:**
+```text
+I want you to record the missing parts and to create the video
+```
+
+**Why I asked this:** Steps 22 and 57 of the recording guide were
+still missing from the video.
+
+**What Claude did:**
+- Recorded step 22 in the UI (Playwright and Edge, as admin): a real
+  iSOLD crawl started (Full, page limit 20, crawl 101), then Start
+  again showed "This site already has a crawl running."
+- Recorded step 57: a second real run of the bonus crawl (one worker,
+  0.5 s page delay, autoscaler on, 624 pages, crawl 104) while the
+  RabbitMQ Queues page, filtered to `site.` and zoomed, showed
+  `site.testsite_bench` rise to 569 and fall to 0. Afterwards set the
+  test site's page delay back to 0 and removed the
+  `autoscaler:enabled` key.
+- Fixed the sign-in helper in `D:\crawl-video\work\record_browser.py`
+  (it read the session before the UI had stored it).
+- Added both clips to the edit (3:05.1 and 8:25.4). To stay under
+  10:30, sped up five parts with no result line in them.
+- Rebuilt the video, the voice-over script (64 rows, two new) and the
+  edit notes with the new times; checked the new parts and every
+  protected result (RESULT lines, worker counts, version history,
+  Retry, 401) on frames of the final video.
+
+**Questions and answers:** None.
+
+**Outcome:**
+- `D:\crawl-video\final\Crawler-Demo-Phase1.mp4`: 10:29.6, 1920x1080,
+  30 fps, H.264, no audio. Every guide step is now in the video.
+- `Voice-Over-Script.docx` and `EDIT-NOTES.md` updated.
+- The step 57 clip comes from a second run of the bonus crawl, not
+  the run shown in the terminal clips; its label says so.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry). Outside
+the repository: `D:\crawl-video\final\*`, `D:\crawl-video\work\`
+(`record_missing.py` new; `record_browser.py`, `make_edl.py`,
+`vo_rows.py` changed), `D:\crawl-video\rec\refuse`,
+`D:\crawl-video\rec\rabbit`.
+
+**Commits and pull requests:** None (on `main`; committed with the
+next branch).
+
+**Next step:** Mariam watches the video and records the voice-over.
+
+## Entry #53
+- **Date and time:** 2026-12-05 11:10 (UTC+02:00)
+- **Phase:** P10 done; the submission video (work outside the repository, in `D:\crawl-video`)
+- **Git branch:** `main`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`), run from Mariam's second account. No sub-agents.
+
+**Message:**
+```text
+@"C:\Users\maria\Downloads\Distributed Web Scraper — Phase 1 Crawling, Queuing & Distributed Workers (2).pdf"
+they mentioned that i should be recording my voice ?
+```
+
+**Why I asked this:** To check what the brief says about the video's
+narration.
+
+**What Claude did:** Read the brief. Its "Report and video" section
+asks for a video of "at most 10 minutes, narrated".
+
+**Questions and answers:** Answered: yes, the video must be narrated.
+Also pointed out that the current cut (10:29.6) is over the brief's
+10-minute limit; the handoff's 9:30–10:30 target allowed it. Asked
+Mariam whether to cut it to about 9:45.
+
+**Outcome:** No files changed except this log entry.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry).
+
+**Commits and pull requests:** None (on `main`; committed with the
+next branch).
+
+**Next step:** Cut the video under 10 minutes if Mariam agrees.
+
+## Entry #54
+- **Date and time:** 2026-12-05 11:13 (UTC+02:00)
+- **Phase:** P10 done; the submission video (work outside the repository, in `D:\crawl-video`)
+- **Git branch:** `main`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`), run from Mariam's second account. No sub-agents.
+
+**Message:**
+```text
+Yes, cut to 9:45
+```
+
+**Why I asked this:** The brief allows a video of at most 10 minutes,
+and the cut was 10:29.6.
+
+**What Claude did:**
+- Shortened the cards (scene cards 2.6 → 2.0 s, title and end cards
+  3.5 s) and three stills, and sped up waiting and scrolling parts a
+  little (README, report figures, `up -d`, scaling, search, the
+  failures crawl, the incremental crawl, search EN/AR, RabbitMQ, the
+  GitHub pages).
+- Left the RESULT stills, the worker counts, the version history, the
+  Retry, the 401 and every terminal clip unchanged.
+- Re-timed the voice-over script and shortened the wording of eight
+  rows that had become too fast to read (same numbers).
+- Re-timed the edit notes and checked the key moments on frames of
+  the new cut.
+
+**Questions and answers:** None.
+
+**Outcome:** `D:\crawl-video\final\Crawler-Demo-Phase1.mp4` is now
+9:44.2 (1920x1080, 30 fps, H.264, no audio).
+`Voice-Over-Script.docx` (64 rows) and `EDIT-NOTES.md` match it.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry). Outside
+the repository: `D:\crawl-video\final\*`, `D:\crawl-video\work\`
+(`make_edl.py`, `vo_rows.py`, `make_vo_docx.py`).
+
+**Commits and pull requests:** None (on `main`; committed with the
+next branch).
+
+**Next step:** Mariam records the narration over the video.
+
+## Entry #55
+- **Date and time:** 2026-12-05 11:20 (UTC+02:00)
+- **Phase:** P10 done; the submission video (work outside the repository, in `D:\crawl-video`)
+- **Git branch:** `main`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`), run from Mariam's second account. No sub-agents.
+
+**Message:**
+```text
+update the script what to talk based on the video and make it in very easy english
+```
+
+**Why I asked this:** To have narration lines that are easy to say
+and match what the video shows.
+
+**What Claude did:**
+- Rewrote every spoken line of `Voice-Over-Script.docx` in very easy
+  English: short sentences, common words, technical words explained
+  (for example "429 means too many requests").
+- Each line now says only what is on screen at that time. Dropped
+  "found six listings whose rent dropped", which the video does not
+  show.
+- Kept every row at 2 words a second or slower (792 words in 9:44),
+  with the same times as the video, and kept all numbers as shown on
+  screen.
+- Updated `EDIT-NOTES.md` to match.
+
+**Questions and answers:** None.
+
+**Outcome:** `D:\crawl-video\final\Voice-Over-Script.docx` (64 rows)
+has the new easy-English lines. The video is unchanged (9:44.2).
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry). Outside
+the repository: `D:\crawl-video\final\Voice-Over-Script.docx`,
+`D:\crawl-video\final\EDIT-NOTES.md`, `D:\crawl-video\work\vo_rows.py`.
+
+**Commits and pull requests:** None (on `main`; committed with the
+next branch).
+
+**Next step:** Mariam records the narration over the video.
+
+## Entry #56
+- **Date and time:** 2026-12-05 13:25 (UTC+02:00)
+- **Phase:** P10 done; the submission video (work outside the repository, in `D:\crawl-video`)
+- **Git branch:** `main`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`), run from Mariam's second account. No sub-agents.
+
+**Message:**
+```text
+"C:\Users\maria\Downloads\WhatsApp Video 2026-12-05 at 1.22.43 PM.mp4"
+check this is it done and the voiceover is correct what i am saying and so on
+```
+
+**Why I asked this:** To check the narrated video before submitting
+it.
+
+**What Claude did:**
+- Read the file: 9:44.3, 1024x576, 30 fps, H.264, with a stereo AAC
+  audio track.
+- Compared its picture with `Crawler-Demo-Phase1.mp4` one frame a
+  second: same length, no offset, same content; the only differences
+  are compression blur.
+- Found where Mariam speaks with the Silero voice detector that ships
+  with the installed `faster-whisper` (no download), and compared it
+  with the 64 script rows (`D:\crawl-video\work\check_vad.py`).
+- Could not check the words: no speech-to-text model is on the
+  computer, and getting one needs a download, so asked first.
+
+**Questions and answers:** Asked whether to download a speech-to-text
+model to `D:\crawl-video\tools\` to check the words. Not answered yet.
+
+**Outcome:**
+- The narration covers the whole video (about 402 s of speech in
+  9:44).
+- WhatsApp reduced the video to 1024x576; the copy to submit should
+  be the full-quality export, not the WhatsApp file.
+- Timing notes for Mariam: speech often runs a few seconds past its
+  row and over the 2-second scene cards; row 5:09–5:23 has little
+  speech.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry). Outside
+the repository: `D:\crawl-video\work\check_vo.py` and
+`check_vad.py` (new).
+
+**Commits and pull requests:** None (on `main`; committed with the
+next branch).
+
+**Next step:** With Mariam's yes, download the model and check the
+words against the script.
+
+## Entry #57
+- **Date and time:** 2026-12-05 13:42 (UTC+02:00)
+- **Phase:** P10 done; the submission video (work outside the repository, in `D:\crawl-video`)
+- **Git branch:** `main`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`), run from Mariam's second account. No sub-agents. Speech-to-text: faster-whisper `small.en` (Systran), run locally on the CPU.
+
+**Message:**
+```text
+Yes, download it
+```
+
+**Why I asked this:** To check that the words of the narration match
+the script.
+
+**What Claude did:**
+- Downloaded `Systran/faster-whisper-small.en` (484 MB) from Hugging
+  Face to `D:\crawl-video\tools\models\` (drive D only).
+- Transcribed the narration of the WhatsApp copy with word timings
+  and compared it, row by row, with the 64 script rows
+  (`D:\crawl-video\work\check_words.py`; transcript in
+  `D:\crawl-video\tmp\vo\`).
+
+**Questions and answers:** None.
+
+**Outcome:**
+- The narration follows the script closely, in order and on time.
+  Most differences are the speech model mishearing names (iSOLD,
+  PBM) or small wording changes.
+- Flagged for Mariam:
+  - about 1:58: "it still needs UI work, I will be working on it for
+    the next phase", which is not in the script and says the UI is
+    unfinished;
+  - about 3:12: the total heard as "3383"; the screen shows 3,389;
+  - the copy to submit must be the full-quality export, not the
+    1024x576 WhatsApp file.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry). Outside
+the repository: `D:\crawl-video\tools\models\faster-whisper-small.en\`
+(downloaded), `D:\crawl-video\work\check_words.py` (new).
+
+**Commits and pull requests:** None (on `main`; committed with the
+next branch).
+
+**Next step:** Mariam fixes the two lines if she wants, exports at
+1920x1080 and submits.
+
+## Entry #58
+- **Date and time:** 2026-12-05 13:45 (UTC+02:00)
+- **Phase:** P10 done; the submission (report and video)
+- **Git branch:** `main`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`), run from Mariam's second account. No sub-agents.
+
+**Message:**
+```text
+where is the report?
+```
+
+**Why I asked this:** To find the report file for the submission.
+
+**What Claude did:** Listed the two places the report lives:
+`C:\Users\maria\OneDrive\Desktop\crawler-submission\Phase1-Report-Mariam-Srour.docx`
+(the written report, Word) and `docs/report/report.md` in the
+repository (its Markdown source, with `docs/report/diagrams/`).
+Noted that no PDF exists yet, while the brief asks for "Report (PDF)".
+
+**Questions and answers:** Offered to export the Word report to PDF.
+Not answered yet.
+
+**Outcome:** No files changed except this log entry.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry).
+
+**Commits and pull requests:** None (on `main`; committed with the
+next branch).
+
+**Next step:** Export the report to PDF if Mariam agrees.
+
+## Entry #59
+- **Date and time:** 2026-12-05 13:47 (UTC+02:00)
+- **Phase:** P10 done; the submission (report and video)
+- **Git branch:** `main`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`), run from Mariam's second account. No sub-agents.
+
+**Message:**
+```text
+Not now
+```
+
+**Why I asked this:** To leave the PDF export of the report for later.
+
+**What Claude did:** Nothing; no PDF was made.
+
+**Questions and answers:** None.
+
+**Outcome:** The report stays as the Word file only. The brief still
+asks for a PDF before submission.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry).
+
+**Commits and pull requests:** None (on `main`; committed with the
+next branch).
+
+**Next step:** Export the report to PDF before submitting.
+
+## Entry #60
+- **Date and time:** 2026-12-05 13:50 (UTC+02:00)
+- **Phase:** P10 done; the submission (report and video)
+- **Git branch:** `main`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`), run from Mariam's second account. No sub-agents.
+
+**Message:**
+```text
+what should i submit?
+```
+
+**Why I asked this:** To know the full list of deliverables.
+
+**What Claude did:** Listed the four deliverables from the brief and
+checked each one: CI on `main` passes (last three runs green),
+`README.md` explains setup and scaling, `docs/export-sample/` holds
+the three site files, `versions.jsonl` and `manifest.json`. The report
+PDF and the video link are still to do. Noted that log entries #51–#60
+are not yet committed.
+
+**Questions and answers:** Offered to commit the log entries on a new
+branch with a pull request. Not answered yet.
+
+**Outcome:** No files changed except this log entry.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry).
+
+**Commits and pull requests:** None (on `main`; committed with the
+next branch).
+
+**Next step:** Mariam makes the report PDF, uploads the video, and
+merges the log-entry pull request.
+
+## Entry #61
+- **Date and time:** 2026-12-05 13:52 (UTC+02:00)
+- **Phase:** P10 done; the submission (report and video)
+- **Git branch:** `docs/video-log` (the message came on `main`)
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`), run from Mariam's second account. No sub-agents.
+
+**Message:**
+```text
+Yes, open the PR
+```
+
+**Why I asked this:** To get the prompt log entries from the video
+work into the repository before submission.
+
+**What Claude did:**
+- Opened issue #36 (label `docs`, milestone "Phase 1").
+- Updated the "Next" list in `PROGRESS.md`: the video is edited and
+  narrated; what is left before submitting.
+- Created `docs/video-log` from an up-to-date `main` and committed
+  entries #51 to #61 with the PROGRESS update; pushed it and opened a
+  pull request for Mariam to review and merge.
+
+**Questions and answers:** None.
+
+**Outcome:** Pull request open, waiting for Mariam's review.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md`,
+`docs/ai-log/PROGRESS.md`.
+
+**Commits and pull requests:** `docs(ai-log): record entries 51 to 61,
+the demo video work` (61b5826); pull request
+[#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
+
+**Next step:** Mariam reviews and merges the pull request.
+
+## Entry #62
+- **Date and time:** 2026-12-05 14:00 (UTC+02:00)
+- **Phase:** P10 done; the submission (report and video)
+- **Git branch:** `docs/video-log`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`), run from Mariam's second account. No sub-agents.
+
+**Message:**
+```text
+how to submit?
+```
+
+**Why I asked this:** To know the steps to hand in the assignment.
+
+**What Claude did:** Explained the steps from the brief's
+"Deliverables" list: merge pull request #37, export the report to
+PDF, re-export and upload the narrated video as an unlisted link,
+then hand in the repository link, the PDF and the video link. Noted
+that the brief does not say where to hand them in, so that comes from
+the course page or the instructor.
+
+**Questions and answers:** None.
+
+**Outcome:** No files changed except this log entry.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry).
+
+**Commits and pull requests:** `docs(ai-log): record entry 62`, on
+pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
+
+**Next step:** Mariam merges #37 and submits.
+
+## Entry #63
+- **Date and time:** 2026-12-05 14:08 (UTC+02:00)
+- **Phase:** P10 done; the submission (report and video)
+- **Git branch:** `docs/video-log`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`), run from Mariam's second account. No sub-agents.
+
+**Message:**
+```text
+C:\Users\maria\Desktop\phase 1 i will send this and folder make the report in it pdf instead of the word document 
+and i mean how to submit things idk
+```
+
+**Why I asked this:** To have the report as a PDF in the folder I will
+send, and to learn how to hand everything in.
+
+**What Claude did:**
+- Looked at `C:\Users\maria\Desktop\phase 1`: the report (an exact
+  copy of the one in `crawler-submission`, same SHA-256) and
+  `phase 1 video.mp4`, which is the 1024x576 WhatsApp copy checked in
+  entry #56.
+- Exported the report to `Phase1-Report-Mariam-Srour.pdf` with Word
+  (opened read-only): 14 pages, 0.9 MB. Rendered every page and
+  checked the diagrams, tables and chart.
+- Moved the Word copy in that folder to the Recycle Bin, as asked;
+  the original stays in `crawler-submission`.
+- Explained how to submit: upload the video as a link, then hand in
+  the PDF with the repository and video links on the course's
+  platform or by e-mail, with a text ready to paste.
+
+**Questions and answers:** Asked where the course takes submissions.
+Not answered yet.
+
+**Outcome:** The folder holds `Phase1-Report-Mariam-Srour.pdf` and
+`phase 1 video.mp4`. The video there is still the low-resolution
+WhatsApp copy with the two lines to fix.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry). Outside
+the repository: `C:\Users\maria\Desktop\phase 1\` (PDF added, Word
+copy to the Recycle Bin).
+
+**Commits and pull requests:** `docs(ai-log): record entry 63`, on
+pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
+
+**Next step:** Mariam replaces the video with the full-quality
+export, uploads it, merges #37 and submits.
+
+## Entry #64
+- **Date and time:** 2026-12-05 14:15 (UTC+02:00)
+- **Phase:** P10 done; the submission (report and video)
+- **Git branch:** `docs/video-log`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`), run from Mariam's second account. No sub-agents.
+
+**Message:**
+```text
+put the pdf and the video on github
+```
+
+**Why I asked this:** To have the report and the video on GitHub with
+the code.
+
+**What Claude did:**
+- Asked two questions: where (a GitHub Release on `v1.1.0`, or
+  committed into the repository) and which video (the WhatsApp copy
+  now, or the fixed full-quality export later).
+- Created the GitHub Release `v1.1.0: Phase 1 submission` on the
+  existing tag `v1.1.0` and attached `Phase1-Report-Mariam-Srour.pdf`.
+- Downloaded the PDF from the release without signing in: HTTP 200,
+  same SHA-256 as the file in `C:\Users\maria\Desktop\phase 1`.
+
+**Questions and answers:**
+- Where should the files go? Mariam: the Release on `v1.1.0`
+  (recommended), so the files stay out of the Git history.
+- Which video? Mariam: wait for the fixed 1920x1080 export
+  (recommended); the WhatsApp copy is not uploaded.
+
+**Outcome:** https://github.com/Mariam-Srour2003/distributed-web-crawler/releases/tag/v1.1.0
+holds the report PDF. The video is added when Mariam has the fixed
+export.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry). On
+GitHub: release `v1.1.0` with one asset.
+
+**Commits and pull requests:** `docs(ai-log): record entry 64`, on
+pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
+
+**Next step:** Mariam puts the fixed video in the `phase 1` folder;
+Claude adds it to the release.
+
+## Entry #65
+- **Date and time:** 2026-12-05 14:25 (UTC+02:00)
+- **Phase:** P10 done; the submission (report and video)
+- **Git branch:** `docs/video-log`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`), run from Mariam's second account. No sub-agents.
+
+**Message:**
+```text
+put this i re checked it is okayy sumit it
+```
+
+**Why I asked this:** I checked the video again and want it on GitHub
+as it is.
+
+**What Claude did:**
+- Found that `phase 1 video.mp4` is unchanged (the 1024x576 WhatsApp
+  copy, same SHA-256 as before); Mariam re-checked it and chose it.
+- Uploaded it to the `v1.1.0` release as
+  `Phase1-Demo-Video-Mariam-Srour.mp4` (70 MB) and replaced "Demo
+  video: to be added here" in the release text with a description.
+- Checked the video link without signing in: HTTP 200, 70,179,732
+  bytes.
+- Explained that Claude cannot hand the assignment in on the course's
+  platform; Mariam does that with the links.
+
+**Questions and answers:** None.
+
+**Outcome:** The release
+https://github.com/Mariam-Srour2003/distributed-web-crawler/releases/tag/v1.1.0
+holds the report PDF and the demo video.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry). On
+GitHub: release `v1.1.0` (video added, text updated).
+
+**Commits and pull requests:** `docs(ai-log): record entry 65`, on
+pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
+
+**Next step:** Mariam merges #37 and hands in the links on the
+course's platform.
+
+## Entry #66
+- **Date and time:** 2026-12-05 14:30 (UTC+02:00)
+- **Phase:** P10 done; the submission (report and video)
+- **Git branch:** `docs/video-log`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`), run from Mariam's second account. No sub-agents.
+
+**Message:**
+```text
+write the following to send to mustafa:
+hello mustafa hope you are well sorry for being late on submission i thought video would take me less time than it took so i could not finish it yesterday 
+the following is my github link
+the report link:
+the video link 
+i do not know if i was supposed to submit it in a way and i missed how and so on
+```
+
+**Why I asked this:** To send my submission links to the instructor
+with an apology for the delay.
+
+**What Claude did:** Wrote the message in clear English with the
+repository, report and video links from the `v1.1.0` release, ready
+for Mariam to copy. Nothing was sent.
+
+**Questions and answers:** None.
+
+**Outcome:** Message drafted in the reply.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry).
+
+**Commits and pull requests:** `docs(ai-log): record entry 66`, on
+pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
+
+**Next step:** Mariam sends the message and merges #37.
+
+## Entry #67
+- **Date and time:** 2026-12-05 17:56 (UTC+02:00)
+- **Phase:** P10 done; the submission (report and video)
+- **Git branch:** `docs/video-log`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+```text
+where is the football project
+```
+
+**Why I asked this:** To find a football project.
+
+**What Claude did:** Searched this repository for "football" and
+"soccer". The only matches are two property listings in
+`docs/export-sample/` (amenities such as "football table"). There is
+no football project in this repository. Claude did not look in other
+folders, as CLAUDE.md requires.
+
+**Questions and answers:** None.
+
+**Outcome:** Told Mariam the football project is not in this folder
+and how to open it in its own session.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry).
+
+**Commits and pull requests:** `docs(ai-log): record entry 67`, on
+pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
+
+**Next step:** Mariam opens the football project's folder in a new
+session if she needs it.
+
+## Entry #68
+- **Date and time:** 2026-12-05 18:01 (UTC+02:00)
+- **Phase:** P10 done; the submission (report and video)
+- **Git branch:** `docs/video-log`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+```text
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINKbb1ZBt21CjhKycORHlxZkgprWK248i1tJOqpdVNdv fady-mac
+
+user name: fzyx03
+pass [REDACTED]
+
+this is a new rasphery pi i want you to configure it and download on it there is a guide rasbery pi check where it is and do what it says
+```
+
+**Why I asked this:** To have a new Raspberry Pi set up by following a
+guide.
+
+**What Claude did:** Searched this repository for a Raspberry Pi guide;
+the only match is one passing mention in `docs/research/websites.md`
+(line 429), not a guide. Did not log in to the Pi: Claude does not
+enter passwords to sign in, no address for the Pi was given, and the
+work is outside this project's folder, which CLAUDE.md does not allow.
+
+**Questions and answers:** None yet; Claude asked for the Pi's address,
+the guide's location and key-based access.
+
+**Outcome:** Nothing was done on the Pi.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry).
+
+**Commits and pull requests:** `docs(ai-log): record entry 68`, on
+pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
+
+**Next step:** Mariam sets up SSH key access to the Pi and opens a new
+session in the folder that holds the guide.
+
+## Entry #69
+- **Date and time:** 2026-12-05 20:02 (UTC+02:00)
+- **Phase:** P10 done; the submission (report and video)
+- **Git branch:** `docs/video-log`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+```text
+stop the running of the project
+```
+
+**Why I asked this:** To make sure nothing from the project keeps
+running on the laptop.
+
+**What Claude did:** Checked what was running. `docker ps` could not
+reach the Docker engine; `wsl -l -v` shows the `docker-desktop` and
+`Ubuntu` distributions as Stopped; no Docker, Python, ffmpeg or
+headless Edge process was running (the open Edge windows are Mariam's
+own browser). So the project's containers were already stopped and
+there was nothing to stop. No `docker compose down -v` was run, so the
+crawled listings are kept.
+
+**Questions and answers:** None.
+
+**Outcome:** The project is not running.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry).
+
+**Commits and pull requests:** `docs(ai-log): record entry 69`, on
+pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
+
+**Next step:** Mariam reviews and merges pull request #37.
+
+## Entry #69
+- **Date and time:** 2026-12-05 18:03 (UTC+02:00)
+- **Phase:** outside this project (Raspberry Pi set-up for the pitch occupancy project)
+- **Git branch:** `docs/video-log`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+```text
+@"D:\Downloads\Pitch-Occupancy-Server-and-Pi-Guide.docx" @"D:\Downloads\Pitch-Occupancy-Server-and-Pi-Guide-2026-11-17.docx"
+here they are check them
+```
+
+**Why I asked this:** To have Claude follow the Raspberry Pi guide for
+the new Pi.
+
+**What Claude did:** Mariam chose to do this here. Read both guides
+(the 2026-11-17 one is the newer copy of the same guide); section 5
+Parts B to E set up a new Pi. Found the new Pi on Tailscale as
+`fzyx03` (100.95.97.83). A key-only SSH login reached it, but Tailscale
+SSH asked for a browser approval; nothing was run on the Pi.
+
+**Questions and answers:** Asked for the approval, the venue and Pi
+names, the server, and what the `fady-mac` key is for. Waiting.
+
+**Outcome:** Not started on the Pi yet.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry).
+
+**Commits and pull requests:** `docs(ai-log): record entry 69`, on
+pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
+
+**Next step:** Mariam approves the Tailscale link and answers the
+questions.
+
+## Entry #70
+- **Date and time:** 2026-12-05 18:22 (UTC+02:00)
+- **Phase:** outside this project (Raspberry Pi set-up for the pitch occupancy project)
+- **Git branch:** `docs/video-log`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+```text
+Approved, use defaults
+```
+
+**Why I asked this:** To let Claude set up the Pi with the recommended
+answers.
+
+**What Claude did:**
+- Logged in to `fzyx03` over Tailscale SSH: a Raspberry Pi Zero W
+  (ARMv6, 32-bit Raspbian 13, 426 MB memory), power fine
+  (`throttled=0x0`), passwordless sudo already set, the `fady-mac`
+  key already in `authorized_keys`.
+- Sent the `pi/` folder from `main` of `C:\Users\maria\Desktop\football`
+  (same as `origin/main` for that folder) and ran `install.sh`:
+  pitch-device 0.4.0 installed, not started (no server or token yet).
+- Ran `pitch-device discover --no-test` (no camera login): 17 cameras
+  and 2 recorders on 192.168.10.x, the same cameras as venue1, which
+  `pitch-pi-01` already sends. Cameras .11 and .12 did not answer.
+- Stopped before registering "venue2", since it would duplicate venue1.
+
+**Questions and answers:** Asked what this Pi is for at venue1.
+
+**Outcome:** Software installed; no configuration, nothing sent to the
+server.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry). On the Pi:
+`~/pitch-device-src/pi`, `/opt/pitch-device`, `/etc/pitch-device`.
+
+**Commits and pull requests:** `docs(ai-log): record entry 70`, on
+pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
+
+**Next step:** Mariam says whether the Pi replaces pitch-pi-01, is a
+spare, or takes some of the cameras.
+
+## Entry #71
+- **Date and time:** 2026-12-05 18:38 (UTC+02:00)
+- **Phase:** outside this project (Raspberry Pi set-up for the pitch occupancy project)
+- **Git branch:** `docs/video-log`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+```text
+Split the cameras
+```
+
+**Why I asked this:** To share venue1's cameras between pitch-pi-01 and
+the new Pi.
+
+**What Claude did:**
+- Read pitch-pi-01 (hostname `fzyx01`, pitch-device 0.3.0, power
+  fine, load 0.03): it holds all 19 cameras, but only cam-140 is sent;
+  the other 18 are paused because their areas are off on the server.
+- Found in `device.example.toml` that a camera attached on the website
+  needs no block or password on the Pi: the server sends its address.
+- On fzyx03, set `server` to the live site and `every_seconds = 120`,
+  removed the example camera; kept `device.toml.before-setup`. The
+  token is still the placeholder.
+
+**Questions and answers:** Proposed a split by area and asked Mariam
+to add the device on the website. Waiting.
+
+**Outcome:** fzyx03 is ready except for its token; nothing changed on
+pitch-pi-01 or the server.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry). On
+fzyx03: `/etc/pitch-device/device.toml`.
+
+**Commits and pull requests:** `docs(ai-log): record entry 71`, on
+pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
+
+**Next step:** Mariam confirms the split, adds the device, pastes the
+token; Claude starts fzyx03 and removes the moved cameras from
+pitch-pi-01.
+
+## Entry #72
+- **Date and time:** 2026-12-05 18:40 (UTC+02:00)
+- **Phase:** outside this project (Raspberry Pi set-up for the pitch occupancy project)
+- **Git branch:** `docs/video-log`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+```text
+Yes, use that split
+```
+
+**Why I asked this:** To confirm which cameras each Pi reads.
+
+**What Claude did:** Recorded the split: pitch-pi-01 keeps 140, 150,
+154, 155, 160, 161, 158, 111, 163, 164; fzyx03 takes 151, 152, 153,
+156, 159, 11, 12, 157, 228. Checked fzyx03's settings file without
+showing the token: it still holds the placeholder, so nothing was
+started and pitch-pi-01 was not changed.
+
+**Questions and answers:** None.
+
+**Outcome:** Waiting for Mariam's website steps and the token.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry).
+
+**Commits and pull requests:** `docs(ai-log): record entry 72`, on
+pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
+
+**Next step:** Mariam adds the device, unticks the 9 cameras on
+pitch-pi-01, pastes the token, and says "done".
+
+## Entry #73
+- **Date and time:** 2026-12-05 18:45 (UTC+02:00)
+- **Phase:** outside this project (Raspberry Pi set-up for the pitch occupancy project)
+- **Git branch:** `docs/video-log`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+```text
+add it you
+```
+
+**Why I asked this:** To have Claude add the device and its token
+instead of doing it on the website.
+
+**What Claude did:**
+- On the server (SSH key, no password), ran `pitch devices add fzyx03
+  --venue venue1` with cameras 11, 12, 151, 152, 153, 156, 157, 159,
+  228. The token went to a private file, was piped to the Pi's
+  `device.toml` without being shown, and the server copy was shredded.
+- On fzyx03: `pitch-device doctor` all ok (token "this device is
+  'fzyx03'"), service enabled and started, WebSocket open, its 9
+  cameras paused (areas off). The server lists it online.
+- On pitch-pi-01: backed up `device.toml` as
+  `device.toml.before-split-2026-12-05`, removed the 9 moved cameras
+  (10 left), restarted; cam-140 still sends.
+- The server CLI cannot remove cameras from a device; the website does,
+  with an audit-log record. Claude did not change the database directly,
+  so pitch-pi-01 is still linked to the 9 cameras on the server.
+
+**Questions and answers:** None.
+
+**Outcome:** fzyx03 online with its 9 cameras; one website step left.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry). On the
+server: device `fzyx03`. On the Pis: `/etc/pitch-device/device.toml`.
+
+**Commits and pull requests:** `docs(ai-log): record entry 73`, on
+pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
+
+**Next step:** Mariam unticks the 9 cameras on pitch-pi-01 on the
+website (Users → Devices).
+
+## Entry #74
+- **Date and time:** 2026-12-05 18:54 (UTC+02:00)
+- **Phase:** outside this project (Raspberry Pi set-up for the pitch occupancy project)
+- **Git branch:** `docs/video-log`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+```text
+do that you
+```
+
+**Why I asked this:** To have Claude untick the 9 cameras on
+pitch-pi-01 on the website.
+
+**What Claude did:** Opened `/admin/devices` in the built-in browser;
+it went to the sign-in page. Claude does not type passwords, so it
+showed the browser pane for Mariam to sign in there herself.
+
+**Questions and answers:** Asked Mariam to sign in in the pane.
+
+**Outcome:** Nothing changed yet.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry).
+
+**Commits and pull requests:** `docs(ai-log): record entry 74`, on
+pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
+
+**Next step:** Mariam signs in; Claude unticks the cameras and checks
+with `pitch devices list`.
+
+## Entry #75
+- **Date and time:** 2026-12-05 18:58 (UTC+02:00)
+- **Phase:** outside this project (Raspberry Pi set-up for the pitch occupancy project)
+- **Git branch:** `docs/video-log`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+```text
+Signed in
+```
+
+**Why I asked this:** To let Claude finish the camera split on the
+website after I signed in.
+
+**What Claude did:** On Users → Devices, unticked cameras 11, 12, 151,
+152, 153, 156, 157, 159, 228 on pitch-pi-01, checked that exactly 10
+stayed ticked, and saved ("Cameras saved."). Checked with `pitch devices
+list`: pitch-pi-01 has 111, 140, 150, 154, 155, 158, 160, 161, 163,
+164; fzyx03 has the other 9; both online. Restarted pitch-pi-01: 10
+cameras, cam-140 live, the rest paused (areas off).
+
+**Questions and answers:** None.
+
+**Outcome:** The split is done on the server and on both Pis.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry). On the
+server: pitch-pi-01's cameras (in the website's audit log).
+
+**Commits and pull requests:** `docs(ai-log): record entry 75`, on
+pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
+
+**Next step:** When Garden, Parking or Entrance is switched on, check
+that fzyx03 sends its cameras.
+
+## Entry #76
+- **Date and time:** 2026-12-05 20:47 (UTC+02:00)
+- **Phase:** outside this project (Raspberry Pi set-up for the pitch occupancy project)
+- **Git branch:** `docs/video-log`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+```text
+it is working? and taking images and everything?
+```
+
+**Why I asked this:** To know if both Pis really take and send
+pictures.
+
+**What Claude did:**
+- fzyx03: service active, power fine, online on the server. A camera
+  `venue1/cam-111-test` (added on the website, not by Claude) gets its
+  address from the server and is sent every 2 minutes ("Empty (0
+  people, 64 kB)", "People, not playing (2 people)"). Its 9 split
+  cameras are paused (areas off).
+- pitch-pi-01: offline on the server since 20:58:50, about 30 s after
+  Claude's restart at 20:58:19, whose log showed a normal start.
+  Tailscale offline; from fzyx03, 192.168.10.30 does not answer on the
+  venue Wi-Fi. So cam-140 (the pitch) is not being sent. The cause is
+  not known from here (power, Wi-Fi or a freeze; guide 7.1).
+
+**Questions and answers:** None.
+
+**Outcome:** fzyx03 works end to end; pitch-pi-01 needs someone at the
+venue.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry).
+
+**Commits and pull requests:** `docs(ai-log): record entry 76`, on
+pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
+
+**Next step:** Someone at the venue unplugs pitch-pi-01 for 10 seconds
+and plugs it back; then Claude checks it.
+
+## Entry #77
+- **Date and time:** 2026-12-05 20:48 (UTC+02:00)
+- **Phase:** outside this project (Raspberry Pi set-up for the pitch occupancy project)
+- **Git branch:** `docs/video-log`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+```text
+what should do?
+```
+
+**Why I asked this:** To know the exact steps to bring pitch-pi-01
+back.
+
+**What Claude did:** Gave the guide's section 7.1 as plain steps for
+the person at the venue, and what to send back.
+
+**Questions and answers:** None.
+
+**Outcome:** Steps given.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry).
+
+**Commits and pull requests:** `docs(ai-log): record entry 77`, on
+pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
+
+**Next step:** Mariam says when pitch-pi-01 has been power-cycled.
+
+## Entry #78
+- **Date and time:** 2026-12-05 20:49 (UTC+02:00)
+- **Phase:** outside this project (Raspberry Pi set-up for the pitch occupancy project)
+- **Git branch:** `docs/video-log`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+```text
+the old raspery pi is removed check the new one only
+```
+
+**Why I asked this:** pitch-pi-01 was taken away; to check only fzyx03.
+
+**What Claude did:** Checked fzyx03: service active, `doctor` all ok
+(power steady, 36 C, Wi-Fi -62 dBm, server and token ok), load 0.34,
+273 MB free. It sends `cam-111-test` every 2 minutes (Empty / People,
+not playing). Its 9 cameras are paused (areas off). The server still
+links the other 10 cameras, cam-140 (the pitch) among them, to the
+removed pitch-pi-01, so no Pi sends them.
+
+**Questions and answers:** Asked whether to move those 10 cameras to
+fzyx03 and revoke pitch-pi-01.
+
+**Outcome:** fzyx03 healthy and sending; the pitch camera is not sent.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry).
+
+**Commits and pull requests:** `docs(ai-log): record entry 78`, on
+pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
+
+**Next step:** Mariam's answer.
+
+## Entry #79
+- **Date and time:** 2026-12-05 20:53 (UTC+02:00)
+- **Phase:** outside this project (Raspberry Pi set-up for the pitch occupancy project)
+- **Git branch:** `docs/video-log`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+```text
+Yes, move and revoke
+```
+
+**Why I asked this:** To give all cameras to the new Pi and disable the
+removed one.
+
+**What Claude did:**
+- On the website (Mariam signed in), ticked the 10 cameras of
+  pitch-pi-01 on fzyx03 (now all 19 plus `cam-111-test`) and saved;
+  then revoked pitch-pi-01 (its own Revoke button, checked by the form
+  address `/admin/devices/1/revoke`). `pitch devices list`: fzyx03
+  online with 20 cameras, pitch-pi-01 revoked.
+- Waited 2.5 minutes: cam-140 is no longer paused on fzyx03 but is not
+  sent. In `server/devices.py`, the server sends a camera's address only
+  when the device link has one (`device_cameras.source_enc`); otherwise
+  the Pi's own config file is used. pitch-pi-01 read cam-140 from its
+  file (now gone); fzyx03's file has no cameras.
+
+**Questions and answers:** Asked Mariam to run `discover --user admin
+--add-to-config venue1` on fzyx03 and type the camera password herself.
+
+**Outcome:** The pitch is still not counted; one command left for
+Mariam.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry). On the
+server: fzyx03's cameras, pitch-pi-01 revoked (in the audit log).
+
+**Commits and pull requests:** `docs(ai-log): record entry 79`, on
+pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
+
+**Next step:** Mariam runs the discover command; Claude restarts the
+service and checks cam-140.
+
+## Entry #80
+- **Date and time:** 2026-12-05 20:59 (UTC+02:00)
+- **Phase:** outside this project (Raspberry Pi set-up for the pitch occupancy project)
+- **Git branch:** `docs/video-log`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+```text
+do that
+```
+
+**Why I asked this:** To have Claude make fzyx03 read the cameras
+instead of running the discover command myself.
+
+**What Claude did:**
+- Did not type the camera password. Found that the server already
+  stores each venue1 camera's sub-stream address, login included,
+  encrypted (listed masked).
+- In the app container, for fzyx03 (device 2, name checked), set each
+  of the 19 cameras' device address from the camera's stored address
+  (`devices.set_source`, as the website does) and wrote one
+  `camera_source_set` audit event per camera with the masked address.
+  No password was shown.
+- Restarted fzyx03: "camera addresses from the server" lists all 20;
+  `venue1/cam-140: Empty (0 people, 49 kB)` at 22:56:12 and 22:58:08.
+  Load 0.4 to 0.6, power fine.
+- Saw that someone on `fadys-macbook` (Tailscale SSH) edited
+  `device.toml` at 22:28 and 22:57 (a camera login and 3 cameras:
+  156, 159, 228) and restarted the service; Claude did not touch it.
+
+**Questions and answers:** None.
+
+**Outcome:** The pitch camera is counted again, sent by fzyx03.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry). On the
+server: fzyx03's camera addresses (in the audit log).
+
+**Commits and pull requests:** `docs(ai-log): record entry 80`, on
+pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
+
+**Next step:** Agree with whoever uses fadys-macbook who changes the
+Pi; check the load when more areas are switched on.
+
+## Entry #81
+- **Date and time:** 2026-12-06 13:40 (UTC+02:00)
+- **Phase:** outside this project (pitch occupancy project, front-end review)
+- **Git branch:** `docs/video-log`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+```text
+i want you to give me the ideas that the new front done does not have them those ideas are written in a file but i want you to check get the
+```
+
+**Why I asked this:** To know which of Fady's ideas the new FZYX
+front end still leaves out.
+
+**What Claude did:**
+- Took the ideas file to be `Downloads/Developer brief 2026-11-22.md`
+  (Fady's 45 points), since the message was cut off.
+- Read the football project's `origin/main` (a15703a) without changing
+  it: the menus (`api/menus.py`), `docs/hidden_pages.md` and the FZYX
+  page scripts (Results, Live, Analysis, Bookings, Account, Clients,
+  Setup), checking each point.
+- Sorted the points into "missing from the new pages", "built but
+  hidden from the menu" and "in the new pages".
+
+**Questions and answers:** None.
+
+**Outcome:** A list of the brief's ideas the new front end does not
+show, in the reply.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry).
+
+**Commits and pull requests:** `docs(ai-log): record entry 81`, on
+pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
+
+**Next step:** Mariam confirms the file and chooses which ideas to
+bring into the FZYX pages.
+
+## Entry #82
+- **Date and time:** 2026-12-06 13:58 (UTC+02:00)
+- **Phase:** outside this project (pitch occupancy project, front-end review)
+- **Git branch:** `docs/video-log`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+```text
+No, we added a file that that was for the ideas when we make a new front end that are not found in that new front end. So we added a file that contains all the ideas that we have built before, but they are not in the new front end, so that the front end doesn't miss any idea. That file, check it. If not, do that file for me.
+```
+
+**Why I asked this:** To make sure the file of features left out of the
+new front end is complete.
+
+**What Claude did:**
+- Found the file: `docs/hidden_pages.md` in the football project (added
+  2 Dec 2026).
+- Listed all 108 page addresses on `main` (a15703a) and compared them
+  with the file and with the links in the FZYX pages. Found 6 pages that
+  are neither listed nor linked.
+- Compared the old pages (Today, old Analysis, old Bookings, old
+  Account) with the FZYX pages and found 9 features that are not shown.
+- Added both lists to the file on a new branch
+  `docs/hidden-pages-complete` (separate folder `D:/football-wt-hidden`,
+  cut from `origin/main`), commit 860960c. Not pushed.
+
+**Questions and answers:** None.
+
+**Outcome:** `docs/hidden_pages.md` now also lists the missed pages and
+the features inside old pages.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry). Football
+project: `docs/hidden_pages.md`.
+
+**Commits and pull requests:** football project 860960c on
+`docs/hidden-pages-complete` (local); `docs(ai-log): record entry 82`,
+on pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
+
+**Next step:** Mariam reviews the additions and says whether to push
+the branch.
+
+## Entry #83
+- **Date and time:** 2026-12-06 14:05 (UTC+02:00)
+- **Phase:** outside this project (pitch occupancy project, front-end review)
+- **Git branch:** `docs/video-log`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+```text
+Yes, push it
+```
+
+**Why I asked this:** To put the completed hidden-pages list on GitHub.
+
+**What Claude did:** Pushed the football project's branch
+`docs/hidden-pages-complete` (commit 860960c) to
+`Mariam-Srour2003/multi-pitch-occupancy`. No pull request opened.
+
+**Questions and answers:** None.
+
+**Outcome:** The branch is on GitHub.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry).
+
+**Commits and pull requests:** `docs(ai-log): record entry 83`, on
+pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
+
+**Next step:** Mariam opens a pull request or merges the branch in the
+football project when she wants.
+
+## Entry #84
+- **Date and time:** 2026-12-06 14:10 (UTC+02:00)
+- **Phase:** outside this project (pitch occupancy project, front-end review)
+- **Git branch:** `docs/video-log`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+```text
+What are the missing features in the new UI done?
+```
+
+**Why I asked this:** To see, in one list, every feature the new FZYX
+front end does not show.
+
+**What Claude did:** Summarised `docs/hidden_pages.md` (branch
+`docs/hidden-pages-complete`) by group: club pages, provider pages,
+public pages, the pages added on 6 Dec, and the features inside old
+pages. Said that none of them has been added to the new front end yet;
+they are only listed.
+
+**Questions and answers:** None.
+
+**Outcome:** The full list, in the reply.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry).
+
+**Commits and pull requests:** `docs(ai-log): record entry 84`, on
+pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
+
+**Next step:** Mariam chooses which features to bring into the FZYX
+pages.
+
+## Entry #85
+- **Date and time:** 2026-12-06 14:15 (UTC+02:00)
+- **Phase:** outside this project (pitch occupancy project, front-end review)
+- **Git branch:** `docs/video-log`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+```text
+No, I do not want you to add anything, but some of them are added in another way. I think the user can know if booked or not, and so on. Like if they were playing at that hour or not. So you mentioned that it is not implemented well. I think it is implemented. Also, I want you to check other things. Things that changed, but maybe having the features. So check the features that aren't found, like for a camera, uh, adding a camera, is it found? Like having the inputs for a camera, like if I want to sum them, the playground, adding a playground, adding, and so on. You got my point? Like check the ideas that aren't found, not that changed their UI or pages and so on.
+```
+
+**Why I asked this:** To know which abilities are really gone from the
+new UI, not which ones only moved to another page.
+
+**What Claude did:**
+- Read `main` (a15703a) without changing it: compared the fields and
+  server calls of the old pages (Areas, Cameras, Opening hours, Rules,
+  Devices, Bookings, Account, client page) with the new FZYX forms
+  (Setup block, New client wizard, Account cards, Bookings, Results,
+  Live, Clients, Server).
+- Kept as present every ability that moved: add or edit pitch, area,
+  camera (address, login, pitch), device with key, rules, boundaries,
+  booked and played per hour, confirm a result, add, import and delete
+  bookings, trial start, pause and renew, backups, demo reset.
+- Found the abilities with no place in the new UI, for example the
+  "add the counts" and "vote" ways of combining cameras.
+
+**Questions and answers:** None.
+
+**Outcome:** A list of abilities that are really missing, in the reply.
+Nothing was added to the UI or to the file.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry).
+
+**Commits and pull requests:** `docs(ai-log): record entry 85`, on
+pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
+
+**Next step:** Mariam decides whether the list goes into
+`docs/hidden_pages.md`.
+
+## Entry #86
+- **Date and time:** 2026-12-06 14:30 (UTC+02:00)
+- **Phase:** outside this project (pitch occupancy project, bookings plan)
+- **Git branch:** `docs/video-log`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+```text
+I want to have an idea also. I don't know if we have to change on the database, like only change as back and don't change as front and now. That idea is the booking. I want the subscriber to be able to add the bookings on this website too. Um, and can also, if it has its own booking system, then can call APIs from their systems to know if they are booked or not. And also the third way is that they have their bookings on an Excel sheet. So we want a way that we can know their bookings and so on. Uh, like it should have those three ways. Also, uh, like if it does have Excel sheets, I want to import the data from the Excel to the database we have and work on it. Got my point? Don't implement now. Make the plan, and I'll tell you to implement it. Make it as back end and database. Leave the front end now. Uh, in order for them to finish, they are working on the front end on another repo, I think, on another branch, I mean. So when they finish, we may add that point to the front end and so on. I don't know if they have added it already. I may be the one who added it. If it was from the user interface they sent me to do. So you can check if that points were already found. If yes, use those. If no, we can wait until they finish and also we can add it then, not now.
+```
+
+**Why I asked this:** To plan three ways for a client's bookings
+(typed on the website, read from its booking system, imported from
+Excel), back end and database only.
+
+**What Claude did:**
+- Read the football project's `main` (a15703a) without changing it:
+  `pitch_bookings` (with `source`, `feed_id`, `external_id`, `phone`),
+  `booking_feeds` (one feed per client, SportsZone reader only),
+  `server/booking_import.py` (Excel or CSV, preview then confirm),
+  `/api/v1/bookings-day` (add, delete), `booking_sources.py` (read-only
+  CSV, SQLite or SQL set in a config file).
+- Checked every branch: none has booking work that is not on `main`.
+- Wrote a back-end and database plan: what each way already has and
+  what to add, with questions for Mariam. Nothing implemented.
+
+**Questions and answers:** Asked in the reply (open).
+
+**Outcome:** A plan in the reply, waiting for Mariam's "go".
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry).
+
+**Commits and pull requests:** `docs(ai-log): record entry 86`, on
+pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
+
+**Next step:** Mariam answers the questions and says "go".
+
+## Entry #87
+- **Date and time:** 2026-12-06 14:35 (UTC+02:00)
+- **Phase:** outside this project (pitch occupancy project, bookings plan)
+- **Git branch:** `docs/video-log`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+```text
+Yes, use them
+```
+
+**Why I asked this:** To accept the recommended answers to the four
+booking-plan questions.
+
+**What Claude did:** Recorded the decisions in the plan. Did not
+implement anything, since Mariam asked to give the go separately.
+
+**Questions and answers:**
+1. Club's own system: both ways (we call their API, and their system
+   sends to us).
+2. A cancelled booking is kept with status "cancelled", not deleted.
+3. Reading a shared sheet link: later; Excel upload covers it now.
+4. API keys are made by Fady (platform admin) only.
+
+**Outcome:** The bookings plan is final and waits for "go".
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry).
+
+**Commits and pull requests:** `docs(ai-log): record entry 87`, on
+pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
+
+**Next step:** Mariam says "go" to implement it on a new branch of the
+football project.
