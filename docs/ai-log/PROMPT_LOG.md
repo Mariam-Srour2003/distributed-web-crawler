@@ -5801,3 +5801,44 @@ pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/p
 
 **Next step:** Mariam confirms the file and chooses which ideas to
 bring into the FZYX pages.
+
+## Entry #82
+- **Date and time:** 2026-12-06 13:58 (UTC+02:00)
+- **Phase:** outside this project (pitch occupancy project, front-end review)
+- **Git branch:** `docs/video-log`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+```text
+No, we added a file that that was for the ideas when we make a new front end that are not found in that new front end. So we added a file that contains all the ideas that we have built before, but they are not in the new front end, so that the front end doesn't miss any idea. That file, check it. If not, do that file for me.
+```
+
+**Why I asked this:** To make sure the file of features left out of the
+new front end is complete.
+
+**What Claude did:**
+- Found the file: `docs/hidden_pages.md` in the football project (added
+  2 Dec 2026).
+- Listed all 108 page addresses on `main` (a15703a) and compared them
+  with the file and with the links in the FZYX pages. Found 6 pages that
+  are neither listed nor linked.
+- Compared the old pages (Today, old Analysis, old Bookings, old
+  Account) with the FZYX pages and found 9 features that are not shown.
+- Added both lists to the file on a new branch
+  `docs/hidden-pages-complete` (separate folder `D:/football-wt-hidden`,
+  cut from `origin/main`), commit 860960c. Not pushed.
+
+**Questions and answers:** None.
+
+**Outcome:** `docs/hidden_pages.md` now also lists the missed pages and
+the features inside old pages.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry). Football
+project: `docs/hidden_pages.md`.
+
+**Commits and pull requests:** football project 860960c on
+`docs/hidden-pages-complete` (local); `docs(ai-log): record entry 82`,
+on pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
+
+**Next step:** Mariam reviews the additions and says whether to push
+the branch.
