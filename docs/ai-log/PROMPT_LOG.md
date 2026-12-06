@@ -6334,3 +6334,110 @@ request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/3
 
 **Next step:** Read branch 9's suite, push it, open its pull request,
 update KAN-11, KAN-12 and KAN-4; Mariam reviews #11 to #18.
+
+## Entry #97
+- **Date and time:** 2026-12-07 00:16 (UTC+02:00)
+- **Phase:** outside this project (pitch occupancy project, Jira tasks)
+- **Git branch:** `docs/video-log`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+```text
+all done?
+```
+
+**Why I asked this:** To know whether the 20 Jira tasks were finished.
+
+**What Claude did:** Answered not yet, and carried on with branch 9
+(`feat/alerts-and-account-figma`). Its first full suite had five real
+failures: tests still looked for the mail server, SMS gateway and
+own-mailbox boxes on the Alerts page (they moved to the Server page),
+and the two new reset routes were not in the route lists. A probe
+confirmed the mail password is not in either page (pytest's message
+had made it look so). Pointed the tests at the Server page, listed the
+reset routes with their reason, and added a test that the reset form is
+refused without its token or from another site: 123 passed.
+
+**Questions and answers:** None.
+
+**Outcome:** Branch 9 fixed and committed (439d6e9).
+
+**Files changed:** football repository, branch 9 tests;
+`docs/ai-log/PROMPT_LOG.md`.
+
+**Commits and pull requests:** `docs(ai-log): record entries 97 to 99`,
+on pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
+
+**Next step:** Branch 9's full suite.
+
+## Entry #98
+- **Date and time:** 2026-12-07 00:27 (UTC+02:00)
+- **Phase:** outside this project (pitch occupancy project, Jira tasks)
+- **Git branch:** `docs/video-log`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+```text
+continue
+```
+
+**Why I asked this:** To have Claude keep going.
+
+**What Claude did:** Waited for the targeted tests (123 passed) and
+started branch 9's full suite.
+
+**Questions and answers:** None.
+
+**Outcome:** Work continued.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md`.
+
+**Commits and pull requests:** `docs(ai-log): record entries 97 to 99`,
+on pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
+
+**Next step:** As entry #99.
+
+## Entry #99
+- **Date and time:** 2026-12-07 00:28 (UTC+02:00)
+- **Phase:** outside this project (pitch occupancy project, Jira tasks)
+- **Git branch:** `docs/video-log`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+```text
+when finished check everything else and continue working  on it to finish everything i will be leaving the laptop for all night
+```
+
+**Why I asked this:** To have Claude finish everything unattended
+overnight.
+
+**What Claude did:**
+- Branch 9's full suite: 2531 passed, 1 failed (the test that also fails
+  on `main`). Pushed it and opened
+  [#20](https://github.com/Mariam-Srour2003/multi-pitch-occupancy/pull/20).
+- Checked CI on #11 to #18: `test` passes on all. `lint` also fails on
+  `main` (long lines there). `audit` failed on every pull request
+  because 30 vulnerabilities in `filelock` 4.2.12 were published after
+  `main`'s last run: opened
+  [#19](https://github.com/Mariam-Srour2003/multi-pitch-occupancy/pull/19)
+  (`fix/filelock-cves`), filelock 4.3.3 only; `pip-audit` then finds no
+  known vulnerabilities.
+- Compared ruff findings on each branch's changed files with `main`:
+  only branch 8 added one (a long line); wrapped and pushed to #18.
+- Jira: KAN-11, KAN-12 and KAN-4 moved to In Progress with their pull
+  request links; checked all 20 tasks (KAN-4 to KAN-23) are In Progress
+  with links.
+
+**Questions and answers:** None.
+
+**Outcome:** All 20 Jira tasks have pull requests (#11 to #18, #20),
+plus #19 for the audit. Nothing merged.
+
+**Files changed:** football repository: branches 8 and 9,
+`fix/filelock-cves`; `docs/ai-log/PROMPT_LOG.md`.
+
+**Commits and pull requests:** `docs(ai-log): record entries 97 to 99`,
+on pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
+
+**Next step:** Mariam reviews and merges #19 first, then #11 before #15,
+then the rest; Jira tasks go to Done after merging.
