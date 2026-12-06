@@ -6256,3 +6256,41 @@ request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/3
 
 **Next step:** Read the other 19 descriptions, look at the code, and
 show the plan.
+
+## Entry #95
+- **Date and time:** 2026-12-06 21:08 (UTC+02:00)
+- **Phase:** outside this project (pitch occupancy project, Jira tasks)
+- **Git branch:** `docs/video-log`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). Two read-only
+  search sub-agents on Fable (`claude-fable-5-2`) stopped at once: no
+  Fable usage credits left. The search was done in the main session.
+
+**Message:**
+```text
+forget welcome make them any for me developer and freelance and so on
+```
+
+**Why I asked this:** To let Claude answer Jira's welcome question and
+carry on.
+
+**What Claude did:** Picked "Software development" on Jira's welcome
+question (it asked nothing more), accepted only the necessary cookies,
+and read all 20 task descriptions (KAN-4 to KAN-23). Looked at the
+football code on `main` (a15703a) for where each task lives: the reverse
+proxy (Caddy) is on the server, not in the repository; pages use
+`api/templates/*.js|css` and `api/static/`; WhatsApp sending already
+exists (`server/whatsapp_report.py`); there is no e-mailed password
+reset yet. Wrote the plan: 9 branches, speed tasks first, with
+questions.
+
+**Questions and answers:** Nine numbered questions with recommended
+answers (asked).
+
+**Outcome:** Plan shown; nothing built yet.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md`.
+
+**Commits and pull requests:** `docs(ai-log): record entry 95`, on pull
+request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
+
+**Next step:** Mariam answers the questions and says "go".
