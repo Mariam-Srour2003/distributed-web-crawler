@@ -5871,3 +5871,35 @@ pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/p
 
 **Next step:** Mariam opens a pull request or merges the branch in the
 football project when she wants.
+
+## Entry #84
+- **Date and time:** 2026-12-06 14:10 (UTC+02:00)
+- **Phase:** outside this project (pitch occupancy project, front-end review)
+- **Git branch:** `docs/video-log`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+```text
+What are the missing features in the new UI done?
+```
+
+**Why I asked this:** To see, in one list, every feature the new FZYX
+front end does not show.
+
+**What Claude did:** Summarised `docs/hidden_pages.md` (branch
+`docs/hidden-pages-complete`) by group: club pages, provider pages,
+public pages, the pages added on 6 Dec, and the features inside old
+pages. Said that none of them has been added to the new front end yet;
+they are only listed.
+
+**Questions and answers:** None.
+
+**Outcome:** The full list, in the reply.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md` (this entry).
+
+**Commits and pull requests:** `docs(ai-log): record entry 84`, on
+pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
+
+**Next step:** Mariam chooses which features to bring into the FZYX
+pages.
