@@ -6513,3 +6513,30 @@ request #21; `docs(ai-log): record entry 101`, on pull request
 
 **Next step:** Mariam reviews the pull request and decides on the other
 two kinds of email.
+
+## Entry #102
+- **Date and time:** 2026-12-07 18:16 (UTC+02:00)
+- **Phase:** outside this project (pitch occupancy project)
+- **Git branch:** `docs/video-log`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+```text
+where is the football directory of the project?
+```
+
+**Why I asked this:** To find the football project's folder.
+
+**What Claude did:** Gave the path of the main checkout and of the
+worktrees used for the open pull requests.
+
+**Questions and answers:** None.
+
+**Outcome:** Answered.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md`.
+
+**Commits and pull requests:** `docs(ai-log): record entry 102`, on pull
+request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
+
+**Next step:** Mariam reviews the football pull requests.
