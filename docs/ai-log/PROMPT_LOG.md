@@ -6540,3 +6540,48 @@ worktrees used for the open pull requests.
 request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
 
 **Next step:** Mariam reviews the football pull requests.
+
+## Entry #103
+- **Date and time:** 2026-12-07 18:25 (UTC+02:00)
+- **Phase:** outside this project (pitch occupancy project)
+- **Git branch:** `docs/video-log`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+```text
+"C:\Users\maria\Downloads\WhatsApp Unknown 2026-12-01 at 9.27.00 PM.zip" check this and test the models done for tennis on them
+```
+
+**Why I asked this:** To test the tennis setup on pictures from a real
+club's tennis cameras.
+
+**What Claude did:** Unzipped the 42 pictures into the scratchpad. They
+are phone screenshots of a recorder's playback: 4 night courts
+(Camera 05 to 08), 1 December, 17:15 to 19:19. Read each picture's
+clock and camera, drew a rough outline per court, and ran the tennis
+setup of `feat/sport-profiles` (`vision/cascade.py`): yolo11n at 960
+(deployed), yolo11s at 960 and 1280, the people check on each still,
+and the `tracks` model at 0.7 on 8 groups of 2 to 6 pictures of one
+camera taken 2 to 10 seconds apart. Compared with what the pictures
+show by eye.
+
+**Questions and answers:** None.
+
+**Outcome:** Empty courts (3 pictures): all three setups were right.
+Courts with a lesson or game (33 pictures): all three said playing. One
+person alone (3 pictures): yolo11n was right on all 3; yolo11s said
+playing on one (one man counted 3 times, overlapping boxes). Rackets
+were rarely found (people are small). The `tracks` model said playing
+on the rally and lesson groups and not playing on two people standing
+at the far end for 20 seconds and on a man leaving. Limits: screenshots,
+not the box's pictures; gaps of 2 to 10 seconds instead of 1; labels
+by eye; nothing committed.
+
+**Files changed:** `docs/ai-log/PROMPT_LOG.md`.
+
+**Commits and pull requests:** `docs(ai-log): record entry 103`, on pull
+request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
+
+**Next step:** Mariam decides whether to merge overlapping person boxes
+before counting and whether to record this test in
+`docs/plans/sport-next-steps.md`.
