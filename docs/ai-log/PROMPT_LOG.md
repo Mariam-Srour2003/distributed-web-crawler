@@ -6468,3 +6468,48 @@ request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/3
 
 **Next step:** Mariam reviews pull requests #11 to #20 of the football
 repository (#19 first).
+
+## Entry #101
+- **Date and time:** 2026-12-07 10:40 (UTC+02:00)
+- **Phase:** outside this project (pitch occupancy project, alert emails)
+- **Git branch:** `docs/video-log`
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agents.
+
+**Message:**
+```text
+Check the emails that are being send check why that much emails are being send solve the problem if any
+```
+
+**Why I asked this:** Too many alert emails were arriving.
+
+**What Claude did:** Asked which emails (answer: the alert emails in
+Mariam's Gmail). Read the "Pitch Occupancy" emails of the last 7 days in
+Chrome: 85. On 6 December, 18 cameras of venue1 stopped between 02:51
+and 02:56 and 35 emails came: one per camera from the client's
+incidents and one per camera from the provider's line, to the same
+address. In the football repository, on `fix/fewer-alert-emails`:
+problems of one client and kind that start within 5 minutes go in one
+email (first email, reminders, back to normal, and the provider's
+email), and the provider's email leaves out an address already on the
+client's list for that problem. 8 new tests.
+
+**Questions and answers:** Which emails: alert emails in Gmail
+(Mariam's choice, the recommended one).
+
+**Outcome:** Alert tests 118 passed; full suite 2524 passed, 2 failed
+(the test failing on `main`, and a date-dependent Results test that
+fails on other branches today too). Pull request opened. Not changed:
+the "pictures waiting to be checked" emails (2-4 a day) and the two
+daily summaries; left for Mariam to decide.
+
+**Files changed:** football `server/incidents.py`,
+`server/provider_alerts.py`, `tests/test_fewer_alert_emails.py`,
+`tests/test_quiet_alerts.py`, `LATEST_UPDATES.md`;
+`docs/ai-log/PROMPT_LOG.md`.
+
+**Commits and pull requests:** football 9d7d0ff, 2188d80 and pull
+request #21; `docs(ai-log): record entry 101`, on pull request
+[#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
+
+**Next step:** Mariam reviews the pull request and decides on the other
+two kinds of email.
