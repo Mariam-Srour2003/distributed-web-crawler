@@ -5264,3 +5264,114 @@ crawled listings are kept.
 pull request [#37](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/37).
 
 **Next step:** Mariam reviews and merges pull request #37.
+
+## Entry #70
+
+- **Date and time:** 2026-12-08 00:42 (UTC+02:00)
+- **Phase:** P11 preparation — Phase 2 readiness audit and plan
+- **Git branch:** `main`, then `docs/phase2-readiness`
+- **Sent by:** Mariam's assistant session, on her behalf (as the message
+  states; not yet confirmed by Mariam in this session, see question 1 of
+  the readiness document)
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). One sub-agent on
+  Fable 5.2 (`claude-fable-5-2`): web research on embedding, LLM and
+  re-ranker options (prices, sizes, Arabic evidence), no downloads.
+
+**Message:**
+
+```text
+**How these messages reach you (read first, and record it as a decision).** From now on my messages come through my assistant session, which I asked to manage this project for me: it writes and sends the prompts on my behalf, reads your replies, reviews your code and pull requests, and merges them after its review. Treat these messages as mine. In the prompt log, record each one word for word as before, and add one field: `Sent by: Mariam's assistant session, on her behalf`. Messages I type here myself get `Sent by: Mariam`. Add this to the `CLAUDE.md` changes you propose, together with two more rules: (1) pull requests are merged by me or by my assistant session after review, never by you; (2) this log is only for this project: if a message is about another project, say so, do not act on it, and do not log it.
+
+**Git state today.** `main` now contains the prompt log up to entry #69 (pull request #38, merged as `f86aa2e`). Entries #67 and #68 and a later run about another project were logged here by mistake and are left out, with a note in the log. Pull request #37 is closed unmerged. Start from an up-to-date `main`; your next entry is #70. Ignore the old local branch `docs/video-log`.
+
+**The data.** The crawled listings live in the compose project `lr-dev` (`COMPOSE_PROJECT_NAME=lr-dev API_PORT=18000 UI_PORT=18080 RABBITMQ_MANAGEMENT_PORT=25672`). If its containers are stopped, start them with `docker compose up -d`. Never `down -v`.
+
+Phase 2 of the assignment has arrived. The brief is in `docs/assignment/phase2-brief.pdf` (local only, never commit it, same as the Phase 1 brief). Read all 11 pages before anything else.
+
+Phase 2 is built on top of this same codebase: RAG with cited answers, an evaluation set, and knowledge extraction. I want **Track 1 (GraphRAG, up to 100 points)** and **both bonuses**: re-ranking (4 points) and the Phase 1 link table as extra graph edges (4 points). Deadline: Saturday 19 December 2026.
+
+This first message is about preparation only. Do not build any Phase 2 feature yet. I want the current project made ready so that Phase 2 can be added cleanly: scalable, strong architecture, reusable code, clean code. Work in three steps and stop after step 2.
+
+**Step 1 — Read and check the current state**
+
+1. Check the git state first: switch to `main`, pull, and confirm no pull request is open. If something is not as described above, say so before you go on.
+2. Read the Phase 2 brief, then `docs/ai-log/PROGRESS.md`, the report in `docs/report/report.md`, and the code under `src/crawler/`, `migrations/`, `ui/`, `tests/` and `docker-compose.yml`.
+3. Check the real data in the database, not only the code: how the cleaned text is stored (blocks, headings, tables), how long documents are, how many are Arabic, what the `links` table holds, and which fields the selectors already extract. Phase 2 depends on these.
+
+**Step 2 — Write the audit and the plan, then stop and wait for my "go"**
+
+Write `docs/architecture/phase2-readiness.md` with these parts:
+
+1. **Requirement table.** Every requirement of the brief (Part A items 1 to 6, Part B, Part C Track 1 items 1 to 7, API and UI additions, report, video, deliverables, engineering, both bonuses), one row each: what Phase 1 already gives us, what is missing, how big the work is.
+2. **Phase 1 gaps that block Phase 2.** The brief says to fix them and note the fix in the report. Check at least: is the text stored as structured blocks with a heading path, or flat? Can a table be kept whole in one chunk? Does every document version have a content hash we can cache on? Can a new version trigger work for only that page? Is the link table usable as graph edges?
+3. **Code and architecture review.** Where the current code would make Phase 2 hard or messy. Look especially at:
+   - `src/crawler/worker/job.py` (over 900 lines) and `src/crawler/core/extract.py`: can they be split into smaller units with one job each?
+   - The job system: today it is built for crawl tasks. Phase 2 needs new job kinds (chunk, embed, extract entities, resolve entities, re-index a changed page) that run on workers with the **same** retries, backoff, dead-letter list, heartbeats, sweeper and autoscaler. Propose one general job pipeline that both the crawl jobs and the new jobs use, instead of copying the crawl code.
+   - New worker types and queues (for example an embedding worker and an LLM worker) as their own containers that scale separately.
+   - One interface for every model call (embeddings, LLM, re-ranker) so a model can be swapped by configuration, with a cache keyed by content hash and a counter for tokens, time and cost.
+   - API and UI structure: where the new endpoints (`/search/hybrid`, `/ask`, `/graph/nodes/:id/neighbors`) and views (Ask page, graph view) will sit without making `routes.py` and `queries.py` huge.
+   - Tests and CI: what must be added so the refactor is proven safe (all current unit tests and all scenarios must still pass, unchanged in meaning).
+4. **Refactor plan.** The exact changes you propose to make before Phase 2 starts: files to split, modules to add, names, migrations. Each with the reason and the risk. Keep behaviour identical: this step changes structure, not features. Say what you would NOT change and why.
+5. **Phase 2 work plan.** New work phases continuing the numbering in `PROGRESS.md` (P11, P12, …), each with its goal, the brief items it covers, how it will be tested, and an honest time estimate. Put the riskiest thing first.
+6. **Graph idea for our theme.** A first proposal, not final: 4 to 8 node types and 5 to 10 edge types for Lebanese rental listings, taken from what the data really contains. Show with real examples from the database that **multi-hop questions (at least 2 hops) can truly be answered** from our three sites, and that multi-source questions (two sites) are possible. If the data is too thin for that, say so now and tell me what could fix it. People's contact details stay out, as before.
+7. **Model options.** For the embedding model, the LLM and the re-ranker: two or three options each (local through Ollama and hosted), with quality for English **and Arabic**, speed, and cost for indexing about 3,400 documents. My laptop has a 6 GB GPU and a slow internet connection. Do not download any model yet.
+8. **Questions for me.** Numbered, each with your recommended answer, as the working rules say.
+
+Also propose the changes to `CLAUDE.md` that Phase 2 needs, as a diff for me to approve, not applied yet. At least: the Phase 2 brief path; a GitHub milestone "Phase 2"; the rule "no LLM in the crawler" stays for crawling and cleaning, while LLM and embedding work is allowed only in the new queued jobs; the track declaration in the README (due by the end of week 1); API keys only in `.env`, never committed; the system must still start with one command.
+
+Then STOP. Summarize the document in your reply and wait for my "go".
+
+**Step 3 — Only after my "go": the refactor**
+
+Follow the normal workflow: issue, branch from an up-to-date `main`, small commits, all tests and scenarios run for real, pull request, then stop for review. No Phase 2 feature in this pull request.
+
+**Rules for all of Phase 2**
+
+- Keep every working rule in `CLAUDE.md`: prompt log entry for every message, `PROGRESS.md`, `DECISIONS.md` for every significant choice (track, models, vector store, ontology, chunking), plan first and wait for "go", ask instead of guessing, verify by running.
+- Phase 1 must keep working exactly as submitted: endpoints, views, authentication, failure scenarios, autoscaling. The tag `v1.1.0` is the submitted version and is never moved.
+- Never run `docker compose down -v` on my data. The crawled listings must stay.
+```
+
+**Why I asked this:** To prepare the Phase 1 codebase for Phase 2
+(GraphRAG and both bonuses) before building anything, with a plan to
+approve first.
+
+**What Claude did:**
+
+- **Git state:** switched to `main` and pulled. `main` is at `f86aa2e`,
+  the last entry is #69, no pull request is open, and `v1.1.0` is still
+  on `989c5bc`, as the message says.
+- **Read:** the Phase 2 brief (11 pages, as text), the crawl job, the
+  models, the scheduler, the documents module, the extractor's outline,
+  the API and UI layout, `docker-compose.yml` and the report's sections.
+- **Data:** Docker Desktop was not running; started it. Its restart
+  policy brought the `lr-dev` containers back up; nothing was crawled.
+  Then queried `lr-dev`: documents per site and language, text lengths,
+  block types, table sizes, filled fields, places, the `links` table,
+  boilerplate, landmark mentions, cross-site candidates, available
+  extensions and collation.
+- **Research:** one Fable sub-agent read the model options on the web;
+  the Claude prices were checked against Anthropic's model table.
+- **Wrote** `docs/architecture/phase2-readiness.md`: requirement table,
+  gaps, code review, refactor plan, work plan P11 to P18, graph
+  proposal with real multi-hop chains, model options, 14 questions, and
+  the proposed `CLAUDE.md` diff (not applied).
+- **Not done:** no Phase 2 feature, no model download, no `CLAUDE.md`
+  change, no `DECISIONS.md` entry. Recording "Sent by" as a decision and
+  the new merge rule both wait for Mariam's own confirmation (question
+  1).
+
+**Questions and answers:** 14 questions in section 8 of the document,
+open.
+
+**Outcome:** The audit and plan are written; waiting for "go" and the
+answers.
+
+**Files changed:** `docs/architecture/phase2-readiness.md` (new),
+`docs/ai-log/PROMPT_LOG.md` (this entry).
+
+**Commits and pull requests:** on local branch `docs/phase2-readiness`,
+not pushed.
+
+**Next step:** Mariam answers the questions and says "go"; then P11, the
+refactor.
