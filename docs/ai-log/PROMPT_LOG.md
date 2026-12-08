@@ -5802,3 +5802,162 @@ the three questions of entry #73 are in the message itself.
 adds two lines to `.env`:
 `COMPOSE_FILE=docker-compose.yml;docker-compose.host-ollama.yml` and
 `OLLAMA_BASE_URL=http://host.docker.internal:11434`. Then P14.
+
+
+## Entry #75
+- **Date and time:** 2026-12-08 13:51 (UTC+02:00)
+- **Phase:** P14 — hybrid search, cited answers and the Ask page (with the dispatch cap for pipeline jobs)
+- **Git branch:** `main`, then `feat/hybrid-search-answers`
+- **Sent by:** Mariam
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agent.
+
+**Message:**
+```text
+Pull request [#46](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/46) is reviewed and merged (`main` is at `ff3f440`). I checked `lr-dev` myself: 3,389 documents indexed, 5,217 and 11,162 active chunks, no chunk without a vector, no dead letter, and the backup is in `backups/`. Good that you reported the 93 double embeddings and the wrong test checks openly; keep doing that.
+Small things first:
+
+* You may remove the volumes `lr-p13_postgres-data` and `lr-p13_rabbitmq-data`, by exact name and nothing else.
+* The `style` commit type: add `style` to the list in `CLAUDE.md` or use `chore` from now on, your choice; do not rewrite the pushed commit.
+* I see no `.env` file in the project folder, and `lr-dev` is running with the host Ollama. Tell me exactly where the two lines go on my laptop, or whether they are already set some other way.
+* Resent jobs on a long backlog (pipeline.md section 8): fix it now, as the first commit of P14, for pipeline jobs only (leave crawl tasks as submitted). The extraction run in P16 will keep hundreds of jobs waiting for hours at 36 s each, so this will distort the autoscaler exactly when it matters. Queue only as many jobs per kind as the workers can take in the lost-message window, and keep the rest `pending`. Add a test.
+
+Go for P14 — hybrid search and cited answers (brief Part A items 4 to 6, the API and the Ask page).
+
+1. Hybrid retrieval. Phase 1 full-text search and the vector search, fused with Reciprocal Rank Fusion, with the site filter, one hit per document as the spike recommended. `GET /search/hybrid` returns each hit with its scores from both sides, so the fusion can be seen and explained.
+2. The model rule and the query. `CLAUDE.md` says no model call inside an API request, but a search needs the query's vector. Propose how to solve it (for example a short-lived query-embedding job the API waits for, with the cache, or a stated exception for query embeddings only) and record the decision. The answer itself must be a queued job with the same retries and dead-letter list.
+3. Cited answers. `POST /ask` with `mode: rag`: retrieve, build the prompt from the chunks, answer with citations to the source URLs, and check the citations afterwards: every cited source must be one of the retrieved chunks, and an answer with no valid citation is not shown as an answer.
+4. Refusals. When the retrieved chunks do not contain the answer, the system says so instead of guessing. Decide and document how this is detected (retrieval score threshold, the model's own "not found", or both), and test it with questions about things our sites do not have.
+5. Multi-source answers. A question that needs two sites gets chunks from both; make sure one site cannot fill all the places.
+6. Ask page in the UI, in both languages like the rest: the question, the answer, the citations as links to the document view, the refusal shown clearly, and the state while the job is waiting or running. Same roles and sign-in as Phase 1.
+7. Prompts in the repository, as files, not buried in code: the brief asks for them as a deliverable.
+
+Numbers I want at the end, on `lr-dev` with `qwen3:8b`: seconds per answer (first call and warm), 10 manual questions of different kinds (2 in Arabic, 2 that must be refused, 2 that need two sites) with the answer, the citations and your own verdict on each; and which chunking setting you used for them and why.
+Tests: unit tests with the fake model for fusion, the citation check and the refusal logic; an API scenario for `/search/hybrid` and `/ask` including a failed model call that is retried and one that ends in the dead-letter list; the UI checks for the new page. All earlier tests and scenarios still pass.
+If P14 is running past a day and a half, stop and tell me what is left instead of cutting tests. Then stop for review.
+```
+
+**Why I asked this:** To close the small points left by P13, fix the
+republished jobs of a long backlog before the extraction run, and build
+hybrid search and cited answers (brief A4 to A6) with the API, the Ask
+page and the numbers that show how well they work.
+
+**What Claude did:**
+- **Small things:**
+  - removed exactly the volumes `lr-p13_postgres-data` and
+    `lr-p13_rabbitmq-data`;
+  - `style`: chose `chore` from now on; `CLAUDE.md` is unchanged and
+    the pushed commit is not rewritten;
+  - `.env`: there is none. `lr-dev` was started with the variables set
+    in Claude's shell for each command, so nothing is set on the
+    laptop. The two lines go into a new, git-ignored file
+    `D:\distributed-web-crawler\.env` (answer in the reply); Claude
+    did not create it.
+- **Issue and branch:** issue #47, branch `feat/hybrid-search-answers`
+  from `main` at `ff3f440`.
+- **Dispatch cap (first commit, D-094):** migration 0007 records each
+  job's seconds; the scheduler queues per pipeline kind only what its
+  workers can take in half the lost-message window (10 until a job has
+  been measured) and keeps the rest `pending`; the autoscaler reads the
+  pipeline backlog from the database. Crawl tasks are unchanged. Unit
+  tests for the room calculation and the dispatch.
+- **Hybrid retrieval (D-093):** `src/crawler/rag/`: keyword side on the
+  Phase 1 full-text vectors with words joined by OR, exact vector side,
+  reciprocal rank fusion with k = 60 over the top 50 of each side, one
+  hit per property, site filter, and a per-site floor of 3 within the
+  refusal distance. `GET /search/hybrid` returns each hit's position
+  and score on both sides.
+- **The model rule (D-091):** no model call in the API. A query's
+  vector comes from the cache or a short `query` job read by the embed
+  workers; the API waits at most `QUERY_WAIT_SECONDS` (20) and falls
+  back to keywords only. The answer is an `answer` job on its own
+  queue and worker pool (`worker-answer`, autoscaled 1 to 2), with the
+  same retries and dead-letter list (migration 0008: `payload`,
+  `result`, `requested_by`).
+- **Answers, citations, refusals (D-092):** prompt file
+  `prompts/answer_rag.v1.md`; JSON with a schema; the citation check
+  keeps only numbers that name a given source, and the markers in the
+  text decide; no valid citation means no answer shown. Refusal by
+  retrieval (no chunk within 0.38, calibrated on 12 answerable and 12
+  unanswerable questions) or by the model (`found` false).
+- **Several sites:** every site with hits gets its best one first, then
+  no site takes more than half of the 8 places while another has hits.
+- **Ask page** in English and Arabic: the question, the states while
+  waiting, running or retrying, the answer with markers linking to the
+  document view, the citations, a clear refusal, the failure after the
+  last attempt. Screenshots 13 to 16.
+- **Tests:** about 40 new unit tests (fusion, the citation check,
+  refusals, balancing, prompts, the cap): 41 new, 490 in all; 10 new
+  scenarios (hybrid search with both sides' scores, the vector cache,
+  sign-in and site checks, a cited answer, a refusal by the model, an
+  answer with only invalid citations, a failed model call that is
+  retried, one that ends in the dead-letter list, a viewer's own
+  questions, request checks): 86 pass on a throwaway project `lr-p14` with
+  the fake models; all four kill scripts pass; `npm run check` passes
+  with the new page's checks.
+- **On `lr-dev` with `qwen3:8b`:** chunking setting `large` (94 % of
+  its chunks carry a price against 62 % for `small`, retrieval about
+  equal); first answer 33.2 s, warm 8.2 to 31.9 s (mean 18.6 s); 10
+  questions with verdicts in `docs/architecture/answers.md` section 6:
+  6 right (both refusals among them), 1 mostly right, 2 partly right,
+  1 wrong (the cheapest flat: an aggregation).
+- **Cap on `lr-dev`:** a full re-index (generation 2) in 216.8 s; up to
+  2,878 index jobs stayed `pending`; the longest wait in the queue was
+  about 100 s, under the 120 s window; no delivery ended as a duplicate
+  in the workers whose logs remain.
+- **Problems found and fixed on the way:**
+  - the model listed citations it did not use in its text ([7] an
+    office for sale); the markers in the text now decide;
+  - an Arabic question got 50 vector candidates from one site; the
+    per-site floor was added (it does not help that question: the
+    other sites' nearest chunks are wrong places);
+  - a unit test showed a third site left without a place; every site
+    now gets its best hit first;
+  - the UI showed fusion scores as 0.03 and a dash as "#—"; fixed;
+  - the browser kill script needs two browser workers; run again with
+    two, it passed.
+
+**Questions and answers:** none asked; the choices Mariam left to
+Claude (the query-vector rule, the refusal signals, `chore`) are
+recorded as D-091 to D-094 for her review.
+
+**Outcome:** P14 is built and its tests pass. Not done or open:
+- Arabic questions reach English-only listings poorly (place-name
+  expansion in P15 or P16);
+- aggregations ("the cheapest") are wrong by design of RAG;
+- data points found: a PBM office at $15,600 a month (probably a
+  year); an iSOLD price of 2,500 in the text but 2,600 extracted;
+- a context of 4,096 tokens could keep `qwen3:8b` on the GPU; not
+  tested;
+- the cap's measured job time leaves out the time between jobs, which
+  matters only for very short jobs.
+
+**Files changed:**
+- `.env.example`, `.github/workflows/ci.yml`, `docker-compose.yml`,
+  `docker/backend.Dockerfile`, `pyproject.toml`;
+- `migrations/versions/0007_job_seconds.py`, `0008_answers.py`;
+- `prompts/README.md`, `prompts/answer_rag.v1.md`;
+- `src/crawler/rag/` (new);
+- `src/crawler/api/routers/{__init__,rag}.py`,
+  `src/crawler/api/schemas.py`;
+- `src/crawler/core/{models,settings}.py`,
+  `src/crawler/models/registry.py`,
+  `src/crawler/models/providers/fake.py`;
+- `src/crawler/pipeline/{embed,outbox,run}.py`,
+  `src/crawler/scheduler/engine.py`,
+  `src/crawler/autoscaler/{main,measure}.py`,
+  `src/crawler/worker/{app,__main__}.py`;
+- `tests/unit/test_rag.py`, `test_pipeline.py`,
+  `tests/scenarios/test_rag.py`;
+- `ui/package.json`, `ui/scripts/ask.test.mjs`, `ui/src/App.tsx`,
+  `ui/src/api/{endpoints,types}.ts`,
+  `ui/src/i18n/locales/{en,ar}.json`, `ui/src/styles/app.css`,
+  `ui/src/views/{Ask.tsx,askParts.ts}`;
+- `docs/architecture/answers.md` (new), `docs/architecture/pipeline.md`,
+  `docs/screenshots/13` to `16`;
+- `docs/ai-log/{DECISIONS,PROGRESS,PROMPT_LOG}.md`.
+
+**Commits and pull requests:** `0d8b337`, `3cd3cb6`, `bcb08d3`,
+`b33cb55`, `1e22da3`, `9fad839`, `7b63dce` and the docs commit; pull
+request to be filled in.
+
+**Next step:** Mariam reviews the pull request; then P15 (evaluation).

@@ -1,6 +1,6 @@
 # Progress tracker
 
-Last updated: 2026-12-08 (prompt log entry #74).
+Last updated: 2026-12-08 (prompt log entry #75).
 
 Phase 2 deadline: Saturday 2026-12-19 (D-075). Phase 1 deadline was
 the end of Friday 2026-12-04 (confirmed in entry #19, D-052).
@@ -55,8 +55,8 @@ changes in its section 10. Each work phase has one issue.
 | —   | Readiness audit and plan | all | — | done (merged 2026-12-08, `116ce9e`) | [#39](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/39) | [#41](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/41) |
 | P11 | Refactor: golden extraction test, one job lifecycle, `job.py` split, model interface skeleton; API and UI splits if the day allows; `CLAUDE.md` changes; track in the README (D-080, D-084) | Engineering, Track | 1 day | done (merged 2026-12-08, `4d631e8`) | [#40](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/40) | [#42](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/42) |
 | P12 | Spike: pgvector image, Ollama on the host (`OLLAMA_BASE_URL`), embeddings, measured extraction trial on a sample, cost shown before any full run | A2, C1–C2 trial | 0.5–1 day | done (merged 2026-12-08, `7d8f4f6`) | [#43](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/43) | [#44](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/44) |
-| P13 | Pipeline and RAG index: `pipeline_jobs`, outbox, chunker, boilerplate rules, embeddings with cache, re-index; `lr-dev` on pgvector; Chromium headless shell | A1–A3 | 1.5 days | built, pull request open (entry #74) | [#45](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/45) | [#46](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/46) |
-| P14 | Hybrid search, cited answers, Ask page | A4–A6, API, UI | 1.5 days | planned | — | — |
+| P13 | Pipeline and RAG index: `pipeline_jobs`, outbox, chunker, boilerplate rules, embeddings with cache, re-index; `lr-dev` on pgvector; Chromium headless shell | A1–A3 | 1.5 days | done (merged 2026-12-08, `ff3f440`) | [#45](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/45) | [#46](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/46) |
+| P14 | Hybrid search, cited answers, Ask page; the dispatch cap for pipeline jobs | A4–A6, API, UI | 1.5 days | built, pull request open (entry #75) | [#47](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/47) | see entry #75 |
 | P15 | Evaluation: 30 questions (Mariam checks), runner, metrics, two chunking settings | B | 1 day + Mariam | planned | — | — |
 | P16 | Graph: ontology, extraction, resolution (20 merges, Mariam checks), traversal, updates, graph view | C1–C6 | 2.5 days | planned | — | — |
 | P17 | Bonuses: re-ranker, link-table edges, both measured | A+, C+ | 0.5–1 day | planned | — | — |
@@ -70,7 +70,50 @@ pull request first.
 
 ## Current phase
 
-**P13, the pipeline and the RAG index, is built and in review (entry
+**P14, hybrid search and cited answers, is built and in review (entry
+#75).** P13 is merged (`ff3f440`). Details and measurements:
+`docs/architecture/answers.md`; decisions D-091 to D-094.
+
+- **Dispatch cap** (first commit): the scheduler queues a pipeline kind
+  only as far as its workers reach in half the 120 s lost-message
+  window; the rest stay `pending`, and the autoscaler counts the
+  backlog from the database. A full re-index on `lr-dev` (216.8 s)
+  kept up to 2,878 index jobs pending, waited at most about 100 s in
+  the queue, and no delivery ended as a duplicate.
+- **Hybrid retrieval:** Phase 1 full-text (words joined with OR) and
+  exact vector search, reciprocal rank fusion (k = 60, top 50 a side),
+  one hit per property, site filter, a per-site floor of 3.
+  `GET /search/hybrid` shows each hit's position and score on both
+  sides.
+- **Model rule (D-091):** the API never calls a model; a new query's
+  vector comes from a short `query` job read by the embed workers,
+  through the cache. `POST /ask` adds an `answer` job (retries and
+  dead-letter list like every pipeline job); `GET /ask/{id}` reads it.
+- **Answers:** prompt file `prompts/answer_rag.v1.md`, JSON from
+  `qwen3:8b`, citations checked against the sources given, refusals by
+  retrieval distance (0.38) and by the model's `found` false, at most
+  half of the 8 sources from one site while another has hits.
+- **Ask page** in English and Arabic, with states, refusals and
+  citations linking to the document view.
+- **Tests:** 490 unit tests; 86 scenarios (10 new); four kill scripts;
+  UI checks.
+- **On `lr-dev`:** first answer 33.2 s, warm 8.2 to 31.9 s (mean
+  18.6 s); of the 10 questions, 6 right (both refusals among them), 1
+  mostly right, 2 partly right, 1 wrong (an aggregation); see
+  `answers.md` section 6.
+
+Next: Mariam reviews the pull request; then P15 (evaluation).
+
+**Open risks (Phase 2):**
+- the graph's yield depends on the landmark seed;
+- local extraction takes several hours (planned as a resumable
+  overnight run, D-090 and `pipeline.md` section 7);
+- Arabic questions reach the English-only listings poorly (place-name
+  expansion planned for P15 or P16);
+- answers take 10 to 30 s on this GPU (model swaps, CPU offload);
+- disk space on C:.
+
+**Earlier: P13, the pipeline and the RAG index, is built and in review (entry
 #74).** P12 is merged (`7d8f4f6`); Mariam agreed to D-085 to D-088 and
 chose local models (D-090).
 
