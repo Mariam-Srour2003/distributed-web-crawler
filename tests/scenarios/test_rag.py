@@ -19,6 +19,7 @@ from crawler.core import models as m
 from crawler.core.contacts import find_contacts
 from crawler.core.db import session_scope
 from crawler.core.settings import get_settings
+from crawler.rag import answer
 
 API = "http://api:8000"
 SITE = "testsite_edit"
@@ -162,7 +163,7 @@ def test_an_answer_cites_only_retrieved_chunks(viewer, indexed):
     result = done["result"]
     assert done["state"] == "done", done
     assert result["status"] == "answered", result
-    assert result["prompt"] == "answer_rag.v1" and result["model"] == "fake:llm"
+    assert result["prompt"] == answer.PROMPT_VERSION and result["model"] == "fake:llm"
     sources = {source["n"]: source for source in result["sources"]}
     assert result["citations"] and set(result["citations"]) <= set(sources)
     assert sources[result["citations"][0]]["url"].endswith("/edit/item/4")
