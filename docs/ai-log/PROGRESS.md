@@ -1,6 +1,6 @@
 # Progress tracker
 
-Last updated: 2026-12-08 (prompt log entry #71).
+Last updated: 2026-12-08 (prompt log entry #72).
 
 Phase 2 deadline: Saturday 2026-12-19 (D-075). Phase 1 deadline was
 the end of Friday 2026-12-04 (confirmed in entry #19, D-052).
@@ -52,8 +52,8 @@ changes in its section 10. Each work phase has one issue.
 
 | #   | Phase | Brief | Estimate | Status | Issue | Pull request |
 |-----|-------|-------|----------|--------|-------|--------------|
-| —   | Readiness audit and plan | all | — | pull request open | [#39](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/39) | [#41](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/41) |
-| P11 | Refactor: golden extraction test, one job lifecycle, `job.py` split, model interface skeleton; API and UI splits if the day allows; `CLAUDE.md` changes; track in the README (D-080, D-084) | Engineering, Track | 1 day | next, after the plan is merged | [#40](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/40) | — |
+| —   | Readiness audit and plan | all | — | done (merged 2026-12-08, `116ce9e`) | [#39](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/39) | [#41](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/41) |
+| P11 | Refactor: golden extraction test, one job lifecycle, `job.py` split, model interface skeleton; API and UI splits if the day allows; `CLAUDE.md` changes; track in the README (D-080, D-084) | Engineering, Track | 1 day | built, pull request open (entry #72) | [#40](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/40) | [#42](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/42) |
 | P12 | Spike: pgvector image, Ollama on the host (`OLLAMA_BASE_URL`), embeddings, measured extraction trial on a sample, cost shown before any full run | A2, C1–C2 trial | 0.5–1 day | planned | — | — |
 | P13 | Pipeline and RAG index: `pipeline_jobs`, outbox, chunker, boilerplate rules, embeddings with cache, re-index | A1–A3 | 1.5 days | planned | — | — |
 | P14 | Hybrid search, cited answers, Ask page | A4–A6, API, UI | 1.5 days | planned | — | — |
@@ -70,10 +70,14 @@ pull request first.
 
 ## Current phase
 
-**Phase 2 preparation (entries #70 and #71).** The readiness audit and
-plan are approved, with Mariam's answers recorded as D-075 to D-084.
-Next: the plan's pull request is merged by Mariam; then P11, the
-refactor, on a branch cut from the updated `main`.
+**P11, the refactor, is built and in review (entry #72).** All four
+steps are in: the golden extraction test, one job lifecycle with the
+`job.py` split, the model interface skeleton, and the API and UI splits;
+plus the `CLAUDE.md` changes and Track 1 in the README. Behaviour is
+unchanged: 411 unit tests, all scenarios, the same OpenAPI document and
+the same UI bundle. Next: Mariam's review and merge, then P12, the
+spike (pgvector image, Ollama on the host, measured extraction trial),
+which needs her decision on a paid key first.
 
 **Open risks:** the extraction yield and speed of the local model
 (measured in P12); the pgvector image on the existing volume (shown to

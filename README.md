@@ -7,6 +7,15 @@ through an authenticated API and a basic web UI.
 Built as Phase 1 of a course assignment. The report is in
 [`docs/report/report.md`](docs/report/report.md).
 
+## Phase 2 track
+
+**Track 1: GraphRAG**, with both bonuses (re-ranking, and the Phase 1
+link table as extra graph edges). Phase 2 answers questions about the
+listings with citations to their source URLs, using hybrid retrieval
+and a knowledge graph stored in PostgreSQL. The plan is in
+[`docs/architecture/phase2-readiness.md`](docs/architecture/phase2-readiness.md)
+(decision D-075). The submitted Phase 1 version is the tag `v1.1.0`.
+
 ## What it does
 
 | Site | Kind | How it is fetched | Listings stored (3 December 2026) |

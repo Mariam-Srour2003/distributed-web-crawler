@@ -1,0 +1,34 @@
+/*
+ * One function per endpoint. Phase 2 adds its calls in modules beside this one.
+ */
+
+import { request } from "./client";
+import type { CrawlDetail, CrawlSummary, DeadLetter, DocumentDetail, DocumentSummary, Health, ListingFilters, Page, PlaceInfo, RawPage, RentRow, SearchResult, SiteInfo, VersionInfo } from "./types";
+
+export const api = {
+  health: () => request<Health>("GET", "/health", { anonymous: true }),
+  sites: () => request<SiteInfo[]>("GET", "/sites"),
+  places: () => request<PlaceInfo[]>("GET", "/places"),
+  crawls: () => request<CrawlSummary[]>("GET", "/crawls", { query: { limit: 10 } }),
+  crawl: (id: number) => request<CrawlDetail>("GET", `/crawls/${id}`),
+  startCrawl: (site: string, mode: string, maxPages: number | null) =>
+    request<{ crawl_id: number }>("POST", "/crawls", {
+      body: { site, mode, max_pages: maxPages },
+    }),
+  deadLetters: () => request<DeadLetter[]>("GET", "/dlq", { query: { limit: 100 } }),
+  retryDeadLetter: (id: number) => request<{ task_id: number }>("POST", `/dlq/${id}/retry`),
+  documents: (filters: ListingFilters, limit: number, offset: number) =>
+    request<Page<DocumentSummary>>("GET", "/documents", {
+      query: { ...filters, limit, offset },
+    }),
+  search: (q: string, filters: ListingFilters, limit: number, offset: number) =>
+    request<Page<SearchResult>>("GET", "/search", { query: { q, ...filters, limit, offset } }),
+  rents: (filters: ListingFilters, level: string, minListings: number) =>
+    request<RentRow[]>("GET", "/stats/rents", {
+      query: { ...filters, level, min_listings: minListings },
+    }),
+  document: (id: number, version: number | null) =>
+    request<DocumentDetail>("GET", `/documents/${id}`, { query: { version } }),
+  versions: (id: number) => request<VersionInfo[]>("GET", `/documents/${id}/versions`),
+  rawPage: (pageId: number) => request<RawPage>("GET", `/pages/${pageId}/raw`),
+};

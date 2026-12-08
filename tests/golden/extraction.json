@@ -1,0 +1,835 @@
+{
+ "list:confidence/list_frame_before_data.html": {
+  "by_kind": {
+   "listing": []
+  },
+  "cards": {},
+  "listings_fingerprint": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "out_of_scope": [],
+  "texts": {}
+ },
+ "list:confidence/list_rentals.html": {
+  "by_kind": {
+   "listing": [
+    "https://confidencerealestate.com/property/52071",
+    "https://confidencerealestate.com/property/52035",
+    "https://confidencerealestate.com/property/51931"
+   ]
+  },
+  "cards": {
+   "https://confidencerealestate.com/property/51931": "dc908ba003eae8a8778417bb03ec8e7a217c8ba9a8c5c15e35e1ad71a4312e4c",
+   "https://confidencerealestate.com/property/52035": "ad756017826aee7a94256112d15e5421cad441c41661229f2cf0a8ef3bf66abe",
+   "https://confidencerealestate.com/property/52071": "dcc696655c0a6b6167c256830c7e9a653e4f1a1f5c20e7c91d3ba2aaebb60288"
+  },
+  "listings_fingerprint": "647b33d74dd78d0e7acf8d1b2b515deb0e07650f7b488c3a8e536666b3e92992",
+  "out_of_scope": [],
+  "texts": {
+   "https://confidencerealestate.com/property/51931": "Platinum Apartment Rental USD 1,200 Luxury Apartment for rent/Spacious Living Room/BECHARA EL KH ... Bechara El Khoury, Beirut #AU142995 3 4 220 m²",
+   "https://confidencerealestate.com/property/52035": "Platinum Commercial Rental USD 600 GROUND FLOOR SHOP FOR RENT/HIGH CEILING/IDEAL FOR BUSINESSES ... Mtayleb, Metn #TO143084 160 m²",
+   "https://confidencerealestate.com/property/52071": "Platinum Apartment Rental USD 2,500 high floor /prime location/sea views/well-designed layout/Ko ... Koraytem, Beirut IH143115 4 5 355 m²"
+  }
+ },
+ "list:isold/list_for_rent.html": {
+  "by_kind": {
+   "list": [
+    "https://www.isoldrealestate.com/real-estate/lebanon/for-rent?page=2",
+    "https://www.isoldrealestate.com/real-estate/lebanon/for-rent?page=3",
+    "https://www.isoldrealestate.com/real-estate/lebanon/for-rent?page=33"
+   ],
+   "listing": [
+    "https://www.isoldrealestate.com/real-estate/property/53663-apartment-for-sale-hadath",
+    "https://www.isoldrealestate.com/real-estate/property/53661-office-for-rent-dbaye",
+    "https://www.isoldrealestate.com/real-estate/property/53657-apartment-for-sale-faraya",
+    "https://www.isoldrealestate.com/real-estate/property/53652-apartment-for-rent-roumieh"
+   ]
+  },
+  "cards": {
+   "https://www.isoldrealestate.com/real-estate/property/53652-apartment-for-rent-roumieh": "671c58773f6336d52a3465471be35c5892630bb54aa45bd382692f23d9dcdbf3",
+   "https://www.isoldrealestate.com/real-estate/property/53657-apartment-for-sale-faraya": "27728efaac57122a77f7559af6eedbca7bc9cbb3a1a76a41e72db92321059a87",
+   "https://www.isoldrealestate.com/real-estate/property/53661-office-for-rent-dbaye": "3fe18e9081d2062369301993fd8b4a1dbfb1af990ae6e822a30df0e1d41df268",
+   "https://www.isoldrealestate.com/real-estate/property/53663-apartment-for-sale-hadath": "199aa19a6b26276a245e245ef1a244222201e1f4feb5c784d831dd47dc90a639"
+  },
+  "listings_fingerprint": "c96823d6ed708e5431e80dbf3833b0bcdac71a890db44ef71097ee66734dcd65",
+  "out_of_scope": [],
+  "texts": {
+   "https://www.isoldrealestate.com/real-estate/lebanon/for-rent?page=2": "2",
+   "https://www.isoldrealestate.com/real-estate/lebanon/for-rent?page=3": "3",
+   "https://www.isoldrealestate.com/real-estate/lebanon/for-rent?page=33": "33",
+   "https://www.isoldrealestate.com/real-estate/property/53652-apartment-for-rent-roumieh": "FURNISHED 7 photos $775 / month Furnished apartment for rent Roumieh, Metn · 180 m² · 3 bedrooms",
+   "https://www.isoldrealestate.com/real-estate/property/53657-apartment-for-sale-faraya": "NEW 6 photos $500 / month Apartment with a terrace for rent Faraya, Keserwan · 120 m² · 2 bedrooms",
+   "https://www.isoldrealestate.com/real-estate/property/53661-office-for-rent-dbaye": "FURNISHED 3 photos $1,600 / month Sea-view office for rent Dbaye, Metn · 105 m²",
+   "https://www.isoldrealestate.com/real-estate/property/53663-apartment-for-sale-hadath": "NEW 10 photos $1,700 / month Apartment for rent Hadath, Baabda · 345 m² · 3 bedrooms"
+  }
+ },
+ "list:pbm/list_rent.html": {
+  "by_kind": {
+   "list": [
+    "https://pbm-leb.com/en/rent?page=2",
+    "https://pbm-leb.com/en/rent?page=3",
+    "https://pbm-leb.com/en/rent?page=4",
+    "https://pbm-leb.com/en/rent?page=5",
+    "https://pbm-leb.com/en/rent?page=105"
+   ],
+   "listing": [
+    "https://pbm-leb.com/en/property/87602739",
+    "https://pbm-leb.com/en/property/87424686",
+    "https://pbm-leb.com/en/property/87304111"
+   ]
+  },
+  "cards": {
+   "https://pbm-leb.com/en/property/87304111": "1dd23f3edfabb279664ad8265237d292855408d48a6b3011fd37b93aecd4b44c",
+   "https://pbm-leb.com/en/property/87424686": "c476fd48f6c67c47fe27ebb72e7f94fb3b4dabd2c6eda2f46d7eb7449f0e3644",
+   "https://pbm-leb.com/en/property/87602739": "3a4059d544d62b3f2afb3f89afd6c4428108d3e13c1db0aeee818279bebc859b"
+  },
+  "listings_fingerprint": "2f559d9009f9277800860c184f196a8c7f11f6b1569b547a655fe14fd0bcf182",
+  "out_of_scope": [],
+  "texts": {
+   "https://pbm-leb.com/en/property/87304111": "",
+   "https://pbm-leb.com/en/property/87424686": "",
+   "https://pbm-leb.com/en/property/87602739": "",
+   "https://pbm-leb.com/en/rent?page=105": "",
+   "https://pbm-leb.com/en/rent?page=2": "2",
+   "https://pbm-leb.com/en/rent?page=3": "3",
+   "https://pbm-leb.com/en/rent?page=4": "4",
+   "https://pbm-leb.com/en/rent?page=5": "5"
+  }
+ },
+ "listing:confidence/listing_apartment.html": {
+  "content_hash": "8f07c7df3bbe79a74cf0835ec76e2ef4e8d3fd51e30b5f8777bb5bf66a3ebec1",
+  "extracted": {
+   "blocks": [
+    {
+     "caption": "Rooms and area",
+     "header_rows": 0,
+     "rows": [
+      [
+       "bedrooms icon",
+       "4"
+      ],
+      [
+       "bathroom icon",
+       "5"
+      ],
+      [
+       "area icon",
+       "355"
+      ]
+     ],
+     "source": "detail_list",
+     "type": "table"
+    },
+    {
+     "level": 2,
+     "text": "high floor /prime location/sea views/well-designed layout/Koraytem ,beirut/قريطم/REF#IH143115",
+     "type": "heading"
+    },
+    {
+     "caption": "Details",
+     "header_rows": 0,
+     "rows": [
+      [
+       "Type",
+       "Apartment"
+      ],
+      [
+       "Listed",
+       "19/11/2026"
+      ],
+      [
+       "Condition",
+       "Ready"
+      ],
+      [
+       "Payment Type",
+       "Cash"
+      ],
+      [
+       "Parking Spaces",
+       "2"
+      ],
+      [
+       "Reference",
+       "IH143115"
+      ]
+     ],
+     "source": "detail_list",
+     "type": "table"
+    },
+    {
+     "level": 2,
+     "text": "Amenities",
+     "type": "heading"
+    },
+    {
+     "text": "Balcony",
+     "type": "paragraph"
+    },
+    {
+     "text": "Maid's Room",
+     "type": "paragraph"
+    },
+    {
+     "text": "Electricity",
+     "type": "paragraph"
+    },
+    {
+     "text": "Water",
+     "type": "paragraph"
+    },
+    {
+     "level": 2,
+     "text": "Description",
+     "type": "heading"
+    },
+    {
+     "text": "Spacious 355 SQM apartment located on a high floor in a prime Koraytem location, featuring beautiful city and sea views, bright interiors, a well-designed layout, and a prestigious residential setting with convenient access to Beirut’s main amenities.\nLayout includes:\nliving room\nDining area\nSitting room\n4 bedrooms (2 master)\nKitchen\n5 bathrooms\nAdditional Features:\n2 parking spots\n2 balconies\nMaid's rooms\n24/24 electricity\nSweet water\nRent Price : 30,000$ + one month commission\n‎FOR FURTHER INFORMATION, DO NOT HESITATE TO CONTACT US AT :[removed]\n‎\nIH143115\nشقة فاخرة للإيجار – قريطم\nشقة واسعة بمساحة 355 متر مربع، تقع في طابق مرتفع ضمن موقع مميز في منطقة قريطم، وتتميز بإطلالات جميلة على المدينة والبحر، ومساحات داخلية مشرقة، وتوزيع هندسي مدروس، ضمن مبنى سكني راقٍ وقريب من مختلف الخدمات والمرافق الرئيسية في بيروت.\nتتألف الشقة من:\nغرفة معيشة (Living Room)\nغرفة طعام\nغرفة جلوس\n4 غرف نوم (منها غرفتان ماستر)\nمطبخ\n5 حمامات\nالمميزات الإضافية:\nموقفان خاصان للسيارات\nشرفتان\nغرفة للخادمة\nكهرباء 24/24\nمياه عذبة\nبدل الإيجار السنوي: 30,000$ + عمولة شهر إيجار واحد.\nللمزيد من المعلومات، لا تترددوا بالتواصل معنا على الرقم: [removed]\nIH143115\nAQ",
+     "type": "paragraph"
+    }
+   ],
+   "contacts_removed": 2,
+   "field_sources": {
+    "also_for_sale": "stated:page",
+    "area_m2": "stated:page",
+    "bathrooms": "stated:page",
+    "bedrooms": "stated:page",
+    "location_text": "stated:page",
+    "offer_type": "stated:list",
+    "parking": "stated:page",
+    "price_amount": "stated:page",
+    "price_currency": "stated:page",
+    "price_monthly": "derived:from month",
+    "price_period": "stated:description",
+    "property_type": "stated:page",
+    "reference": "stated:page"
+   },
+   "fields": {
+    "also_for_sale": false,
+    "area_m2": 355.0,
+    "bathrooms": 5,
+    "bedrooms": 4,
+    "location_text": "Koraytem, Beirut",
+    "offer_type": "rent",
+    "parking": 2,
+    "price_amount": 2500.0,
+    "price_currency": "USD",
+    "price_monthly": 2500.0,
+    "price_period": "month",
+    "property_type": "apartment",
+    "reference": "IH143115"
+   },
+   "lang": "en",
+   "links": [],
+   "text": "high floor /prime location/sea views/well-designed layout/Koraytem ,beirut/قريطم/REF#IH143115\nRooms and area\nbedrooms icon: 4\nbathroom icon: 5\narea icon: 355\nhigh floor /prime location/sea views/well-designed layout/Koraytem ,beirut/قريطم/REF#IH143115\nDetails\nType: Apartment\nListed: 19/11/2026\nCondition: Ready\nPayment Type: Cash\nParking Spaces: 2\nReference: IH143115\nAmenities\nBalcony\nMaid's Room\nElectricity\nWater\nDescription\nSpacious 355 SQM apartment located on a high floor in a prime Koraytem location, featuring beautiful city and sea views, bright interiors, a well-designed layout, and a prestigious residential setting with convenient access to Beirut’s main amenities.\nLayout includes:\nliving room\nDining area\nSitting room\n4 bedrooms (2 master)\nKitchen\n5 bathrooms\nAdditional Features:\n2 parking spots\n2 balconies\nMaid's rooms\n24/24 electricity\nSweet water\nRent Price : 30,000$ + one month commission\n‎FOR FURTHER INFORMATION, DO NOT HESITATE TO CONTACT US AT :[removed]\n‎\nIH143115\nشقة فاخرة للإيجار – قريطم\nشقة واسعة بمساحة 355 متر مربع، تقع في طابق مرتفع ضمن موقع مميز في منطقة قريطم، وتتميز بإطلالات جميلة على المدينة والبحر، ومساحات داخلية مشرقة، وتوزيع هندسي مدروس، ضمن مبنى سكني راقٍ وقريب من مختلف الخدمات والمرافق الرئيسية في بيروت.\nتتألف الشقة من:\nغرفة معيشة (Living Room)\nغرفة طعام\nغرفة جلوس\n4 غرف نوم (منها غرفتان ماستر)\nمطبخ\n5 حمامات\nالمميزات الإضافية:\nموقفان خاصان للسيارات\nشرفتان\nغرفة للخادمة\nكهرباء 24/24\nمياه عذبة\nبدل الإيجار السنوي: 30,000$ + عمولة شهر إيجار واحد.\nللمزيد من المعلومات، لا تترددوا بالتواصل معنا على الرقم: [removed]\nIH143115\nAQ",
+   "title": "high floor /prime location/sea views/well-designed layout/Koraytem ,beirut/قريطم/REF#IH143115",
+   "variants": {}
+  },
+  "extractor_version": "8.48eccab8",
+  "flags": {
+   "nofollow": false,
+   "noindex": false,
+   "not_found": false
+  }
+ },
+ "listing:confidence/listing_commercial.html": {
+  "content_hash": "0e155d3d9c11cf165cee7bfa116d04a7d4c2c702e5074ef7a517f77d69315968",
+  "extracted": {
+   "blocks": [
+    {
+     "caption": "Rooms and area",
+     "header_rows": 0,
+     "rows": [
+      [
+       "area icon",
+       "160"
+      ]
+     ],
+     "source": "detail_list",
+     "type": "table"
+    },
+    {
+     "level": 2,
+     "text": "GROUND FLOOR SHOP FOR RENT/HIGH CEILING/IDEAL FOR BUSINESSES & SHOWROOMS/MTAYLEB,METN/مطيلب/REF#TO143084 !",
+     "type": "heading"
+    },
+    {
+     "caption": "Details",
+     "header_rows": 0,
+     "rows": [
+      [
+       "Type",
+       "Commercial"
+      ],
+      [
+       "Listed",
+       "19/11/2026"
+      ],
+      [
+       "Condition",
+       "Ready"
+      ],
+      [
+       "Payment Type",
+       "Cash"
+      ],
+      [
+       "Reference",
+       "#TO143084"
+      ]
+     ],
+     "source": "detail_list",
+     "type": "table"
+    },
+    {
+     "level": 2,
+     "text": "Amenities",
+     "type": "heading"
+    },
+    {
+     "text": "No amenities listed.",
+     "type": "paragraph"
+    },
+    {
+     "level": 2,
+     "text": "Description",
+     "type": "heading"
+    },
+    {
+     "text": "This spacious 160 sqm shop in the heart of Mtayleb is perfect for your business.\nIt is suitable for any type of business or showroom. It has one door on the façade and parking right in front of it.\nSeconds away from the highway, close to the municipality.\nGround floor.\nIt consists of two floors; the top floor has a high ceiling suitable for any type of use.\nPrice : $600 + 1 month commission\nFor more information do not hesitate to contact us: [removed]\nTO143084\nR",
+     "type": "paragraph"
+    }
+   ],
+   "contacts_removed": 1,
+   "field_sources": {
+    "also_for_sale": "stated:page",
+    "area_m2": "stated:page",
+    "location_text": "stated:page",
+    "offer_type": "stated:list",
+    "price_amount": "stated:page",
+    "price_currency": "stated:page",
+    "price_monthly": "inferred:default_month",
+    "price_period": "inferred:default_month",
+    "property_type": "stated:page",
+    "reference": "stated:page"
+   },
+   "fields": {
+    "also_for_sale": false,
+    "area_m2": 160.0,
+    "location_text": "Mtayleb, Metn",
+    "offer_type": "rent",
+    "price_amount": 600.0,
+    "price_currency": "USD",
+    "price_monthly": 600.0,
+    "price_period": "month",
+    "property_type": "commercial",
+    "reference": "#TO143084"
+   },
+   "lang": "en",
+   "links": [],
+   "text": "GROUND FLOOR SHOP FOR RENT/HIGH CEILING/IDEAL FOR BUSINESSES & SHOWROOMS/MTAYLEB,METN/مطيلب/REF#TO143084 !\nRooms and area\narea icon: 160\nGROUND FLOOR SHOP FOR RENT/HIGH CEILING/IDEAL FOR BUSINESSES & SHOWROOMS/MTAYLEB,METN/مطيلب/REF#TO143084 !\nDetails\nType: Commercial\nListed: 19/11/2026\nCondition: Ready\nPayment Type: Cash\nReference: #TO143084\nAmenities\nNo amenities listed.\nDescription\nThis spacious 160 sqm shop in the heart of Mtayleb is perfect for your business.\nIt is suitable for any type of business or showroom. It has one door on the façade and parking right in front of it.\nSeconds away from the highway, close to the municipality.\nGround floor.\nIt consists of two floors; the top floor has a high ceiling suitable for any type of use.\nPrice : $600 + 1 month commission\nFor more information do not hesitate to contact us: [removed]\nTO143084\nR",
+   "title": "GROUND FLOOR SHOP FOR RENT/HIGH CEILING/IDEAL FOR BUSINESSES & SHOWROOMS/MTAYLEB,METN/مطيلب/REF#TO143084 !",
+   "variants": {}
+  },
+  "extractor_version": "8.48eccab8",
+  "flags": {
+   "nofollow": false,
+   "noindex": false,
+   "not_found": false
+  }
+ },
+ "listing:confidence/listing_empty_frame.html": {
+  "content_hash": "3159523ab351b100af4eadc1b6cb1f8f5dc808243730eefe2f8a07097ed144e9",
+  "extracted": {
+   "blocks": [
+    {
+     "caption": "Details",
+     "header_rows": 0,
+     "rows": [
+      [
+       "Listed",
+       "N/A"
+      ]
+     ],
+     "source": "detail_list",
+     "type": "table"
+    },
+    {
+     "level": 2,
+     "text": "Amenities",
+     "type": "heading"
+    },
+    {
+     "text": "No amenities listed.",
+     "type": "paragraph"
+    },
+    {
+     "level": 2,
+     "text": "Description",
+     "type": "heading"
+    },
+    {
+     "text": "No description available.",
+     "type": "paragraph"
+    }
+   ],
+   "contacts_removed": 0,
+   "field_sources": {
+    "also_for_sale": "stated:page",
+    "location_text": "stated:page",
+    "offer_type": "stated:list"
+   },
+   "fields": {
+    "also_for_sale": false,
+    "location_text": "undefined, undefined",
+    "offer_type": "rent"
+   },
+   "lang": "en",
+   "links": [],
+   "text": "Details\nListed: N/A\nAmenities\nNo amenities listed.\nDescription\nNo description available.",
+   "title": "",
+   "variants": {}
+  },
+  "extractor_version": "8.48eccab8",
+  "flags": {
+   "nofollow": false,
+   "noindex": false,
+   "not_found": false
+  }
+ },
+ "listing:isold/listing_for_sale_also_for_rent.html": {
+  "content_hash": "bc31fa487fcd268b7d1efe8f5d1c049346f66bf0088384b92f693c4053333c11",
+  "extracted": {
+   "blocks": [
+    {
+     "level": 1,
+     "text": "Apartment for sale in Hadath, Baabda",
+     "type": "heading"
+    },
+    {
+     "caption": "Key facts",
+     "header_rows": 0,
+     "rows": [
+      [
+       "Size",
+       "345 m²"
+      ],
+      [
+       "Bedrooms",
+       "3"
+      ],
+      [
+       "Bathrooms",
+       "4"
+      ],
+      [
+       "Parking",
+       "2"
+      ],
+      [
+       "Type",
+       "Apartment"
+      ]
+     ],
+     "source": "detail_list",
+     "type": "table"
+    },
+    {
+     "level": 2,
+     "text": "About this apartment",
+     "type": "heading"
+    },
+    {
+     "text": "Apartments for Rent/Sale in Hadath\nCity: Hadath\nFloor: 1st, 3rd, 4th (Available)\nSurface Area: 345sqm\nSelling Price: 502,000$ - Rental Price: 1700$\n-Bedrooms: 3 Master\n-Bathrooms: 4\n-Salon: 3\n-Dining rooms: 1\n- Parking: 2",
+     "type": "paragraph"
+    },
+    {
+     "text": "Features:\n*Chauffage\n*Chemine\n*Decorated with indirect light\n*Doors and kitchen oak wood\n*Ceiling height 330 cm\n*Ac installed\n*Kitchen equipped with stove and oven and dish washer\n*Oak wood table with chairs\n*2 water tanks, 1 down and 1 on the roof with automatic water pump\n*Underground parking with electric gate\n*Remote control somfi window shutter\n*Video phone\n*Water solar panel",
+     "type": "paragraph"
+    },
+    {
+     "text": "Brokerage fees: 2.5 % in case of selling / 1 month rental value in case of rent.",
+     "type": "paragraph"
+    },
+    {
+     "text": "For more info, kindly contact us on [removed] or message us on WhatsApp with your full name and the reference number of the property and we will contact you the soonest.",
+     "type": "paragraph"
+    },
+    {
+     "text": "I SOLD is a member of the Real Estate Syndicate of Lebanon (REAL)",
+     "type": "paragraph"
+    },
+    {
+     "text": "I SOLD (Lebanon), Zalka Highway, Zalka 690 Bld. 6th Floor",
+     "type": "paragraph"
+    },
+    {
+     "level": 2,
+     "text": "Features",
+     "type": "heading"
+    },
+    {
+     "items": [
+      "Parking",
+      "Heating",
+      "Solar water heating"
+     ],
+     "ordered": false,
+     "type": "list"
+    },
+    {
+     "level": 2,
+     "text": "Location",
+     "type": "heading"
+    }
+   ],
+   "contacts_removed": 1,
+   "field_sources": {
+    "also_for_sale": "stated:page",
+    "area_m2": "stated:page",
+    "bathrooms": "stated:page",
+    "bedrooms": "stated:page",
+    "date_posted": "stated:json_ld",
+    "location_text": "stated:page",
+    "offer_type": "stated:list",
+    "parking": "stated:page",
+    "price_amount": "stated:page",
+    "price_currency": "stated:page",
+    "price_monthly": "derived:from month",
+    "price_period": "stated:page",
+    "property_type": "stated:page",
+    "reference": "stated:page"
+   },
+   "fields": {
+    "also_for_sale": true,
+    "area_m2": 345.0,
+    "bathrooms": 4,
+    "bedrooms": 3,
+    "date_posted": "2026-11-27",
+    "location_text": "Hadath, Baabda",
+    "offer_type": "rent",
+    "parking": 2,
+    "price_amount": 1700.0,
+    "price_currency": "USD",
+    "price_monthly": 1700.0,
+    "price_period": "month",
+    "property_type": "apartment",
+    "reference": "TK59.A.415"
+   },
+   "lang": "en",
+   "links": [
+    {
+     "kind": "external",
+     "text": "See the area on Google Maps",
+     "url": "https://www.google.com/maps/search/"
+    }
+   ],
+   "text": "Apartment for sale in Hadath, Baabda\nApartment for sale in Hadath, Baabda\nKey facts\nSize: 345 m²\nBedrooms: 3\nBathrooms: 4\nParking: 2\nType: Apartment\nAbout this apartment\nApartments for Rent/Sale in Hadath\nCity: Hadath\nFloor: 1st, 3rd, 4th (Available)\nSurface Area: 345sqm\nSelling Price: 502,000$ - Rental Price: 1700$\n-Bedrooms: 3 Master\n-Bathrooms: 4\n-Salon: 3\n-Dining rooms: 1\n- Parking: 2\nFeatures:\n*Chauffage\n*Chemine\n*Decorated with indirect light\n*Doors and kitchen oak wood\n*Ceiling height 330 cm\n*Ac installed\n*Kitchen equipped with stove and oven and dish washer\n*Oak wood table with chairs\n*2 water tanks, 1 down and 1 on the roof with automatic water pump\n*Underground parking with electric gate\n*Remote control somfi window shutter\n*Video phone\n*Water solar panel\nBrokerage fees: 2.5 % in case of selling / 1 month rental value in case of rent.\nFor more info, kindly contact us on [removed] or message us on WhatsApp with your full name and the reference number of the property and we will contact you the soonest.\nI SOLD is a member of the Real Estate Syndicate of Lebanon (REAL)\nI SOLD (Lebanon), Zalka Highway, Zalka 690 Bld. 6th Floor\nFeatures\nParking\nHeating\nSolar water heating\nLocation",
+   "title": "Apartment for sale in Hadath, Baabda",
+   "variants": {
+    "ar": "https://www.isoldrealestate.com/real-estate/ar/property/53663-apartment-for-sale-hadath",
+    "en": "https://www.isoldrealestate.com/real-estate/property/53663-apartment-for-sale-hadath",
+    "x-default": "https://www.isoldrealestate.com/real-estate/property/53663-apartment-for-sale-hadath"
+   }
+  },
+  "extractor_version": "8.5404b6b7",
+  "flags": {
+   "nofollow": false,
+   "noindex": false,
+   "not_found": false
+  }
+ },
+ "listing:pbm/listing_ar.html": {
+  "content_hash": "d96b23f56f24277709cffa58ad03d940f1f4b6f521cf5c7109d796955473d069",
+  "extracted": {
+   "blocks": [
+    {
+     "text": "تأجير >\nشقَة\nإفي بيت مري",
+     "type": "paragraph"
+    },
+    {
+     "level": 2,
+     "text": "شقَة for rent إفي بيت مري",
+     "type": "heading"
+    },
+    {
+     "text": "‏١٢٬٠٠٠ US$ / سنوي",
+     "type": "paragraph"
+    },
+    {
+     "level": 2,
+     "text": "تفاصيل اوضح",
+     "type": "heading"
+    },
+    {
+     "caption": "Property details",
+     "header_rows": 0,
+     "rows": [
+      [
+       "نوع الملكية",
+       "شقَة"
+      ],
+      [
+       "غرفة",
+       "3"
+      ],
+      [
+       "بيت الإستحمام",
+       "2"
+      ],
+      [
+       "معرف الخاصية",
+       "11031564"
+      ],
+      [
+       "مساحة المنطقة",
+       "180 م²"
+      ]
+     ],
+     "source": "detail_list",
+     "type": "table"
+    },
+    {
+     "level": 3,
+     "text": "المساحات",
+     "type": "heading"
+    },
+    {
+     "items": [
+      "1 قاعة الإستقبال",
+      "1 صالة الإستقبال",
+      "2 بيت الإستحمام",
+      "3 غرفة",
+      "5 الشَرفة",
+      "6 مأوى سيَارات"
+     ],
+     "ordered": false,
+     "type": "list"
+    },
+    {
+     "text": "بيت مري",
+     "type": "paragraph"
+    },
+    {
+     "level": 3,
+     "text": "قرب",
+     "type": "heading"
+    },
+    {
+     "level": 3,
+     "text": "خدمات",
+     "type": "heading"
+    },
+    {
+     "items": [
+      "هواء مكيف",
+      "مفروش"
+     ],
+     "ordered": false,
+     "type": "list"
+    }
+   ],
+   "contacts_removed": 0,
+   "field_sources": {
+    "also_for_sale": "stated:page",
+    "area_m2": "stated:json_ld",
+    "bathrooms": "stated:page",
+    "bedrooms": "stated:json_ld",
+    "date_modified": "stated:json_ld",
+    "date_posted": "stated:json_ld",
+    "latitude": "stated:json_ld",
+    "location_text": "stated:title",
+    "longitude": "stated:json_ld",
+    "offer_type": "stated:list",
+    "price_amount": "stated:page",
+    "price_currency": "stated:page",
+    "price_monthly": "derived:from year",
+    "price_period": "stated:page",
+    "property_type": "stated:page",
+    "reference": "stated:page"
+   },
+   "fields": {
+    "also_for_sale": false,
+    "area_m2": 180.0,
+    "bathrooms": 2,
+    "bedrooms": 3,
+    "date_modified": "2026-11-17",
+    "date_posted": "2026-11-17",
+    "latitude": 33.87266,
+    "location_text": "بيت مري",
+    "longitude": 35.60462,
+    "offer_type": "rent",
+    "price_amount": 12000.0,
+    "price_currency": "USD",
+    "price_monthly": 1000.0,
+    "price_period": "year",
+    "property_type": "apartment",
+    "reference": "11031564"
+   },
+   "lang": "ar",
+   "links": [],
+   "text": "شقَة for rent إفي بيت مري\nتأجير >\nشقَة\nإفي بيت مري\nشقَة for rent إفي بيت مري\n‏١٢٬٠٠٠ US$ / سنوي\nتفاصيل اوضح\nProperty details\nنوع الملكية: شقَة\nغرفة: 3\nبيت الإستحمام: 2\nمعرف الخاصية: 11031564\nمساحة المنطقة: 180 م²\nالمساحات\n1 قاعة الإستقبال\n1 صالة الإستقبال\n2 بيت الإستحمام\n3 غرفة\n5 الشَرفة\n6 مأوى سيَارات\nبيت مري\nقرب\nخدمات\nهواء مكيف\nمفروش",
+   "title": "شقَة for rent إفي بيت مري",
+   "variants": {
+    "ar": "https://pbm-leb.com/ar/property/87602739",
+    "en-gb": "https://pbm-leb.com/en/property/87602739",
+    "fr-fr": "https://pbm-leb.com/fr/propri%C3%A9t%C3%A9/87602739",
+    "x-default": "https://pbm-leb.com/en/property/87602739"
+   }
+  },
+  "extractor_version": "8.d885f56d",
+  "flags": {
+   "nofollow": false,
+   "noindex": false,
+   "not_found": false
+  }
+ },
+ "listing:pbm/listing_en.html": {
+  "content_hash": "f3c6588ce2dd9d1b67c947ae9c13f173e52e97bed5a523e65935a47278b81749",
+  "extracted": {
+   "blocks": [
+    {
+     "text": "Rental >\nApartment\nin Beit Mery",
+     "type": "paragraph"
+    },
+    {
+     "level": 2,
+     "text": "Apartment for rent in Beit Mery",
+     "type": "heading"
+    },
+    {
+     "text": "US$12,000 / Yearly",
+     "type": "paragraph"
+    },
+    {
+     "level": 2,
+     "text": "Property Details",
+     "type": "heading"
+    },
+    {
+     "caption": "Property details",
+     "header_rows": 0,
+     "rows": [
+      [
+       "Property Type",
+       "Apartment"
+      ],
+      [
+       "Bedrooms(s)",
+       "3"
+      ],
+      [
+       "Bathrooms(s)",
+       "2"
+      ],
+      [
+       "Property ID",
+       "11031564"
+      ],
+      [
+       "Area Size",
+       "180 m²"
+      ]
+     ],
+     "source": "detail_list",
+     "type": "table"
+    },
+    {
+     "level": 3,
+     "text": "Areas",
+     "type": "heading"
+    },
+    {
+     "items": [
+      "1 Reception room",
+      "1 Living-room",
+      "2 Bathrooms",
+      "3 Bedrooms",
+      "5 Balconies",
+      "6 Parkings"
+     ],
+     "ordered": false,
+     "type": "list"
+    },
+    {
+     "text": "Beit Mery",
+     "type": "paragraph"
+    },
+    {
+     "level": 3,
+     "text": "Proximities",
+     "type": "heading"
+    },
+    {
+     "level": 3,
+     "text": "Services",
+     "type": "heading"
+    },
+    {
+     "items": [
+      "Air-conditioning",
+      "Connected thermostat",
+      "Furnished"
+     ],
+     "ordered": false,
+     "type": "list"
+    },
+    {
+     "text": "Furnished and renovated. It offers stunning views overlooking Beirut and the mountains.",
+     "type": "paragraph"
+    }
+   ],
+   "contacts_removed": 0,
+   "field_sources": {
+    "also_for_sale": "stated:page",
+    "area_m2": "stated:json_ld",
+    "bathrooms": "stated:page",
+    "bedrooms": "stated:json_ld",
+    "date_modified": "stated:json_ld",
+    "date_posted": "stated:json_ld",
+    "latitude": "stated:json_ld",
+    "location_text": "stated:title",
+    "longitude": "stated:json_ld",
+    "offer_type": "stated:list",
+    "price_amount": "stated:page",
+    "price_currency": "stated:page",
+    "price_monthly": "derived:from year",
+    "price_period": "stated:page",
+    "property_type": "stated:page",
+    "reference": "stated:page"
+   },
+   "fields": {
+    "also_for_sale": false,
+    "area_m2": 180.0,
+    "bathrooms": 2,
+    "bedrooms": 3,
+    "date_modified": "2026-11-17",
+    "date_posted": "2026-11-17",
+    "latitude": 33.87266,
+    "location_text": "Beit Mery",
+    "longitude": 35.60462,
+    "offer_type": "rent",
+    "price_amount": 12000.0,
+    "price_currency": "USD",
+    "price_monthly": 1000.0,
+    "price_period": "year",
+    "property_type": "apartment",
+    "reference": "11031564"
+   },
+   "lang": "en",
+   "links": [],
+   "text": "Apartment for rent in Beit Mery\nRental >\nApartment\nin Beit Mery\nApartment for rent in Beit Mery\nUS$12,000 / Yearly\nProperty Details\nProperty details\nProperty Type: Apartment\nBedrooms(s): 3\nBathrooms(s): 2\nProperty ID: 11031564\nArea Size: 180 m²\nAreas\n1 Reception room\n1 Living-room\n2 Bathrooms\n3 Bedrooms\n5 Balconies\n6 Parkings\nBeit Mery\nProximities\nServices\nAir-conditioning\nConnected thermostat\nFurnished\nFurnished and renovated. It offers stunning views overlooking Beirut and the mountains.",
+   "title": "Apartment for rent in Beit Mery",
+   "variants": {
+    "ar": "https://pbm-leb.com/ar/property/87602739",
+    "en-gb": "https://pbm-leb.com/en/property/87602739",
+    "fr-fr": "https://pbm-leb.com/fr/propri%C3%A9t%C3%A9/87602739",
+    "x-default": "https://pbm-leb.com/en/property/87602739"
+   }
+  },
+  "extractor_version": "8.d885f56d",
+  "flags": {
+   "nofollow": false,
+   "noindex": false,
+   "not_found": false
+  }
+ }
+}

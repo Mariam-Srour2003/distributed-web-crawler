@@ -62,6 +62,6 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S105", "S106", "S311"] # test passwords; seeded random numbers
-# The queries are put together from fixed fragments of this file only;
+# The queries are put together from fixed fragments of this package only;
 # every value from a request is a bound parameter.
-"src/crawler/api/queries.py" = ["S608"]
+"src/crawler/api/queries/*.py" = ["S608"]

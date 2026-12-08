@@ -104,6 +104,21 @@ class Settings(BaseSettings):
     autoscale_stop_grace_seconds: int = Field(default=130, ge=1)
     rabbitmq_api_url: str = "http://rabbitmq:15672"
 
+    # --- Models (Phase 2, decision D-077) ---
+    # Read only by the Phase 2 pipeline jobs, never by crawling or
+    # cleaning. The defaults are local models: the system starts and
+    # works with no key. P11 builds only the "fake" provider (tests, CI).
+    llm_provider: Literal["fake", "ollama", "anthropic"] = "ollama"
+    llm_model: str = "qwen3:8b"
+    embedding_provider: Literal["fake", "ollama"] = "ollama"
+    embedding_model: str = "bge-m3"
+    reranker_provider: Literal["none", "fake", "bge-reranker"] = "none"
+    # Ollama's address; on Mariam's laptop the Ollama installed on
+    # Windows, http://host.docker.internal:11434 (decision D-078).
+    ollama_base_url: str = "http://ollama:11434"
+    # Only for llm_provider=anthropic; set it in .env, never commit it.
+    anthropic_api_key: str = ""
+
     @property
     def user_agent(self) -> str:
         return f"lebanon-rentals-crawler/0.1 (+{self.crawler_contact})"

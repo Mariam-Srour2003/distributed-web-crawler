@@ -1,7 +1,7 @@
 """The HTTP API (architecture, section 10).
 
 `GET /health` and `POST /auth/login` are public. Everything else needs a
-token; the endpoints are in `routes.py`.
+token; the endpoints are in `routers/`.
 """
 
 import logging
@@ -12,7 +12,7 @@ from pydantic import BaseModel
 
 from crawler import __version__
 from crawler.api.auth import ensure_accounts
-from crawler.api.routes import ROUTERS
+from crawler.api.routers import ROUTERS
 from crawler.core import health
 from crawler.core.settings import Settings, get_settings
 from crawler.core.sites import load_sites

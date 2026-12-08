@@ -5471,3 +5471,89 @@ this entry on `docs/phase2-readiness`;
 
 **Next step:** Mariam reviews and merges pull request #41; then P11
 (issue #40) on `refactor/phase2-readiness` from the updated `main`.
+
+## Entry #72
+
+- **Date and time:** 2026-12-08 08:19 (UTC+02:00)
+- **Phase:** P11 — refactor before Phase 2
+- **Git branch:** `main`, then `refactor/phase2-readiness`
+- **Sent by:** Mariam
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agent.
+
+**Message:**
+
+```text
+Pull request [#41](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/41) is merged (`main` is at `116ce9e`). Start P11 from the updated `main`, as issue [#40](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/40) describes.
+Reminders for this pull request:
+
+* One working day. If the day runs out, stop after step 3 (model interface skeleton) and move the API and UI splits to a later small pull request. Tell me which of the four steps are in and which are not.
+* Golden extraction test first, committed before any file is moved, so it proves the split changed nothing.
+* No Phase 2 feature, no new container, no model call, no download.
+* The `CLAUDE.md` changes and the track declaration in the README go in this pull request.
+* Before you open the pull request: all unit tests and all scenarios run for real, and the contact-detail scan. In the pull request text give the real numbers (tests passed, scenarios passed, scan count against `main`) and the line count of each file you split, before and after.
+* If something in Phase 1 behaves differently after the refactor, even slightly, stop and tell me instead of adjusting a test.
+
+Then stop for review.
+```
+
+**Why I asked this:** To make the codebase ready for Phase 2 without
+changing what Phase 1 does, now that the plan is on `main`.
+
+**What Claude did:**
+
+- **Branch** `refactor/phase2-readiness` from `main` at `116ce9e`.
+- **Step 1, golden extraction test:** `tests/unit/test_golden_extraction.py`
+  and `tests/golden/extraction.json`. It pins the extractor's and link
+  finder's output on the 10 saved real pages. Committed before any move
+  (`8f86ade`).
+- **Step 2, job lifecycle and the `job.py` split:**
+  - `crawler/jobs/` (`lifecycle`, `kinds`): one lifecycle for every
+    kind of job, with the crawl task as the only kind;
+  - `crawler/worker/crawl/` (`task`, `run`, `politeness`, `outcome`,
+    `discover`, `store`);
+  - `job.py` keeps `run()` and its old names.
+- **Step 3, model interface skeleton:** `crawler/models/` with
+  protocols, a registry, cache keys, a meter and a fake provider; local
+  model settings; `.env.example` (commented out). No model call.
+- **Step 4, API and UI splits:** `api/routes.py` became `api/routers/`,
+  `api/queries.py` became `api/queries/`, and `ui/src/api.ts` became
+  `ui/src/api/`.
+- **`CLAUDE.md`** changes as approved in entry #71; Track 1 declared
+  in the README.
+- **Proof that nothing changed:**
+  - 411 unit tests pass (398 plus 13 new); no existing test changed.
+  - The moved code is AST-identical to the old code, except the six
+    lifecycle functions, now shared.
+  - The OpenAPI document and the UI bundle are byte for byte the same.
+  - 69 of 69 scenarios pass (2 slow ones deselected, as in CI).
+  - All three kill scripts recovered as in the Phase 1 evidence.
+  - The contact-detail scan reports 277, as on `main`.
+- **How the scenarios ran:** on a throwaway compose project `lr-p11`,
+  using the `lr-dev` images with the branch's code mounted in. Nothing
+  was built or downloaded, and `lr-dev` was not touched.
+  - Its two volumes are left in place.
+  - Limit: in the autoscaler kill run, the worker copies the autoscaler
+    created had no mounts, so they ran v1.1.0 code. Said so in the pull
+    request.
+
+**Questions and answers:** none.
+
+**Outcome:** All four steps are in one pull request, waiting for
+Mariam's review. Nothing in Phase 1 behaved differently.
+
+**Files changed:** `tests/unit/test_golden_extraction.py`,
+`tests/golden/extraction.json`, `src/crawler/jobs/*`,
+`src/crawler/worker/job.py`, `src/crawler/worker/crawl/*`,
+`src/crawler/models/*`, `tests/unit/test_models.py`,
+`src/crawler/core/settings.py`, `.env.example`,
+`src/crawler/api/main.py`, `src/crawler/api/routers/*` (from
+`routes.py`), `src/crawler/api/queries/*` (from `queries.py`),
+`pyproject.toml`, `ui/src/api/*` (from `api.ts`), `CLAUDE.md`,
+`README.md`, `docs/ai-log/PROGRESS.md`, `docs/ai-log/PROMPT_LOG.md`.
+
+**Commits and pull requests:** `8f86ade`, `cefef07`, `f86df88`,
+`ca5c75b`, `7fccd6d`, `db6be02`, `1c9a970`, `bfac7e3`, `2265a23`, `02b5809` and
+the commit of this entry; pull request [#42](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/42).
+
+**Next step:** Mariam reviews and merges; then P12, the spike, after
+her decision on a paid key.
