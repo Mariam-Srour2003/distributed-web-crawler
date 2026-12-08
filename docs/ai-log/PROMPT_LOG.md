@@ -6089,8 +6089,10 @@ runner are ready. Not done: the full run on `large` and `small`, the
 hand check of ten answers, citation precision and the comparison; they
 wait for Mariam's check of the questions. Open: a changed period ("per
 month" written as "per year") is not caught by the figure check; the
-contact scan now reports 285 (baseline 277): the 8 new hits are PBM
-listing numbers inside page links in `eval/`, not contact details.
+contact scan now reports 291 (baseline 277): the 14 new hits are PBM
+listing numbers inside page links (8 in `eval/questions.json` and
+`eval/check-questions.md`, 6 in the trial run's `answers.jsonl`), not
+contact details; a scan of the stored answers' text found none.
 
 **Files changed:**
 - `.env.example`, `docker-compose.yml`;
