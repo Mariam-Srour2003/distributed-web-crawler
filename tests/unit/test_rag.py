@@ -312,3 +312,51 @@ def test_the_api_knows_the_model_name_without_building_the_model() -> None:
         Settings(embedding_provider="ollama", embedding_model="bge-m3"),
     ):
         assert embedding_model_name(settings) == embedding_model(settings).name
+
+
+# --- every site close enough gets candidates ---------------------------------
+
+
+def test_each_site_s_closest_hits_join_the_vector_candidates_at_their_true_place() -> None:
+    from crawler.rag.retrieve import vector_candidates
+
+    vectors = [vector(f"a{i}", i, i, 0.10 + i / 100, site="a") for i in range(5)]
+    vectors += [vector("b1", 50, 50, 0.20, site="b"), vector("b2", 51, 51, 0.21, site="b")]
+    vectors += [vector("c1", 60, 60, 0.50, site="c")]
+    chosen = vector_candidates(vectors, candidates=3, per_site=1, max_distance=0.38)
+    # The top 3 (all site a), then site b's closest at its true position 6;
+    # site c is beyond the refusal distance and stays out.
+    assert chosen == [(1, "a0"), (2, "a1"), (3, "a2"), (6, "b1")]
+    assert vector_candidates(vectors, candidates=3, per_site=0, max_distance=0.38) == chosen[:3]
+
+
+def test_a_site_already_in_the_top_gets_no_extra_places() -> None:
+    from crawler.rag.retrieve import vector_candidates
+
+    vectors = [
+        vector("a0", 1, 1, 0.1, site="a"),
+        vector("b0", 2, 2, 0.11, site="b"),
+        vector("a1", 3, 3, 0.12, site="a"),
+        vector("b1", 4, 4, 0.13, site="b"),
+    ]
+    assert vector_candidates(vectors, candidates=2, per_site=1, max_distance=0.38) == [
+        (1, "a0"),
+        (2, "b0"),
+    ]
+
+
+def test_with_the_floor_one_site_no_longer_fills_every_source() -> None:
+    vectors = [vector(f"a{i}", i, i, 0.1 + i / 1000, site="a") for i in range(60)]
+    vectors.append(vector("b0", 100, 100, 0.3, site="b"))
+    hits = fuse([], vectors, candidates=50, k=60, per_site=3, max_distance=0.38)
+    assert hits[-1].property == "b0" and hits[-1].vector_position == 61
+    picked = pick_balanced(hits, lambda hit: hit.site_key, n=8, max_share=0.5)
+    assert {hit.site_key for hit in picked} == {"a", "b"}
+
+
+def test_rrf_at_uses_the_given_positions() -> None:
+    from crawler.rag.fusion import rrf_at
+
+    fused = rrf_at({"v": [(1, "x"), (61, "y")]}, k=60)
+    assert fused[1].score == pytest.approx(1 / 121)
+    assert fused[1].positions == {"v": 61}

@@ -129,6 +129,8 @@ def answer(settings: Settings, job_id: int, token: str, payload: dict[str, Any])
             sites=sites,
             candidates=settings.rag_candidates,
             k=settings.rrf_k,
+            per_site=settings.rag_site_floor,
+            max_distance=settings.rag_max_distance,
         )
         usable = [hit for hit in found.hits if hit.chunk_id is not None]
         picked = pick_balanced(

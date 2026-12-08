@@ -152,6 +152,10 @@ class Settings(BaseSettings):
     # fill when two or more sites have hits.
     rag_context_chunks: int = Field(default=8, ge=1, le=20)
     rag_max_site_share: float = Field(default=0.5, gt=0, le=1)
+    # Each site's closest chunks (within rag_max_distance) that join the
+    # vector candidates even below the top N, so that the balance above
+    # has other sites to choose from.
+    rag_site_floor: int = Field(default=3, ge=0, le=20)
     # Refusal before any model call: no keyword hit and no chunk closer
     # than this cosine distance (calibrated on lr-dev, D-092).
     rag_max_distance: float = Field(default=0.38, gt=0, le=2)

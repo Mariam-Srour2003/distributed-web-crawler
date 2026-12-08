@@ -21,10 +21,19 @@ class Fused:
 
 def rrf(rankings: dict[str, list[str]], k: int = 60) -> list[Fused]:
     """Fuse rankings of keys, best first. A key repeated in one ranking counts once."""
+    return rrf_at({name: list(enumerate(keys, start=1)) for name, keys in rankings.items()}, k)
+
+
+def rrf_at(rankings: dict[str, list[tuple[int, str]]], k: int = 60) -> list[Fused]:
+    """The same, with each key's own position: a ranking may skip places.
+
+    The vector side gives its top N plus a few hits of each site from
+    further down, at their true positions (`retrieve.fuse`).
+    """
     scores: dict[str, float] = {}
     positions: dict[str, dict[str, int]] = {}
-    for name, keys in rankings.items():
-        for position, key in enumerate(keys, start=1):
+    for name, ranked in rankings.items():
+        for position, key in ranked:
             seen = positions.setdefault(key, {})
             if name in seen:
                 continue

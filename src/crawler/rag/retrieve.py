@@ -22,6 +22,7 @@ site no longer shows, like Phase 1. The fusion is `fusion.rrf`.
 """
 
 import re
+from collections import Counter
 from dataclasses import dataclass
 from typing import Any
 
@@ -29,7 +30,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from crawler.pipeline.embed import vector_literal
-from crawler.rag.fusion import rrf
+from crawler.rag.fusion import rrf_at
 
 KEYWORDS = "keywords"
 VECTORS = "vectors"
@@ -167,16 +168,49 @@ class Retrieval:
     best_distance: float | None
 
 
+def vector_candidates(
+    vectors: list[VectorHit], *, candidates: int, per_site: int, max_distance: float | None
+) -> list[tuple[int, str]]:
+    """(position, property) of the vector side's candidates.
+
+    The top `candidates`, plus each site's `per_site` closest properties
+    within `max_distance` that are further down, at their true
+    positions. Without them one site can hold the whole top N (an Arabic
+    question on lr-dev: all 50 were Confidence listings, whose titles
+    carry Arabic place names) and the sources could never be balanced.
+    """
+    chosen: list[tuple[int, str]] = []
+    per: Counter[str] = Counter()
+    for position, hit in enumerate(vectors, start=1):
+        if position <= candidates:
+            chosen.append((position, hit.property))
+            per[hit.site_key] += 1
+        elif max_distance is None or hit.distance > max_distance:
+            break
+        elif per[hit.site_key] < per_site:
+            chosen.append((position, hit.property))
+            per[hit.site_key] += 1
+    return chosen
+
+
 def fuse(
-    keywords: list[KeywordHit], vectors: list[VectorHit], *, candidates: int, k: int
+    keywords: list[KeywordHit],
+    vectors: list[VectorHit],
+    *,
+    candidates: int,
+    k: int,
+    per_site: int = 0,
+    max_distance: float | None = None,
 ) -> list[Hit]:
-    """Fuse the top `candidates` of each side; every fused property is returned."""
+    """Fuse the candidates of each side; every fused property is returned."""
     by_keyword = {hit.property: hit for hit in keywords}
     by_vector = {hit.property: hit for hit in vectors}
-    fused = rrf(
+    fused = rrf_at(
         {
-            KEYWORDS: [hit.property for hit in keywords[:candidates]],
-            VECTORS: [hit.property for hit in vectors[:candidates]],
+            KEYWORDS: list(enumerate((hit.property for hit in keywords[:candidates]), start=1)),
+            VECTORS: vector_candidates(
+                vectors, candidates=candidates, per_site=per_site, max_distance=max_distance
+            ),
         },
         k=k,
     )
@@ -213,6 +247,8 @@ def hybrid(
     sites: list[str],
     candidates: int,
     k: int,
+    per_site: int = 0,
+    max_distance: float | None = None,
 ) -> Retrieval:
     keywords = keyword_ranking(session, question, sites=sites, limit=candidates)
     vectors = (
@@ -221,7 +257,14 @@ def hybrid(
         else []
     )
     return Retrieval(
-        hits=fuse(keywords, vectors, candidates=candidates, k=k),
+        hits=fuse(
+            keywords,
+            vectors,
+            candidates=candidates,
+            k=k,
+            per_site=per_site,
+            max_distance=max_distance,
+        ),
         keyword_hits=len(keywords),
         best_distance=vectors[0].distance if vectors else None,
     )
