@@ -14,9 +14,9 @@
     "rag_candidates": 50,
     "rrf_k": 60
   },
-  "commit": "516868f",
+  "commit": "fd1950b",
   "questions_file": "questions.json",
-  "questions_sha256": "eba481574f9308ab",
+  "questions_sha256": "fc3032fad96bf0c6",
   "started_at": "2026-12-08T15:40:44+00:00",
-  "updated_at": "2026-12-08T15:42:33+00:00"
+  "updated_at": "2026-12-08T19:15:34+00:00"
 }

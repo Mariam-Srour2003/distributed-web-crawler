@@ -2,17 +2,17 @@
 
 - Setting: `large`; models: `qwen3:8b` (ollama), embeddings `bge-m3` (ollama), context 8192 tokens
 - Prompts: `answer_rag.v2`, judge `judge.v1`
-- Commit: `516868f`; questions `questions.json` (sha256 eba481574f9308ab)
-- Questions asked: 5 of 30
+- Commit: `fd1950b`; questions `questions.json` (sha256 fc3032fad96bf0c6)
+- Questions asked: 30 of 30
 
 | Category | n | large: Hit@5 | large: Recall@5 | large: correct | large: refusals | large: s mean/median |
 |---|---|---|---|---|---|---|
-| Single fact | 10 | 100% | 100% | 100% (2) | 0/2 wrongly refused | 24.7 / 24.7 |
-| Multi-source | 6 | 100% | 100% | 50% (1) | 0/1 wrongly refused | 19.5 / 19.5 |
-| Multi-hop | 8 | 100% | 100% | 100% (1) | 0/1 wrongly refused | 13.2 / 13.2 |
-| Listing | 2 | – | – | – (0) | 0/0 wrongly refused | – |
-| Unanswerable | 4 | – | – | 100% (1) | 1/1 refused | 2.2 / 2.2 |
-| **All** | 30 | 100% | 100% | 90% (5) | 1/1 right, 0/4 wrong | 16.9 / 19.5 |
+| Single fact | 10 | 90% | 90% | 80% (10) | 1/10 wrongly refused | 23.5 / 21.5 |
+| Multi-source | 6 | 100% | 81% | 25% (6) | 1/6 wrongly refused | 33.0 / 25.7 |
+| Multi-hop | 8 | 100% | 68% | 31% (8) | 2/8 wrongly refused | 20.5 / 17.9 |
+| Listing | 2 | 100% | 100% | 75% (2) | 0/2 wrongly refused | 26.9 / 26.9 |
+| Unanswerable | 4 | – | – | 100% (4) | 4/4 refused | 4.8 / 2.0 |
+| **All** | 30 | 96% | 82% | 58% (30) | 4/4 right, 4/26 wrong | 22.4 / 18.9 |
 
 Hit@5: an expected listing in the top 5 retrieved (the brief's measure). Recall@5: the share of the expected listings there. Correct: the judge's score (correct 1, partly 0.5, wrong 0), with the number graded; a refusal of an answerable question counts as wrong. Seconds: from the question to the stored answer, mean / median.
 
@@ -23,32 +23,40 @@ Hit@5: an expected listing in the top 5 retrieved (the brief's measure). Recall@
 | Question | Lang | State | Refused | Hit@5 | Recall@5 | Verdict | Judge | Seconds |
 |---|---|---|---|---|---|---|---|---|
 | S01 | en | done | no | yes | 100% | correct | correct | 29.454 |
-| S02 | en | – | – | – | – | – | – | – |
-| S03 | en | – | – | – | – | – | – | – |
-| S04 | en | – | – | – | – | – | – | – |
-| S05 | en | – | – | – | – | – | – | – |
-| S06 | en | – | – | – | – | – | – | – |
+| S02 | en | done | no | yes | 100% | correct | correct | 47.727 |
+| S03 | en | done | no | yes | 100% | correct | correct | 28.585 |
+| S04 | en | done | no | yes | 100% | correct | correct | 15.114 |
+| S05 | en | done | no | yes | 100% | correct | correct | 15.319 |
+| S06 | en | done | no | yes | 100% | partly_correct | partly_correct | 33.707 |
 | S07 | ar | done | no | yes | 100% | correct | correct | 19.887 |
-| S08 | ar | – | – | – | – | – | – | – |
-| S09 | ar | – | – | – | – | – | – | – |
-| S10 | ar | – | – | – | – | – | – | – |
-| M01 | en | – | – | – | – | – | – | – |
-| M02 | ar | – | – | – | – | – | – | – |
-| M03 | en | – | – | – | – | – | – | – |
+| S08 | ar | done | retrieval | yes | 100% | wrong | – | 6.346 |
+| S09 | ar | done | no | no | 0% | partly_correct | partly_correct | 23.014 |
+| S10 | ar | done | no | yes | 100% | correct | correct | 16.332 |
+| M01 | en | done | no | yes | 100% | partly_correct | partly_correct | 47.02 |
+| M02 | ar | done | no | yes | 33% | wrong | wrong | 81.753 |
+| M03 | en | done | no | yes | 50% | wrong | wrong | 31.984 |
 | M04 | en | done | no | yes | 100% | partly_correct | partly_correct | 19.486 |
-| M05 | en | – | – | – | – | – | – | – |
-| M06 | en | – | – | – | – | – | – | – |
-| H01 | en | – | – | – | – | – | – | – |
-| H02 | en | – | – | – | – | – | – | – |
-| H03 | en | – | – | – | – | – | – | – |
-| H04 | ar | – | – | – | – | – | – | – |
-| H05 | en | – | – | – | – | – | – | – |
+| M05 | en | done | no | yes | 100% | partly_correct | partly_correct | 15.265 |
+| M06 | en | done | retrieval | yes | 100% | wrong | – | 2.679 |
+| H01 | en | done | retrieval | yes | 100% | wrong | – | 2.613 |
+| H02 | en | done | no | yes | 100% | partly_correct | partly_correct | 17.56 |
+| H03 | en | done | no | yes | 50% | partly_correct | partly_correct | 18.33 |
+| H04 | ar | done | no | yes | 100% | partly_correct | partly_correct | 46.542 |
+| H05 | en | done | no | yes | 20% | wrong | wrong | 35.724 |
 | H06 | en | done | no | yes | 100% | correct | correct | 13.245 |
-| H07 | en | – | – | – | – | – | – | – |
-| H08 | en | – | – | – | – | – | – | – |
-| L01 | en | – | – | – | – | – | – | – |
-| L02 | en | – | – | – | – | – | – | – |
+| H07 | en | done | no | yes | 33% | wrong | wrong | 23.389 |
+| H08 | en | done | retrieval | yes | 40% | wrong | – | 6.606 |
+| L01 | en | done | no | yes | 100% | partly_correct | partly_correct | 19.923 |
+| L02 | en | done | no | yes | 100% | correct | correct | 33.853 |
 | U01 | en | done | retrieval | – | – | correct | – | 2.204 |
-| U02 | en | – | – | – | – | – | – | – |
-| U03 | en | – | – | – | – | – | – | – |
-| U04 | ar | – | – | – | – | – | – | – |
+| U02 | en | done | retrieval | – | – | correct | – | 1.688 |
+| U03 | en | done | model | – | – | correct | – | 13.473 |
+| U04 | ar | done | retrieval | – | – | correct | – | 1.703 |
+
+## Where the measures disagree
+
+- **S08**: refused (retrieval); an expected listing was in the top 5
+- **S09**: judge: partly_correct, but no expected listing in the top 5
+- **M06**: refused (retrieval); an expected listing was in the top 5
+- **H01**: refused (retrieval); an expected listing was in the top 5
+- **H08**: refused (retrieval); an expected listing was in the top 5
