@@ -2341,3 +2341,76 @@ a decision that changes gets a new entry that refers to the old one.
   did not fit on the GPU.
 - **Who decided:** Claude, from the test Mariam allowed (entry #76).
 - **Prompt log entry:** #76.
+
+## D-099 — The 30 evaluation questions and how they are checked
+
+- **Date:** 2026-12-08
+- **Question:** Which 30 questions, in which mix, and how does Mariam
+  check them before the full run?
+- **Options considered:** the mix of the brief (Part B: 10 single fact,
+  6 multi-source, 8 multi-hop, 2 listing, 4 unanswerable) or a mix of
+  our own; YAML or JSON; expected answers written from the database's
+  fields or from the pages' text.
+- **Choice:** the brief's mix, in `eval/questions.json` (the brief's
+  file name); 7 questions in Arabic. Each expected answer is written
+  from the listing's text, and each source names the exact passages
+  that hold it. `crawler eval prepare` checks every passage against the
+  stored text (all found on `lr-dev`), fills the url and the property,
+  and writes `eval/check-questions.md`, where Mariam marks each question
+  right, wrong or to fix. No question reuses the 24 calibration
+  questions of D-092 or the ten of P14; the two listings with data
+  issues (documents 836 and 1337) are not used.
+- **Reason:** the brief fixes the mix and the file; quoted passages let
+  Mariam check a question without opening the page, and a passage that
+  is not in the stored text is caught before the run.
+- **Who decided:** Claude drafted, as Mariam asked (entry #76). **Not
+  checked yet:** the questions count as checked only after Mariam has
+  marked the file.
+- **Prompt log entry:** #76.
+
+## D-100 — The judge is a queued job on the answer worker
+
+- **Date:** 2026-12-08
+- **Question:** Where does the judge prompt run?
+- **Options considered:** a model call inside the evaluation command; a
+  new job kind with its own worker; a new job kind read by the answer
+  worker.
+- **Choice:** a `judge` job kind on the queue `pipeline.judge`, read by
+  `worker-answer` beside `pipeline.answer`; the autoscaler counts judge
+  jobs in that worker's backlog. Prompt `prompts/judge.v1.md`, verdicts
+  correct, partly correct, wrong (1, 0.5, 0). A refusal is not sent to
+  the judge: it is right for an unanswerable question and wrong for the
+  others.
+- **Reason:** CLAUDE.md allows model calls only in queued pipeline jobs
+  behind the model interface; the judge uses the same model as the
+  answers, so the same worker keeps one model loaded. Its weakness (the
+  judge is the model that answered, likely too kind) is written in the
+  prompt and in every report, with the agreement on ten hand-checked
+  answers next to it.
+- **Who decided:** Claude, from Mariam's instructions (entry #76: "a
+  judge prompt on `qwen3:8b`, as a file in `prompts/`").
+- **Prompt log entry:** #76.
+
+## D-101 — What Recall@5 counts, and how a run is reused
+
+- **Date:** 2026-12-08
+- **Question:** Recall@5 of what, and when may a run reuse answers?
+- **Options considered:** the top 5 of the 8 sources given to the model,
+  or of the fused ranking; by document or by property; a run keyed by
+  date or by what made its answers.
+- **Choice:** the top 5 of the fused hybrid ranking (before the sources
+  are balanced across sites), by property, so the English and Arabic
+  pages of one PBM listing count once. The report gives Hit@5 (the
+  brief's "an expected source in the top 5") and Recall@5 (the share of
+  the expected properties, over at most 5). Each answer now keeps the
+  top 10 of that ranking. A run's folder is
+  `eval/results/<setting>-<key>`, the key a hash of the models, the
+  context size, both prompts and the retrieval settings; the commit is
+  recorded but not in the key. The runner (`scripts/eval.sh`) runs in
+  the api container, asks through `POST /ask`, and appends every step,
+  so a rerun keeps done answers and waits for asked ones.
+- **Reason:** the balance step reorders sources for the model, not for
+  retrieval; a listing on two pages is one answer. The key holds what
+  changes an answer, so the same settings never ask twice.
+- **Who decided:** Claude, for Mariam's review.
+- **Prompt log entry:** #76.
