@@ -1,6 +1,6 @@
 # Progress tracker
 
-Last updated: 2026-12-08 (prompt log entry #73).
+Last updated: 2026-12-08 (prompt log entry #74).
 
 Phase 2 deadline: Saturday 2026-12-19 (D-075). Phase 1 deadline was
 the end of Friday 2026-12-04 (confirmed in entry #19, D-052).
@@ -54,8 +54,8 @@ changes in its section 10. Each work phase has one issue.
 |-----|-------|-------|----------|--------|-------|--------------|
 | —   | Readiness audit and plan | all | — | done (merged 2026-12-08, `116ce9e`) | [#39](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/39) | [#41](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/41) |
 | P11 | Refactor: golden extraction test, one job lifecycle, `job.py` split, model interface skeleton; API and UI splits if the day allows; `CLAUDE.md` changes; track in the README (D-080, D-084) | Engineering, Track | 1 day | done (merged 2026-12-08, `4d631e8`) | [#40](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/40) | [#42](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/42) |
-| P12 | Spike: pgvector image, Ollama on the host (`OLLAMA_BASE_URL`), embeddings, measured extraction trial on a sample, cost shown before any full run | A2, C1–C2 trial | 0.5–1 day | built, pull request open (entry #73) | [#43](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/43) | [#44](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/44) |
-| P13 | Pipeline and RAG index: `pipeline_jobs`, outbox, chunker, boilerplate rules, embeddings with cache, re-index | A1–A3 | 1.5 days | planned | — | — |
+| P12 | Spike: pgvector image, Ollama on the host (`OLLAMA_BASE_URL`), embeddings, measured extraction trial on a sample, cost shown before any full run | A2, C1–C2 trial | 0.5–1 day | done (merged 2026-12-08, `7d8f4f6`) | [#43](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/43) | [#44](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/44) |
+| P13 | Pipeline and RAG index: `pipeline_jobs`, outbox, chunker, boilerplate rules, embeddings with cache, re-index; `lr-dev` on pgvector; Chromium headless shell | A1–A3 | 1.5 days | built, pull request open (entry #74) | [#45](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/45) | [#46](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/46) |
 | P14 | Hybrid search, cited answers, Ask page | A4–A6, API, UI | 1.5 days | planned | — | — |
 | P15 | Evaluation: 30 questions (Mariam checks), runner, metrics, two chunking settings | B | 1 day + Mariam | planned | — | — |
 | P16 | Graph: ontology, extraction, resolution (20 merges, Mariam checks), traversal, updates, graph view | C1–C6 | 2.5 days | planned | — | — |
@@ -70,7 +70,56 @@ pull request first.
 
 ## Current phase
 
-**P12, the spike, is built and in review (entry #73).** P11 is merged
+**P13, the pipeline and the RAG index, is built and in review (entry
+#74).** P12 is merged (`7d8f4f6`); Mariam agreed to D-085 to D-088 and
+chose local models (D-090).
+
+- **`lr-dev` is on the pgvector image**
+  (`docs/evidence/pgvector-switch.md`):
+  - a full dump of 79.4 MB restored with identical row counts;
+  - after the switch, same counts and Phase 1 search byte-identical on
+    the 10 queries;
+  - the extension is created by migration 0005;
+  - migration 0006 adds the pipeline tables.
+- **The browser image** installs only the Chromium headless shell, in
+  a stage independent of `uv.lock`: 1.88 GB instead of 2.5 GB. The
+  browser scenarios and the browser kill script pass on it.
+- **The pipeline** (D-089, `docs/architecture/pipeline.md`):
+  - the outbox row is written in the version's transaction;
+  - `pipeline_jobs` uses the crawl tasks' lifecycle, with a
+    dead-letter list;
+  - `worker-pipeline` and `worker-embed` are their own pools, both
+    autoscaled;
+  - the chunker works on structure, with two settings and per-site
+    boilerplate;
+  - embeddings go through the cache, counted in `model_calls`;
+  - a changed page replaces only its own chunks.
+- **On `lr-dev`:** all 3,389 documents indexed.
+  - Chunks: 5,217 `large` and 11,162 `small`; 15,909 vectors.
+  - First run: 834.9 s, 6,752 rows in `model_calls`.
+  - Second run: 252.9 s, 100 % cache hits, no model call.
+  - The first run sent 93 texts twice because of a race between
+    jobs; fixed with advisory locks and a scenario.
+- **Tests:** 448 unit tests; 76 scenarios (the 69 of Phase 1 and 7
+  new); four kill scripts, including the new embed-worker script.
+- **Ollama in compose** as in D-088: CPU by default, plus the GPU and
+  host files. CI uses the fake model and pulls nothing.
+
+Next: Mariam reviews the pull request; then P14 (hybrid search, cited
+answers, the Ask page).
+
+**Open risks (Phase 2):**
+- the graph's yield depends on the landmark seed;
+- local extraction takes several hours (planned as a resumable
+  overnight run, D-090 and `pipeline.md` section 7);
+- a long backlog makes the sweeper republish waiting jobs every 120 s:
+  harmless duplicates, but they inflate the autoscaler's backlog
+  (`pipeline.md` section 8; Phase 1 behaves the same);
+- disk space on C: (about 60 GB free before the P13 builds);
+- leftover throwaway project `lr-p13` (containers stopped, volumes
+  kept for Mariam to remove).
+
+**Earlier: P12, the spike (entry #73).** P11 is merged
 (`4d631e8`). Results in `docs/architecture/phase2-spike.md`:
 - the pgvector image works on a copy of `lr-dev` (no warning,
   same search results);

@@ -12,3 +12,4 @@ docs
 **/node_modules
 ui/dist
 *.log
+backups

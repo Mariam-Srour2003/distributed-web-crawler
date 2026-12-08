@@ -1,13 +1,35 @@
 """Adds up tokens, time and cost per model, for the cost report of the brief.
 
-In P11 the totals stay in memory. P13 writes each call to a table, so the
-cost of indexing can be measured on a sample before any full run
-(decision D-077).
+`Meter` keeps totals in memory (for one run of a script). `write_call`
+writes one call to the `model_calls` table, inside the transaction that
+stores the call's result, so a call is counted if and only if its result
+was kept (decision D-077, P13).
 """
 
 from collections import defaultdict
 
+from sqlalchemy.orm import Session
+
 from crawler.models.interface import Usage
+
+
+def write_call(
+    session: Session, *, role: str, model: str, items: int, usage: Usage, job_id: int | None
+) -> None:
+    from crawler.core import models as m
+
+    session.add(
+        m.ModelCall(
+            role=role,
+            model=model,
+            job_id=job_id,
+            items=items,
+            input_tokens=usage.input_tokens,
+            output_tokens=usage.output_tokens,
+            seconds=usage.seconds,
+            cost_usd=usage.cost_usd,
+        )
+    )
 
 
 class Meter:

@@ -24,6 +24,14 @@ sites:
       - { selector: 'main a[href*="/for-rent?page="]', to: list }
     card_selector: "a.card"
     carry: { offer_type: rent }        # every listing is found through the rental list
+    # Retrieval index (Phase 2): paragraphs repeated on most pages.
+    index:
+      boilerplate:
+        - '^For more info, kindly contact us'
+        - '^I SOLD is a member of the Real Estate Syndicate'
+        - '^Brokerage fees:'
+        - '^I SOLD \(Lebanon\), Zalka Highway'
+        - '^This property consists of the below:$'
     extract:
       roots: [".pmain"]
       title: ["h1"]
@@ -92,6 +100,10 @@ sites:
         # and the frame stays empty (checked 2026-12-02).
         data_missing_statuses: [400, 404]
         timeout_seconds: 30
+    # Retrieval index (Phase 2): paragraphs repeated on most pages.
+    index:
+      boilerplate:
+        - '^No amenities listed\.$'
     extract:
       roots: [".basic-info > .col-md-8", ".details-section"]
       # The site is built of <div> elements only.
@@ -137,6 +149,11 @@ sites:
     # A sample of the Arabic pages, to show two languages (decision D-015,
     # reduced to a sample in D-050).
     language_variants: { allow: [ar], limit: 100 }
+    # Retrieval index (Phase 2): the breadcrumb, in English and Arabic.
+    index:
+      boilerplate:
+        - '^Rental >'
+        - '^تأجير >'
     extract:
       roots: [".cluster-template-1", "section.row-2 .zone-left-content"]
       drop:
@@ -269,6 +286,8 @@ sites:
     card_selector: "li.card"
     carry: { offer_type: rent }
     conditional_requests: true
+    # Indexed only where the scenario tests switch on index_test_sites.
+    index: {}
     extract:
       roots: ["main.listing"]
       title: ["main.listing h1"]

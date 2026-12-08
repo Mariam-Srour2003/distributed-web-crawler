@@ -40,16 +40,14 @@ def test_re_ranking_is_off_by_default():
     assert registry.reranker(Settings(reranker_provider="none")) is None
 
 
-@pytest.mark.parametrize(
-    ("role", "values"),
-    [
-        ("language_model", {"llm_provider": "anthropic"}),
-        ("reranker", {"reranker_provider": "bge-reranker"}),
-    ],
-)
-def test_a_provider_not_built_yet_fails_clearly(role, values):
-    with pytest.raises(registry.ProviderNotAvailable, match=r"planned for P1[37]"):
-        getattr(registry, role)(Settings(**values))
+def test_a_provider_planned_for_later_fails_clearly():
+    with pytest.raises(registry.ProviderNotAvailable, match=r"planned for P17"):
+        registry.reranker(Settings(reranker_provider="bge-reranker"))
+
+
+def test_the_anthropic_provider_is_not_built_and_says_why():
+    with pytest.raises(registry.ProviderNotAvailable, match=r"not built: local models.*D-090"):
+        registry.language_model(Settings(llm_provider="anthropic"))
 
 
 def test_fake_embeddings_are_deterministic_unit_vectors():

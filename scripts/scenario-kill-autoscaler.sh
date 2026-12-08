@@ -35,7 +35,15 @@ for _ in $(seq 1 60); do
   [ "$(workers)" -ge 3 ] && break
   sleep 2
 done
+# The autoscaler may still be starting the last containers of the same
+# step: count only once the number has not changed for 6 seconds.
 before=$(workers)
+for _ in $(seq 1 20); do
+  sleep 6
+  now=$(workers)
+  [ "$now" -eq "$before" ] && break
+  before=$now
+done
 echo "[$(stamp)] workers before the kill: $before; autoscaler: $(state)"
 
 container=$(docker ps -q --filter "label=com.docker.compose.project=$PROJECT" --filter "label=com.docker.compose.service=autoscaler")

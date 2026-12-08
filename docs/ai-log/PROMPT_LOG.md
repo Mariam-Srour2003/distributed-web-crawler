@@ -5648,3 +5648,157 @@ P16 are built.
 **Next step:** Mariam reviews. She decides about the paid key, the
 `lr-dev` switch to the pgvector image and the Chromium download. Then
 P13.
+
+## Entry #74
+- **Date and time:** 2026-12-08 12:04 (UTC+02:00)
+- **Phase:** P13 — pipeline and RAG index (with the pgvector switch of `lr-dev` and the Chromium headless shell)
+- **Git branch:** `main`, then `feat/rag-pipeline`
+- **Sent by:** Mariam
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agent.
+
+**Message:**
+```text
+Pull request [#44](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/44) is reviewed and merged (`main` is at `7d8f4f6`). The spike answered what I needed. I agree with D-085 to D-088, including the prefilter and landmarks from the hand-checked seed.
+Your three questions
+
+1. Extraction model: local, no paid key. `qwen3:8b` through Ollama for extraction, answers and the evaluation judge. Record it as a decision with the spike's numbers as the reason and the cost: weaker landmark links (so landmarks come from the hand-checked seed, D-087) and a run of several hours on the 706 prefiltered chunks. Do not build the Anthropic provider; leave its name in the registry with the clear message, and say in the report that the interface allows it. Plan the long extraction run so it can go overnight, resumes after a stop, and never repeats a chunk that is already done.
+2. pgvector: switch `lr-dev` now, at the start of P13, in this order, and stop if any step fails:
+   * a full `pg_dump` of the `lr-dev` database into `backups/` inside the project (add the folder to `.gitignore`), and show me its size and that it restores into a throwaway container with the same row counts;
+   * then switch the compose file to our image, start `lr-dev` on the same volume, never `down -v`;
+   * then prove it: same row counts as before, Phase 1 search identical on the 10 queries, the extension created by a migration. Also in the Dockerfile: check the pgvector download against a fixed SHA-256, so the build cannot silently take a different file.
+3. Chromium: yes, you may download it at the first rebuild. Do both savings from section 7 in the same step: `--only-shell`, and Chromium in a stage that does not depend on `uv.lock`. The browser scenarios and the browser-worker kill script must pass on the new image; if `--only-shell` breaks anything, go back to the full browser and tell me.
+
+Clean-up: you may remove the volume `lr-spike_postgres-data`, by exact name and nothing else.
+Go for P13 — pipeline and RAG index. As in the plan and section 8 of the spike results:
+
+* `pipeline_jobs` with the shared lifecycle; the outbox row written in the same transaction that stores a new document version; `worker-pipeline` and `worker-embed` as their own containers and queues; the sweeper and the autoscaler cover them; retries and the dead-letter list work for them exactly as for crawl jobs.
+* The chunker: structure-aware (headings, tables kept whole, heading path worked out), two settings that P15 will compare, per-site boilerplate rules including the Arabic PBM breadcrumb.
+* Embeddings through the interface with the cache keyed by content hash and model, and every call counted by the meter into `model_calls`.
+* Re-indexing: when a page changes, only its chunks are replaced and the old ones stop being retrieved; an unchanged page costs no model call.
+* Ollama in compose as in D-088; on this laptop I use the host Ollama. Tell me the two `.env` lines to add when it is time; do not edit my `.env` yourself.
+* Index all 3,389 documents on `lr-dev` at the end and give me the numbers: chunks per setting, time, cache hits on a second run (should be 100 %), rows in `model_calls`.
+
+Tests I expect: unit tests for the chunker, cache keys and re-index logic; a scenario on the test site where a page is edited and only its chunks change; a scenario or kill script where an embed worker is killed mid-batch and the job is finished by another worker with nothing lost and nothing embedded twice. All Phase 1 tests and scenarios still pass.
+If P13 is running past a day and a half, stop and tell me what is left instead of cutting tests. Then stop for review.
+```
+**Why I asked this:** To record the model decision, switch `lr-dev` to
+pgvector safely, shrink the browser image, and build the pipeline and
+the RAG index (brief A1 to A3) with the tests that prove it.
+
+**What Claude did:**
+- **Clean-up:** removed exactly the volume `lr-spike_postgres-data`.
+- **Issue and branch:** issue #45, branch `feat/rag-pipeline` from
+  `main` at `7d8f4f6`.
+- **pgvector switch of `lr-dev`**, in the order asked, every step
+  passed (`docs/evidence/pgvector-switch.md`):
+  - full dump `backups/lr-dev-20261208-1005.dump`, 79,404,325 bytes;
+    restored into a throwaway container with identical row counts;
+    `backups/` is git-ignored;
+  - compose builds `postgres` from `docker/postgres.Dockerfile`, which
+    checks the pgvector download against a fixed SHA-256; `lr-dev`
+    started on its volume, no `down -v`;
+  - same row counts; Phase 1 search byte-identical on the 10 queries;
+    the extension is created by migration 0005.
+- **Chromium:** `--only-shell`, in its own stage that copies nothing
+  from the project. The browser image is 1.88 GB instead of 2.5 GB.
+  The JavaScript scenarios and the browser kill script pass on it.
+  - The first kill run missed: the worker had just deferred the task.
+    The second run recovered through the sweeper, with the site asked
+    twice and one stored result.
+- **Decisions:** D-089 (the pipeline) and D-090 (local models; the
+  Anthropic provider is not built, and its error says so and that the
+  interface allows it). D-086 to D-088 are marked as agreed. The
+  overnight extraction run is planned in D-090 and in
+  `docs/architecture/pipeline.md` section 7: one job per chunk, a
+  cached result, safe to stop and resume.
+- **Pipeline (P13):**
+  - migration 0006: `pipeline_jobs`, `pipeline_dead_letters`,
+    `chunks`, `embeddings` (the cache, HNSW index), `model_calls`;
+  - the outbox row is written in `store_listing`'s transaction;
+  - the pipeline job kind uses the shared lifecycle;
+  - the scheduler dispatches, releases retries and sweeps pipeline
+    jobs, each kind in its own batch;
+  - `WORKER_ROLE` selects the queue; `worker-pipeline` and
+    `worker-embed` are compose services, and the autoscaler scales
+    both;
+  - chunker with heading paths, whole tables, two settings and
+    per-site boilerplate (Arabic PBM breadcrumb included);
+  - index and embed jobs; re-index by generation; retrieval of active
+    chunks only; CLI `pipeline backfill | reindex | stats | dlq`.
+- **Ollama in compose** as in D-088: `ollama` and `ollama-pull` on the
+  CPU by default, `docker-compose.gpu.yml`,
+  `docker-compose.host-ollama.yml`. CI uses the fake model and the
+  host file, so no model is pulled. Mariam's `.env` was not touched.
+- **Tests:**
+  - 26 new unit tests (448 in all);
+  - 7 new scenarios: indexing, an edited page, an unchanged recrawl, a
+    re-index that is all cache hits, retry then dead letter then retry,
+    no website called, two jobs sharing a text;
+  - new script `scenario-kill-embed-worker.sh`.
+  - On a throwaway project `lr-p13`, set up as in CI: **76 scenarios
+    pass** (the 69 of Phase 1 and 7 new); all four kill scripts pass.
+- **Indexing `lr-dev`:** all 3,389 documents of the three real sites.
+  - Chunks: `large` 5,217, `small` 11,162; 15,909 vectors.
+  - First run: 834.9 s; 6,752 rows in `model_calls`, 16,002 texts.
+  - Second run (`reindex --generation 1`): 252.9 s, 16,377 of 16,377
+    cache hits (100 %), no model call.
+- **Problems found and fixed on the way:**
+  - The first run sent 93 texts twice: two jobs sharing a text raced.
+    Fixed with advisory locks per text and a scenario that runs two
+    such batches at once.
+  - `pipeline backfill` reported −1 added jobs (no row count from a
+    multi-row insert); fixed.
+  - Embed jobs waited behind index jobs at dispatch; each kind now has
+    its own batch.
+  - The autoscaler kill script counted workers too early; it now waits
+    for a steady count.
+  - The embed kill script's first check compared the wrong numbers;
+    it now checks new vectors against counted items.
+  - These first failures are recorded in `docs/evidence/failures.md`
+    section 5.
+
+**Questions and answers:** none in this message; Mariam's answers to
+the three questions of entry #73 are in the message itself.
+
+**Outcome:** P13 is built and its tests pass. Not done:
+- the report text about the model interface belongs to the Phase 2
+  report (P18);
+- the duplicate messages of a long backlog are left as an open point
+  (`pipeline.md` section 8);
+- the throwaway project `lr-p13` is stopped, its two volumes kept for
+  Mariam to remove.
+
+**Files changed:**
+- `.gitignore`, `.dockerignore`, `.env.example`, `README.md`,
+  `.github/workflows/ci.yml`;
+- `docker-compose.yml`, `docker-compose.gpu.yml`,
+  `docker-compose.host-ollama.yml`, `docker/postgres.Dockerfile`,
+  `docker/backend.Dockerfile`;
+- `migrations/versions/0005_pgvector.py`, `0006_pipeline.py`;
+- `config/sites.yaml`;
+- `src/crawler/core/{documents,models,settings,sites}.py`,
+  `src/crawler/jobs/kinds.py`;
+- `src/crawler/pipeline/` (new);
+- `src/crawler/models/{meter,registry}.py`,
+  `src/crawler/models/providers/fake.py`;
+- `src/crawler/scheduler/{engine,main}.py`,
+  `src/crawler/worker/{app,__main__}.py`,
+  `src/crawler/autoscaler/{main,measure}.py`, `src/crawler/cli.py`,
+  `src/crawler/testsite/app.py`;
+- `tests/unit/test_pipeline.py`, `test_docker_files.py`,
+  `test_models.py`, `tests/scenarios/test_pipeline.py`;
+- `scripts/scenario-kill-embed-worker.sh`,
+  `scripts/scenario-kill-autoscaler.sh`;
+- `docs/architecture/pipeline.md`, `docs/evidence/pgvector-switch.md`,
+  `docs/evidence/failures.md`;
+- `docs/ai-log/{DECISIONS,PROGRESS,PROMPT_LOG}.md`.
+
+**Commits and pull requests:** `0ff7258`, `2b84964`, `f534346`,
+`70b0d3c`, `599a4a9`, `1c18da8`, `657d7b7`, `f66f3d3`, `11270a0`,
+`bfc4e11`, `acf4783`; pull request
+[#46](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/46).
+
+**Next step:** Mariam reviews the pull request. For her laptop she
+adds two lines to `.env`:
+`COMPOSE_FILE=docker-compose.yml;docker-compose.host-ollama.yml` and
+`OLLAMA_BASE_URL=http://host.docker.internal:11434`. Then P14.

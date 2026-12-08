@@ -1,7 +1,8 @@
 """The autoscaler's loop: measure, decide, act, record. One copy acts.
 
 Every few seconds, for each kind of worker (`worker` for the static
-sites, `worker-browser` for the JavaScript site):
+sites, `worker-browser` for the JavaScript site, `worker-pipeline` and
+`worker-embed` for the Phase 2 pipeline):
 
 1. take or renew the lease in Redis; without it, do nothing;
 2. read the current state from Docker (running and dead containers):
@@ -36,7 +37,14 @@ from crawler.core.sites import load_sites
 
 logger = logging.getLogger("crawler.autoscaler")
 
-KINDS = {"worker": "http", "worker-browser": "browser"}
+KINDS = {
+    "worker": "http",
+    "worker-browser": "browser",
+    "worker-pipeline": "pipeline.index",
+    "worker-embed": "pipeline.embed",
+}
+# The pools that take pipeline jobs, with the queue each one reads.
+PIPELINE_POOLS = {"worker-pipeline", "worker-embed"}
 STATE_KEY = "autoscaler:state:{}"
 MEMORY_KEY = "autoscaler:memory:{}"
 ENABLED_KEY = "autoscaler:enabled"
@@ -46,7 +54,15 @@ STOPPING_KEY = "autoscaler:stopping"
 def bounds(settings: Settings, service: str) -> tuple[int, int]:
     if service == "worker":
         return settings.autoscale_worker_min, settings.autoscale_worker_max
+    if service == "worker-pipeline":
+        return settings.autoscale_pipeline_min, settings.autoscale_pipeline_max
+    if service == "worker-embed":
+        return settings.autoscale_embed_min, settings.autoscale_embed_max
     return settings.autoscale_browser_min, settings.autoscale_browser_max
+
+
+def job_table(service: str) -> str:
+    return "pipeline_jobs" if service in PIPELINE_POOLS else "crawl_tasks"
 
 
 def enabled(client: redis.Redis, settings: Settings) -> bool:
@@ -97,8 +113,12 @@ def one_kind(
         docker.remove(container)
     replace = bool(dead)
 
-    loads = measure.site_loads(settings, sites, KINDS[service])
-    measured = measure.rate_per_worker(settings, [c.worker_name for c in running])
+    table = job_table(service)
+    if service in PIPELINE_POOLS:
+        loads = measure.pipeline_loads(settings, KINDS[service])
+    else:
+        loads = measure.site_loads(settings, sites, KINDS[service])
+    measured = measure.rate_per_worker(settings, [c.worker_name for c in running], table)
     busy_loads = [load for load in loads if load.backlog > 0]
     fallback = (
         sum(1 / max(load.seconds_per_page, 0.05) for load in busy_loads) / len(busy_loads)
@@ -139,7 +159,7 @@ def one_kind(
         idle = [
             c
             for c in reversed(running)
-            if c.worker_name not in measure.busy_workers([w.worker_name for w in running])
+            if c.worker_name not in measure.busy_workers([w.worker_name for w in running], table)
         ]
         if idle:
             victim: Container = idle[0]

@@ -1,0 +1,15 @@
+# Optional: use an Ollama that already runs on the host (decision D-088).
+# The ollama and ollama-pull services move into a profile that nothing
+# turns on, so they are neither pulled nor started. Two lines in .env:
+#
+#   COMPOSE_FILE=docker-compose.yml;docker-compose.host-ollama.yml
+#   OLLAMA_BASE_URL=http://host.docker.internal:11434
+#
+# (";" separates the files on Windows; use ":" on Linux and macOS.)
+# The host's Ollama must have the models: ollama pull bge-m3, qwen3:8b.
+# CI uses this file too, with the fake provider, so it pulls no model.
+services:
+  ollama:
+    profiles: ["own-ollama"]
+  ollama-pull:
+    profiles: ["own-ollama"]

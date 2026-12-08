@@ -378,6 +378,120 @@ class PlaceAlias(Base):
 # --- access (data model, section 11) -----------------------------------------
 
 
+class PipelineJob(Base):
+    """A model job of the Phase 2 pipeline, with the lifecycle columns.
+
+    Written in the same transaction as the document version it is about,
+    so it is also the outbox entry (decision D-089).
+    """
+
+    __tablename__ = "pipeline_jobs"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    kind: Mapped[str] = mapped_column(String(16))  # index | embed
+    document_id: Mapped[int] = mapped_column(ForeignKey("documents.id", ondelete="CASCADE"))
+    version_id: Mapped[int] = mapped_column(ForeignKey("document_versions.id", ondelete="CASCADE"))
+    setting: Mapped[str] = mapped_column(String(32), default="")
+    # Raised by a forced re-index, so that the same version can be done again.
+    generation: Mapped[int] = mapped_column(Integer, default=0)
+
+    state: Mapped[str] = mapped_column(String(16), default=PENDING)
+    outcome: Mapped[str | None] = mapped_column(String(32))
+    detail: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    state_changed_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+    lock_token: Mapped[str | None] = mapped_column(String(36))
+    locked_by: Mapped[str | None] = mapped_column(String(128))
+    attempts: Mapped[int] = mapped_column(Integer, default=0)
+    unfinished_deliveries: Mapped[int] = mapped_column(Integer, default=0)
+    times_dead: Mapped[int] = mapped_column(Integer, default=0)
+    next_attempt_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    last_error: Mapped[str | None] = mapped_column(Text)
+
+    __table_args__ = (
+        UniqueConstraint(
+            "kind", "version_id", "setting", "generation", name="uq_pipeline_jobs_once"
+        ),
+    )
+
+
+class PipelineDeadLetter(Base):
+    """One row each time a pipeline job reaches the state `dead`."""
+
+    __tablename__ = "pipeline_dead_letters"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    job_id: Mapped[int] = mapped_column(ForeignKey("pipeline_jobs.id", ondelete="CASCADE"))
+    death_no: Mapped[int] = mapped_column(Integer)
+    kind: Mapped[str] = mapped_column(String(16))
+    document_id: Mapped[int] = mapped_column(BigInteger)
+    version_id: Mapped[int] = mapped_column(BigInteger)
+    setting: Mapped[str] = mapped_column(String(32))
+    last_error: Mapped[str | None] = mapped_column(Text)
+    attempts: Mapped[int] = mapped_column(Integer)
+    unfinished_deliveries: Mapped[int] = mapped_column(Integer)
+    failed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    status: Mapped[str] = mapped_column(String(16), default="open")
+    retried_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    retried_by: Mapped[str | None] = mapped_column(String(128))
+
+    __table_args__ = (
+        UniqueConstraint("job_id", "death_no", name="uq_pipeline_dead_letters_job_death"),
+    )
+
+
+class Chunk(Base):
+    """A piece of a document version, for one chunking setting.
+
+    Only the chunks of a document's current version are `active`; the
+    others are kept and never retrieved. The vector is in `embeddings`,
+    found by the content hash and the model.
+    """
+
+    __tablename__ = "chunks"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    document_id: Mapped[int] = mapped_column(ForeignKey("documents.id", ondelete="CASCADE"))
+    version_id: Mapped[int] = mapped_column(ForeignKey("document_versions.id", ondelete="CASCADE"))
+    site_key: Mapped[str] = mapped_column(String(64))
+    lang: Mapped[str | None] = mapped_column(String(8))
+    setting: Mapped[str] = mapped_column(String(32))
+    position: Mapped[int] = mapped_column(Integer)
+    heading_path: Mapped[str] = mapped_column(Text, default="")
+    first_block: Mapped[int] = mapped_column(Integer)
+    last_block: Mapped[int] = mapped_column(Integer)
+    text: Mapped[str] = mapped_column(Text)
+    content_hash: Mapped[str] = mapped_column(String(64))
+    active: Mapped[bool] = mapped_column(Boolean, default=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    retired_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    __table_args__ = (
+        UniqueConstraint(
+            "version_id", "setting", "position", name="uq_chunks_version_setting_position"
+        ),
+    )
+
+
+class ModelCall(Base):
+    """One call to a model: tokens, time and cost (the brief's cost report)."""
+
+    __tablename__ = "model_calls"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    role: Mapped[str] = mapped_column(String(16))
+    model: Mapped[str] = mapped_column(String(128))
+    job_id: Mapped[int | None] = mapped_column(ForeignKey("pipeline_jobs.id", ondelete="SET NULL"))
+    items: Mapped[int] = mapped_column(Integer)
+    input_tokens: Mapped[int] = mapped_column(Integer)
+    output_tokens: Mapped[int] = mapped_column(Integer)
+    seconds: Mapped[float] = mapped_column(Float)
+    cost_usd: Mapped[float] = mapped_column(Float)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
 class User(Base):
     """An account of the API. The password is stored hashed only."""
 

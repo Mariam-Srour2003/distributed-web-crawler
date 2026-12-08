@@ -8,6 +8,7 @@ import hashlib
 import json
 import math
 import re
+import time
 from collections.abc import Callable
 from typing import Any
 
@@ -21,9 +22,11 @@ def _tokens(text: str) -> list[str]:
 
 
 class FakeEmbeddingModel:
-    def __init__(self, dimensions: int = 16) -> None:
+    def __init__(self, dimensions: int = 16, seconds_per_call: float = 0.0) -> None:
         self.name = f"fake:embed-{dimensions}"
         self.dimensions = dimensions
+        # A pause per call, so a test can kill a worker in the middle of a job.
+        self.seconds_per_call = seconds_per_call
 
     def _vector(self, text: str) -> list[float]:
         digest = hashlib.sha256(text.encode("utf-8")).digest()
@@ -32,6 +35,8 @@ class FakeEmbeddingModel:
         return [value / norm for value in raw]
 
     def embed(self, texts: list[str]) -> Embeddings:
+        if self.seconds_per_call:
+            time.sleep(self.seconds_per_call)
         tokens = sum(len(_tokens(text)) for text in texts)
         return Embeddings(
             vectors=[self._vector(text) for text in texts],

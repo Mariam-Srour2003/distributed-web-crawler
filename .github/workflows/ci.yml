@@ -77,10 +77,18 @@ jobs:
     # waits; the defaults in docker-compose.yml are the values of the
     # design. The circuit breaker is tested on its own, so it is kept
     # out of the failure scenarios here.
+    #
+    # No model is pulled in CI: the Ollama services are switched off by
+    # docker-compose.host-ollama.yml, and the pipeline uses the fake
+    # provider (no key, no download). The scenarios index the test sites.
     env:
       BACKOFF_BASE_SECONDS: "0.3"
       BACKOFF_CAP_SECONDS: "2"
       BREAKER_FAILURES: "1000"
+      COMPOSE_FILE: docker-compose.yml:docker-compose.host-ollama.yml
+      EMBEDDING_PROVIDER: fake
+      LLM_PROVIDER: fake
+      INDEX_TEST_SITES: "true"
     steps:
       - uses: actions/checkout@v4
 
@@ -104,18 +112,19 @@ jobs:
           docker compose logs autoscaler
           exit 1
 
-      # Two HTTP workers and the browser worker.
-      - name: The health endpoint reports three workers
+      # Two HTTP workers, the browser worker, and one pipeline and one
+      # embed worker.
+      - name: The health endpoint reports five workers
         run: |
           for attempt in 1 2 3 4 5 6; do
             body="$(curl -fsS http://localhost:8000/health || true)"
             echo "$body"
-            if echo "$body" | python3 -c 'import json,sys; d=json.load(sys.stdin); sys.exit(0 if d["status"]=="ok" and d["active_workers"]==3 else 1)'; then
+            if echo "$body" | python3 -c 'import json,sys; d=json.load(sys.stdin); sys.exit(0 if d["status"]=="ok" and d["active_workers"]==5 else 1)'; then
               exit 0
             fi
             sleep 5
           done
-          echo "The health endpoint did not report status ok with three workers."
+          echo "The health endpoint did not report status ok with five workers."
           exit 1
 
       - name: The UI answers and reaches the API

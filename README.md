@@ -16,6 +16,22 @@ and a knowledge graph stored in PostgreSQL. The plan is in
 [`docs/architecture/phase2-readiness.md`](docs/architecture/phase2-readiness.md)
 (decision D-075). The submitted Phase 1 version is the tag `v1.1.0`.
 
+Models are local, through Ollama: `bge-m3` for embeddings and
+`qwen3:8b` for the language model (decision D-090). No key is needed.
+`docker compose up --build` runs Ollama in a container on the CPU and
+pulls both models once (about 6.2 GB). With an NVIDIA GPU, add
+`-f docker-compose.gpu.yml`. To use an Ollama already installed on the
+computer instead, put two lines in `.env`:
+
+```
+COMPOSE_FILE=docker-compose.yml;docker-compose.host-ollama.yml
+OLLAMA_BASE_URL=http://host.docker.internal:11434
+```
+
+(`;` on Windows, `:` on Linux and macOS.) The pipeline that builds the
+search index is described in
+[`docs/architecture/pipeline.md`](docs/architecture/pipeline.md).
+
 ## What it does
 
 | Site | Kind | How it is fetched | Listings stored (3 December 2026) |
@@ -89,14 +105,17 @@ docker compose up --build --scale worker=4 --scale worker-browser=2
 The `autoscaler` service, started by the same command, adds and stops
 workers of each kind on the queue's backlog, within the limits that the
 sites' rate limits make useful (decision D-074). `GET /health` shows,
-for `worker` and `worker-browser`, the current and desired counts and
-the last decision with its reason.
+for each pool (`worker`, `worker-browser`, `worker-pipeline`,
+`worker-embed`) the current and desired counts and the last decision
+with its reason.
 
 | Setting | Default | |
 |---|---|---|
 | `AUTOSCALE_ENABLED` | `true` | `false` keeps the counts set with `--scale` |
 | `AUTOSCALE_WORKER_MIN`, `AUTOSCALE_WORKER_MAX` | 1, 4 | bounds for `worker` |
 | `AUTOSCALE_BROWSER_MIN`, `AUTOSCALE_BROWSER_MAX` | 1, 2 | bounds for `worker-browser` |
+| `AUTOSCALE_PIPELINE_MIN`, `AUTOSCALE_PIPELINE_MAX` | 1, 2 | bounds for `worker-pipeline` |
+| `AUTOSCALE_EMBED_MIN`, `AUTOSCALE_EMBED_MAX` | 1, 2 | bounds for `worker-embed` |
 | `AUTOSCALE_TARGET_SECONDS` | 300 | how fast the backlog should drain |
 | `AUTOSCALE_UP_COOLDOWN_SECONDS`, `AUTOSCALE_DOWN_COOLDOWN_SECONDS` | 30, 120 | waits between changes |
 
@@ -228,6 +247,9 @@ removed and restored) and others in
 | `api` | REST API |
 | `worker` | Fetches and processes pages of static sites; the service you scale |
 | `worker-browser` | The same, for JavaScript sites: loads each page in a headless Chromium |
+| `worker-pipeline` | Cuts each new document version into chunks (Phase 2) |
+| `worker-embed` | Embeds the chunks, through the cache (Phase 2) |
+| `ollama`, `ollama-pull` | Local models, pulled once (left out with Ollama on the host) |
 | `scheduler` | Publishes jobs and recovers stuck ones |
 | `ui` | Web UI, served by nginx |
 | `testsite` | A local website to test the crawler against |
@@ -258,20 +280,23 @@ system, with at least two workers, and check the database, Redis and
 the test site's own log of the requests it received:
 
 ```sh
-AUTOSCALE_ENABLED=false BACKOFF_BASE_SECONDS=0.3 BACKOFF_CAP_SECONDS=2 BREAKER_FAILURES=1000   docker compose up -d --build --scale worker=2
+AUTOSCALE_ENABLED=false BACKOFF_BASE_SECONDS=0.3 BACKOFF_CAP_SECONDS=2 BREAKER_FAILURES=1000   EMBEDDING_PROVIDER=fake LLM_PROVIDER=fake INDEX_TEST_SITES=true   COMPOSE_FILE=docker-compose.yml:docker-compose.host-ollama.yml   docker compose up -d --build --scale worker=2
 docker compose run --rm scenarios
 ```
 
-The three variables shorten the waits between retries so that the
-scenarios finish in about six minutes. Without them the system uses
+The first three variables shorten the waits between retries so that
+the scenarios finish in about seven minutes. The next three give the
+pipeline the fake model (no download) and index the test sites; the
+compose file list leaves Ollama out, as in CI. Without them the system uses
 the values of the design.
 
-Two scenarios need a real `docker kill` and are scripts:
+Four scenarios need a real `docker kill` and are scripts:
 
 ```sh
 scripts/scenario-kill-worker.sh            # a worker, while it waits for a slow page
 scripts/scenario-kill-browser-worker.sh    # a browser worker, while Chromium loads a page
 scripts/scenario-kill-autoscaler.sh        # the autoscaler, in the middle of a crawl
+scripts/scenario-kill-embed-worker.sh      # an embed worker, in the middle of a batch
 ```
 
 The autoscaler's own scenarios take minutes and run apart, on a stack

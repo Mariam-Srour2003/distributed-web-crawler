@@ -9,7 +9,8 @@
 #
 # In every target the dependencies are installed before the code is
 # copied, so that a code change does not download them again. For the
-# browser target that includes Chromium.
+# browser target, Chromium is installed before the dependencies, so that
+# a dependency change does not download it again either.
 
 FROM python:3.12-slim AS deps
 
@@ -54,18 +55,46 @@ CMD ["uvicorn", "crawler.api.main:app", "--host", "0.0.0.0", "--port", "8000"]
 
 
 # The browser worker: the same code, plus a headless Chromium. It is a
-# separate image because Chromium and its libraries add about 1 GB that
-# no other service needs.
-FROM deps AS browser-deps
+# separate image because Chromium and its libraries add several hundred
+# MB that no other service needs.
+#
+# Chromium comes first, in a stage that does not read uv.lock: a new
+# Python dependency does not download Chromium again (P13). Only the
+# headless shell is installed (--only-shell): the browser worker launches
+# Chromium headless, which is what the shell is for.
+# PLAYWRIGHT_VERSION must be the version of playwright in uv.lock; a unit
+# test checks it, because a different version expects a different
+# Chromium build.
+FROM python:3.12-slim AS chromium
 
+ARG PLAYWRIGHT_VERSION=1.65.2
 ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
-RUN uv sync --frozen --no-dev --no-install-project --extra browser
 # Playwright's installer runs on Node, which needs libatomic; the slim
-# base image does not have it.
+# base image does not have it. The installer is removed afterwards; the
+# browser worker gets playwright from uv.lock below.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends libatomic1 \
-    && playwright install --with-deps chromium \
+    && pip install --no-cache-dir "playwright==${PLAYWRIGHT_VERSION}" \
+    && playwright install --with-deps --only-shell chromium \
+    && pip uninstall -y playwright \
     && rm -rf /var/lib/apt/lists/*
+
+
+FROM chromium AS browser-deps
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    UV_COMPILE_BYTECODE=1 \
+    UV_LINK_MODE=copy \
+    UV_PROJECT_ENVIRONMENT=/app/.venv \
+    PATH="/app/.venv/bin:$PATH"
+
+COPY --from=ghcr.io/astral-sh/uv:0.8.17 /uv /bin/uv
+
+WORKDIR /app
+
+COPY pyproject.toml uv.lock .python-version ./
+RUN uv sync --frozen --no-dev --no-install-project --extra browser
 
 
 FROM browser-deps AS browser
