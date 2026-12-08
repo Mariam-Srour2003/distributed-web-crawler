@@ -53,7 +53,7 @@ changes in its section 10. Each work phase has one issue.
 | #   | Phase | Brief | Estimate | Status | Issue | Pull request |
 |-----|-------|-------|----------|--------|-------|--------------|
 | —   | Readiness audit and plan | all | — | done (merged 2026-12-08, `116ce9e`) | [#39](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/39) | [#41](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/41) |
-| P11 | Refactor: golden extraction test, one job lifecycle, `job.py` split, model interface skeleton; API and UI splits if the day allows; `CLAUDE.md` changes; track in the README (D-080, D-084) | Engineering, Track | 1 day | built, pull request open (entry #72) | [#40](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/40) | PR_P11 |
+| P11 | Refactor: golden extraction test, one job lifecycle, `job.py` split, model interface skeleton; API and UI splits if the day allows; `CLAUDE.md` changes; track in the README (D-080, D-084) | Engineering, Track | 1 day | built, pull request open (entry #72) | [#40](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/40) | [#42](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/42) |
 | P12 | Spike: pgvector image, Ollama on the host (`OLLAMA_BASE_URL`), embeddings, measured extraction trial on a sample, cost shown before any full run | A2, C1–C2 trial | 0.5–1 day | planned | — | — |
 | P13 | Pipeline and RAG index: `pipeline_jobs`, outbox, chunker, boilerplate rules, embeddings with cache, re-index | A1–A3 | 1.5 days | planned | — | — |
 | P14 | Hybrid search, cited answers, Ask page | A4–A6, API, UI | 1.5 days | planned | — | — |
