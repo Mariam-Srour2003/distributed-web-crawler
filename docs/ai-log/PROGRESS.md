@@ -1,8 +1,9 @@
 # Progress tracker
 
-Last updated: 2026-12-04 (prompt log entry #46).
+Last updated: 2026-12-08 (prompt log entry #71).
 
-Deadline: the end of Friday 2026-12-04 (confirmed in entry #19, D-052).
+Phase 2 deadline: Saturday 2026-12-19 (D-075). Phase 1 deadline was
+the end of Friday 2026-12-04 (confirmed in entry #19, D-052).
 Mariam answers within about an hour while awake.
 
 ## Phases
@@ -42,7 +43,44 @@ are matched by exact alias; 4. no comparison of the `arabic` search
 configuration; 5. canonical handling simplified; 6. no scenario for a
 crawl that fails on a blocked host; 7. the UI has four views.
 
+## Phase 2 phases
+
+"Phase 2" is the assignment phase and the GitHub milestone: Track 1
+(GraphRAG) with both bonuses (D-075). The plan is
+`docs/architecture/phase2-readiness.md`, approved in entry #71 with the
+changes in its section 10. Each work phase has one issue.
+
+| #   | Phase | Brief | Estimate | Status | Issue | Pull request |
+|-----|-------|-------|----------|--------|-------|--------------|
+| —   | Readiness audit and plan | all | — | pull request open | [#39](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/39) | PR_PLAN |
+| P11 | Refactor: golden extraction test, one job lifecycle, `job.py` split, model interface skeleton; API and UI splits if the day allows; `CLAUDE.md` changes; track in the README (D-080, D-084) | Engineering, Track | 1 day | next, after the plan is merged | [#40](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/40) | — |
+| P12 | Spike: pgvector image, Ollama on the host (`OLLAMA_BASE_URL`), embeddings, measured extraction trial on a sample, cost shown before any full run | A2, C1–C2 trial | 0.5–1 day | planned | — | — |
+| P13 | Pipeline and RAG index: `pipeline_jobs`, outbox, chunker, boilerplate rules, embeddings with cache, re-index | A1–A3 | 1.5 days | planned | — | — |
+| P14 | Hybrid search, cited answers, Ask page | A4–A6, API, UI | 1.5 days | planned | — | — |
+| P15 | Evaluation: 30 questions (Mariam checks), runner, metrics, two chunking settings | B | 1 day + Mariam | planned | — | — |
+| P16 | Graph: ontology, extraction, resolution (20 merges, Mariam checks), traversal, updates, graph view | C1–C6 | 2.5 days | planned | — | — |
+| P17 | Bonuses: re-ranker, link-table edges, both measured | A+, C+ | 0.5–1 day | planned | — | — |
+| P18 | Comparison, report, video, deliverables | C7, Report, Video | 1 day | planned | — | — |
+
+**Cuts, in order, if time runs short:** 1. the link-table bonus; 2. the
+second chunking setting reduced to one parameter; 3. the graph view at
+depth 1 and 2 only; 4. the re-ranker measured on the multi-source and
+multi-hop questions only. In P11, the API and UI splits move to a later
+pull request first.
+
 ## Current phase
+
+**Phase 2 preparation (entries #70 and #71).** The readiness audit and
+plan are approved, with Mariam's answers recorded as D-075 to D-084.
+Next: the plan's pull request is merged by Mariam; then P11, the
+refactor, on a branch cut from the updated `main`.
+
+**Open risks:** the extraction yield and speed of the local model
+(measured in P12); the pgvector image on the existing volume (shown to
+Mariam before `lr-dev` switches); disk space on C: (26 GB free); the
+graph is star-shaped around listings (landmark seed).
+
+**Phase 1 state, kept as it was:**
 
 **P10, the autoscaling bonus, is merged** (pull request #34, merge
 `8b6cffc`, 2026-12-04, entries #45 to #48, D-074). The version is set
