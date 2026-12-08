@@ -168,9 +168,16 @@ def test_an_answer_with_no_valid_citation_is_not_supported() -> None:
     assert check_citations("Zero is not a source [0].", [0], 3).cited == []
 
 
-def test_a_citation_listed_but_not_in_the_text_still_counts_if_valid() -> None:
+def test_a_text_without_markers_falls_back_to_the_listed_citations() -> None:
     checked = check_citations("The rent is $800 per month.", [3], 3)
     assert checked.cited == [3]
+
+
+def test_numbers_only_listed_are_ignored_when_the_text_has_markers() -> None:
+    # Seen on lr-dev: the list also named an office for sale the text never used.
+    checked = check_citations("An office for $1,100 [3].", [3, 7, 8], 8)
+    assert checked.cited == [3]
+    assert checked.dropped == []
 
 
 # --- refusals ---------------------------------------------------------------

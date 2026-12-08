@@ -62,7 +62,7 @@ x-backend-environment: &backend-environment
   EMBED_BATCH_SIZE: ${EMBED_BATCH_SIZE:-16}
   # Hybrid search and answers (decisions D-091 to D-093).
   RAG_SETTING: ${RAG_SETTING:-large}
-  RAG_MAX_DISTANCE: ${RAG_MAX_DISTANCE:-0.45}
+  RAG_MAX_DISTANCE: ${RAG_MAX_DISTANCE:-0.38}
   QUERY_WAIT_SECONDS: ${QUERY_WAIT_SECONDS:-20}
   FAKE_EMBED_SECONDS: ${FAKE_EMBED_SECONDS:-0}
 

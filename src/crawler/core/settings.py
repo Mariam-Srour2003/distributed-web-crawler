@@ -154,7 +154,7 @@ class Settings(BaseSettings):
     rag_max_site_share: float = Field(default=0.5, gt=0, le=1)
     # Refusal before any model call: no keyword hit and no chunk closer
     # than this cosine distance (calibrated on lr-dev, D-092).
-    rag_max_distance: float = Field(default=0.45, gt=0, le=2)
+    rag_max_distance: float = Field(default=0.38, gt=0, le=2)
     # How long a search waits for its query vector before it falls back
     # to keywords only (D-091).
     query_wait_seconds: float = Field(default=20.0, gt=0)
