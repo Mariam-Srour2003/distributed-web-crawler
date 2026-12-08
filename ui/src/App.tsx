@@ -2,6 +2,7 @@ import { BrowserRouter, NavLink, Navigate, Outlet, Route, Routes, useLocation } 
 
 import { useAuth } from "./auth";
 import { useI18n } from "./i18n";
+import { Ask } from "./views/Ask";
 import { Dashboard } from "./views/Dashboard";
 import { DocumentView } from "./views/DocumentView";
 import { Login } from "./views/Login";
@@ -40,6 +41,9 @@ function Frame() {
           <NavLink className="topbar__link" to="/search">
             {t("nav.search")}
           </NavLink>
+          <NavLink className="topbar__link" to="/ask">
+            {t("nav.ask")}
+          </NavLink>
         </nav>
         <span className="topbar__user">
           {t("nav.signedInAs", { name: session.username })}{" "}
@@ -70,6 +74,7 @@ export function App() {
         <Route element={<Frame />}>
           <Route path="/" element={<Dashboard />} />
           <Route path="/search" element={<Search />} />
+          <Route path="/ask" element={<Ask />} />
           <Route path="/documents/:id" element={<DocumentView />} />
           <Route path="*" element={<NotFound />} />
         </Route>

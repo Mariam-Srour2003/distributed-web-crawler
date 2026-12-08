@@ -3,7 +3,7 @@
  */
 
 import { request } from "./client";
-import type { CrawlDetail, CrawlSummary, DeadLetter, DocumentDetail, DocumentSummary, Health, ListingFilters, Page, PlaceInfo, RawPage, RentRow, SearchResult, SiteInfo, VersionInfo } from "./types";
+import type { AskJob, CrawlDetail, CrawlSummary, DeadLetter, DocumentDetail, DocumentSummary, Health, ListingFilters, Page, PlaceInfo, RawPage, RentRow, SearchResult, SiteInfo, VersionInfo } from "./types";
 
 export const api = {
   health: () => request<Health>("GET", "/health", { anonymous: true }),
@@ -31,4 +31,9 @@ export const api = {
     request<DocumentDetail>("GET", `/documents/${id}`, { query: { version } }),
   versions: (id: number) => request<VersionInfo[]>("GET", `/documents/${id}/versions`),
   rawPage: (pageId: number) => request<RawPage>("GET", `/pages/${pageId}/raw`),
+  ask: (question: string, site: string) =>
+    request<AskJob>("POST", "/ask", {
+      body: { question, mode: "rag", site: site === "" ? null : site },
+    }),
+  askJob: (id: number) => request<AskJob>("GET", `/ask/${id}`),
 };

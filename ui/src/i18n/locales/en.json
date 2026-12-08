@@ -16,7 +16,8 @@
     "search": "Search",
     "signOut": "Sign out",
     "signedInAs": "Signed in as {name}",
-    "main": "Main navigation"
+    "main": "Main navigation",
+    "ask": "Ask"
   },
   "roles": {
     "admin": "admin",
@@ -242,5 +243,44 @@
   "languages": {
     "en": "English",
     "ar": "Arabic"
+  },
+  "ask": {
+    "heading": "Ask about the listings",
+    "intro": "The answer is written by a language model from the listings it finds, and every statement cites its listing. When the listings do not hold the answer, it says so instead of guessing.",
+    "question": "Question",
+    "placeholder": "For example: Which furnished studios near LAU Byblos are for rent, and at what price?",
+    "help": "English or Arabic. Answers can take up to a minute: the question waits in a queue for the model.",
+    "submit": "Ask",
+    "sending": "Sending…",
+    "answer": "Answer",
+    "citations": "Cited listings",
+    "otherSources": "Other listings given to the model ({n})",
+    "consulted": "Listings that were searched ({n})",
+    "refused": "No answer",
+    "dead": "The question could not be answered: the model failed {n} times. It is in the pipeline's dead-letter list.",
+    "scores": "fusion {rrf} · keywords #{keyword} · vectors #{vector}",
+    "meta": "{seconds} s · model {model} · prompt {prompt} · chunks {setting}",
+    "states": {
+      "pending": "Waiting",
+      "queued": "Queued",
+      "in_progress": "Running",
+      "retry_wait": "Retrying",
+      "done": "Done",
+      "dead": "Failed"
+    },
+    "progress": {
+      "pending": "The question waits for the scheduler.",
+      "queued": "The question waits for an answer worker.",
+      "in_progress": "Finding listings and writing the answer…",
+      "retry_wait": "A model call failed ({n} so far). It will be tried again.",
+      "done": "Done.",
+      "dead": "Failed."
+    },
+    "refusal": {
+      "retrieval": "No listing is close enough to the question, so the model was not asked.",
+      "model": "The listings found do not contain the answer.",
+      "no_valid_citation": "The model's answer cited no listing it was given, so it is not shown.",
+      "other": "The answer could not be supported by the listings."
+    }
   }
 }

@@ -178,3 +178,55 @@ export interface ListingFilters {
   max_price?: number | null;
   bedrooms?: number | null;
 }
+
+/* --- answers (P14) ------------------------------------------------------- */
+
+export interface AskSource {
+  n: number;
+  chunk_id: number;
+  document_id: number;
+  site_key: string;
+  url: string;
+  title: string;
+  lang: string | null;
+  heading_path: string;
+  excerpt: string;
+  rrf_score: number;
+  keyword_position: number | null;
+  vector_position: number | null;
+  vector_distance: number | null;
+}
+
+export interface AskResult {
+  status: "answered" | "refused";
+  refusal: "retrieval" | "model" | "no_valid_citation" | null;
+  answer: string | null;
+  citations: number[];
+  sources: AskSource[];
+  model: string | null;
+  prompt: string;
+  setting: string;
+  retrieval: {
+    keyword_hits: number;
+    fused_hits: number;
+    best_distance: number | null;
+    max_distance: number;
+    sources_per_site: Record<string, number>;
+  };
+  seconds: Record<string, number>;
+}
+
+export interface AskJob {
+  id: number;
+  state: string;
+  question: string;
+  mode: string;
+  sites: string[];
+  requested_by: string | null;
+  created_at: string;
+  state_changed_at: string;
+  attempts: number;
+  last_error: string | null;
+  seconds: number | null;
+  result: AskResult | null;
+}
