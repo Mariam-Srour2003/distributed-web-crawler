@@ -396,9 +396,25 @@ def test_a_figure_its_cited_source_does_not_hold_is_reported() -> None:
     assert missing[0].cited == [2, 4]
 
 
+def test_each_figure_is_checked_against_its_own_markers() -> None:
+    # P14, question 8: one sentence, three offices; 15,000 was in [6], not in [4].
+    sources = {**BADARO, 6: "Office for rent in Badaro, 175 m², US$15,000 /Yearly."}
+    text = "Another is 170 m² for $15,000/year [4], and another is 175 m² for $15,000/year [6]."
+    assert [(item.figure, item.cited) for item in check_figures(text, sources)] == [("15,000", [4])]
+    # The P14 Faqra answer put the marker before the figure.
+    assert check_figures("The chalet in source [2] costs US$15,600 a month.", BADARO) == []
+    # A group of markers covers the figures before it.
+    assert check_figures("An office of 130 m² for US$15,600 [2][4].", BADARO) == []
+    assert check_figures("The Badaro office [2] costs US$15,600 a month.", BADARO) == []
+
+
 def test_a_figure_must_be_in_a_source_cited_in_its_own_sentence() -> None:
     text = "The first office costs $18,000 a year [2]. The second is 130 m² [4]."
     assert [item.figure for item in check_figures(text, BADARO)] == ["18,000", "130"]
+    # Markers of another sentence never count.
+    assert [i.figure for i in check_figures("It is 170 m2. It costs $18,000 [4].", BADARO)] == [
+        "170"
+    ]
 
 
 def test_arabic_digits_and_separators_match_the_source() -> None:

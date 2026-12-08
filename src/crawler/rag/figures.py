@@ -11,10 +11,17 @@ in the same sentence.
   alone.
 - **Digits only**: "2,000", "2000", "2.000" and "٢٠٠٠" are the same
   figure. Separators and the script of the digits are ignored.
-- **The same sentence**: sentences end at ". ! ? ؟" or a line break.
-  Markers right after the end of a sentence ("... $500. [1]") belong to
-  it. A figure in a sentence with no marker cannot be checked and counts
-  as unsupported.
+- **Its own citation**: sentences end at ". ! ? ؟" or a line break, and
+  markers right after the end of a sentence ("... $500. [1]") belong to
+  it. Within a sentence, a figure is checked against the groups of
+  markers next to it: the nearest group after it ("$15,000/year [4]")
+  and the nearest before it ("the chalet in source [1] costs 1250$");
+  it must be in one of their sources.
+  The model lists several listings in one sentence, separated by
+  commas; checked against every marker of the sentence, "$15,000/year
+  [4]" passed in P14 because source [6] held 15,000 (decision D-096).
+  A figure in a sentence with no marker cannot be checked and counts as
+  unsupported.
 - A figure supported by a source counts once it appears there as a
   number; the check does not read meaning ("per month" against "per
   year"), it catches figures the sources do not contain.
@@ -62,15 +69,40 @@ def _is_figure(text: str, start: int, end: int, value: str) -> bool:
     return bool(CURRENCY.search(before) or CURRENCY.match(after.lstrip()) or UNIT.match(after))
 
 
-def figures_in(sentence: str) -> list[tuple[str, str]]:
-    """(as written, digits) of each figure in a sentence; markers are not figures."""
+def _figures(sentence: str) -> list[tuple[str, str, int]]:
+    """(as written, digits, position) of each figure; markers are not figures."""
     clean = MARKER.sub(lambda match: " " * len(match.group(0)), sentence)
     found = []
     for match in NUMBER.finditer(clean):
         value = digits(match.group(0))
         if value and _is_figure(clean, match.start(), match.end(), value):
-            found.append((match.group(0), value))
+            found.append((match.group(0), value, match.start()))
     return found
+
+
+def figures_in(sentence: str) -> list[tuple[str, str]]:
+    """(as written, digits) of each figure in a sentence."""
+    return [(written, value) for written, value, _ in _figures(sentence)]
+
+
+def marker_groups(sentence: str) -> list[tuple[int, list[int]]]:
+    """(start, numbers) of each run of adjacent markers, such as "[1][3]"."""
+    groups: list[tuple[int, list[int]]] = []
+    end = -1
+    for match in MARKER.finditer(sentence):
+        if groups and not sentence[end : match.start()].strip():
+            groups[-1][1].append(int(match.group(1)))
+        else:
+            groups.append((match.start(), [int(match.group(1))]))
+        end = match.end()
+    return groups
+
+
+def own_markers(groups: list[tuple[int, list[int]]], position: int) -> list[int]:
+    """The markers next to a figure at `position`: the nearest group before and after."""
+    before = [numbers for start, numbers in groups if start < position]
+    after = [numbers for start, numbers in groups if start > position]
+    return (before[-1] if before else []) + (after[0] if after else [])
 
 
 def sentences(text: str) -> list[str]:
@@ -102,11 +134,9 @@ def check_figures(text: str, source_texts: Mapping[int, str]) -> list[Unsupporte
     known = {number: numbers_in(body) for number, body in source_texts.items()}
     missing = []
     for sentence in sentences(text):
-        cited = [int(number) for number in MARKER.findall(sentence)]
-        available: set[str] = set()
-        for number in cited:
-            available |= known.get(number, set())
-        for written, value in figures_in(sentence):
-            if value not in available:
+        groups = marker_groups(sentence)
+        for written, value, position in _figures(sentence):
+            cited = own_markers(groups, position)
+            if not any(value in known.get(number, set()) for number in cited):
                 missing.append(Unsupported(figure=written, sentence=sentence, cited=cited))
     return missing
