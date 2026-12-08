@@ -47,6 +47,7 @@ def question_rows(
         refused = result.get("status") == "refused" or record.get("state") == "dead"
         ranking = [item["property"] for item in result.get("ranking", [])]
         judged = (record.get("judge") or {}).get("verdict")
+        measured = bool(record) and not q.refuse
         rows.append(
             {
                 "id": q.id,
@@ -54,10 +55,10 @@ def question_rows(
                 "lang": q.lang,
                 "asked": bool(record),
                 "state": record.get("state"),
-                "refused": refused,
+                "refused": refused if record else None,
                 "refusal": result.get("refusal"),
-                "recall": None if q.refuse else measures.recall_at(q.expected_properties, ranking),
-                "hit": None if q.refuse else measures.hit_at(q.expected_properties, ranking),
+                "recall": measures.recall_at(q.expected_properties, ranking) if measured else None,
+                "hit": measures.hit_at(q.expected_properties, ranking) if measured else None,
                 "verdict": measures.verdict_for(q.refuse, refused, judged) if record else None,
                 "judge": judged,
                 "seconds": record.get("end_to_end_seconds"),
@@ -294,7 +295,7 @@ def run_report(folder: Path, questions: list[Question]) -> tuple[str, dict[str, 
     for r in rows:
         lines.append(
             f"| {r['id']} | {r['lang']} | {r['state'] or '–'} | "
-            f"{r['refusal'] or ('yes' if r['refused'] else 'no')} | "
+            f"{r['refusal'] or {True: 'yes', False: 'no', None: '–'}[r['refused']]} | "
             f"{'–' if r['hit'] is None else ('yes' if r['hit'] else 'no')} | "
             f"{_pct(r['recall'])} | {r['verdict'] or '–'} | {r['judge'] or '–'} | "
             f"{r['seconds'] if r['seconds'] is not None else '–'} |"

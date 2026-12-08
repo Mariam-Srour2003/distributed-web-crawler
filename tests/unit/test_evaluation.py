@@ -311,3 +311,11 @@ def test_the_fake_judge_follows_the_judge_prompt():
     assert judge.parse_verdict(json.loads(scripted_answer(prompt.system, wrong)))[0] == "wrong"
     with pytest.raises(judge.BadVerdict):
         judge.parse_verdict({"verdict": "maybe"})
+
+
+def test_questions_not_asked_yet_have_no_measures():
+    qa = question("S03")
+    qa.sources = [Source(7, ["x"], property="isold:7")]
+    (row,) = report.question_rows([qa], {})
+    assert (row["asked"], row["refused"], row["hit"], row["recall"]) == (False, None, None, None)
+    assert report.summary([row])["all"]["asked"] == 0
