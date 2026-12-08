@@ -287,14 +287,85 @@ def test_rows_and_summary_per_category():
 def test_hand_check_file_is_read_back():
     qa = question("S03")
     records = {"S03": {"state": "done", "result": runner.slim(ANSWERED)}}
-    text = report.hand_file([qa], records)
+    text = report.hand_file([qa], records, {"S03": {1: "Rent:  700 $\nper month"}})
     assert "holds it: [ ] yes   [ ] no" in text
+    assert "  > Rent: 700 $ per month" in text  # the cited passage, on one line
+    assert "Period: [ ] right   [ ] wrong   [ ] no period in the answer" in text
     text = text.replace("[ ] correct", "[x] correct").replace("[ ] yes", "[x] yes")
+    text = text.replace("Period: [ ] right   [ ] wrong", "Period: [ ] right   [x] wrong")
     marks = report.read_hand(text)
-    assert marks == {"S03": {"verdict": "correct", "citations": {1: True}}}
+    assert marks == {"S03": {"verdict": "correct", "period": "wrong", "citations": {1: True}}}
     rows = [{"id": "S03", "judge": "wrong"}]
     hand = report.hand_measures(rows, marks)
     assert (hand["agreeing"], hand["compared"], hand["citation_precision"]) == (0, 1, 1.0)
+    assert hand["differ"] == [("S03", "wrong", "correct")]
+    assert (hand["period_right"], hand["period_checked"]) == (0, 1)
+
+
+def test_an_answer_without_a_period_is_not_counted_for_periods():
+    marks = {
+        "S01": {"verdict": "correct", "period": "none", "citations": {}},
+        "S02": {"verdict": "correct", "period": "right", "citations": {}},
+        "S03": {"verdict": "correct", "period": None, "citations": {}},
+    }
+    hand = report.hand_measures([], marks)
+    assert (hand["period_right"], hand["period_checked"]) == (1, 1)
+
+
+def test_hand_picks_cover_every_category_and_both_languages():
+    _, questions = qs.load(ROOT / "eval" / "questions.json")
+    # The rule does not look at the answers: refused or not, a question is taken.
+    records = {q.id: {"state": "done", "result": {"status": "refused"}} for q in questions}
+    picks = report.hand_picks(questions, records)
+    assert len(picks) == 10
+    assert Counter(q.category for q in picks) == Counter(report.HAND_QUOTA)
+    assert {q.lang for q in picks} == {"en", "ar"}
+    text = report.hand_file(questions, records)
+    assert "(refused: " in text and "Cited sources:" not in text
+    assert set(report.read_hand(text)) == {q.id for q in picks}
+
+
+def test_disagreements_are_listed_one_by_one():
+    base = {
+        "asked": True,
+        "category": "single_fact",
+        "refused": False,
+        "refusal": None,
+        "hit": True,
+        "recall": 1.0,
+        "judge": "correct",
+        "warnings": [],
+        "cited_documents": [7],
+        "cited_expected": 1,
+    }
+    rows = [
+        {**base, "id": "S01"},  # nothing to report
+        {**base, "id": "S02", "hit": False, "recall": 0.0},
+        {**base, "id": "S03", "cited_documents": [9], "cited_expected": 0},
+        {**base, "id": "S04", "judge": "wrong"},
+        {**base, "id": "S05", "refused": True, "refusal": "no_valid_citation", "judge": None},
+        {**base, "id": "U01", "category": "unanswerable", "judge": None},
+        {**base, "id": "U02", "category": "unanswerable", "refused": True, "judge": None},
+        {**base, "id": "S06", "asked": False},
+    ]
+    cases = dict(report.disagreements(rows))
+    assert set(cases) == {"S02", "S03", "S04", "S05", "U01"}
+    assert "no expected listing in the top 5" in cases["S02"]
+    assert "cited documents: 9" in cases["S03"]
+    assert "every expected listing is in the top 5" in cases["S04"]
+    assert "refused (no_valid_citation)" in cases["S05"]
+    assert cases["U01"] == "unanswerable, but answered"
+
+
+def test_a_cited_source_is_expected_by_document_or_by_property():
+    qa = question("S03")
+    qa.sources = [Source(70, ["x"], property="isold:7")]  # another page of the same listing
+    records = {"S03": {"state": "done", "result": runner.slim(ANSWERED), "judge": None}}
+    row = report.question_rows([qa], records)[0]
+    assert (row["cited_documents"], row["cited_expected"]) == ([7], 1)
+    qa.sources = [Source(70, ["x"], property="isold:70")]
+    row = report.question_rows([qa], records)[0]
+    assert row["cited_expected"] == 0
 
 
 def test_the_fake_judge_follows_the_judge_prompt():

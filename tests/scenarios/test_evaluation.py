@@ -13,7 +13,7 @@ from sqlalchemy import select
 from crawler.core import models as m
 from crawler.core.db import session_scope
 from crawler.core.settings import get_settings
-from crawler.evaluation import judge, report, runner
+from crawler.evaluation import commands, judge, report, runner
 from crawler.evaluation.questions import Question, Source
 
 API = "http://api:8000"
@@ -111,6 +111,14 @@ def test_the_runner_asks_through_the_api_grades_and_resumes(indexed, tmp_path):
     rows = report.question_rows([zahle, nowhere], records)
     assert rows[0]["hit"] is True, rows[0]
     assert report.summary(rows)["unanswerable"]["refusals"].refusal_rate == 1.0
+
+    # The hand-check file quotes the passages the answer cites, read from the database.
+    passages = commands.cited_passages([zahle, nowhere], records)
+    assert set(passages["S01"]) == set(answered["result"]["citations"])
+    assert all(text.strip() for text in passages["S01"].values())
+    assert passages["U01"] == {}
+    hand = report.hand_file([zahle, nowhere], records, passages)
+    assert "  > " in hand and "(refused: " in hand
 
     with session_scope() as session:
         kinds = session.scalars(

@@ -2,7 +2,12 @@
 
 import sys
 from pathlib import Path
+from typing import Any
 
+from sqlalchemy import select
+
+from crawler.core import models as m
+from crawler.core.contacts import remove_contacts
 from crawler.core.db import session_scope
 from crawler.core.settings import get_settings
 from crawler.evaluation import questions as qs
@@ -11,6 +16,33 @@ from crawler.evaluation import report, runner
 QUESTIONS = "questions.json"
 CHECK = "check-questions.md"
 RESULTS = "results"
+
+
+def cited_passages(
+    picks: list[qs.Question], records: dict[str, dict[str, Any]]
+) -> dict[str, dict[int, str]]:
+    """question id -> source number -> the chunk given to the model, for the hand check.
+
+    A run keeps no listing text, so the text is read here: the answer
+    job's sources name their chunks. Contact details are removed again.
+    """
+    out: dict[str, dict[int, str]] = {}
+    with session_scope() as session:
+        for q in picks:
+            record = records.get(q.id) or {}
+            job_id = record.get("job_id")
+            job = session.get(m.PipelineJob, job_id) if job_id else None
+            sources = ((job.result if job else None) or {}).get("sources", [])
+            cited = set((record.get("result") or {}).get("citations") or [])
+            chunks = {s["n"]: s["chunk_id"] for s in sources if s["n"] in cited}
+            rows = session.execute(
+                select(m.Chunk.id, m.Chunk.text).where(m.Chunk.id.in_(chunks.values()))
+            ).all()
+            texts = {row.id: row.text for row in rows}
+            out[q.id] = {
+                n: remove_contacts(texts[chunk])[0] for n, chunk in chunks.items() if chunk in texts
+            }
+    return out
 
 
 def prepare(folder: Path, *, force: bool = False) -> dict:
@@ -59,7 +91,7 @@ def run(
     )
     runner.write_run_file(out, config, commit=commit, questions=path)
     _, all_questions = qs.load(path)
-    text, _ = report.run_report(out, all_questions)
+    text, _ = report.run_report(out, all_questions, cited_passages)
     (out / "report.md").write_text(text, encoding="utf-8", newline="\n")
     return {"run": str(out), "asked": len(records), "report": str(out / "report.md")}
 
@@ -67,6 +99,6 @@ def run(
 def write_reports(folder: Path, runs: list[Path]) -> str:
     _, questions = qs.load(folder / QUESTIONS)
     for run_folder in runs:
-        text, _ = report.run_report(run_folder, questions)
+        text, _ = report.run_report(run_folder, questions, cited_passages)
         (run_folder / "report.md").write_text(text, encoding="utf-8", newline="\n")
     return report.compare(runs, questions)
