@@ -243,12 +243,14 @@ removed and restored) and others in
 | `postgres` | All stored data |
 | `redis` | Shared state of the workers (rate limits, seen URLs) |
 | `rabbitmq` | Job queue, one queue per website |
-| `migrate` | Applies the database migrations, then exits |
+| `migrate` | Applies the database migrations, loads the places and the graph's seed, then exits |
 | `api` | REST API |
 | `worker` | Fetches and processes pages of static sites; the service you scale |
 | `worker-browser` | The same, for JavaScript sites: loads each page in a headless Chromium |
 | `worker-pipeline` | Cuts each new document version into chunks (Phase 2) |
 | `worker-embed` | Embeds the chunks, through the cache (Phase 2) |
+| `worker-answer` | Answers questions and judges evaluation answers with the language model (Phase 2) |
+| `worker-extract` | Reads chunks for the knowledge graph, one model call at a time (Phase 2) |
 | `ollama`, `ollama-pull` | Local models, pulled once (left out with Ollama on the host) |
 | `scheduler` | Publishes jobs and recovers stuck ones |
 | `ui` | Web UI, served by nginx |

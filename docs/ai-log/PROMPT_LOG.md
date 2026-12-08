@@ -6253,3 +6253,164 @@ with it citation precision, "period right" and the judge's agreement.
 
 **Next step:** Mariam marks the hand-check file (about 30 minutes) and
 reviews the pull request; then the hand-check numbers are added.
+
+## Entry #78
+- **Date and time:** 2026-12-08 22:43 (UTC+02:00)
+- **Phase:** P16 — the knowledge graph, points 1 to 4, up to stop 1 (and the hand check of P15)
+- **Git branch:** `feat/knowledge-graph` (the message arrived on `feat/rag-evaluation`, after the merge of pull request #50)
+- **Sent by:** Mariam
+- **Model:** session on Fable 5.2 (`claude-fable-5-2`). No sub-agent. The extraction trial used the local `qwen3:8b` through the model interface, inside pipeline jobs.
+
+**Message:**
+```text
+Pull request #50 is reviewed and merged (`main` is at `35b3050`). The 525 unit tests pass on my side and CI is green. The report is honest about how thin the evidence is, and the list of disagreements is exactly what I wanted.
+Decisions
+
+* The setting: keep `large` (D-104 accepted).
+* The limit of 0.38: leave it. You are right that moving it now would be tuning on the evaluation questions. Keep the three near misses (S08, M06, H08) and H01 in the report as a named limit of a single fixed threshold. Do not change the refusal rule in RAG mode.
+* S09: PBM writes "Dfouny" in Latin letters on its Arabic page, so the Arabic place name does not reach it. This is the Arabic place-name gap you planned to close from the places table; do it in P16 (point 6 below), and say in the report which questions it changes.
+
+The hand check is done. The marked file is eval/results/large-b5ec7f7997/hand-check.md in the working folder, not committed. Each answer was compared with its cited passages and the expected answer, with a helper, and I went through the marks. Record it that way, with today's date. The marks: 5 correct, 4 partly correct (M02, H04, H02, L01), 1 wrong (H01, refused); 18 of the 21 citations hold; no wrong period. The three citations marked "no" are a flat in Baouchrieh cited for Bikfaya (M02), a Kaslik flat whose text does not mention USEK (H04) and a flat in Aamchit cited as near AUB (H02): the figures are in the source, the place is not. Commit the file as marked, as the first commit of the P16 branch, and fill in citation precision, "period right" and the judge's agreement in `evaluation.md`. List where the judge and the hand check differ.
+Go for P16 — the knowledge graph (brief Part C, Track 1 items 1 to 6, the API and UI additions). The multi-hop baseline to beat is 1 of 8 correct.
+Work in this order, with two stops.
+
+1. Ontology. graph/ontology.md: node types and edge types with a one-line definition, the allowed source and target type of every edge, and three real examples each. Start from the spike's proposal and its findings (generic words taken as landmarks, edges with wrong endpoints). Say which nodes and edges come from the Phase 1 fields without any model (listing, site, place, district, property type, price) and which need the model (landmark, project, amenity).
+2. The landmark seed. A file of the landmarks the graph may use (universities, hospitals, malls, well-known projects), each with its names in English and Arabic, the place it is in, and the listings that mention it. I must check it: give me a check file like the question file, and tell me how long it takes.
+3. Extraction as pipeline jobs. A new job kind on its own worker pool, with the same retries, backoff, dead-letter list and dispatch cap. Only the prefiltered chunks, as the spike decided. The prompt as a file in `prompts/`. Every model output is validated against the ontology (types, endpoints, the seed for landmarks); rejects are stored with the reason and counted, not dropped silently. Every edge keeps its evidence: the chunk, the document version and the passage.
+4. A trial before the long run: 50 chunks, with the share of valid output, the share of edges that are right when you read them yourself, and the seconds per chunk.
+
+Stop 1: after points 1 to 4, with the seed check file ready for me. While you wait for my check, you may build points 6 to 8 on the edges that need no model. Do not start the long extraction run before my "go"; it will run overnight and must be resumable.
+
+5. Entity resolution. Rules first (normalized names, the seed's aliases, the places table), every merge stored with its reason and reversible. Give me 20 merges to check by hand, chosen by a rule fixed beforehand, not the 20 easiest.
+6. Arabic place names from the places table as aliases, for the graph and for retrieval.
+7. Traversal with `WITH RECURSIVE` in PostgreSQL, with a depth limit and a cycle guard, and `GET /graph/nodes/{id}/neighbors` with the evidence of every edge.
+8. Updates. When a page changes or is removed, its edges are recomputed; an edge that loses its only evidence disappears, and a node with no edges left is handled by a stated rule. One scenario proves it.
+9. Graph mode of `/ask`. The same queued job and the same checks (markers, figures, contact scan), with sources found through the graph: entities in the question, traversal, then the chunks that are the evidence of the edges walked. The answer shows the path it used.
+10. Graph view in the UI, both languages: a node, its neighbours to depth 1 or 2, and the evidence of an edge on click. Keep it simple.
+11. Evaluation in graph mode on the same 30 questions with the same runner, one table next to the `large` RAG run, by question type.
+
+Stop 2: after points 5 to 11, with the pull request open and the 20 merges file ready for me.
+Tests: unit tests for the ontology validator, the resolver rules and the traversal (depth, cycles); scenarios for extraction on the fake model, a rejected output, the update case, and graph mode end to end.
+Rules as before: decisions in `DECISIONS.md`, the prompt log, real numbers only, say what went wrong, nothing paid, no download without asking, never `docker compose down -v`, no contact details stored. If P16 goes past three days, stop and tell me what you would cut; the order of cuts in the plan still holds.
+```
+
+**Why I asked this:** To record my decisions after the evaluation and
+my hand check of ten answers, and to start P16, the knowledge graph,
+in a fixed order with two stops, the first one before the long
+extraction run.
+
+**What Claude did:**
+- **Hand check (first commit of the branch).** The marked file is
+  committed as marked. `docs/evidence/evaluation.md` now has: hand
+  score 70% on the ten answers (the judge gives the same ten 60%),
+  citation precision 18 of 21 (86%), period right 8 of 8, the judge
+  agreeing on 6 of the 8 graded answers. The two differences: M01
+  (judge partly, hand correct) and M02 (judge wrong, hand partly); the
+  judge is the stricter one both times. The three citations that do
+  not hold are listed. The check is recorded as Mariam described it,
+  dated 2026-12-08.
+- **Decisions recorded:** D-104 accepted; D-105 (the limit of 0.38
+  stays; S08, M06, H08 and H01 are the named limit; the refusal rule in
+  RAG mode is unchanged). S09 is left for point 6.
+- **Point 1, ontology (D-106):** `graph/ontology.md` and
+  `crawler/graph/ontology.py`, 7 node types and 10 edge types, each
+  with a definition, its allowed ends and three examples from stored
+  listings; which come from Phase 1 fields and which need the model. A
+  unit test reads the document's tables and compares them with the
+  code.
+- **Tables (migration 0009):** nodes, aliases, edges, evidence,
+  extractions, rejects, merges; the store refuses an edge the ontology
+  does not allow.
+- **Point 2, seed (D-107):** `graph/landmarks.yaml`, 59 entries (46
+  landmarks, 13 projects) with English and Arabic names, aliases and
+  place; rules for a name shared by two entries and for a name that is
+  the listing's own locality. The check file
+  `graph/check-landmarks.md` lists every entry with the listings that
+  name it (164 mentions) and a box; about 40 minutes.
+- **Edges that need no model**, on `lr-dev`: `graph seed` and
+  `graph build` (61 s): 3,389 listings, 10,461 edges, 10,085 pieces of
+  evidence.
+- **Point 3, extraction (D-108):** kind `extract`, one job per
+  prefiltered chunk, on `worker-extract` (one worker), with the
+  lifecycle of every pipeline job; prompt `prompts/extract.v1.md`;
+  every fact checked against the ontology, the seed, the vocabulary
+  and the chunk; rejects stored with their reason; every edge keeps
+  its chunk, version and passage. The fake model got an extractor for
+  the tests.
+- **Point 4, trial** (`docs/evidence/graph-extraction.md`): 50 chunks
+  chosen by content hash, half naming a seed entry.
+  - 50 of 50 answers valid JSON, all on the first call.
+  - 95 facts proposed: 44 edges, 51 rejects.
+  - Read one by one: 41 of 44 edges right (93%); `NEAR` 20 of 20,
+    `HAS_AMENITY` 21 of 24.
+  - 12.0 s per chunk (median 7.7, longest 52.7); 608 s in all.
+- **Two rules after the reading (D-109):** a distance only in the
+  chunk's own words; an amenity only if its evidence says it. Applied
+  to the kept answers with no model call: 42 of 43 right on the same
+  50 chunks; on twelve other chunks 19 of 20.
+- **Stop and start:** tried on twelve further chunks. A stop let the
+  call in progress finish; a kill left the job in progress and it was
+  run again after the start; 12 of 12 ended done.
+- **Tests:** 581 unit tests pass (56 for the graph); 96 scenarios pass
+  on a throwaway project with the fake models, 5 of them new
+  (`tests/scenarios/test_graph.py`). `ruff` clean.
+
+**What went wrong:**
+- The first validator let through three wrong amenity edges and four
+  distances the text does not give; found only by reading. Rule 2 was
+  found on the twelve extra chunks, where one listing got five
+  amenities with the same unrelated sentence.
+- Two true facts were rejected in the trial ("24/7 elevator", a
+  generator whose evidence joined two lines); the first is a synonym
+  now, the second still is rejected.
+- No chunk of the trial named a project of the seed: `IN_PROJECT` is
+  covered by the fake model only.
+- The prefilter is 1,093 chunks, not the 706 of the spike: the word
+  list grew and has Arabic words.
+- Amenities are read only in prefiltered chunks; 3,064 other chunks
+  name one.
+- One edge is still wrong after the rules (a public car park counted
+  as the listing's parking), and the judge of "right" is Claude.
+- A scratch command failed twice on shell quoting; nothing was written
+  by it.
+
+**Questions and answers:** asked at stop 1, not yet answered:
+1. Go for the long run (1,031 chunks, 3.4 to 3.9 hours) now, before
+   the seed check? Recommended: yes; the answers are kept, and the
+   seed's rules are applied again afterwards at no model cost.
+2. Add the 84 chunks that name an amenity in the 165 listings that
+   name a seed entry (about 20 minutes more)? Recommended: yes, and the
+   rest stated as a limit.
+3. The names the model found that the seed lacks: add them to the
+   check file after the run, ranked by listings? Recommended: yes.
+
+**Outcome:** stop 1 reached. Points 1 to 4 are built, tested and
+pushed; the seed check file is ready; the long run is not started.
+
+**Files changed:**
+- `graph/ontology.md`, `graph/landmarks.yaml`,
+  `graph/check-landmarks.md`, `prompts/extract.v1.md`,
+  `prompts/README.md`;
+- `src/crawler/graph/{ontology,store,seed,build,extract,commands}.py`;
+- `migrations/versions/0009_graph.py`, `src/crawler/core/models.py`,
+  `src/crawler/core/settings.py`, `src/crawler/cli.py`;
+- `src/crawler/pipeline/{outbox,run}.py`,
+  `src/crawler/worker/{app,__main__}.py`,
+  `src/crawler/models/providers/fake.py`,
+  `src/crawler/testsite/app.py`;
+- `docker-compose.yml`, `docker/backend.Dockerfile`;
+- `tests/unit/test_graph.py`, `tests/scenarios/test_graph.py`;
+- `eval/results/large-b5ec7f7997/{hand-check,report}.md`,
+  `docs/evidence/evaluation.md`, `docs/evidence/graph-extraction.md`,
+  `docs/architecture/pipeline.md`, `README.md`;
+- `docs/ai-log/{DECISIONS,PROGRESS,PROMPT_LOG}.md`.
+
+**Commits and pull requests:** `9a8fd95`, `3bfcb50`, `a45ea7f`,
+`4ab1415`, `717b688`, `a548f03`, `6e4a4bc`, `b1a77f4`, `9bd06d7`, and
+the commit of this entry. Issue
+[#51](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/51).
+No pull request yet: it is opened at stop 2.
+
+**Next step:** Mariam checks `graph/check-landmarks.md` and answers the
+three questions; meanwhile points 6 to 8 on the edges that need no
+model.

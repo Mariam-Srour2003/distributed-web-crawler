@@ -161,9 +161,9 @@ this order; the first that fails rejects it:
 | 11 | The same edge was not already given in this answer. | `duplicate` |
 
 One thing is corrected, not rejected: the `distance` of a `NEAR` edge is
-kept only if the chunk says those words. In the P16 trial the model
-wrote "walking distance" on 4 of 20 edges whose text gave no distance;
-the edge is kept and the distance left empty.
+kept only if the chunk says those words. In the P16 trial 4 of 20
+`NEAR` edges carried a distance their text does not give ("walking
+distance" three times); the edge is kept and the distance left empty.
 
 Every reject is stored in `kg_rejects` with its reason, the fact as the
 model gave it, the chunk and the document version, and is counted by

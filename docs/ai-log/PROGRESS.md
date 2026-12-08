@@ -1,6 +1,6 @@
 # Progress tracker
 
-Last updated: 2026-12-08 (prompt log entry #76).
+Last updated: 2026-12-08 (prompt log entry #78).
 
 Phase 2 deadline: Saturday 2026-12-19 (D-075). Phase 1 deadline was
 the end of Friday 2026-12-04 (confirmed in entry #19, D-052).
@@ -57,8 +57,8 @@ changes in its section 10. Each work phase has one issue.
 | P12 | Spike: pgvector image, Ollama on the host (`OLLAMA_BASE_URL`), embeddings, measured extraction trial on a sample, cost shown before any full run | A2, C1–C2 trial | 0.5–1 day | done (merged 2026-12-08, `7d8f4f6`) | [#43](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/43) | [#44](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/44) |
 | P13 | Pipeline and RAG index: `pipeline_jobs`, outbox, chunker, boilerplate rules, embeddings with cache, re-index; `lr-dev` on pgvector; Chromium headless shell | A1–A3 | 1.5 days | done (merged 2026-12-08, `ff3f440`) | [#45](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/45) | [#46](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/46) |
 | P14 | Hybrid search, cited answers, Ask page; the dispatch cap for pipeline jobs | A4–A6, API, UI | 1.5 days | done (merged 2026-12-08, `926c7ca`) | [#47](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/47) | [#48](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/48) |
-| P15 | Evaluation: 30 questions (Mariam checks), runner, metrics, two chunking settings; first the three answer fixes of entry #76 | B | 1 day + Mariam | in review, not finished: questions checked by Mariam, full runs done (entry #77); her hand check of ten answers is open | [#49](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/49) | [#50](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/50) |
-| P16 | Graph: ontology, extraction, resolution (20 merges, Mariam checks), traversal, updates, graph view | C1–C6 | 2.5 days | planned | — | — |
+| P15 | Evaluation: 30 questions (Mariam checks), runner, metrics, two chunking settings; first the three answer fixes of entry #76 | B | 1 day + Mariam | done (merged 2026-12-08, `35b3050`); hand check done and reported in entry #78 | [#49](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/49) | [#50](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/50) |
+| P16 | Graph: ontology, extraction, resolution (20 merges, Mariam checks), traversal, updates, graph view | C1–C6 | 2.5 days | in progress: stop 1 reached (entry #78), the long run waits for Mariam's go | [#51](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/51) | — |
 | P17 | Bonuses: re-ranker, link-table edges, both measured | A+, C+ | 0.5–1 day | planned | — | — |
 | P18 | Comparison, report, video, deliverables | C7, Report, Video | 1 day | planned | — | — |
 
@@ -70,10 +70,42 @@ pull request first.
 
 ## Current phase
 
-**P15, evaluation: the full runs are done and the pull request is open
-for review (entry #77); Mariam's hand check of ten answers is still to
-do.** P14 is merged (`926c7ca`). Branch `feat/rag-evaluation`, issue
-#49.
+**P16, the knowledge graph: stop 1 is reached (entry #78).** Points 1
+to 4 are built and the 50-chunk trial is read; the long extraction run
+has not been started and waits for Mariam's go. P15 is merged
+(`35b3050`). Branch `feat/knowledge-graph`, issue #51, started
+2026-12-08 (the three-day limit of entry #78 ends on 2026-12-11).
+
+- **Hand check of P15** (entry #78): 5 correct, 4 partly, 1 wrong; 18
+  of 21 citations hold (86%); no wrong period; the judge agrees on 6 of
+  the 8 graded answers and is the stricter one on M01 and M02
+  (`docs/evidence/evaluation.md`). Mariam keeps `large` (D-104) and the
+  limit of 0.38 as a named limit (D-105).
+- **Ontology** (D-106): `graph/ontology.md`, 7 node types and 10 edge
+  types; the model creates no node and proposes three edge types.
+- **Tables** (migration 0009): nodes, aliases, edges, evidence,
+  extractions, rejects, merges. Every edge is checked against the
+  ontology when it is written.
+- **Seed** (D-107): `graph/landmarks.yaml`, 59 entries. **For Mariam:**
+  `graph/check-landmarks.md`, about 40 minutes.
+- **Edges with no model**, on `lr-dev`: 3,389 listings, 10,461 edges
+  from fields and seed, 10,085 pieces of evidence.
+- **Extraction** (D-108): `extract` jobs, one per prefiltered chunk
+  (1,093 of 5,217), on `worker-extract`; prompt `prompts/extract.v1.md`.
+- **Trial** (`docs/evidence/graph-extraction.md`): 50 of 50 answers
+  valid; 41 of 44 edges right when read (93%); 12.0 s per chunk. Two
+  rules added after the reading (D-109): 42 of 43 on the same chunks,
+  19 of 20 on twelve others. Stop, start and kill of the worker tried.
+  The full run: 1,031 chunks, 3.4 to 3.9 hours.
+- **Tests:** 581 unit tests; 96 scenarios (5 new) on a throwaway
+  project with the fake models.
+
+Next: Mariam checks the seed and says go for the long run; meanwhile
+points 6 to 8 (Arabic place names, traversal and its API, updates) on
+the edges that need no model. Then points 5 and 9 to 11 and stop 2.
+
+**Earlier: P15, evaluation: the full runs and the pull request (entry
+#77).** Branch `feat/rag-evaluation`, issue #49.
 
 - **Questions checked** (D-103): Mariam approved the marks on
   2026-12-08 (27 right, 3 to fix: S05, M01, H05); the fixes are in
@@ -137,9 +169,14 @@ then the hand-check numbers are added, and her decisions on the setting
   `answers.md` section 6.
 
 **Open risks (Phase 2):**
-- the graph's yield depends on the landmark seed;
-- local extraction takes several hours (planned as a resumable
-  overnight run, D-090 and `pipeline.md` section 7);
+- the graph's yield depends on the landmark seed: in the trial 6
+  proper names were rejected because the seed does not have them;
+- amenities are read only in prefiltered chunks: 3,064 other chunks
+  name one (`graph-extraction.md` section 7);
+- no chunk of the trial named a project of the seed, so `IN_PROJECT`
+  is untried on the real model;
+- local extraction takes about four hours (a resumable run, D-108 and
+  `pipeline.md` section 7);
 - Arabic questions reach the English-only listings poorly (place-name
   expansion planned for P15 or P16);
 - answers take 10 to 30 s on this GPU (model swaps, CPU offload);

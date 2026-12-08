@@ -2490,3 +2490,136 @@ a decision that changes gets a new entry that refers to the old one.
 Mariam reviewed the three decisions in entry #77 and keeps them: one
 retry, then the answer with a visible warning (D-096); `bge-m3` on the
 CPU for `lr-dev` only (D-097); 8,192 tokens of context (D-098).
+
+## Note of 2026-12-08 on D-102 and D-104
+
+Entry #78. **D-104 is accepted:** Mariam keeps `large`.
+
+**The hand check (D-102) is done.** As Mariam described it: each of the
+ten answers was compared with its cited passages and with the expected
+answer, with a helper, and she went through the marks, on 2026-12-08.
+5 correct, 4 partly correct, 1 wrong (a refusal); 18 of 21 citations
+hold; no wrong period. The file is committed as marked
+(`eval/results/large-b5ec7f7997/hand-check.md`); the numbers and the
+two answers where the judge differs are in
+`docs/evidence/evaluation.md`.
+
+## D-105 — The retrieval limit of 0.38 stays, as a named limit
+
+- **Date:** 2026-12-08
+- **Question:** three answerable questions (S08, M06, H08) were refused
+  with a best distance just above 0.38, and H01 was refused too. Move
+  the limit, or change the refusal rule?
+- **Options considered:** raise the limit; a second rule beside the
+  distance; leave both.
+- **Choice:** leave the limit at 0.38 and do not change the refusal
+  rule in RAG mode.
+- **Reason:** the limit was set on the threshold check before the
+  evaluation; moving it after seeing the 30 questions would fit it to
+  them. The three near misses and H01 stay in the report as the limit
+  of a single fixed threshold.
+- **Who decided:** Mariam.
+- **Prompt log entry:** #78.
+
+## D-106 — The ontology of the knowledge graph
+
+- **Date:** 2026-12-08
+- **Question:** which node and edge types, and who may create them?
+- **Options considered:** the spike's proposal as it was (the model
+  names nodes and edges freely inside a type list); price and district
+  as node types; a closed graph where the model only proposes edges
+  from the listing.
+- **Choice:** 7 node types (Listing, Site, Place, PropertyType,
+  Landmark, Project, Amenity) and 10 edge types (LISTED_BY, LOCATED_IN,
+  PART_OF, OF_TYPE, NEAR, LANDMARK_IN, IN_PROJECT, PROJECT_IN,
+  HAS_AMENITY, SAME_PROPERTY_AS), in `graph/ontology.md` and
+  `crawler/graph/ontology.py`; a unit test keeps the two alike.
+  - Price is a property of the Listing, not a node; a district is a
+    Place at the district level.
+  - Listing, Site, Place, PropertyType and their edges come from the
+    Phase 1 fields with no model.
+  - The model creates no node. It proposes only NEAR, IN_PROJECT and
+    HAS_AMENITY, each from the chunk's own listing, as a flat list of
+    facts with the evidence passage.
+- **Reason:** in the P12 spike the model named entities instead of ids
+  in 46 edges and joined the wrong kinds in 10. With one free end per
+  fact and a closed set of targets, every answer can be checked by
+  rule. A price node would join listings that share a number and
+  nothing else.
+- **Who decided:** Claude, inside Mariam's go for P16 (point 1 of entry
+  #78); she reads `graph/ontology.md` at stop 1.
+- **Prompt log entry:** #78.
+
+## D-107 — Landmarks and projects come only from a hand-checked seed
+
+- **Date:** 2026-12-08
+- **Question:** where do Landmark and Project nodes come from, and how
+  is a name that fits two of them settled?
+- **Options considered:** nodes from whatever the model names, merged
+  afterwards; a seed file only.
+- **Choice:** `graph/landmarks.yaml`, 59 entries (46 landmarks, 13
+  projects), each with an English and an Arabic name, aliases and its
+  place. Every entry is named by at least one stored listing. A name
+  the seed does not have is rejected and counted
+  (`landmark_not_in_seed`), so the list of missing names can be read.
+  - A name shared by two entries (LAU, ABC) is settled by the listing's
+    place: `only_in` admits an entry only inside the places it names;
+    then the entry in the listing's own locality wins; otherwise the
+    fact is rejected as ambiguous.
+  - A name that is the listing's own locality is the place, not a
+    landmark (PBM's neighbourhood "Hotel Dieu").
+  - Mariam checks the seed with `graph/check-landmarks.md`.
+- **Reason:** the brief wants extraction validated against the
+  ontology; a landmark the model invents cannot be checked, one from a
+  short list can. The cost is recall: a real landmark that is not in
+  the seed gives no edge until it is added.
+- **Who decided:** Mariam asked for the seed and its check (point 2 of
+  entry #78); the place rules are Claude's.
+- **Prompt log entry:** #78.
+
+## D-108 — Extraction as one pipeline job per chunk
+
+- **Date:** 2026-12-08
+- **Question:** how does the extraction run on the pipeline, so that it
+  can run overnight and resume?
+- **Options considered:** one job per document version; one job per
+  chunk; a batch command outside the pipeline.
+- **Choice:** one `extract` job per prefiltered chunk, on its own
+  queue and its own worker (`worker-extract`, one process, not
+  autoscaled), with the lifecycle every pipeline job has (retries,
+  backoff, dead-letter list, dispatch cap).
+  - `setting` is `large#<position>` and `payload` holds the chunk id:
+    the existing unique rule then gives one job per chunk and
+    generation. `setting` was widened to 48 characters.
+  - The model's answer is kept in `kg_extractions` by text, model and
+    prompt version. An answer that is not JSON of the asked shape is
+    asked for once more, then kept as invalid and rejected whole.
+  - Validation works from the kept answer, so a rule can change and be
+    applied again without a model call.
+  - Only prefiltered chunks are read: those that name a seed entry or
+    hold a word of place or distance (1,093 of 5,217).
+- **Reason:** a chunk is the unit of the cache and of the evidence; a
+  stop loses at most one chunk. One worker, because the GPU runs one
+  call at a time. Measured: 12.0 s per chunk, 50 of 50 answers valid
+  (`docs/evidence/graph-extraction.md`).
+- **Who decided:** Claude, inside point 3 of entry #78.
+- **Prompt log entry:** #78.
+
+## D-109 — Two validation rules added after reading the trial
+
+- **Date:** 2026-12-08
+- **Question:** the 50-chunk trial had 3 wrong amenity edges of 44
+  edges and 4 distances the text does not give. Change the prompt, or
+  the rules?
+- **Options considered:** a new prompt version (a new run of every
+  chunk); rules on the answer.
+- **Choice:** rules. A NEAR distance is kept only in the chunk's own
+  words; an amenity's evidence must say the amenity, by name or
+  synonym, as whole words. Missing synonyms were added.
+- **Reason:** rules cost no model call and were applied to the kept
+  answers at once: 42 of 43 edges right on the same 50 chunks, 61 of
+  63 over 62 chunks. The rules were written on those 50 chunks, so the
+  first figure flatters them; the twelve other chunks are the fairer
+  sample (19 of 20).
+- **Who decided:** Claude; reported to Mariam at stop 1.
+- **Prompt log entry:** #78.

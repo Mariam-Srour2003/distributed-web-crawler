@@ -183,11 +183,27 @@ Two sample searches on the `large` setting
 - "شقة مفروشة في الحمرا" (Arabic): three furnished flats in Hamra,
   written in English (0.27 to 0.29).
 
-## 7. The overnight extraction run (planned for P16, decision D-090)
+## 7. The overnight extraction run (built in P16, decisions D-090 and D-108)
 
-`qwen3:8b` on the 706 prefiltered chunks takes several hours (P12
-trial). The run is built on the same pipeline, so it can go overnight,
-resume after a stop, and never repeat a chunk:
+`qwen3:8b` on the 1,093 prefiltered chunks takes about four hours
+(trial of 2026-12-08, `docs/evidence/graph-extraction.md`). The run is
+built on the same pipeline, so it can go overnight, resume after a
+stop, and never repeat a chunk. As built:
+
+- the command is `crawler graph extract` (`--limit N` for a trial);
+- a job is about one chunk: `setting` is `large#<position>` (which
+  keeps one job per chunk and generation) and `payload` holds the
+  chunk's id;
+- `worker-extract` is one worker, not autoscaled, with its own time
+  limits (420 s soft, 480 s hard) and a stop grace of 2 minutes;
+- the answer is kept in `kg_extractions`; the validator's verdicts
+  are in `kg_edges`, `kg_evidence` and `kg_rejects`, and can be
+  made again from the kept answers without a model call
+  (`--generation N`);
+- progress is `crawler graph stats`.
+
+Stopping, starting and killing the worker were tried on `lr-dev`
+(section 5 of the evidence page). The plan it was built from:
 
 1. **One `extract` job per prefiltered chunk** in `pipeline_jobs`
    (`kind = 'extract'`, the chunk's version and setting, a generation).
