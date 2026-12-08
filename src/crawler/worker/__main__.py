@@ -31,7 +31,8 @@ def queues_for(settings: Settings) -> list[str]:
         # Query vectors are short and a search waits for them (D-091).
         return ["pipeline.embed", "pipeline.query"]
     if settings.worker_role == "answer":
-        return ["pipeline.answer"]
+        # The evaluation's judge uses the same model (P15).
+        return ["pipeline.answer", "pipeline.judge"]
     return load_sites(settings.sites_file).queue_names_for(settings.worker_fetcher)
 
 

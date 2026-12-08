@@ -97,6 +97,25 @@ class FakeModelFailure(RuntimeError):
     """A failure asked for by a test, through a word in the question."""
 
 
+# The first words of the `retry` part of the answer prompts.
+RETRY_MARK = "Correction needed."
+# A line of the judge prompt (`judge.v1`) and of no answer prompt.
+JUDGE_MARK = "Answer to grade:"
+EXPECTED = re.compile(r"^Expected answer: (.*)$", re.MULTILINE)
+GRADED = re.compile(r"^Answer to grade: (.*)$", re.MULTILINE | re.DOTALL)
+
+
+def fake_verdict(prompt: str) -> str:
+    """The fake judge: "correct" when the answer shares a number with the
+    expected answer, "wrong" when it shares none."""
+    expected = EXPECTED.search(prompt)
+    graded = GRADED.search(prompt)
+    numbers = set(re.findall(r"\d+", expected.group(1) if expected else ""))
+    shared = numbers & set(re.findall(r"\d+", graded.group(1) if graded else ""))
+    verdict = "correct" if shared else "wrong"
+    return json.dumps({"verdict": verdict, "reason": f"fake judge: {len(shared)} shared numbers"})
+
+
 def scripted_answer(_system: str, prompt: str) -> str:
     """Answer like a careful model would, from the numbered sources only.
 
@@ -108,11 +127,19 @@ def scripted_answer(_system: str, prompt: str) -> str:
     - `fake-fail-once`: the first call for this prompt fails, then it
       works (a retried job); the mark is a file in the temp directory;
     - `fake-not-found`: the model says the sources do not hold the answer;
-    - `fake-bad-citation`: it cites a source number that does not exist.
+    - `fake-bad-citation`: it cites a source number that does not exist;
+    - `fake-no-marker`: its text has no [n] marker, even when asked again
+      (its list still names a source);
+    - `fake-no-marker-once`: no marker at first, markers when asked again;
+    - `fake-bad-figure`: it gives a price no source holds, even when asked
+      again;
+    - `fake-contact`: its answer contains a phone number.
     """
     import tempfile
     from pathlib import Path
 
+    if JUDGE_MARK in prompt:
+        return fake_verdict(prompt)
     match = QUESTION.search(prompt)
     question = match.group(1) if match else ""
     if "fake-fail-always" in question:
@@ -128,6 +155,19 @@ def scripted_answer(_system: str, prompt: str) -> str:
         return json.dumps({"found": False, "answer": "The listings do not say.", "citations": []})
     if "fake-bad-citation" in question:
         return json.dumps({"found": True, "answer": "Something [99].", "citations": [99]})
+    asked_again = RETRY_MARK in prompt
+    if "fake-no-marker" in question and not ("fake-no-marker-once" in question and asked_again):
+        return json.dumps({"found": True, "answer": "There is one listing.", "citations": [1]})
+    if "fake-bad-figure" in question:
+        return json.dumps(
+            {"found": True, "answer": "It costs $987,654 per month [1].", "citations": [1]}
+        )
+    if "fake-contact" in question:
+        # Built at run time, so that no phone-like text sits in the code.
+        phone = " ".join(["71", "123", "456"])
+        return json.dumps(
+            {"found": True, "answer": f"See the listing [1]. Call {phone}.", "citations": [1]}
+        )
     wanted = {word for word in _tokens(question) if len(word) >= 4}
     scored = []
     for number, head, body in SOURCE.findall(prompt):

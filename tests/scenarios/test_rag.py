@@ -19,6 +19,7 @@ from crawler.core import models as m
 from crawler.core.contacts import find_contacts
 from crawler.core.db import session_scope
 from crawler.core.settings import get_settings
+from crawler.rag import answer
 
 API = "http://api:8000"
 SITE = "testsite_edit"
@@ -162,7 +163,7 @@ def test_an_answer_cites_only_retrieved_chunks(viewer, indexed):
     result = done["result"]
     assert done["state"] == "done", done
     assert result["status"] == "answered", result
-    assert result["prompt"] == "answer_rag.v1" and result["model"] == "fake:llm"
+    assert result["prompt"] == answer.PROMPT_VERSION and result["model"] == "fake:llm"
     sources = {source["n"]: source for source in result["sources"]}
     assert result["citations"] and set(result["citations"]) <= set(sources)
     assert sources[result["citations"][0]]["url"].endswith("/edit/item/4")
@@ -193,6 +194,38 @@ def test_an_answer_whose_citations_are_all_invalid_is_not_shown(viewer, indexed)
     result = done["result"]
     assert result["status"] == "refused" and result["refusal"] == "no_valid_citation"
     assert result["answer"] is None and result["dropped_citations"] == [99]
+
+
+def test_an_answer_without_markers_is_asked_again_then_refused(viewer, indexed):
+    # Entry #76: the model's list named every source, the text none.
+    done = wait_answer(viewer, ask(viewer, "fake-no-marker apartment in Zahle")["id"])
+    result = done["result"]
+    assert result["status"] == "refused" and result["refusal"] == "no_valid_citation"
+    assert result["citations"] == [] and result["model_calls"] == 2
+    assert "marker" in result["retry"]["problems"][0]
+
+
+def test_an_answer_that_gets_its_markers_when_asked_again_is_shown(viewer, indexed):
+    done = wait_answer(viewer, ask(viewer, "fake-no-marker-once apartment in Zahle")["id"])
+    result = done["result"]
+    assert result["status"] == "answered", result
+    assert result["model_calls"] == 2 and result["citations"]
+    assert result["retry"]["first_answer"] == "There is one listing."
+
+
+def test_a_figure_no_cited_source_holds_is_shown_with_a_warning(viewer, indexed):
+    done = wait_answer(viewer, ask(viewer, "fake-bad-figure apartment in Zahle")["id"])
+    result = done["result"]
+    assert result["status"] == "answered" and result["model_calls"] == 2
+    assert [item["figure"] for item in result["figure_warnings"]] == ["987,654"]
+
+
+def test_contact_details_in_an_answer_are_removed_before_it_is_stored(viewer, indexed):
+    done = wait_answer(viewer, ask(viewer, "fake-contact apartment in Zahle")["id"])
+    result = done["result"]
+    assert result["contacts_removed"] == 1
+    assert find_contacts(result["answer"]) == []
+    assert find_contacts(result["model_text"]) == []
 
 
 def test_a_failed_model_call_is_retried_and_then_answers(viewer, indexed):

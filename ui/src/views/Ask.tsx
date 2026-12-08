@@ -93,9 +93,15 @@ function Answer({ job, sources }: { job: AskJob; sources: AskSource[] }) {
     return null;
   }
   const byNumber = new Map(sources.map((source) => [source.n, source]));
+  const warnings = result.figure_warnings ?? [];
   return (
     <section>
       <h2 className="card__title">{t("ask.answer")}</h2>
+      {warnings.length > 0 && (
+        <p className="notice notice--bad" role="alert" dir="auto">
+          {t("ask.figureWarning", { figures: warnings.map((item) => item.figure).join(", ") })}
+        </p>
+      )}
       <p className="content__text" dir="auto">
         {answerParts(result.answer, result.citations).map((part, index) =>
           part.kind === "text" ? (

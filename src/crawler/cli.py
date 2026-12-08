@@ -15,6 +15,9 @@
     pipeline stats
     pipeline dlq list [--status open|retried]
     pipeline dlq retry <dead-letter-id>
+    eval prepare [--dir DIR] [--force]
+    eval run --setting large|small [--only S01,M02] [--api URL] [--commit SHA] [--no-judge]
+    eval report RUN_DIR [RUN_DIR ...] [--dir DIR]
 
 The API endpoints for the same actions come with the API phase.
 """
@@ -23,6 +26,7 @@ import argparse
 import json
 import sys
 import time
+from pathlib import Path
 
 from crawler.core import maintenance
 from crawler.core.crawls import (
@@ -33,6 +37,7 @@ from crawler.core.crawls import (
     start_crawl,
 )
 from crawler.core.export import ExportError, write_export
+from crawler.evaluation import commands as evaluation
 from crawler.pipeline import admin as pipeline_admin
 
 
@@ -112,6 +117,22 @@ def build_parser() -> argparse.ArgumentParser:
     pipeline_dlq_retry = pipeline_dlq.add_parser("retry", help="retry one pipeline dead letter")
     pipeline_dlq_retry.add_argument("id", type=int)
 
+    evaluation_group = groups.add_parser("eval").add_subparsers(dest="action", required=True)
+    prepare = evaluation_group.add_parser(
+        "prepare", help="check the questions' passages and write the check file"
+    )
+    prepare.add_argument("--dir", type=Path, default=Path("eval"))
+    prepare.add_argument("--force", action="store_true", help="rewrite a marked check file")
+    run = evaluation_group.add_parser("run", help="ask the questions through the API")
+    run.add_argument("--setting", choices=["large", "small"], required=True)
+    run.add_argument("--only", help="question ids, comma-separated")
+    run.add_argument("--dir", type=Path, default=Path("eval"))
+    run.add_argument("--api", default="http://localhost:8000")
+    run.add_argument("--commit", default="unknown", help="the commit of the checkout")
+    run.add_argument("--no-judge", action="store_true")
+    report = evaluation_group.add_parser("report", help="write the reports and compare runs")
+    report.add_argument("runs", type=Path, nargs="+")
+    report.add_argument("--dir", type=Path, default=Path("eval"))
     return parser
 
 
@@ -161,7 +182,26 @@ def main(argv: list[str] | None = None) -> int:
             _print(pipeline_admin.list_dead_letters(args.status))
         elif args.group == "pipeline" and action == "dlq" and args.dlq_action == "retry":
             _print({"job_id": pipeline_admin.retry_dead_letter(args.id)})
-    except (CrawlError, ExportError) as error:
+        elif args.group == "eval" and action == "prepare":
+            result = evaluation.prepare(args.dir, force=args.force)
+            _print(result)
+            return 1 if result["passages_not_found"] else 0
+        elif args.group == "eval" and action == "run":
+            only = [part.strip() for part in args.only.split(",")] if args.only else None
+            _print(
+                evaluation.run(
+                    args.dir,
+                    setting=args.setting,
+                    only=only,
+                    api_url=args.api,
+                    commit=args.commit,
+                    judge=not args.no_judge,
+                )
+            )
+        elif args.group == "eval" and action == "report":
+            sys.stdout.reconfigure(encoding="utf-8")
+            print(evaluation.write_reports(args.dir, args.runs))
+    except (CrawlError, ExportError, ValueError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 2
     return 0

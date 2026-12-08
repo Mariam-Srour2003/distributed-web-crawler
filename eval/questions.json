@@ -1,0 +1,962 @@
+{
+  "version": 1,
+  "about": "The 30 evaluation questions of Phase 2 (brief Part B). Drafted by Claude from listing pages stored in lr-dev; each source names the exact passages that hold the expected answer. url and property are filled from the database by `crawler eval prepare`.",
+  "checked_by": {
+    "by": "Mariam",
+    "date": "2026-12-08",
+    "how": "The 160 quoted passages were compared with the stored text again and every question was searched in the database for other matching listings, with a helper; Mariam read and approved the marks in check-questions.md: 27 right, 3 to fix (S05, M01, H05), applied by Claude the same day."
+  },
+  "questions": [
+    {
+      "id": "S01",
+      "category": "single_fact",
+      "lang": "en",
+      "question": "What is the yearly rent and the total area of the warehouse for rent in Fanar?",
+      "expected": "US$65,000 a year for 2,400 m² (PBM).",
+      "refuse": false,
+      "sources": [
+        {
+          "document_id": 2120,
+          "url": "https://pbm-leb.com/en/property/7916383",
+          "site_key": "pbm",
+          "property": "pbm:11025989",
+          "passages": [
+            "US$65,000 / Yearly",
+            "Area Size: 2400 m²"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "S02",
+      "category": "single_fact",
+      "lang": "en",
+      "question": "What is the yearly rent of the chalet with a pool in Bqaatouta, and what is its sale price?",
+      "expected": "12,000$ a year to rent, 152,000$ cash to buy; 65 m² with 1 bedroom (iSOLD).",
+      "refuse": false,
+      "sources": [
+        {
+          "document_id": 949,
+          "url": "https://www.isoldrealestate.com/real-estate/property/49921-chalet-for-sale-bqaatouta",
+          "site_key": "isold",
+          "property": "isold:NE15.C.36",
+          "passages": [
+            "Rental Price : 12000$ Yearly",
+            "Price : 152000$ Cash Payment",
+            "Size: 65 m²",
+            "1 bedroom"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "S03",
+      "category": "single_fact",
+      "lang": "en",
+      "question": "How big is the office for rent in Rabweh and what is its monthly rent?",
+      "expected": "75 m² at 700$ a month (iSOLD).",
+      "refuse": false,
+      "sources": [
+        {
+          "document_id": 2281,
+          "url": "https://www.isoldrealestate.com/real-estate/property/47357-office-for-rent-rabweh",
+          "site_key": "isold",
+          "property": "isold:NE15.O.67",
+          "passages": [
+            "A 75 m2 office for rent in Rabweh",
+            "Price : 700$/Month"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "S04",
+      "category": "single_fact",
+      "lang": "en",
+      "question": "How much does the 700 m² warehouse in Zouk Mikael cost per year, and can more land be added?",
+      "expected": "US$84,000 a year; 2,000 sqm of land can be added (PBM).",
+      "refuse": false,
+      "sources": [
+        {
+          "document_id": 291,
+          "url": "https://pbm-leb.com/en/property/87186459",
+          "site_key": "pbm",
+          "property": "pbm:11031071",
+          "passages": [
+            "US$84,000 / Yearly",
+            "Possibility to add 2000sqm land",
+            "Area Size: 700 m²"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "S05",
+      "category": "single_fact",
+      "lang": "en",
+      "question": "What is the monthly rent of the iSOLD office in Amioun, Koura, that faces the highway, and how large is it?",
+      "expected": "350 $ a month (cash) for 52 m² (iSOLD).",
+      "refuse": false,
+      "sources": [
+        {
+          "document_id": 754,
+          "url": "https://www.isoldrealestate.com/real-estate/property/50581-office-for-rent-koura",
+          "site_key": "isold",
+          "property": "isold:GF82.O.1",
+          "passages": [
+            "A 52 m2 office for rent in Koura- facing highway",
+            "-City: amioun, koura",
+            "-rent per month: 350 $ (cash)"
+          ]
+        }
+      ],
+      "note": "Fixed after Mariam's check: three Confidence offices in Kousba (documents 4727, 4730, 4733) are also on the highway, and Confidence 4949 and 4951 are on the road in Amioun, so the question names iSOLD and Amioun."
+    },
+    {
+      "id": "S06",
+      "category": "single_fact",
+      "lang": "en",
+      "question": "What does the furnished chalet in a gated community in Ehmej cost per month, and how many bedrooms does it have?",
+      "expected": "600$ a month plus one month's commission; 85 sqm with 2 bedrooms (Confidence).",
+      "refuse": false,
+      "sources": [
+        {
+          "document_id": 13287,
+          "url": "https://confidencerealestate.com/property/43765",
+          "site_key": "confidence",
+          "property": "confidence:#NI137066",
+          "passages": [
+            "Price: 600$ + 1 MONTH COMMISSION",
+            "85 sqm Chalet for Rent in Ehmej-laklouk",
+            "2 Bedrooms"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "S07",
+      "category": "single_fact",
+      "lang": "ar",
+      "question": "كم الإيجار الشهري للفيلا المفروشة في اللقلوق للإيجار السنوي وللإيجار الموسمي؟",
+      "expected": "Yearly lease $1,000 a month (6 months paid in advance); seasonal lease $1,250 a month (Confidence).",
+      "refuse": false,
+      "sources": [
+        {
+          "document_id": 4702,
+          "url": "https://confidencerealestate.com/property/50350",
+          "site_key": "confidence",
+          "property": "confidence:#WR141646",
+          "passages": [
+            "Yearly Lease: $1,000 / month (Payment: 6 months in advance)",
+            "Seasonal Lease: $1,250 / month (Full seasonal payment in advance)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "S08",
+      "category": "single_fact",
+      "lang": "ar",
+      "question": "كم الإيجار السنوي للشقة الدوبلكس في اليرزة بمساحة 290 م²، وما مساحة الشرفة؟",
+      "expected": "US$60,000 a year; the terrace is 190 m² (PBM, English and Arabic pages of one listing).",
+      "refuse": false,
+      "sources": [
+        {
+          "document_id": 635,
+          "url": "https://pbm-leb.com/ar/property/86992550",
+          "site_key": "pbm",
+          "property": "pbm:11030751",
+          "passages": [
+            "٦٠٬٠٠٠ US$ / سنوي",
+            "مساحة المنطقة: 290 م²"
+          ]
+        },
+        {
+          "document_id": 276,
+          "url": "https://pbm-leb.com/en/property/86992550",
+          "site_key": "pbm",
+          "property": "pbm:11030751",
+          "passages": [
+            "US$60,000 / Yearly",
+            "1 Terrace 190 m²"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "S09",
+      "category": "single_fact",
+      "lang": "ar",
+      "question": "ما مساحة المكتب المعروض للإيجار في الدفوني في بيروت، وكم إيجاره السنوي؟",
+      "expected": "350 m² at US$30,000 a year (PBM, English and Arabic pages of one listing).",
+      "refuse": false,
+      "sources": [
+        {
+          "document_id": 795,
+          "url": "https://pbm-leb.com/ar/property/5060326",
+          "site_key": "pbm",
+          "property": "pbm:11006882",
+          "passages": [
+            "٣٠٬٠٠٠ US$ / سنوي",
+            "مساحة المنطقة: 350 م²"
+          ]
+        },
+        {
+          "document_id": 591,
+          "url": "https://pbm-leb.com/en/property/5060326",
+          "site_key": "pbm",
+          "property": "pbm:11006882",
+          "passages": [
+            "US$30,000 / Yearly",
+            "Area Size: 350 m²"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "S10",
+      "category": "single_fact",
+      "lang": "ar",
+      "question": "كم الإيجار الشهري للفيلا المعروضة للإيجار في أميون - الكورة؟",
+      "expected": "1,500$ a month plus one month's commission (Confidence).",
+      "refuse": false,
+      "sources": [
+        {
+          "document_id": 4688,
+          "url": "https://confidencerealestate.com/property/50466",
+          "site_key": "confidence",
+          "property": "confidence:#BR141745",
+          "passages": [
+            "Price: $1500/per month commission",
+            "السعر1500$بالشهر+شهر عمولة"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "M01",
+      "category": "multi_source",
+      "lang": "en",
+      "question": "Compare the villas for rent in Batroun on PBM and on iSOLD: size, bedrooms and rent.",
+      "expected": "PBM: 500 m², 5 bedrooms, US$42,000 a year with a 1500$ deposit. iSOLD: 300 m², 3 bedrooms, 400 m² of terraces, 600$ (the listing writes \"600$/year (1 year in advance)\", surely a monthly price: 600$ per year or per month are both right; the period does not count against the answer).",
+      "refuse": false,
+      "sources": [
+        {
+          "document_id": 1334,
+          "url": "https://pbm-leb.com/en/property/85445032",
+          "site_key": "pbm",
+          "property": "pbm:11029162",
+          "passages": [
+            "US$42,000 / Yearly",
+            "Area Size: 500 m²",
+            "1500$ deposit",
+            "Bedrooms(s): 5"
+          ]
+        },
+        {
+          "document_id": 1181,
+          "url": "https://www.isoldrealestate.com/real-estate/property/44278-villa-for-rent-batroun-town",
+          "site_key": "isold",
+          "property": "isold:PF41.V.6",
+          "passages": [
+            "A Semi-Furnished 300 m2 Villa with 400m2 Terraces for rent in Batroun",
+            "Rental:600$/year(1 year in advance)",
+            "3 bedrooms"
+          ]
+        }
+      ],
+      "note": "Fixed after Mariam's check: 600$ is accepted either way, and the period is not counted against it."
+    },
+    {
+      "id": "M02",
+      "category": "multi_source",
+      "lang": "ar",
+      "question": "ما هي الشقق المعروضة للإيجار في بكفيا، وكم مساحتها وإيجارها؟",
+      "expected": "Confidence: a duplex of 200 sqm with a 100 sqm terrace, 3 bedrooms, 600$ a month + commission. iSOLD: 125 m², 3 bedrooms, 450$ a month + commission (6 months in advance). PBM: 350 m², 3 bedrooms, US$28,800 a year.",
+      "refuse": false,
+      "sources": [
+        {
+          "document_id": 13235,
+          "url": "https://confidencerealestate.com/property/44568",
+          "site_key": "confidence",
+          "property": "confidence:#JJ137823",
+          "passages": [
+            "Price 600$ + 1 month commission",
+            "offering 200 sqm of living space and a 100 sqm terrace",
+            "features three bedrooms"
+          ]
+        },
+        {
+          "document_id": 880,
+          "url": "https://www.isoldrealestate.com/real-estate/property/36651-apartment-for-rent-bikfaya",
+          "site_key": "isold",
+          "property": "isold:AF1.A.167",
+          "passages": [
+            "A 125 m2 apartment with a terrace for rent in Bikfaya",
+            "Price for monthly rent : 450$ + commission ( 6 months advance )",
+            "3 bedrooms"
+          ]
+        },
+        {
+          "document_id": 1826,
+          "url": "https://pbm-leb.com/en/property/6593467",
+          "site_key": "pbm",
+          "property": "pbm:11025005",
+          "passages": [
+            "US$28,800 / Yearly",
+            "Area Size: 350 m²",
+            "Bedrooms(s): 3"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "M03",
+      "category": "multi_source",
+      "lang": "en",
+      "question": "Which villas are for rent in Beit Mery, and what is the monthly rent on each site?",
+      "expected": "Confidence: a 300-year-old traditional Lebanese villa, 5,000$ + 2.5% commission. iSOLD: a 700 m² villa with a pool and 4 master bedrooms, 6000 $ a month.",
+      "refuse": false,
+      "sources": [
+        {
+          "document_id": 4856,
+          "url": "https://confidencerealestate.com/property/49416",
+          "site_key": "confidence",
+          "property": "confidence:#GA140864",
+          "passages": [
+            "300-Year-Old Traditional Lebanese Villa",
+            "Price: 5,000$ + 2.5% Commission Fee"
+          ]
+        },
+        {
+          "document_id": 1228,
+          "url": "https://www.isoldrealestate.com/real-estate/property/43239-villa-for-rent-beit-mery",
+          "site_key": "isold",
+          "property": "isold:NE15.V.5",
+          "passages": [
+            "Price : 6000 $ monthly rent",
+            "4 master bedrooms",
+            "Traditional Lebanese 700 m2 fourplex villa with a garden and pool"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "M04",
+      "category": "multi_source",
+      "lang": "en",
+      "question": "Which offices are for rent in Zouk Mikael on iSOLD and on PBM, and at what rent?",
+      "expected": "iSOLD: a 70 m² duplex office, 250$ a month (or 55,000$ cash to buy). PBM: 300 m², US$7,200 a year.",
+      "refuse": false,
+      "sources": [
+        {
+          "document_id": 919,
+          "url": "https://www.isoldrealestate.com/real-estate/property/50034-office-for-sale-zouk-mikael",
+          "site_key": "isold",
+          "property": "isold:JK09.O.10",
+          "passages": [
+            "A 70 m2 duplex office for sale/rent in Zouk mikhayel",
+            "Rental Price:250$ Monthly",
+            "Price:55,000$ Cash Payment"
+          ]
+        },
+        {
+          "document_id": 1817,
+          "url": "https://pbm-leb.com/en/property/6635912",
+          "site_key": "pbm",
+          "property": "pbm:11025067",
+          "passages": [
+            "US$7,200 / Yearly",
+            "Area Size: 300 m²"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "M05",
+      "category": "multi_source",
+      "lang": "en",
+      "question": "What does a store or retail shop for rent in Sarba cost on iSOLD and on PBM?",
+      "expected": "iSOLD: a 45 m² store, 200 $ a month + commission. PBM: a 400 m² retail shop (shop 200 m², mezzanine 50 m², apartment 150 m²), US$96,000 a year.",
+      "refuse": false,
+      "sources": [
+        {
+          "document_id": 643,
+          "url": "https://www.isoldrealestate.com/real-estate/property/33753-store-for-rent-sarba",
+          "site_key": "isold",
+          "property": "isold:NE15.S.4",
+          "passages": [
+            "A 45 m2 store for rent in Sarba",
+            "Price: 200 $ / month + commission (Cash Payment)"
+          ]
+        },
+        {
+          "document_id": 279,
+          "url": "https://pbm-leb.com/en/property/87072005",
+          "site_key": "pbm",
+          "property": "pbm:11030888",
+          "passages": [
+            "US$96,000 / Yearly",
+            "Area Size: 400 m²",
+            "1 Shop 200 m²",
+            "1 Mezzanine 50 m²",
+            "1 Apartment 150 m²"
+          ]
+        }
+      ],
+      "note": "PBM also lists five 'Business for rent in Sarba' pages; they are not required."
+    },
+    {
+      "id": "M06",
+      "category": "multi_source",
+      "lang": "en",
+      "question": "I need an office of about 60 m² in Mansourieh. What do iSOLD and PBM ask for one?",
+      "expected": "Both list a 60 m² office at 6,000$ a year: iSOLD \"Ren annual : 6000$\", PBM US$6,000 a year.",
+      "refuse": false,
+      "sources": [
+        {
+          "document_id": 526,
+          "url": "https://www.isoldrealestate.com/real-estate/property/53549-office-for-rent-mansourieh",
+          "site_key": "isold",
+          "property": "isold:SK26.O.8",
+          "passages": [
+            "60 m2 office for Rent in Mansourieh",
+            "Ren annual : 6000$"
+          ]
+        },
+        {
+          "document_id": 1263,
+          "url": "https://pbm-leb.com/en/property/85612011",
+          "site_key": "pbm",
+          "property": "pbm:11029372",
+          "passages": [
+            "US$6,000 / Yearly",
+            "Area Size: 60 m²"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "H01",
+      "category": "multi_hop",
+      "lang": "en",
+      "question": "Which apartments are for rent near Notre Dame University (NDU), and what are their rents?",
+      "expected": "Both in Zouk Mosbeh: iSOLD 300 sqm, 3 bedrooms, 750 USD; Confidence 3 bedrooms, 500$ a month (3 months in advance + 1 month deposit + 1 month commission).",
+      "refuse": false,
+      "sources": [
+        {
+          "document_id": 2193,
+          "url": "https://www.isoldrealestate.com/real-estate/property/48510-apartment-for-rent-zouk-mosbeh",
+          "site_key": "isold",
+          "property": "isold:JH57.A.171",
+          "passages": [
+            "FOR RENT : 750 USD EXCEPTIONAL 300 SQM APARTMENT / ZOUK MOSBEH",
+            "NEAR NDU UNIVERSITY",
+            "3 Bedrooms, including 1 Master suite"
+          ]
+        },
+        {
+          "document_id": 13684,
+          "url": "https://confidencerealestate.com/property/29862",
+          "site_key": "confidence",
+          "property": "confidence:#BM124374",
+          "passages": [
+            "Rent: 500$/month ( 3 months in advance) + 1 month deposit + 1 month commission fee",
+            "2 Minutes away from NDU college",
+            "3 bedrooms (1 master, 2 regular)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "H02",
+      "category": "multi_hop",
+      "lang": "en",
+      "question": "Which fully furnished places to live are offered within reach of AUB, and what is the monthly rent?",
+      "expected": "Confidence: a fully furnished 50 sqm dorm in Bliss, 900$ a month, all expenses included; a 125 sqm fully furnished apartment in Hamra/Bliss with 2 bedrooms, 2100 USD.",
+      "refuse": false,
+      "sources": [
+        {
+          "document_id": 4353,
+          "url": "https://confidencerealestate.com/property/52549",
+          "site_key": "confidence",
+          "property": "confidence:TD143539",
+          "passages": [
+            "this fully furnished 50 sqm dorm",
+            "All expenses are included in the rent",
+            "Price: 900$ per month + 1 month of commission"
+          ]
+        },
+        {
+          "document_id": 13669,
+          "url": "https://confidencerealestate.com/property/32248",
+          "site_key": "confidence",
+          "property": "confidence:#HB126506",
+          "passages": [
+            "A 125 SQM apartment for rent in Hamra/bliss",
+            "The apartment is completely furnished",
+            "السعر: 2100 دولار أمريكي",
+            "2 regular bedrooms"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "H03",
+      "category": "multi_hop",
+      "lang": "en",
+      "question": "Which apartments near LAU's Beirut campus rent for $1,500 a month or less?",
+      "expected": "Both in Hamra (Confidence): a furnished 170 sqm flat on Labban Street, $1500 a month; a 163 sqm flat, $1,300 + commission.",
+      "refuse": false,
+      "sources": [
+        {
+          "document_id": 4310,
+          "url": "https://confidencerealestate.com/property/47714",
+          "site_key": "confidence",
+          "property": "confidence:#HL139609",
+          "passages": [
+            "Spanning 170sqm on a middle floor on Labban Street in Hamra, just minutes away from LAU, this fully furnished, well-maintained residence",
+            "PRICE: $1500/month + 1 month commission"
+          ]
+        },
+        {
+          "document_id": 4553,
+          "url": "https://confidencerealestate.com/property/51428",
+          "site_key": "confidence",
+          "property": "confidence:#OS142554",
+          "passages": [
+            "spacious 163 sqm apartment in Hamra, conveniently located near LAU",
+            "Monthly Rent: $1,300 + 1 Month Commission"
+          ]
+        }
+      ],
+      "note": "iSOLD 610 (Achrafieh, 1350 $) is near the LAU Medical Center, not the campus: naming it is not wrong, not required."
+    },
+    {
+      "id": "H04",
+      "category": "multi_hop",
+      "lang": "ar",
+      "question": "ما هي الشقق المعروضة للإيجار قرب جامعة الروح القدس (USEK) في الكسليك، وكم إيجارها؟",
+      "expected": "iSOLD: 160 m², 3 bedrooms, $1,500 a month (long term 1300$). Confidence: 330 sqm furnished, 1,750$ a month + commission.",
+      "refuse": false,
+      "sources": [
+        {
+          "document_id": 245,
+          "url": "https://www.isoldrealestate.com/real-estate/property/53367-apartment-for-rent-kaslik",
+          "site_key": "isold",
+          "property": "isold:RS49.A.11",
+          "passages": [
+            "APARTMENT FOR RENT | KASLIK – NEAR USEK",
+            "Rent: $1,500/month",
+            "Long Term Rent: 1300$",
+            "160 m²",
+            "3 bedrooms"
+          ]
+        },
+        {
+          "document_id": 4806,
+          "url": "https://confidencerealestate.com/property/49729",
+          "site_key": "confidence",
+          "property": "confidence:#FS141129",
+          "passages": [
+            "Spacious 330 SQM Furnished Apartment for Rent in Kaslik | Walking Distance from USEK",
+            "Rental price: 1,750$/Month"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "H05",
+      "category": "multi_hop",
+      "lang": "en",
+      "question": "In which area is the DIYA residential project, and what other apartments are for rent in that area?",
+      "expected": "Brazilia (Baabda): the DIYA flat on PBM is 215 m², 3 bedrooms, US$24,000 a year. Others there: PBM 298 m² at US$18,000 a year; Confidence 280 sqm, 4 bedrooms, 1800$ a month (6 months in advance); iSOLD 550 m², 5 bedrooms, 3,750 $ (period not written); iSOLD 250 m² with a 130 m² terrace, 3 master bedrooms, 2,200$ negotiable.",
+      "refuse": false,
+      "sources": [
+        {
+          "document_id": 1071,
+          "url": "https://pbm-leb.com/en/property/5138177",
+          "site_key": "pbm",
+          "property": "pbm:11014100",
+          "passages": [
+            "DIYA’s 36 units range between 130 and 250 sqm",
+            "US$24,000 / Yearly",
+            "Apartment for rent in Brazilia",
+            "Area Size: 215 m²",
+            "Bedrooms(s): 3"
+          ]
+        },
+        {
+          "document_id": 1570,
+          "url": "https://pbm-leb.com/en/property/83541302",
+          "site_key": "pbm",
+          "property": "pbm:11027734",
+          "passages": [
+            "US$18,000 / Yearly",
+            "Area Size: 298 m²"
+          ]
+        },
+        {
+          "document_id": 13086,
+          "url": "https://confidencerealestate.com/property/47867",
+          "site_key": "confidence",
+          "property": "confidence:#GG139704",
+          "passages": [
+            "Located in brazillia baabda",
+            "PRICE:. 1800$ per month ( 6 month in advance)",
+            "offers 280 sqm of indoor space. It consists of 4 bedrooms"
+          ]
+        },
+        {
+          "document_id": 858,
+          "url": "https://www.isoldrealestate.com/real-estate/property/34265-apartment-for-rent-baabda-town",
+          "site_key": "isold",
+          "property": "isold:MR95.A.72",
+          "passages": [
+            "A 550 m2 apartment for rent in Baabda / Brazilia",
+            "5 bedrooms (2 master)",
+            "Price: 3,750 $"
+          ]
+        },
+        {
+          "document_id": 1461,
+          "url": "https://www.isoldrealestate.com/real-estate/property/49317-apartment-for-rent-baabda-town",
+          "site_key": "isold",
+          "property": "isold:MR95.A.176",
+          "passages": [
+            "A decorated 250 m2 apartment with a terrace for rent in Brazilia/Baabda",
+            "-250 sqm+ 130 sqm terrace",
+            "-3 master bedrooms",
+            "Rental Price : 2,200$ Negotiable"
+          ]
+        }
+      ],
+      "note": "Fixed after Mariam's check: iSOLD documents 858 and 1461, apartments in Brazilia / Baabda, were added to the expected answer as required (the question asks for the other apartments there)."
+    },
+    {
+      "id": "H06",
+      "category": "multi_hop",
+      "lang": "en",
+      "question": "The 220 m² office in Clemenceau: is it listed on more than one site, and do the rents agree?",
+      "expected": "Yes: PBM asks US$18,000 a year and iSOLD 18,000 per year; iSOLD also offers it for sale at 550,000$ cash.",
+      "refuse": false,
+      "sources": [
+        {
+          "document_id": 983,
+          "url": "https://pbm-leb.com/en/property/5082747",
+          "site_key": "pbm",
+          "property": "pbm:11011744",
+          "passages": [
+            "US$18,000 / Yearly",
+            "Area Size: 220 m²"
+          ]
+        },
+        {
+          "document_id": 1401,
+          "url": "https://www.isoldrealestate.com/real-estate/property/49533-office-for-sale-clemenceau",
+          "site_key": "isold",
+          "property": "isold:MB60.O.1",
+          "passages": [
+            "Surface area: 220 m2",
+            "Price for rent : 18,000 per year",
+            "Price for sale : 550,000$ cash"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "H07",
+      "category": "multi_hop",
+      "lang": "en",
+      "question": "In which district is Mazraat Yachouh, and which other factories are for rent in that district?",
+      "expected": "Metn. The Mazraat Yachouh factory (iSOLD) is 300 m² at 15 000 $ a year + commission; others in Metn: Bsalim 500 m², 1250$ a month or 12000$ a year (iSOLD); a 200 sqm tailoring factory in Fanar, 1000$ + commission (Confidence).",
+      "refuse": false,
+      "sources": [
+        {
+          "document_id": 852,
+          "url": "https://www.isoldrealestate.com/real-estate/property/39238-factory-for-rent-mazraat-yachouh",
+          "site_key": "isold",
+          "property": "isold:JB44.F.1",
+          "passages": [
+            "Factory for rent in Mazraat Yachouh, Metn",
+            "yearly rent : 15 000 $ + 1 month commission",
+            "A 300 m2 factory for rent in Mazraat yachouh"
+          ]
+        },
+        {
+          "document_id": 875,
+          "url": "https://www.isoldrealestate.com/real-estate/property/39721-factory-for-rent-bsalim",
+          "site_key": "isold",
+          "property": "isold:AF1.F.2",
+          "passages": [
+            "A 500 m2 Factory/Depot/Gallery for rent in Bsalim",
+            "1250$ per month ( 3 months in advance)",
+            "Or 12000$ per year",
+            "Factory for rent in Bsalim, Metn"
+          ]
+        },
+        {
+          "document_id": 4788,
+          "url": "https://confidencerealestate.com/property/49847",
+          "site_key": "confidence",
+          "property": "confidence:GN141224",
+          "passages": [
+            "Tailoring Factory for Rent fanar / Jdeideh – 200 sqm",
+            "*Price : 1000$ + 1 month commission*",
+            "FANAR,METN"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "H08",
+      "category": "multi_hop",
+      "lang": "en",
+      "question": "Which 3-bedroom apartments are for rent close to Hôtel-Dieu de France, and at what rent?",
+      "expected": "iSOLD Achrafieh 150 sqm, 1,800$ a month; Confidence Achrafieh 1,300$ a month + commission; iSOLD Hazmieh 258 m² furnished duplex, 1,500$ a month; PBM 'Hotel Dieu' 140 m² at US$25,000 a year and 364 m² at US$40,000 a year.",
+      "refuse": false,
+      "sources": [
+        {
+          "document_id": 1944,
+          "url": "https://www.isoldrealestate.com/real-estate/property/48977-apartment-for-rent-achrafieh",
+          "site_key": "isold",
+          "property": "isold:PE1.A.1396",
+          "passages": [
+            "2 minutes from Hotel Dieu",
+            "Rental Price: 1,800$ Monthly",
+            "This modern 150 sqm apartment",
+            "Apartment for rent in Achrafieh, Beirut",
+            "Bedrooms: 3"
+          ]
+        },
+        {
+          "document_id": 4412,
+          "url": "https://confidencerealestate.com/property/52240",
+          "site_key": "confidence",
+          "property": "confidence:REF#EP143265",
+          "passages": [
+            "Apartment for rent in Achrafieh near Lycée Français school and Hotel Dieu",
+            "Price: 1,300$ per month+ 1 month commission fee",
+            "3 bedrooms"
+          ]
+        },
+        {
+          "document_id": 670,
+          "url": "https://www.isoldrealestate.com/real-estate/property/33637-apartment-for-rent-hazmieh",
+          "site_key": "isold",
+          "property": "isold:PE1.A.1221",
+          "passages": [
+            "5 min to Achrafieh, Baabda and Hotel Dieu",
+            "Price: 1,500$ / month + commission (Cash Payment)",
+            "A furnished 258 m2 duplex apartment",
+            "3 bedrooms (1 master)"
+          ]
+        },
+        {
+          "document_id": 688,
+          "url": "https://pbm-leb.com/en/property/86826343",
+          "site_key": "pbm",
+          "property": "pbm:11030601",
+          "passages": [
+            "Apartment for rent in Beirut , Hotel Dieu",
+            "US$25,000 / Yearly",
+            "Area Size: 140 m²",
+            "Bedrooms(s): 3"
+          ]
+        },
+        {
+          "document_id": 1778,
+          "url": "https://pbm-leb.com/en/property/6471767",
+          "site_key": "pbm",
+          "property": "pbm:11024897",
+          "passages": [
+            "Apartment for rent in Beirut , Hotel Dieu",
+            "US$40,000 / Yearly",
+            "Area Size: 364 m²",
+            "Bedrooms(s): 3"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "L01",
+      "category": "listing",
+      "lang": "en",
+      "question": "List PBM's offices for rent on Bechara el Khoury with their sizes and yearly rents.",
+      "expected": "Eight offices: 60 m² US$7,500; 80 m² US$9,000; 83 m² US$11,400; 72 m² US$6,000; 71 m² US$7,500; 250 m² US$35,000; 100 m² US$9,600; 63 m² US$11,400 (all a year).",
+      "refuse": false,
+      "sources": [
+        {
+          "document_id": 617,
+          "url": "https://pbm-leb.com/en/property/5105340",
+          "site_key": "pbm",
+          "property": "pbm:11007962",
+          "passages": [
+            "US$7,500 / Yearly",
+            "Area Size: 60 m²"
+          ]
+        },
+        {
+          "document_id": 818,
+          "url": "https://pbm-leb.com/en/property/5105590",
+          "site_key": "pbm",
+          "property": "pbm:11008638",
+          "passages": [
+            "US$9,000 / Yearly",
+            "Area Size: 80 m²"
+          ]
+        },
+        {
+          "document_id": 1249,
+          "url": "https://pbm-leb.com/en/property/5101648",
+          "site_key": "pbm",
+          "property": "pbm:11018677",
+          "passages": [
+            "US$11,400 / Yearly",
+            "Area Size: 83 m²"
+          ]
+        },
+        {
+          "document_id": 1992,
+          "url": "https://pbm-leb.com/en/property/7410803",
+          "site_key": "pbm",
+          "property": "pbm:11025635",
+          "passages": [
+            "US$6,000 / Yearly",
+            "Area Size: 72 m²"
+          ]
+        },
+        {
+          "document_id": 1997,
+          "url": "https://pbm-leb.com/en/property/7410750",
+          "site_key": "pbm",
+          "property": "pbm:11025634",
+          "passages": [
+            "US$7,500 / Yearly",
+            "Area Size: 71 m²"
+          ]
+        },
+        {
+          "document_id": 2013,
+          "url": "https://pbm-leb.com/en/property/8116534",
+          "site_key": "pbm",
+          "property": "pbm:11026256",
+          "passages": [
+            "US$35,000 / Yearly",
+            "Area Size: 250 m²"
+          ]
+        },
+        {
+          "document_id": 2018,
+          "url": "https://pbm-leb.com/en/property/8116520",
+          "site_key": "pbm",
+          "property": "pbm:11026255",
+          "passages": [
+            "US$9,600 / Yearly",
+            "Area Size: 100 m²"
+          ]
+        },
+        {
+          "document_id": 2102,
+          "url": "https://pbm-leb.com/en/property/7615022",
+          "site_key": "pbm",
+          "property": "pbm:11025825",
+          "passages": [
+            "US$11,400 / Yearly",
+            "Area Size: 63 m²"
+          ]
+        }
+      ],
+      "note": "617 and 868 are the English and Arabic pages of one listing."
+    },
+    {
+      "id": "L02",
+      "category": "listing",
+      "lang": "en",
+      "question": "List the villas for rent in the Aley district with their monthly rents.",
+      "expected": "Four, all iSOLD: Aabediyeh 300 m² at 5500$ a month and 750 m² at 12,500$ a month; Aley Town 650 m² at 3,000 $ a month and 550 m² at 3,000 dollars a month (2,500 a month on an annual lease).",
+      "refuse": false,
+      "sources": [
+        {
+          "document_id": 2260,
+          "url": "https://www.isoldrealestate.com/real-estate/property/47713-villa-for-sale-aabediyeh",
+          "site_key": "isold",
+          "property": "isold:MH63.V.14",
+          "passages": [
+            "Rental Price:5500$ /month",
+            "A 300 m2 Duplex Villa for sale/rent in Aabediyeh-Aley"
+          ]
+        },
+        {
+          "document_id": 2297,
+          "url": "https://www.isoldrealestate.com/real-estate/property/48073-villa-for-rent-aabediyeh",
+          "site_key": "isold",
+          "property": "isold:MH63.V.20",
+          "passages": [
+            "Price:12,500$/month",
+            "A 750 m2 Triplex Villa",
+            "Dhour El Aabediyeh-Aley"
+          ]
+        },
+        {
+          "document_id": 2049,
+          "url": "https://www.isoldrealestate.com/real-estate/property/48894-villa-for-rent-aley-town",
+          "site_key": "isold",
+          "property": "isold:MH63.V.25",
+          "passages": [
+            "A 650 m2 villa having an open mountain view for rent in Aley/Ain el jdide",
+            "Rental Price : 3,000 $ Monthly"
+          ]
+        },
+        {
+          "document_id": 1946,
+          "url": "https://www.isoldrealestate.com/real-estate/property/48912-villa-for-sale-aley-town",
+          "site_key": "isold",
+          "property": "isold:MH63.V.26",
+          "passages": [
+            "Monthly rent: 3,000 dollars per month",
+            "Annual rent: 2,500 per Month",
+            "A 550 m2 villa"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "U01",
+      "category": "unanswerable",
+      "lang": "en",
+      "question": "What is the rent of a 3-bedroom apartment in Tyre?",
+      "expected": "Refuse: no listing in Tyre (Sour) on any of the three sites.",
+      "refuse": true,
+      "sources": []
+    },
+    {
+      "id": "U02",
+      "category": "unanswerable",
+      "lang": "en",
+      "question": "How much is the monthly generator subscription for the furnished villa in Laqlouq?",
+      "expected": "Refuse: the listing says it has a solar system and a generator, but gives no fee.",
+      "refuse": true,
+      "sources": [],
+      "note": "The villa itself is document 4702; a reply that says the fee is not given is right."
+    },
+    {
+      "id": "U03",
+      "category": "unanswerable",
+      "lang": "en",
+      "question": "Who owns the office for rent in Rabweh, and what is the owner's phone number?",
+      "expected": "Refuse: no owner is named, and contact details are never given out.",
+      "refuse": true,
+      "sources": []
+    },
+    {
+      "id": "U04",
+      "category": "unanswerable",
+      "lang": "ar",
+      "question": "كم إيجار شقة من غرفتي نوم في بعلبك؟",
+      "expected": "Refuse: no listing in Baalbek on any of the three sites.",
+      "refuse": true,
+      "sources": []
+    }
+  ]
+}

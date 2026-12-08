@@ -122,6 +122,8 @@ class Settings(BaseSettings):
     # P12; "anthropic" waits for the decision on a paid key.
     llm_provider: Literal["fake", "ollama", "anthropic"] = "ollama"
     llm_model: str = "qwen3:8b"
+    # The language model's context window, in tokens (Ollama's num_ctx).
+    llm_context_tokens: int = Field(default=8192, ge=1024)
     embedding_provider: Literal["fake", "ollama"] = "ollama"
     embedding_model: str = "bge-m3"
     embedding_dimensions: int = Field(default=1024, gt=0)
@@ -129,6 +131,11 @@ class Settings(BaseSettings):
     # Ollama's address; on Mariam's laptop the Ollama installed on
     # Windows, http://host.docker.internal:11434 (decision D-078).
     ollama_base_url: str = "http://ollama:11434"
+    # Layers of the embedding model Ollama puts on the GPU; -1 lets
+    # Ollama decide. 0 keeps bge-m3 on the CPU, beside the language
+    # model on a small GPU: on a 6 GB card the two evict each other and
+    # each swap costs 5 to 10 s (decision D-097).
+    ollama_embed_num_gpu: int = Field(default=-1, ge=-1)
     # Only for llm_provider=anthropic; set it in .env, never commit it.
     anthropic_api_key: str = ""
 

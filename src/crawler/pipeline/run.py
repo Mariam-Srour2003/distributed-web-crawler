@@ -17,11 +17,12 @@ from crawler.core import models as m
 from crawler.core.db import session_scope
 from crawler.core.settings import Settings, get_settings
 from crawler.core.sites import load_sites
+from crawler.evaluation import judge
 from crawler.jobs.kinds import PIPELINE
 from crawler.jobs.lifecycle import Backoff, LostLock, claim, kill, locked, release, retry
 from crawler.models.registry import embedding_model
 from crawler.pipeline import embed, index
-from crawler.pipeline.outbox import ANSWER, EMBED, INDEX, QUERY
+from crawler.pipeline.outbox import ANSWER, EMBED, INDEX, JUDGE, QUERY
 from crawler.rag import answer, query
 
 logger = logging.getLogger("crawler.pipeline")
@@ -53,6 +54,8 @@ def run(job_id: int, worker_name: str) -> str:
             return run_query(job_id, token, settings, started)
         if kind == ANSWER:
             return run_answer(job_id, token, settings, started)
+        if kind == JUDGE:
+            return run_judge(job_id, token, settings, started)
         return _retry(job_id, token, settings, f"unknown pipeline job kind {kind!r}")
     except LostLock:
         logger.warning("pipeline job %s: lock lost, result discarded", job_id)
@@ -145,3 +148,15 @@ def run_answer(job_id: int, token: str, settings: Settings, started: float) -> s
         outcome = answer.store(session, job, result)
         finish(job, started, outcome=outcome.split(":")[0], detail=outcome)
     return outcome.split(":")[0]
+
+
+def run_judge(job_id: int, token: str, settings: Settings, started: float) -> str:
+    """Grade one evaluation answer against its expected answer (P15)."""
+    with session_scope() as session:
+        payload = dict(locked(session, PIPELINE, job_id, token).payload or {})
+    result = judge.judge(settings, job_id, token, payload)
+    with session_scope() as session:
+        job = locked(session, PIPELINE, job_id, token)
+        outcome = judge.store(session, job, result)
+        finish(job, started, outcome=outcome, detail=outcome)
+    return outcome

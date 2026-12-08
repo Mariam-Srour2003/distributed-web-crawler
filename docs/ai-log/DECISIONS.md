@@ -2265,3 +2265,228 @@ a decision that changes gets a new entry that refers to the old one.
   a test, as the first commit of P14, before the extraction run of P16.
 - **Who decided:** Mariam (what and where); Claude (the measure).
 - **Prompt log entry:** #75.
+
+## D-095 — Only the markers in an answer's text are citations
+
+- **Date:** 2026-12-08
+- **Question:** What counts as an answer's citations when its text has
+  no `[n]` marker?
+- **Options considered:** the model's `citations` list as a fallback
+  (P14); refuse at once; ask again once, then refuse.
+- **Choice:** only markers in the text count; the list is not used.
+  An answer without a valid marker is asked again once, with a stricter
+  instruction (prompt `answer_rag.v2`, retry part), and refused as
+  `no_valid_citation` if it still has none.
+- **Reason:** Mariam's instruction (entry #76): an Arabic answer about
+  Jal El Dib had no marker, and its list made the page show offices in
+  Antelias and Dora as citations. That is not a checked citation.
+- **Who decided:** Mariam.
+- **Prompt log entry:** #76.
+
+## D-096 — Figures must be in the source cited next to them
+
+- **Date:** 2026-12-08
+- **Question:** What happens when a price or size in an answer is not in
+  the source cited for it?
+- **Options considered:** refuse the answer; show it with a warning; ask
+  again once, then show it with a warning.
+- **Choice:** every figure (a number next to a currency or an area
+  unit, or any number of three digits or more) must appear, digits
+  only, in a source of the nearest marker group before or after it in
+  its sentence. On a mismatch the model is asked again once with the
+  figures named; if a figure is still unsupported, the answer is shown
+  with a warning above it that names the figures (`figure_warnings`).
+- **Reason:** a wrong figure usually sits in an otherwise good answer
+  (P14 question 8: four right figures, one wrong); refusing would hide
+  the good part, and a silent answer would hide the wrong one. The
+  retry fixed the only mismatch seen on `lr-dev` (job 30593). Checking
+  against every marker of the sentence missed the P14 error (another
+  source held 15,000); checking only the next marker failed on correct
+  answers written "the chalet in source [1] costs 1250$".
+- **Who decided:** Claude, as Mariam asked (entry #76); open to her
+  review.
+- **Prompt log entry:** #76.
+
+## D-097 — Keep the embedding model on the CPU on this laptop
+
+- **Date:** 2026-12-08
+- **Question:** How to stop the 5 to 12 s wait for a new search's vector
+  on a 6 GB GPU?
+- **Options considered:** a longer `keep_alive` (does not help: the two
+  models evict each other, not the timer); `bge-m3` on the CPU;
+  caching more queries (does not help new ones); a smaller context for
+  `qwen3:8b` (still does not fit both, see D-098).
+- **Choice:** a setting, `OLLAMA_EMBED_NUM_GPU` (default -1, Ollama
+  decides); 0 on `lr-dev`, which keeps `bge-m3` on the CPU beside
+  `qwen3:8b`. Measured: a query embedding after an answer 5.4 s → 0.1 s,
+  the next answer's model load 9.6 s → 0.4 s; bulk embedding 37.5 →
+  2.0 chunks/s, 1.16 GB of RAM.
+- **Reason:** the cheapest change that removes both reloads; no
+  download. The default stays -1 because bulk embedding is 18 times
+  slower on the CPU and a larger GPU holds both.
+- **Who decided:** Claude, as Mariam asked (entry #76); one more line in
+  her `.env` is her choice.
+- **Prompt log entry:** #76.
+
+## D-098 — Keep the language model's context at 8,192 tokens
+
+- **Date:** 2026-12-08
+- **Question:** Should `qwen3:8b` run with 4,096 tokens of context?
+- **Options considered:** 4,096; 8,192 (P14).
+- **Choice:** 8,192, now the setting `LLM_CONTEXT_TOKENS`.
+- **Reason:** 4,096 made warm answers about a quarter faster (14.9 s
+  against 20.2 s) with the same answers on 10 of 11 questions, but the
+  longest prompt already took 3,904 tokens: longer chunks or the retry
+  prompt would be cut by Ollama without an error, and the model still
+  did not fit on the GPU.
+- **Who decided:** Claude, from the test Mariam allowed (entry #76).
+- **Prompt log entry:** #76.
+
+## D-099 — The 30 evaluation questions and how they are checked
+
+- **Date:** 2026-12-08
+- **Question:** Which 30 questions, in which mix, and how does Mariam
+  check them before the full run?
+- **Options considered:** the mix of the brief (Part B: 10 single fact,
+  6 multi-source, 8 multi-hop, 2 listing, 4 unanswerable) or a mix of
+  our own; YAML or JSON; expected answers written from the database's
+  fields or from the pages' text.
+- **Choice:** the brief's mix, in `eval/questions.json` (the brief's
+  file name); 7 questions in Arabic. Each expected answer is written
+  from the listing's text, and each source names the exact passages
+  that hold it. `crawler eval prepare` checks every passage against the
+  stored text (all found on `lr-dev`), fills the url and the property,
+  and writes `eval/check-questions.md`, where Mariam marks each question
+  right, wrong or to fix. No question reuses the 24 calibration
+  questions of D-092 or the ten of P14; the two listings with data
+  issues (documents 836 and 1337) are not used.
+- **Reason:** the brief fixes the mix and the file; quoted passages let
+  Mariam check a question without opening the page, and a passage that
+  is not in the stored text is caught before the run.
+- **Who decided:** Claude drafted, as Mariam asked (entry #76). **Not
+  checked yet:** the questions count as checked only after Mariam has
+  marked the file.
+- **Prompt log entry:** #76.
+
+## D-100 — The judge is a queued job on the answer worker
+
+- **Date:** 2026-12-08
+- **Question:** Where does the judge prompt run?
+- **Options considered:** a model call inside the evaluation command; a
+  new job kind with its own worker; a new job kind read by the answer
+  worker.
+- **Choice:** a `judge` job kind on the queue `pipeline.judge`, read by
+  `worker-answer` beside `pipeline.answer`; the autoscaler counts judge
+  jobs in that worker's backlog. Prompt `prompts/judge.v1.md`, verdicts
+  correct, partly correct, wrong (1, 0.5, 0). A refusal is not sent to
+  the judge: it is right for an unanswerable question and wrong for the
+  others.
+- **Reason:** CLAUDE.md allows model calls only in queued pipeline jobs
+  behind the model interface; the judge uses the same model as the
+  answers, so the same worker keeps one model loaded. Its weakness (the
+  judge is the model that answered, likely too kind) is written in the
+  prompt and in every report, with the agreement on ten hand-checked
+  answers next to it.
+- **Who decided:** Claude, from Mariam's instructions (entry #76: "a
+  judge prompt on `qwen3:8b`, as a file in `prompts/`").
+- **Prompt log entry:** #76.
+
+## D-101 — What Recall@5 counts, and how a run is reused
+
+- **Date:** 2026-12-08
+- **Question:** Recall@5 of what, and when may a run reuse answers?
+- **Options considered:** the top 5 of the 8 sources given to the model,
+  or of the fused ranking; by document or by property; a run keyed by
+  date or by what made its answers.
+- **Choice:** the top 5 of the fused hybrid ranking (before the sources
+  are balanced across sites), by property, so the English and Arabic
+  pages of one PBM listing count once. The report gives Hit@5 (the
+  brief's "an expected source in the top 5") and Recall@5 (the share of
+  the expected properties, over at most 5). Each answer now keeps the
+  top 10 of that ranking. A run's folder is
+  `eval/results/<setting>-<key>`, the key a hash of the models, the
+  context size, both prompts and the retrieval settings; the commit is
+  recorded but not in the key. The runner (`scripts/eval.sh`) runs in
+  the api container, asks through `POST /ask`, and appends every step,
+  so a rerun keeps done answers and waits for asked ones.
+- **Reason:** the balance step reorders sources for the model, not for
+  retrieval; a listing on two pages is one answer. The key holds what
+  changes an answer, so the same settings never ask twice.
+- **Who decided:** Claude, for Mariam's review.
+- **Prompt log entry:** #76.
+
+## D-102 — The hand check: which ten answers, and the period counted by hand
+
+- **Date:** 2026-12-08
+- **Question:** Which ten answers does Mariam check by hand, and how is
+  a changed period ("per month" answered as "per year") measured?
+- **Options considered:** for the answers: ten answered questions in
+  turn from each category (the first version); the ten best; a rule
+  that does not look at the answers. For the period: a parser of
+  periods in the figure check; a count by hand.
+- **Choice:** a rule fixed before the runs: 3 single fact, 2
+  multi-source, 3 multi-hop, 1 listing and 1 unanswerable; in each
+  category the first questions by id, English and Arabic in turn;
+  refusals included. The file quotes the passage of every cited source
+  (read from the answer job's chunks, through the contact scan) and has
+  three kinds of boxes: verdict, each citation holds or not, period
+  right / wrong / no period. No parser is built; "period right" is
+  reported with citation precision.
+- **Reason:** Mariam asked for every question type and both languages,
+  not the ten best, and for the period to be counted by hand: listings
+  write periods in too many ways for a rule to be trusted. A rule blind
+  to the answers cannot favour the system.
+- **Who decided:** Mariam (the period by hand, the coverage); Claude
+  (the quota and the order), for her review.
+- **Prompt log entry:** #77.
+
+## D-103 — The check of the 30 questions and its three fixes
+
+- **Date:** 2026-12-08
+- **Question:** How are the three questions Mariam marked "fix"
+  changed?
+- **Options considered:** S05: name iSOLD, or Amioun. H05: add the two
+  iSOLD apartments to the expected answer, or list them as not
+  required. M01: as Mariam wrote it.
+- **Choice:** S05 names both iSOLD and Amioun. H05: documents 858 and
+  1461 are required sources, so the question expects 5 listings. M01:
+  the expected answer says that 600$ is right per year or per month and
+  that the period does not count. Each fixed question carries a `note`.
+  The check is recorded in the header of `eval/questions.json`
+  (`checked_by`): the passages and the completeness were checked with a
+  helper against the database; Mariam read and approved the marks (27
+  right, 3 to fix) on 2026-12-08. Her marked file is committed as she
+  marked it.
+- **Reason:** Amioun alone does not name one listing: Confidence
+  documents 4949 and 4951 are on the road in Amioun too, and iSOLD has
+  one office for rent in Koura. H05 asks "what other apartments are for
+  rent in that area", so an apartment there belongs to the answer; "not
+  required" would have made the question easier than it reads.
+- **Who decided:** Mariam (the three fixes); Claude (iSOLD and Amioun
+  together; "required" for H05), as she asked to be told.
+- **Prompt log entry:** #77.
+
+## D-104 — The chunking setting after the evaluation (proposed)
+
+- **Date:** 2026-12-08
+- **Question:** `large` or `small` chunks for the RAG mode?
+- **Options considered:** `large` (the default so far); `small`.
+- **Choice (proposed):** keep `large`.
+- **Reason:** on the 30 questions (`docs/evidence/evaluation.md`), Hit@5
+  (96%) and Recall@5 (82%) are equal, question by question. The judge's
+  score is 58% on `large` and 40% on `small`; single facts 80% against
+  45%; `large` refused 4 of 4 unanswerable questions, `small` 2 of 4;
+  `small` joined prices to the wrong listing (S05, S07, S10) and showed
+  two answers with a figure warning. `large` costs 22.4 s a question
+  against 16.0 s. Weak points of the evidence: one run per setting, 30
+  questions, the judge is the answering model, and `small` was better
+  on the 6 multi-source questions.
+- **Who decided:** proposed by Claude; Mariam decides after her hand
+  check.
+- **Prompt log entry:** #77.
+
+## Note of 2026-12-08 on D-096, D-097 and D-098
+
+Mariam reviewed the three decisions in entry #77 and keeps them: one
+retry, then the answer with a visible warning (D-096); `bge-m3` on the
+CPU for `lr-dev` only (D-097); 8,192 tokens of context (D-098).

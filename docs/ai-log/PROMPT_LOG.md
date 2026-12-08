@@ -5961,3 +5961,295 @@ recorded as D-091 to D-094 for her review.
 [#48](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/48).
 
 **Next step:** Mariam reviews the pull request; then P15 (evaluation).
+
+## Entry #76
+- **Date and time:** 2026-12-08 16:37 (UTC+02:00)
+- **Phase:** P15 — evaluation, after three fixes to the answers
+- **Git branch:** `main`, then `feat/rag-evaluation`
+- **Sent by:** Mariam
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agent.
+
+**Message:**
+```text
+Pull request #48 is reviewed and merged (`main` is at `926c7ca`). I ran the 490 unit tests and tried the search and three questions on `lr-dev`: the Antelias offices question answered from all three sites in 30 s, the off-topic question was refused by retrieval in 8 s, and the Arabic Jal El Dib question was answered in 28 s. Thank you for the honest table of ten questions, including the wrong ones.
+Three fixes first, as the first commits of P15 (they change what the evaluation measures, so they come before it):
+
+1. An answer without markers must not pass the citation check. My Arabic question "كم إيجار مكتب في جل الديب؟" got an answer whose text has no `[n]` marker at all. The check then fell back to the model's list, which named all 8 sources, so the page shows as "cited" an office in Antelias, one in Dora and one on Charles Malek. That is not a checked citation. Remove the fallback to the list: a text without any valid marker is retried once with a stricter instruction, and if it still has none it is refused as `no_valid_citation`. Add a test with this case, and check that Arabic answers do carry markers on `lr-dev`.
+2. Check the figures. In your question 8 the model wrote $15,000 where the listing says $18,000. Add a check after the model: every price or size written in the answer must appear in the text of a source cited in the same sentence (compare digits only, so "2,000" and "2000" and Arabic digits match). Propose what happens on a mismatch (retry once, then show the answer with a visible warning, or refuse) and record the decision. Report how many of the ten questions it changes.
+3. The wait for a new search. My first `/search/hybrid` call waited 11.9 s for the query vector, and the refused question spent 6.9 s on embedding. I think `bge-m3` is unloaded when `qwen3:8b` is loaded on the 6 GB GPU. Measure it and propose the cheapest fix (for example keeping `bge-m3` loaded, or running it on the CPU), with numbers before and after. Do not download anything for this.
+
+Smaller points:
+
+* Run the Phase 1 contact scan over the model's answer before it is stored, as a second guard besides rule 7 of the prompt. A hit removes the number and is counted.
+* Question 10 ("the cheapest 2-bedroom in Achrafieh") cannot be answered from 8 retrieved chunks. Do not try to solve it in RAG. Keep it as a named limit in `answers.md`, and keep the question for the comparison with the graph mode in P18.
+* The two data issues you found (the PBM office at $15,600 a month, the iSOLD listing with 2,500 in the text and 2,600 stored): write them in `docs/evidence/` with their document ids. Do not change the data.
+* The 4,096-token context: test it only if it takes under half an hour, and report seconds per answer and whether any of the ten answers gets worse.
+
+Go for P15 — evaluation (brief Part B, and the comparison of the two chunking settings from Part A).
+
+1. The 30 questions. Draft them from real pages in `lr-dev`, in a file in the repo (eval/questions.yaml or similar), each with: the question, the language, the type, the expected answer in one or two sentences, and the document ids that hold it. Follow the mix the brief asks for; if the brief gives no numbers, propose a mix that includes single-fact questions, questions that need two sites, multi-hop questions (kept for the graph mode, RAG is expected to do worse on them), questions that must be refused, and at least 6 in Arabic. Do not reuse the 24 calibration questions or the ten manual ones.
+2. My check. I must check every question myself. Give me one file I can go through quickly: for each question the expected answer, and the link and the exact passage that holds it, with a place to mark it right, wrong or to fix. Tell me how long you expect this to take me. Stop after drafting the questions and the runner on 5 of them, and wait for my checked file before the full run. Record that the questions were checked by me only after I have done it.
+3. The runner. One command that asks every question through the same `answer` jobs (not a side path), and stores per question: the retrieved documents, the answer, the citations, the seconds. It must be resumable, and a rerun with the same models, prompt and setting must reuse what is already done.
+4. The measures. Recall@5 against the expected documents; answer correctness by a judge prompt on `qwen3:8b` (as a file in `prompts/`, with the judge's weakness stated: it is the same model that answered) plus 10 answers I check by hand; citation precision (cited sources that really hold the statement) on those 10; refusals as right or wrong on both sides (refused when it should answer, answered when it should refuse).
+5. The comparison. The same 30 questions on the "large" and the "small" chunking setting, one table, and a recommendation with its reason.
+6. Results in the repo. A results file per run with the models, the prompt version, the setting and the commit, and a short `docs/evidence/` page with the table. No listing text with contact details in the results.
+7. Tests. Unit tests for the measures (Recall@5, the refusal counts) and one scenario that runs the runner on the fake models.
+
+Rules as before: decisions in `DECISIONS.md`, the prompt log, real numbers only, say what went wrong, never `docker compose down -v`, nothing paid, no download without asking. If P15 goes past a day and a half, stop and tell me what you would cut. Stop for review at the two points: after the question draft, and after the full run.
+```
+
+**Why I asked this:** To fix three faults of the P14 answers that would
+distort the evaluation (an answer without markers passing the citation
+check, wrong figures, the wait for a new search), and to start P15: the
+30 questions for my own check, and a runner that measures them.
+
+**What Claude did:**
+- **Issue and branch:** issue #49, branch `feat/rag-evaluation` from
+  `main` at `926c7ca`.
+- **Fix 1, markers only (D-095):** the fallback to the model's list is
+  gone; only `[n]` markers in the text count. An answer with none is
+  asked once more with the problems listed (prompt
+  `answer_rag.v2`, part "retry"), then refused as `no_valid_citation`.
+  Unit test with Mariam's Arabic Jal El Dib case; scenario for both
+  outcomes. On `lr-dev`, 11 questions (3 in Arabic) all carry markers;
+  Mariam's question got "... بين 250$ و2000$ شهريًا [4][2]".
+- **Fix 2, figures (D-096):** every price or size (a number next to a
+  currency or unit, or of 3 digits or more) must be in a source cited
+  next to it, digits only (so "2,000", "2000" and "٢٠٠٠" match). On a
+  mismatch: one retry, then the answer is shown with a visible warning
+  on the Ask page (Claude's choice, recorded for review). The re-check
+  of the ten stored P14 answers changes 2 of 10: question 4 (no
+  marker) and question 8 ($15,000 where the cited listing says
+  $18,000). In the new run of 11 questions, one retry (question 8: the
+  first answer computed monthly sums; the retry removed them but
+  turned PBM's "/ Month" into "/year", which the check cannot see) and
+  no warning.
+- **Fix 3, the wait (D-097):** measured on the host Ollama: after a
+  `qwen3:8b` answer, the next `bge-m3` call takes 5.3–5.4 s on the GPU
+  (it is reloaded) and 0.1 s on the CPU; the next `qwen3:8b` load
+  9.6 s against 0.4 s. New setting `OLLAMA_EMBED_NUM_GPU` (default -1),
+  0 on `lr-dev`: through the API, the query-vector wait after an answer
+  went from 6.4–7.1 s to 0.6–1.1 s, and answers from 33–37 s to
+  17–22 s. Cost: `bge-m3` takes 1.16 GB of RAM, and bulk embedding is
+  2.0 instead of 37.5 chunks/s, so the default stays -1. No download.
+- **Smaller points:** the Phase 1 contact scan runs over every answer
+  before it is stored (removed and counted, scenario with a phone);
+  question 10 is a named limit in `answers.md` section 8 and kept for
+  P18; the two data issues (documents 1337 and 836) are in
+  `docs/evidence/data-issues.md`, the data unchanged. 4,096 tokens
+  (D-098): 168 s against 217 s for the 11 questions, warm mean 14.9 s
+  against 20.2 s; 10 of 11 answers the same, question 1 named one more
+  studio (in Beit Mery, not near Byblos); kept 8,192, now the setting
+  `LLM_CONTEXT_TOKENS`.
+- **The 30 questions (D-099):** `eval/questions.json` in the brief's
+  mix (10 single fact, 6 multi-source, 8 multi-hop, 2 listing, 4
+  unanswerable), 7 in Arabic, none from the 24 calibration questions
+  or the ten of P14, none on the two listings with data issues. 58
+  sources with 160 quoted passages; `crawler eval prepare` found every
+  passage in the stored text on `lr-dev` and filled the links.
+  `eval/check-questions.md` is Mariam's file to mark.
+- **Judge (D-100):** a `judge` job kind on queue `pipeline.judge`, read
+  by `worker-answer`; prompt `prompts/judge.v1.md` with its weakness
+  stated (the judge is the model that answered).
+- **Runner and measures (D-101):** `scripts/eval.sh` runs
+  `crawler eval prepare | run | report` in the api container: it asks
+  through `POST /ask`, appends every step to `answers.jsonl` in a
+  folder keyed by models, prompts and settings, and reuses done work.
+  Each answer now keeps the top 10 of the fused ranking for Recall@5.
+  The report gives Hit@5, Recall@5, the judge's score, refusals on
+  both sides and seconds per category, the hand check of ten answers
+  (verdict and citation precision) and the comparison of runs.
+- **Trial on 5 questions** (`large`, commit `516868f`): S01, S07
+  (Arabic), M04 and H06 answered with the expected listing in the top
+  5; U01 (Tyre) refused by retrieval; the judge gave 3 correct and M04
+  partly correct (sizes left out, a showroom added). 1 min 58 s in all,
+  13 to 29 s per answer.
+- **Tests:** unit tests 521, all pass (19 new for the evaluation, plus
+  the fixes' tests); 91 scenarios pass on a throwaway project
+  `lr-p15` with the fake models (5 new: the four answer fixes and the
+  runner, which asks, grades, then asks nothing on a second run). The
+  first run had one failure: a P14 scenario still expected the prompt
+  `answer_rag.v1`; it now reads the version from the code.
+- **Problems found and fixed on the way:**
+  - the first figure rule (any marker of the sentence) missed the P14
+    error, because another listing in the same sentence held 15,000;
+    the "next marker only" rule then flagged 7 correct figures; the
+    final rule uses the nearest markers on either side;
+  - Git Bash turned `/tmp/eval` into a Windows path, and files copied
+    into the container belonged to root: both fixed in
+    `scripts/eval.sh`;
+  - the report showed 0% for questions not asked yet; fixed.
+
+**Questions and answers:** none asked. The choices Mariam left to
+Claude (the rule on a figure mismatch, the CPU setting, the question
+mix, the judge as a job) are D-096 to D-101, for her review.
+
+**Outcome:** the fixes are done and measured; the questions and the
+runner are ready. Not done: the full run on `large` and `small`, the
+hand check of ten answers, citation precision and the comparison; they
+wait for Mariam's check of the questions. Open: a changed period ("per
+month" written as "per year") is not caught by the figure check; the
+contact scan now reports 291 (baseline 277): the 14 new hits are PBM
+listing numbers inside page links (8 in `eval/questions.json` and
+`eval/check-questions.md`, 6 in the trial run's `answers.jsonl`), not
+contact details; a scan of the stored answers' text found none.
+
+**Files changed:**
+- `.env.example`, `docker-compose.yml`;
+- `prompts/README.md`, `prompts/answer_rag.v2.md`, `prompts/judge.v1.md`;
+- `src/crawler/rag/{answer,citations,figures,prompts}.py`;
+- `src/crawler/evaluation/` (new);
+- `src/crawler/core/settings.py`, `src/crawler/models/registry.py`,
+  `src/crawler/models/providers/{fake,ollama}.py`;
+- `src/crawler/pipeline/{outbox,run}.py`,
+  `src/crawler/worker/{app,__main__}.py`,
+  `src/crawler/autoscaler/measure.py`, `src/crawler/cli.py`;
+- `scripts/eval.sh`;
+- `ui/src/api/types.ts`, `ui/src/views/Ask.tsx`,
+  `ui/src/i18n/locales/{en,ar}.json`;
+- `tests/unit/{test_rag,test_ollama_provider,test_pipeline,test_evaluation}.py`,
+  `tests/scenarios/{test_rag,test_evaluation}.py`;
+- `eval/` (new: `README.md`, `questions.json`, `check-questions.md`,
+  `results/large-b5ec7f7997/`);
+- `docs/architecture/answers.md`, `docs/evidence/data-issues.md`,
+  `docs/evidence/evaluation.md`;
+- `docs/ai-log/{DECISIONS,PROGRESS,PROMPT_LOG}.md`.
+
+**Commits and pull requests:** `f2e5a22`, `ea483c1`, `e9bca72`,
+`c792f82`, `23ca67b`, `c05bc89`, `1573b14`, `007c770`, `3dcedb0`,
+`516868f`, `cf31999`, `95491aa`, `71f71ca`, and the commit of this entry; no pull
+request yet (P15 continues after the check).
+
+**Next step:** Mariam marks `eval/check-questions.md`; then the full
+run on both settings, the hand check and the comparison.
+
+## Entry #77
+- **Date and time:** 2026-12-08 21:00 (UTC+02:00)
+- **Phase:** P15 — evaluation: the questions' check, the full runs, the comparison
+- **Git branch:** `feat/rag-evaluation`
+- **Sent by:** Mariam
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`) at the start; Mariam switched it to Fable 5.2 (`claude-fable-5-2`) during the work, before the runs were written up. No sub-agent.
+
+**Message:**
+```text
+I reviewed the branch `feat/rag-evaluation` at `ad518fc`: the 521 unit tests pass on my side, and I read the marker check, the figure check and the retry. The three fixes are what I asked for. Decisions: I keep D-096 (one retry, then the answer with a visible warning), D-097 (`bge-m3` on the CPU for `lr-dev` only) and D-098 (8,192 tokens).
+The check of the 30 questions is done. I had all 160 quoted passages compared with the stored text again (all found), every question searched in the database for other listings that match it, and I went through the result. The marked file is eval/check-questions.md in the working folder, not committed: 27 are marked right and 3 are marked fix. Read the marks, apply every "fix", regenerate eval/questions.json from them, run `crawler eval prepare` again so every passage is still found, and commit the file as marked. Record the check as it was done: passages and completeness checked with a helper against the database, the marks read and approved by me, with today's date. If a fix is unclear, ask before the full run.
+The three fixes, so you know why:
+
+* S05 is ambiguous. Three Confidence offices in Kousba, Koura (documents 4727, 4730, 4733) are "directly on the Beirut–Arz Highway", so "the office in Koura that faces the highway" does not name one listing. Make the question name iSOLD or Amioun.
+* H05 is incomplete. iSOLD documents 858 (550 m²) and 1461 (250 m²) are apartments whose text says Brazilia / Baabda. Add them to the expected answer, or as "not required" with the reason, and say which you chose.
+* M01: the iSOLD villa is written "600$/year", surely a monthly price. Accept an answer that gives 600$ either way, and do not count the period against it.
+
+One more check to add before the full run, small: the figure check lets a changed period through (your retry turned "/ Month" into "/year"). Do not build a parser for it. Count it in the hand-check instead: in the 10 answers I check by hand, add a column "period right" and report it with citation precision. Write the limit in `answers.md`.
+Go for the rest of P15:
+
+1. The full run of the 30 questions on "large" and on "small", through the same `answer` jobs, with the judge.
+2. The 10 answers for my hand-check, in one file like the question file: the question, the expected answer, the system's answer, each cited passage, and boxes for correct / partly / wrong, each citation holds / does not hold, and period right / wrong. Pick them to cover every question type and both languages, not the 10 best. Tell me how long it should take me.
+3. The measures and the comparison table for the two settings, with a recommendation and its reason. Report the multi-hop and the listing questions separately as well: they are the baseline the graph mode has to beat in P18.
+4. Where the judge and the expected documents disagree (for example a correct answer from a listing that is not in the expected list), list the cases instead of hiding them in an average.
+5. Open the pull request when this is done, with the unit tests, the scenarios and the contact scan run for real, and the scan's new baseline explained.
+
+Stop for review after the full runs, with the hand-check file ready for me. Rules as before: nothing paid, no download, never `docker compose down -v`, real numbers only, say what went wrong.
+```
+
+**Why I asked this:** To record my check of the 30 questions and my
+decisions on the three fixes, and to get the rest of P15: the full runs
+on both settings, the answers for my hand check, the comparison and the
+pull request.
+
+**What Claude did:**
+- **Marks read and fixes applied (D-103):** 27 right, 3 to fix.
+  - S05 now names iSOLD and Amioun. Amioun alone was checked in the
+    database and is not enough: Confidence documents 4949 and 4951 are
+    on the road in Amioun too; iSOLD has one office for rent in Koura.
+  - H05: iSOLD documents 858 and 1461 added as required sources (the
+    question asks for the other apartments in the area), with 7
+    passages; H05 now expects 5 listings.
+  - M01: 600$ is right per year or per month; the period is not
+    counted.
+  - `crawler eval prepare` found all 168 passages (160, plus 1 for S05
+    and 7 for H05). The marked file is committed as marked; the check
+    is recorded in `checked_by` as Mariam described it.
+- **Period (D-102):** no parser. The hand-check file has a box "period
+  right / wrong / no period in the answer" per answer, reported with
+  citation precision; the limit is written in `answers.md` section 8.
+- **Full runs** on `lr-dev`, through `POST /ask` and the `answer` jobs,
+  with the `judge` jobs: `large` in 13 min 01 s, `small` in 10 min
+  59 s, 30 of 30 each. Five `large` answers (S01, S07, M04, H06, U01)
+  are those of the trial of entry #76 (same key, questions unchanged).
+
+  | | `large` | `small` |
+  |---|---|---|
+  | Hit@5 / Recall@5 | 96% / 82% | 96% / 82% |
+  | Judge's score, all 30 | 58% | 40% |
+  | Single fact / multi-source | 80% / 25% | 45% / 58% |
+  | Multi-hop / listing | 31% / 75% | 12% / 50% |
+  | Unanswerable refused | 4 of 4 | 2 of 4 |
+  | Answerable wrongly refused | 4 of 26 | 3 of 26 |
+  | Seconds per question, mean / median | 22.4 / 18.9 | 16.0 / 12.4 |
+
+- **Recommendation (D-104, proposed):** keep `large`. Retrieval is
+  equal question by question; `small` joins prices to the wrong listing
+  (S05, S07, S10), answered two unanswerable questions (U02 with an
+  invented fee) and showed two answers with a figure warning. Weak
+  points: one run per setting, 30 questions, the judge is the answering
+  model, and `small` was better on the 6 multi-source questions.
+- **Multi-hop and listing** are reported one by one, as the baseline
+  for the graph mode (P18): on `large` one of eight multi-hop questions
+  is judged correct.
+- **Disagreements listed**, not averaged (report and evidence page):
+  on `large`, S08, M06, H08 and H01 refused by retrieval although an
+  expected listing was in the top 5 (three at 0.3804 to 0.3859, against
+  the limit of 0.38); S09 judged partly correct for an answer from
+  another listing with the same yearly rent. Two verdicts of the judge
+  look doubtful when read (M02 too strict, S09 too kind).
+- **Hand-check file:** `eval/results/large-b5ec7f7997/hand-check.md`,
+  ten answers by a rule that does not look at the answers (3 single
+  fact, 2 multi-source, 3 multi-hop, 1 listing, 1 unanswerable; English
+  and Arabic in turn; refusals included): S01, S07, S02, M01, M02, H01,
+  H04, H02, L01, U01, with 21 cited passages.
+- **Tests:** 525 unit tests pass (4 new); 91 scenarios pass on the throwaway project `lr-p15` with the fake models (7 min 39 s), the runner scenario now also reading the cited passages. Contact scan:
+  340 reported (baseline 277): of the 63 new ones, 57 are PBM listing
+  numbers inside page links and property keys in `eval/`, and 6 are
+  the commit hash `7069218`, which happens to be all digits (2 in the
+  `small` run's files, 4 in the documents that name it). No contact
+  detail; 0 contacts removed from the 60 answers.
+
+**What went wrong:**
+- The first time shown for this entry's work was read from a command
+  that printed UTC (19:00); the real time was 21:00.
+- The first commit message of the fixes said 167 passages; it is 168.
+  The commit was not pushed yet and its message was corrected.
+- A patch script written inline failed on its quotes; it was written as
+  a file instead. Nothing was changed by the failed command.
+- The runs started on the earlier image, whose report code wrote the
+  hand-check file in the old format. The api image was rebuilt (no data
+  touched) and both files were written again. The answer code of the
+  image was compared with the checkout by hash: the same.
+- The `large` run records commit `fd1950b` and the `small` run
+  `7069218`: the report code was committed between them; the answer
+  code is the same.
+
+**Questions and answers:** none asked; the fixes were clear. For Mariam
+to decide: the setting (D-104), and whether the limit of 0.38 should
+move (not changed: that would be tuning on the evaluation questions).
+
+**Outcome:** the full runs, the comparison and the hand-check file are
+ready; the pull request is open. Not done: Mariam's hand check, and
+with it citation precision, "period right" and the judge's agreement.
+
+**Files changed:**
+- `eval/questions.json`, `eval/check-questions.md`, `eval/README.md`;
+- `eval/results/large-b5ec7f7997/`, `eval/results/small-b2cd4286a7/`
+  (`run.json`, `answers.jsonl`, `report.md`, `hand-check.md`);
+- `src/crawler/evaluation/{report,commands}.py`;
+- `tests/unit/test_evaluation.py`, `tests/scenarios/test_evaluation.py`;
+- `docs/architecture/answers.md`, `docs/evidence/evaluation.md`;
+- `docs/ai-log/{DECISIONS,PROGRESS,PROMPT_LOG}.md`.
+
+**Commits and pull requests:** `fd1950b`, `28d55db`, `7069218`,
+`c5279c9`, `a212c3a`, and the commit of this entry; pull request:
+[#50](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/50).
+
+**Next step:** Mariam marks the hand-check file (about 30 minutes) and
+reviews the pull request; then the hand-check numbers are added.

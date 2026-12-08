@@ -60,6 +60,15 @@ def test_embed_sends_every_text_in_one_call_and_keeps_the_usage():
     assert result.usage.cost_usd == 0
 
 
+def test_the_embedding_model_can_be_kept_on_the_cpu():
+    # D-097: on a 6 GB GPU, bge-m3 on the CPU stays loaded beside qwen3:8b.
+    client = fake_ollama(
+        lambda _path, body: httpx.Response(200, json={"embeddings": [[1.0, 0.0, 0.0]]})
+    )
+    OllamaEmbeddingModel("unused", dimensions=3, num_gpu=0, client=client).embed(["flat"])
+    assert client.seen[0]["body"]["options"] == {"num_gpu": 0}
+
+
 def test_embed_with_no_text_makes_no_call():
     client = fake_ollama(lambda _path, _body: httpx.Response(500))
     assert OllamaEmbeddingModel("unused", client=client).embed([]).vectors == []

@@ -18,6 +18,7 @@ INDEX = "index"
 EMBED = "embed"
 QUERY = "query"  # the vector of a search text (P14)
 ANSWER = "answer"  # a cited answer to a question (P14)
+JUDGE = "judge"  # the grade of an evaluation answer (P15)
 
 
 def is_indexed(site: Site, settings: Settings | None = None) -> bool:

@@ -53,10 +53,12 @@ x-backend-environment: &backend-environment
   # pipeline jobs call them, never crawling, cleaning or an API request.
   LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
   LLM_MODEL: ${LLM_MODEL:-qwen3:8b}
+  LLM_CONTEXT_TOKENS: ${LLM_CONTEXT_TOKENS:-8192}
   EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-ollama}
   EMBEDDING_MODEL: ${EMBEDDING_MODEL:-bge-m3}
   EMBEDDING_DIMENSIONS: ${EMBEDDING_DIMENSIONS:-1024}
   OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://ollama:11434}
+  OLLAMA_EMBED_NUM_GPU: ${OLLAMA_EMBED_NUM_GPU:--1}
   # Pipeline (decision D-089). The scenario tests index the test sites.
   INDEX_TEST_SITES: ${INDEX_TEST_SITES:-false}
   EMBED_BATCH_SIZE: ${EMBED_BATCH_SIZE:-16}

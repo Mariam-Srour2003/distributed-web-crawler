@@ -201,6 +201,8 @@ export interface AskResult {
   status: "answered" | "refused";
   refusal: "retrieval" | "model" | "no_valid_citation" | null;
   answer: string | null;
+  // Figures not found in the sources cited next to them (shown as a warning).
+  figure_warnings?: { figure: string; sentence: string; cited: number[] }[];
   citations: number[];
   sources: AskSource[];
   model: string | null;

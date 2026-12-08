@@ -209,7 +209,7 @@ def test_every_real_site_has_an_index_block() -> None:
     [
         ("pipeline", ["pipeline.index"]),
         ("embed", ["pipeline.embed", "pipeline.query"]),
-        ("answer", ["pipeline.answer"]),
+        ("answer", ["pipeline.answer", "pipeline.judge"]),
     ],
 )
 def test_a_pipeline_worker_reads_only_its_queue(role: str, queues: list[str]) -> None:

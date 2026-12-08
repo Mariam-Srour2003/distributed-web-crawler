@@ -1,6 +1,6 @@
 # Progress tracker
 
-Last updated: 2026-12-08 (prompt log entry #75).
+Last updated: 2026-12-08 (prompt log entry #76).
 
 Phase 2 deadline: Saturday 2026-12-19 (D-075). Phase 1 deadline was
 the end of Friday 2026-12-04 (confirmed in entry #19, D-052).
@@ -56,8 +56,8 @@ changes in its section 10. Each work phase has one issue.
 | P11 | Refactor: golden extraction test, one job lifecycle, `job.py` split, model interface skeleton; API and UI splits if the day allows; `CLAUDE.md` changes; track in the README (D-080, D-084) | Engineering, Track | 1 day | done (merged 2026-12-08, `4d631e8`) | [#40](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/40) | [#42](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/42) |
 | P12 | Spike: pgvector image, Ollama on the host (`OLLAMA_BASE_URL`), embeddings, measured extraction trial on a sample, cost shown before any full run | A2, C1–C2 trial | 0.5–1 day | done (merged 2026-12-08, `7d8f4f6`) | [#43](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/43) | [#44](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/44) |
 | P13 | Pipeline and RAG index: `pipeline_jobs`, outbox, chunker, boilerplate rules, embeddings with cache, re-index; `lr-dev` on pgvector; Chromium headless shell | A1–A3 | 1.5 days | done (merged 2026-12-08, `ff3f440`) | [#45](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/45) | [#46](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/46) |
-| P14 | Hybrid search, cited answers, Ask page; the dispatch cap for pipeline jobs | A4–A6, API, UI | 1.5 days | built, pull request open (entry #75) | [#47](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/47) | [#48](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/48) |
-| P15 | Evaluation: 30 questions (Mariam checks), runner, metrics, two chunking settings | B | 1 day + Mariam | planned | — | — |
+| P14 | Hybrid search, cited answers, Ask page; the dispatch cap for pipeline jobs | A4–A6, API, UI | 1.5 days | done (merged 2026-12-08, `926c7ca`) | [#47](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/47) | [#48](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/48) |
+| P15 | Evaluation: 30 questions (Mariam checks), runner, metrics, two chunking settings; first the three answer fixes of entry #76 | B | 1 day + Mariam | in review, not finished: questions checked by Mariam, full runs done (entry #77); her hand check of ten answers is open | [#49](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/49) | [#50](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/50) |
 | P16 | Graph: ontology, extraction, resolution (20 merges, Mariam checks), traversal, updates, graph view | C1–C6 | 2.5 days | planned | — | — |
 | P17 | Bonuses: re-ranker, link-table edges, both measured | A+, C+ | 0.5–1 day | planned | — | — |
 | P18 | Comparison, report, video, deliverables | C7, Report, Video | 1 day | planned | — | — |
@@ -70,7 +70,41 @@ pull request first.
 
 ## Current phase
 
-**P14, hybrid search and cited answers, is built and in review (entry
+**P15, evaluation: the full runs are done and the pull request is open
+for review (entry #77); Mariam's hand check of ten answers is still to
+do.** P14 is merged (`926c7ca`). Branch `feat/rag-evaluation`, issue
+#49.
+
+- **Questions checked** (D-103): Mariam approved the marks on
+  2026-12-08 (27 right, 3 to fix: S05, M01, H05); the fixes are in
+  `eval/questions.json`, 168 passages, all found.
+- **Full runs** on `lr-dev`, 30 of 30 questions each
+  (`docs/evidence/evaluation.md`):
+
+  | | `large` | `small` |
+  |---|---|---|
+  | Hit@5 / Recall@5 | 96% / 82% | 96% / 82% |
+  | Judge's score, all | 58% | 40% |
+  | Multi-hop (judge) | 31% | 12% |
+  | Listing (judge) | 75% | 50% |
+  | Unanswerable refused | 4 of 4 | 2 of 4 |
+  | Answerable wrongly refused | 4 of 26 | 3 of 26 |
+  | Seconds per question, mean | 22.4 | 16.0 |
+
+- **Proposed** (D-104): keep `large`.
+- **Hand check** (D-102): `eval/results/large-b5ec7f7997/hand-check.md`,
+  ten answers picked by a rule blind to the answers, with the cited
+  passages and boxes for verdict, citations and period. Citation
+  precision, "period right" and the judge's agreement wait for it.
+- **Earlier in P15** (entry #76): the three answer fixes (D-095 to
+  D-098, kept by Mariam in entry #77), the judge job, the runner.
+- **Tests:** 525 unit tests; 91 scenarios on a throwaway project with the fake models.
+
+Next: Mariam marks the hand-check file and reviews the pull request;
+then the hand-check numbers are added, and her decisions on the setting
+(D-104) and on the retrieval limit of 0.38.
+
+**Earlier: P14, hybrid search and cited answers, is built and in review (entry
 #75).** P13 is merged (`ff3f440`). Details and measurements:
 `docs/architecture/answers.md`; decisions D-091 to D-094.
 
@@ -101,8 +135,6 @@ pull request first.
   18.6 s); of the 10 questions, 6 right (both refusals among them), 1
   mostly right, 2 partly right, 1 wrong (an aggregation); see
   `answers.md` section 6.
-
-Next: Mariam reviews the pull request; then P15 (evaluation).
 
 **Open risks (Phase 2):**
 - the graph's yield depends on the landmark seed;
@@ -459,6 +491,15 @@ Next:
 
 ## Open risks
 
+- **RAG refuses too early** (P15, entry #77). On `large`, 4 of 26
+  answerable questions were refused by retrieval although an expected
+  listing was in the top 5; three were within 0.006 of the limit of
+  0.38. The limit was set on 24 calibration questions and is not
+  changed without Mariam's decision.
+- **Multi-hop answers are weak in RAG** (31% by the judge on `large`):
+  expected, and the baseline for the graph mode in P18.
+- **The judge is the answering model**; until the hand check is done,
+  "correct" is its opinion only.
 - **Time.** Three phases remain after P6 (API and UI, failure
   scenarios and benchmark, report) and the deadline is the end of
   Friday 2026-12-04. P6 ended on Wednesday at about 01:40. With the

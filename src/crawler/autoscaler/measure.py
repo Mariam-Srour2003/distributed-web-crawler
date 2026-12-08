@@ -106,7 +106,7 @@ WAITING = (m.PENDING, m.QUEUED, m.IN_PROGRESS)
 QUEUE_KINDS = {
     "pipeline.index": ["index"],
     "pipeline.embed": ["embed", "query"],
-    "pipeline.answer": ["answer"],
+    "pipeline.answer": ["answer", "judge"],
 }
 
 

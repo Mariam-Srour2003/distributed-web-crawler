@@ -9,9 +9,10 @@ from crawler.core.settings import Settings
 from crawler.models.providers.fake import FakeModelFailure, scripted_answer
 from crawler.models.registry import embedding_model, embedding_model_name, language_model
 from crawler.rag import prompts, refusal
-from crawler.rag.answer import SCHEMA, BadModelAnswer, parse_answer, source_block
+from crawler.rag.answer import SCHEMA, BadModelAnswer, parse_answer, review_answer, source_block
 from crawler.rag.citations import check_citations
 from crawler.rag.context import pick_balanced
+from crawler.rag.figures import check_figures, digits, figures_in, sentences
 from crawler.rag.fusion import rrf
 from crawler.rag.query import normalize
 from crawler.rag.retrieve import KEYWORDS, VECTORS, KeywordHit, VectorHit, fuse, keyword_terms
@@ -147,7 +148,7 @@ def test_a_small_share_still_gives_each_site_one_place() -> None:
 
 
 def test_valid_citations_are_kept_in_order_of_first_use() -> None:
-    checked = check_citations("Badaro office for $1,200 [2]. Also one in Hamra [1][2].", [2, 1], 3)
+    checked = check_citations("Badaro office for $1,200 [2]. Also one in Hamra [1][2].", 3)
     assert checked.cited == [2, 1]
     assert checked.dropped == []
     assert checked.supported
@@ -155,29 +156,25 @@ def test_valid_citations_are_kept_in_order_of_first_use() -> None:
 
 
 def test_a_citation_to_a_source_that_was_not_retrieved_is_dropped() -> None:
-    checked = check_citations("A flat in Jounieh [1]. A villa [7].", [1, 7], 3)
+    checked = check_citations("A flat in Jounieh [1]. A villa [7].", 3)
     assert checked.cited == [1]
     assert checked.dropped == [7]
     assert checked.text == "A flat in Jounieh [1]. A villa."
 
 
 def test_an_answer_with_no_valid_citation_is_not_supported() -> None:
-    checked = check_citations("Something [9].", [9], 3)
+    checked = check_citations("Something [9].", 3)
     assert not checked.supported
-    assert check_citations("No marker at all.", [], 3).supported is False
-    assert check_citations("Zero is not a source [0].", [0], 3).cited == []
+    assert check_citations("No marker at all.", 3).supported is False
+    assert check_citations("Zero is not a source [0].", 3).cited == []
 
 
-def test_a_text_without_markers_falls_back_to_the_listed_citations() -> None:
-    checked = check_citations("The rent is $800 per month.", [3], 3)
-    assert checked.cited == [3]
-
-
-def test_numbers_only_listed_are_ignored_when_the_text_has_markers() -> None:
-    # Seen on lr-dev: the list also named an office for sale the text never used.
-    checked = check_citations("An office for $1,100 [3].", [3, 7, 8], 8)
-    assert checked.cited == [3]
-    assert checked.dropped == []
+def test_a_text_without_markers_is_not_supported_whatever_the_list_says() -> None:
+    # Seen on lr-dev (entry #76): an Arabic answer with no marker; its
+    # list named all 8 sources, and the page showed them all as cited.
+    checked = check_citations("إيجار المكتب في جل الديب 500$ شهريًا.", 8)
+    assert checked.cited == []
+    assert not checked.supported
 
 
 # --- refusals ---------------------------------------------------------------
@@ -360,3 +357,102 @@ def test_rrf_at_uses_the_given_positions() -> None:
     fused = rrf_at({"v": [(1, "x"), (61, "y")]}, k=60)
     assert fused[1].score == pytest.approx(1 / 121)
     assert fused[1].positions == {"v": 61}
+
+
+# --- the figure check (D-096) -------------------------------------------------
+
+BADARO = {
+    2: "Office for rent in Badaro, 130 m², US$15,600 /Monthly.",
+    4: "Office for rent in Badaro, 170 m2, US$18,000 /Yearly.",
+}
+
+
+def test_digits_ignore_separators_and_the_script() -> None:
+    assert digits("2,000") == digits("2000") == digits("2.000") == digits("٢٠٠٠") == "2000"
+    assert digits("١٬٣٠٠") == "1300"
+
+
+def test_figures_are_prices_sizes_or_long_numbers_not_markers_or_counts() -> None:
+    found = [value for _, value in figures_in("A 2-bedroom flat, 75 m², for 900$ [3], floor 12.")]
+    assert found == ["75", "900"]
+    assert [v for _, v in figures_in("Rent: $1,300 a month and 1 parking space [1].")] == ["1300"]
+    assert [v for _, v in figures_in("مساحته ٧٥ متر مربع وسعره 500$ [1].")] == ["75", "500"]
+
+
+def test_markers_after_the_full_stop_belong_to_the_sentence_before() -> None:
+    assert sentences("It costs $500. [1] Another one costs $600 [2].") == [
+        "It costs $500.[1]",
+        "Another one costs $600 [2].",
+    ]
+
+
+def test_a_figure_its_cited_source_does_not_hold_is_reported() -> None:
+    # Seen on lr-dev (question 8 of P14): $15,000 for a listing at $18,000.
+    text = (
+        "On PBM, an office is 130 m² for $15,600/month [2], another is 170 m² for $15,000/year [4]."
+    )
+    missing = check_figures(text, BADARO)
+    assert [item.figure for item in missing] == ["15,000"]
+    assert missing[0].cited == [2, 4]
+
+
+def test_each_figure_is_checked_against_its_own_markers() -> None:
+    # P14, question 8: one sentence, three offices; 15,000 was in [6], not in [4].
+    sources = {**BADARO, 6: "Office for rent in Badaro, 175 m², US$15,000 /Yearly."}
+    text = "Another is 170 m² for $15,000/year [4], and another is 175 m² for $15,000/year [6]."
+    assert [(item.figure, item.cited) for item in check_figures(text, sources)] == [("15,000", [4])]
+    # The P14 Faqra answer put the marker before the figure.
+    assert check_figures("The chalet in source [2] costs US$15,600 a month.", BADARO) == []
+    # A group of markers covers the figures before it.
+    assert check_figures("An office of 130 m² for US$15,600 [2][4].", BADARO) == []
+    assert check_figures("The Badaro office [2] costs US$15,600 a month.", BADARO) == []
+
+
+def test_a_figure_must_be_in_a_source_cited_in_its_own_sentence() -> None:
+    text = "The first office costs $18,000 a year [2]. The second is 130 m² [4]."
+    assert [item.figure for item in check_figures(text, BADARO)] == ["18,000", "130"]
+    # Markers of another sentence never count.
+    assert [i.figure for i in check_figures("It is 170 m2. It costs $18,000 [4].", BADARO)] == [
+        "170"
+    ]
+
+
+def test_arabic_digits_and_separators_match_the_source() -> None:
+    text = "الإيجار ١٥٬٦٠٠ دولار شهريًا [2]."
+    assert check_figures(text, BADARO) == []
+
+
+def test_a_figure_in_a_sentence_without_a_marker_is_unsupported() -> None:
+    missing = check_figures("The office costs $15,600 [2]. It is 170 m2.", BADARO)
+    assert [(item.figure, item.cited) for item in missing] == [("170", [])]
+
+
+# --- the review of a model answer (D-095, D-096) -------------------------------
+
+
+def test_an_answer_without_markers_has_a_problem_to_name() -> None:
+    # Entry #76: "كم إيجار مكتب في جل الديب؟" got an answer with no marker.
+    review = review_answer("إيجار المكتب في جل الديب 500$ شهريًا.", {1: "مكتب 500$"})
+    assert not review.checked.supported
+    assert review.problems and "marker" in review.problems[0]
+
+
+def test_a_good_answer_has_no_problem() -> None:
+    review = review_answer("An office of 130 m² for US$15,600 a month [2].", BADARO)
+    assert review.checked.cited == [2]
+    assert review.problems == []
+
+
+def test_contact_details_in_an_answer_are_removed_and_counted() -> None:
+    phone = " ".join(["71", "123", "456"])
+    review = review_answer(f"See the listing [2]. Call {phone}.", BADARO)
+    assert phone not in review.text
+    assert review.contacts_removed == 1
+
+
+def test_the_answer_prompt_has_a_retry_part_with_its_placeholders() -> None:
+    prompt = prompts.load("prompts", "answer_rag.v2")
+    assert "{previous}" in prompt.retry and "{problems}" in prompt.retry
+    assert "{previous}" not in prompt.user
+    filled = prompt.fill_retry(previous="x [1].", problems="- none")
+    assert filled.startswith("Correction needed.")
