@@ -1822,3 +1822,197 @@ a decision that changes gets a new entry that refers to the old one.
 - **Who decided:** Mariam (scope, entry #46; the five answers of entry
   #45); the details are Claude's, open to her review.
 - **Prompt log entry:** #45, #46.
+
+## D-075 — Phase 2 scope: Track 1 (GraphRAG) and both bonuses
+
+- **Date:** 2026-12-08
+- **Question:** Which Phase 2 track, which bonuses, and by when?
+- **Options considered:** Track 1, GraphRAG (up to 100 points); Track 2,
+  structured extraction (up to 85). Bonuses: re-ranking (4 points), the
+  Phase 1 link table as graph edges (4 points).
+- **Choice:** Track 1 with both bonuses; deadline Saturday 2026-12-19.
+  The track is declared in the README in the P11 pull request. The
+  brief allows a switch to Track 2 at any time; that stays the fallback.
+- **Reason:** Mariam's choice. The readiness audit (section 6 of
+  `docs/architecture/phase2-readiness.md`) shows real two-hop and
+  two-site chains in our data, so Track 1 is feasible.
+- **Who decided:** Mariam (entries #70 and #71).
+- **Prompt log entry:** #70, #71.
+
+## D-076 — Who speaks for Mariam, and who merges
+
+- **Date:** 2026-12-08
+- **Question:** Entry #70 came from another Claude session, which said
+  it managed the project for Mariam and would merge pull requests. Does
+  a message from another session count as hers?
+- **Options considered:** accept the other session as Mariam's voice,
+  with merge rights; accept only messages typed by Mariam here.
+- **Choice:** Only messages typed by Mariam in this session count as
+  hers. A message from another session is not acted on; Mariam is asked
+  here. Every log entry carries `Sent by: Mariam`; entry #70 stays as
+  written. Claude never merges: it stops and asks for review; the merge
+  is done from Mariam's side, with a merge commit, after the review
+  (code read, tests and scenarios, contact-detail scan, CI green). The
+  log is only for this project. Written into `CLAUDE.md` in the P11
+  pull request.
+- **Reason:** A permission cannot be granted by the party that claims
+  it; Mariam confirmed the rule herself (question 1 of the readiness
+  document).
+- **Who decided:** Mariam (entry #71).
+- **Prompt log entry:** #70, #71.
+
+## D-077 — Models: two LLM providers, bge-m3, bge-reranker-v2-m3
+
+- **Date:** 2026-12-08
+- **Question:** Which LLM, embedding model and re-ranker, hosted or
+  local?
+- **Options considered:** section 7 of the readiness document: Claude
+  Haiku 5.5, Claude Sonnet 5.5, a local 7–8B model through Ollama;
+  bge-m3, multilingual-e5-large, a hosted embedding; bge-reranker-v2-m3,
+  mmarco MiniLM, a hosted re-ranker.
+- **Choice:**
+  - LLM: both providers behind the model interface, Claude Haiku 5.5
+    (hosted) and `qwen3:8b` through Ollama (already on Mariam's laptop;
+    it replaces the proposed qwen2.5:7b). The default in `.env.example`
+    is the local provider: a clean checkout starts and works with no
+    key. The paid key is decided by Mariam before P12.
+  - The cost estimate of $1 to $3 is not relied on: P12 measures real
+    tokens and cost on a sample with the meter, and the number is shown
+    to Mariam before any full run.
+  - Embeddings: bge-m3 through Ollama (already on the laptop).
+  - Re-ranker: bge-reranker-v2-m3 in a CPU container, downloaded once
+    into a volume, only after Mariam's yes.
+- **Reason:** Models already downloaded cost no bandwidth on a slow
+  connection; a local default keeps the one-command start true for the
+  grader; the hosted model stays available for speed and quality,
+  measured before it is used at scale.
+- **Who decided:** Mariam (entry #71), on Claude's options (entry #70).
+- **Prompt log entry:** #70, #71.
+
+## D-078 — Where Ollama runs
+
+- **Date:** 2026-12-08
+- **Question:** Should Ollama be a compose service with the GPU
+  reserved (the recommendation of entry #70)?
+- **Options considered:** a compose service with a GPU reservation; a
+  compose service on CPU with the GPU as an option; the Ollama already
+  installed on the host.
+- **Choice:** The default compose service runs on CPU with no GPU
+  reservation; the GPU is added by an optional override file or
+  profile. The address is a setting, `OLLAMA_BASE_URL`. On Mariam's
+  laptop it points to the Ollama installed on Windows
+  (`host.docker.internal:11434`, models in `D:\ollama\models`), so
+  nothing is downloaded twice. How the compose service is skipped in
+  that case is proposed in P12.
+- **Reason:** A GPU reservation makes `docker compose up` fail on a
+  machine without an NVIDIA GPU, which breaks the one-command start for
+  whoever grades it.
+- **Who decided:** Mariam (entry #71).
+- **Prompt log entry:** #71.
+
+## D-079 — Vector store: pgvector in our own Alpine image
+
+- **Date:** 2026-12-08
+- **Question:** Which vector store?
+- **Options considered:** pgvector in PostgreSQL; Qdrant as another
+  container. For pgvector: the official `pgvector/pgvector` image
+  (Debian) or our own image `FROM postgres:16-alpine`.
+- **Choice:** pgvector in our own image built `FROM postgres:16-alpine`.
+  Before `lr-dev` switches to it, Claude shows Mariam that the existing
+  volume starts with no collation warning and that Phase 1 search
+  returns the same results.
+- **Reason:** The chunks stay next to the versions they come from, in
+  one transaction; the same musl collation avoids a reindex of the
+  existing data, which a Debian image could require. Qdrant is the
+  alternative argued against in the report.
+- **Who decided:** Mariam (entry #71), on Claude's recommendation.
+- **Prompt log entry:** #70, #71.
+
+## D-080 — One job lifecycle over two tables (option B)
+
+- **Date:** 2026-12-08
+- **Question:** How do the new job kinds (chunk, embed, extract,
+  resolve, re-index) get the same retries, backoff, dead-letter list,
+  heartbeats, sweeper and autoscaler as the crawl tasks?
+- **Options considered:** section 3.2 of the readiness document: copy
+  the crawl code per kind; one table for every job (A); one lifecycle
+  over `crawl_tasks` unchanged and a new `pipeline_jobs` table (B).
+- **Choice:** Option B. The lifecycle (claim, release, defer, retry,
+  kill) moves out of `worker/job.py` in P11 with only the crawl kind
+  registered; `pipeline_jobs` comes in P13.
+- **Reason:** No copy of the fault-tolerance code, and the submitted
+  `crawl_tasks` table and its evidence stay as they are.
+- **Who decided:** Mariam (entry #71), on Claude's recommendation.
+- **Prompt log entry:** #70, #71.
+
+## D-081 — What is indexed: boilerplate rules, Arabic, no test sites
+
+- **Date:** 2026-12-08
+- **Question:** Which text goes into the index, and how is repeated
+  site text removed?
+- **Options considered:** index everything; remove boilerplate in the
+  extractor (new versions of 3,400 documents); remove it at chunking.
+- **Choice:** Per-site boilerplate rules in `config/sites.yaml`,
+  applied at chunking (stored versions unchanged). The 100 PBM Arabic
+  pages are kept and 2 or 3 evaluation questions are in Arabic; more
+  Arabic crawling only if there is time. Test-site documents are not
+  indexed.
+- **Reason:** Repeated text (iSOLD's address lines on up to 851 pages,
+  Confidence's "No amenities listed." on 886) would crowd retrieval and
+  the graph; the stored versions are evidence of Phase 1 and stay.
+- **Who decided:** Mariam (entry #71), on Claude's recommendations.
+- **Prompt log entry:** #70, #71.
+
+## D-082 — The ontology draft and a landmark seed
+
+- **Date:** 2026-12-08
+- **Question:** Which node and edge types does the extraction trial use?
+- **Options considered:** section 6 of the readiness document (7 node
+  types, 10 edge types), with or without a hand-written landmark list.
+- **Choice:** Section 6 is the draft for the P12 trial, with a landmark
+  seed kept in one readable file that Mariam checks by hand. The final
+  ontology goes into `graph/ontology.md` after the trial.
+- **Reason:** The data is star-shaped around listings; landmarks
+  (universities, hospitals) give the second hop, and a checked seed
+  makes their identity reliable.
+- **Who decided:** Mariam (entry #71).
+- **Prompt log entry:** #70, #71.
+
+## D-083 — The link-table bonus is done and reported honestly
+
+- **Date:** 2026-12-08
+- **Question:** The `links` table holds almost only list page → listing
+  links; is the bonus worth doing?
+- **Options considered:** drop it; do it and report the result.
+- **Choice:** Do it, measure it, and report the result honestly, also
+  if it shows no gain. It stays the first cut if time runs short.
+- **Reason:** Mariam's choice; an honest null result is still evidence.
+- **Who decided:** Mariam (entry #71).
+- **Prompt log entry:** #70, #71.
+
+## D-084 — P11 limits: one day, a fixed order, disk and downloads
+
+- **Date:** 2026-12-08
+- **Question:** How big is the refactor, and what limits apply to the
+  rest of Phase 2?
+- **Options considered:** the refactor of section 4 of the readiness
+  document as one block; in a fixed order with a cut line.
+- **Choice:**
+  - P11 is one working day. Order: golden extraction test; job
+    lifecycle and the `job.py` split; model interface skeleton; last,
+    the splits of `api/routes.py`, `api/queries.py` and the UI, which
+    move to a later small pull request if the day runs out.
+  - Behaviour identical: all 398 unit tests and all 69 scenarios pass,
+    unchanged in meaning; `v1.1.0` untouched.
+  - Disk: drive C: has 26 GB free and holds Docker's disk file; new
+    images stay small, and the size of every new image and model is
+    told to Mariam before it is built or pulled. Claude prunes nothing
+    and never touches volumes.
+  - No paid API call and no download over 500 MB without Mariam's yes
+    in this session.
+  - Diagrams in Mermaid. Mariam's checks in P15 and P16 come in quick
+    batches, announced one day ahead.
+- **Reason:** 11 calendar days for about 10 days of work; the riskiest
+  structural change comes first and the cheapest to postpone last.
+- **Who decided:** Mariam (entry #71).
+- **Prompt log entry:** #71.

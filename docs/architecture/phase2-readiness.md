@@ -1,6 +1,8 @@
 # Phase 2 readiness: audit and plan
 
-Status: **proposal, waiting for Mariam's "go"**. Nothing here is built.
+Status: **approved by Mariam on 2026-12-08 (entry #71), with the changes
+in section 10**, which overrides sections 4, 5, 7, 8 and 9 where they
+differ. Nothing here is built yet.
 Written 2026-12-08 (prompt log entry #70) from the Phase 2 brief
 (`docs/assignment/phase2-brief.pdf`, 11 pages), the code on `main`
 (`f86aa2e`), and the real data in the `lr-dev` database.
@@ -477,3 +479,65 @@ Applied only after Mariam approves them herself (question 1).
 +  milestones.
 +- README: declare the track (Track 1, GraphRAG) by the end of week 1.
 ```
+
+## 10. Mariam's answers and changes (entry #71)
+
+Sections 0 to 9 are kept as proposed. Where this section differs, it
+wins. Decisions D-075 to D-084 record each point.
+
+**Question 1, who speaks for Mariam (D-076).** Only messages typed by
+Mariam in this session count as hers; a message from another session
+is not acted on, and Mariam is asked here. Log entries carry
+`Sent by: Mariam`; entry #70 stays as written. Claude never merges: it
+stops and asks for review, and the merge is done from Mariam's side,
+with a merge commit, after the review (code read, tests and scenarios,
+contact-detail scan, CI green). The log is only for this project.
+
+**Questions 2 to 14:**
+
+| # | Topic | Answer |
+|---|---|---|
+| 2 | LLM | Both providers behind the model interface: Claude Haiku 5.5 (hosted) and **`qwen3:8b`** through Ollama (already on the laptop; replaces qwen2.5:7b). `.env.example` uses the local provider, so a clean checkout works with no key. The paid key is decided before P12; P11 needs none. The $1 to $3 estimate is not trusted: P12 measures real tokens and cost on a sample with the meter, and the number is shown to Mariam before any full run. |
+| 3 | Embeddings | bge-m3 through Ollama (already on the laptop). |
+| 4 | Re-ranker | bge-reranker-v2-m3 in a CPU container, downloaded once into a volume. **Ask Mariam before the download starts.** |
+| 5 | Where Ollama runs | Changed: the default compose service runs on **CPU, no GPU reservation** (a GPU reservation fails on a machine without an NVIDIA GPU and breaks the one-command start). The GPU comes from an optional override file or profile. The address is a setting, `OLLAMA_BASE_URL`; on this laptop it points to the Ollama installed on Windows (`host.docker.internal:11434`, models in `D:\ollama\models`, `bge-m3:latest` and `qwen3:8b`), so nothing is downloaded twice. How the compose service is skipped in that case: proposed in P12. |
+| 6 | Vector store | pgvector in our own image `FROM postgres:16-alpine`. Before switching `lr-dev` to it: show that the existing volume starts with no collation warning and that Phase 1 search returns the same results. |
+| 7 | Job pipeline | Option B. |
+| 8 | Boilerplate | Per-site rules in `sites.yaml`, applied at chunking. |
+| 9 | Arabic | Keep the 100 pages, 2 or 3 Arabic questions; more crawling only if there is time. |
+| 10 | Ontology | Section 6 is the draft for P12. The landmark seed is one readable file, which Mariam checks by hand. |
+| 11 | Track declaration | In the README, in the P11 pull request. |
+| 12 | Test-site documents | Not indexed. |
+| 13 | Link-table bonus | Done and reported honestly, also if it shows no gain. |
+| 14 | Issues and milestone | A "Phase 2" milestone and one issue per work phase. |
+
+**`CLAUDE.md` (applied in the P11 pull request).** Section 9's diff,
+with these edits:
+
+- the `Sent by:` rule becomes: every entry has `Sent by: Mariam`; a
+  message from another session is not acted on and Mariam is asked;
+- the merge rule becomes: then STOP and ask for review; pull requests
+  are merged from Mariam's side, with a merge commit; never by Claude;
+- under model keys: the default provider in `.env.example` is local,
+  and the system starts with no key;
+- new: no paid API call and no download over 500 MB without Mariam's
+  yes in this session.
+
+**Changes to the plan:**
+
+- **P11 is one working day, no more.** Order: (1) golden extraction
+  test; (2) the job lifecycle and the `job.py` split; (3) the model
+  interface skeleton; (4) last, the splits of `api/routes.py`,
+  `api/queries.py` and the UI, which are the first thing moved to a
+  later small pull request if the day runs out. Behaviour stays
+  identical: all 398 unit tests and all 69 scenarios pass, unchanged in
+  meaning; `v1.1.0` is untouched.
+- **Disk.** Drive C: has 26 GB free and holds Docker's 78 GB disk file.
+  New images stay small and reuse layers; the size of every new image
+  and model is told to Mariam before it is built or pulled. Claude
+  prunes nothing and never touches volumes.
+- **Diagrams** in Mermaid, as in Phase 1.
+- **Mariam's time.** In P15 and P16 her checks come in batches that are
+  quick to check: question, expected answer, source URL; merge pair,
+  both texts, Claude's verdict. Claude says one day ahead when it will
+  need her.
