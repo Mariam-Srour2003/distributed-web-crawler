@@ -1,0 +1,12 @@
+# Optional: give the ollama service the NVIDIA GPU (decision D-088).
+#   docker compose -f docker-compose.yml -f docker-compose.gpu.yml up --build
+# Needs the NVIDIA Container Toolkit (or Docker Desktop with WSL 2 GPU support).
+services:
+  ollama:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]

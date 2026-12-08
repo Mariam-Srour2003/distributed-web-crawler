@@ -1,5 +1,7 @@
 # Start everything:        docker compose up --build
 # Start with four workers: docker compose up --build --scale worker=4
+# With an NVIDIA GPU:      add -f docker-compose.yml -f docker-compose.gpu.yml
+# With Ollama on the host: see docker-compose.host-ollama.yml
 #
 # No .env file is needed: every variable has a default below. The
 # defaults that start with "dev-only-" protect nothing but a local demo;
@@ -41,6 +43,22 @@ x-backend-environment: &backend-environment
   AUTOSCALE_TARGET_SECONDS: ${AUTOSCALE_TARGET_SECONDS:-300}
   AUTOSCALE_UP_COOLDOWN_SECONDS: ${AUTOSCALE_UP_COOLDOWN_SECONDS:-30}
   AUTOSCALE_DOWN_COOLDOWN_SECONDS: ${AUTOSCALE_DOWN_COOLDOWN_SECONDS:-120}
+  AUTOSCALE_PIPELINE_MIN: ${AUTOSCALE_PIPELINE_MIN:-1}
+  AUTOSCALE_PIPELINE_MAX: ${AUTOSCALE_PIPELINE_MAX:-2}
+  AUTOSCALE_EMBED_MIN: ${AUTOSCALE_EMBED_MIN:-1}
+  AUTOSCALE_EMBED_MAX: ${AUTOSCALE_EMBED_MAX:-2}
+  # Models (decision D-077): local by default, no key needed. Only the
+  # pipeline jobs call them, never crawling, cleaning or an API request.
+  LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
+  LLM_MODEL: ${LLM_MODEL:-qwen3:8b}
+  EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-ollama}
+  EMBEDDING_MODEL: ${EMBEDDING_MODEL:-bge-m3}
+  EMBEDDING_DIMENSIONS: ${EMBEDDING_DIMENSIONS:-1024}
+  OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://ollama:11434}
+  # Pipeline (decision D-089). The scenario tests index the test sites.
+  INDEX_TEST_SITES: ${INDEX_TEST_SITES:-false}
+  EMBED_BATCH_SIZE: ${EMBED_BATCH_SIZE:-16}
+  FAKE_EMBED_SECONDS: ${FAKE_EMBED_SECONDS:-0}
 
 # Every backend service is built from the same Dockerfile. No shared image
 # name is set: with one, compose builds the services in parallel and they
@@ -60,6 +78,20 @@ x-after-migration: &after-migration
     condition: service_healthy
   rabbitmq:
     condition: service_healthy
+
+# For the services that call a model: they wait until the models are
+# pulled, unless the Ollama services are switched off because Ollama
+# runs on the host (docker-compose.host-ollama.yml, decision D-088).
+x-model-user: &model-user
+  <<: *backend
+  init: true
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
+  depends_on:
+    <<: *after-migration
+    ollama-pull:
+      condition: service_completed_successfully
+      required: false
 
 services:
   postgres:
@@ -163,6 +195,49 @@ services:
     init: true
     depends_on: *after-migration
 
+  # The Phase 2 pipeline (decision D-089): one pool per kind of job, on
+  # its own queue, scaled by the autoscaler like the crawl workers.
+  # worker-pipeline cuts new document versions into chunks.
+  worker-pipeline:
+    <<: *model-user
+    environment:
+      <<: *backend-environment
+      WORKER_ROLE: pipeline
+    command: ["python", "-m", "crawler.worker"]
+
+  # worker-embed embeds chunks, through the cache.
+  worker-embed:
+    <<: *model-user
+    environment:
+      <<: *backend-environment
+      WORKER_ROLE: embed
+    command: ["python", "-m", "crawler.worker"]
+
+  # Local models (decision D-088): CPU by default, so that a clean
+  # checkout starts with one command, no key and no GPU.
+  ollama:
+    image: ollama/ollama:0.40.19
+    volumes:
+      - ollama-models:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
+  # One-time job: pulls the two models into the volume (once; later
+  # starts find them there).
+  ollama-pull:
+    image: ollama/ollama:0.40.19
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    entrypoint: ["sh", "-c", "ollama pull ${EMBEDDING_MODEL:-bge-m3} && ollama pull ${LLM_MODEL:-qwen3:8b}"]
+    depends_on:
+      ollama:
+        condition: service_healthy
+    restart: "no"
+
   scheduler:
     <<: *backend
     command: ["python", "-m", "crawler.scheduler.main"]
@@ -246,3 +321,4 @@ services:
 volumes:
   postgres-data:
   rabbitmq-data:
+  ollama-models:
