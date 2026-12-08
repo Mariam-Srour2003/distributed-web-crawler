@@ -63,7 +63,11 @@ x-after-migration: &after-migration
 
 services:
   postgres:
-    image: postgres:16-alpine
+    # postgres:16-alpine plus pgvector (decision D-086): the same base
+    # image, so an existing data volume starts as it is.
+    build:
+      context: .
+      dockerfile: docker/postgres.Dockerfile
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-crawler}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dev-only-postgres}
