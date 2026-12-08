@@ -280,7 +280,14 @@ fit, and Ollama then cuts the prompt without an error. 8,192 is kept
   30 s. A context of 4,096 tokens saves about a quarter but leaves no
   room (section 7). The laptop's RAM is nearly full with both models
   loaded.
-- **Periods**: the figure check compares digits, not "per month"
-  against "per year".
+- **Periods are not checked by the code.** The figure check compares
+  digits, so "US$15,600 / Month" answered as "$15,600/year" passes: a
+  changed period is not a different figure (seen once, in the retry of
+  question 8, section 7). No parser is built for it (Mariam's decision,
+  entry #77): listings write the period in too many ways ("/ Month",
+  "yearly", "شهريًا", "1 year in advance", or not at all). It is counted
+  by hand instead: the hand check of ten answers in the evaluation has
+  a "period right" box per answer, reported beside citation precision
+  (`docs/evidence/evaluation.md`).
 - **Tests**: the scenarios index one test site, so the balance across
   two sites is checked by unit tests and on `lr-dev`.
