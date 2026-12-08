@@ -5795,8 +5795,8 @@ the three questions of entry #73 are in the message itself.
 
 **Commits and pull requests:** `0ff7258`, `2b84964`, `f534346`,
 `70b0d3c`, `599a4a9`, `1c18da8`, `657d7b7`, `f66f3d3`, `11270a0`,
-`bfc4e11`, and the docs commit of this entry; pull request (link added
-after opening).
+`bfc4e11`, `acf4783`; pull request
+[#46](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/46).
 
 **Next step:** Mariam reviews the pull request. For her laptop she
 adds two lines to `.env`:
