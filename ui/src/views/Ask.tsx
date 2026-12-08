@@ -103,7 +103,7 @@ function Answer({ job, sources }: { job: AskJob; sources: AskSource[] }) {
           ) : (
             <Link
               key={index}
-              className="inline-link"
+              className="cite"
               to={`/documents/${byNumber.get(part.n)?.document_id ?? ""}`}
               title={byNumber.get(part.n)?.title}
             >
@@ -157,9 +157,11 @@ function Sources({ job, siteNames }: { job: AskJob; siteNames: Map<string, strin
         )}
         <li className="chip">
           {t("ask.scores", {
-            rrf: number(source.rrf_score),
-            keyword: source.keyword_position === null ? t("app.none") : number(source.keyword_position),
-            vector: source.vector_position === null ? t("app.none") : number(source.vector_position),
+            rrf: source.rrf_score.toFixed(4),
+            keyword:
+              source.keyword_position === null ? t("app.none") : `#${number(source.keyword_position)}`,
+            vector:
+              source.vector_position === null ? t("app.none") : `#${number(source.vector_position)}`,
           })}
         </li>
       </ul>
