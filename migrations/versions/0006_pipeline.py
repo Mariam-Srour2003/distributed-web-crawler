@@ -102,9 +102,7 @@ def upgrade() -> None:
         )
         """
     )
-    op.execute(
-        "CREATE INDEX ix_chunks_active ON chunks (setting, document_id) WHERE active"
-    )
+    op.execute("CREATE INDEX ix_chunks_active ON chunks (setting, document_id) WHERE active")
     op.execute("CREATE INDEX ix_chunks_content_hash ON chunks (content_hash)")
     op.execute(
         f"""
