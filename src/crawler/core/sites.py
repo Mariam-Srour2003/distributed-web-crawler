@@ -161,6 +161,20 @@ class ExtractConfig(BaseModel):
     volatile_fields: list[str] = Field(default_factory=lambda: ["date_modified"])
 
 
+class IndexConfig(BaseModel):
+    """How a site's documents are indexed for retrieval (Phase 2, D-081).
+
+    `boilerplate`: paragraphs repeated on most pages of the site (contact
+    line, fees, office address, breadcrumb), as regular expressions
+    matched at the start of a block's text. They are left out of the
+    chunks; the stored versions keep them.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    boilerplate: list[str] = Field(default_factory=list)
+
+
 class Site(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -198,6 +212,9 @@ class Site(BaseModel):
     conditional_requests: bool = False
     language_variants: LanguageVariants | None = None
     extract: ExtractConfig | None = None
+    # Present: the site's documents are chunked and embedded. A test site
+    # is indexed only when the settings say so (index_test_sites).
+    index: IndexConfig | None = None
     # Browser sites only. The rule per page type ("list", "listing").
     render: dict[Literal["list", "listing"], RenderRule] = Field(default_factory=dict)
     # Hosts the page itself reads its data from. The crawler never calls

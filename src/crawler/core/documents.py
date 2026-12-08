@@ -20,6 +20,7 @@ from crawler.core.extract import Extracted, extractor_version
 from crawler.core.places import match_place
 from crawler.core.sites import Site
 from crawler.core.urls import url_hash
+from crawler.pipeline.outbox import enqueue_index, is_indexed
 
 logger = logging.getLogger("crawler.documents")
 
@@ -224,6 +225,9 @@ def store_listing(
     stored.site_ref = reference
     stored.lang = document.lang
     _project_listing(session, stored.id, site_key, fields, document.field_sources)
+    # The outbox row of the Phase 2 pipeline, in this same transaction.
+    if is_indexed(site):
+        enqueue_index(session, stored.id, version_id)
     return "stored", f"version {stored.current_version}"
 
 

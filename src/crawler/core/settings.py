@@ -29,6 +29,9 @@ class Settings(BaseSettings):
     # Which sites this worker takes: those fetched over plain HTTP, or
     # those that need a browser (decision D-054).
     worker_fetcher: Literal["http", "browser"] = "http"
+    # What a worker container does: crawl pages, or one kind of pipeline
+    # job (Phase 2, decision D-089). Each role has its own queues.
+    worker_role: Literal["crawl", "pipeline", "embed"] = "crawl"
     places_file: str = "config/places.yaml"
 
     # Shown to every website in the User-Agent. The repository is public.
@@ -92,6 +95,10 @@ class Settings(BaseSettings):
     autoscale_worker_max: int = Field(default=4, ge=1)
     autoscale_browser_min: int = Field(default=1, ge=0)
     autoscale_browser_max: int = Field(default=2, ge=1)
+    autoscale_pipeline_min: int = Field(default=1, ge=0)
+    autoscale_pipeline_max: int = Field(default=2, ge=1)
+    autoscale_embed_min: int = Field(default=1, ge=0)
+    autoscale_embed_max: int = Field(default=2, ge=1)
     # The backlog should be gone within this time.
     autoscale_target_seconds: float = Field(default=300.0, gt=0)
     autoscale_up_cooldown_seconds: float = Field(default=30.0, ge=0)
@@ -120,6 +127,15 @@ class Settings(BaseSettings):
     ollama_base_url: str = "http://ollama:11434"
     # Only for llm_provider=anthropic; set it in .env, never commit it.
     anthropic_api_key: str = ""
+
+    # --- Pipeline (Phase 2, P13) ---
+    # Test sites are not indexed (decision D-081), except where the
+    # scenario tests switch this on.
+    index_test_sites: bool = False
+    # Chunks sent to the embedding model in one call.
+    embed_batch_size: int = Field(default=16, ge=1)
+    # Tests only: the fake embedder waits this long per call.
+    fake_embed_seconds: float = Field(default=0.0, ge=0)
 
     @property
     def user_agent(self) -> str:

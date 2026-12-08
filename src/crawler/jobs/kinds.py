@@ -1,4 +1,4 @@
-"""The kinds of jobs the lifecycle knows. Phase 1 has one: the crawl task."""
+"""The kinds of jobs the lifecycle knows: crawl tasks and pipeline jobs."""
 
 from typing import Any
 
@@ -44,3 +44,42 @@ CRAWL = JobKind(
 )
 
 KINDS: dict[str, JobKind] = {CRAWL.name: CRAWL}
+
+
+def _pipeline_dead_letter(session: Session, job: Any, reason: str) -> None:
+    session.execute(
+        insert(m.PipelineDeadLetter)
+        .values(
+            job_id=job.id,
+            death_no=job.times_dead,
+            kind=job.kind,
+            document_id=job.document_id,
+            version_id=job.version_id,
+            setting=job.setting,
+            last_error=reason,
+            attempts=job.attempts,
+            unfinished_deliveries=job.unfinished_deliveries,
+        )
+        .on_conflict_do_nothing(constraint="uq_pipeline_dead_letters_job_death")
+    )
+
+
+# The model jobs of the Phase 2 pipeline (decision D-080): same lifecycle,
+# their own table and dead-letter list.
+PIPELINE = JobKind(
+    name="pipeline",
+    model=m.PipelineJob,
+    claim_columns=(
+        "id",
+        "kind",
+        "document_id",
+        "version_id",
+        "setting",
+        "generation",
+        "attempts",
+        "unfinished_deliveries",
+    ),
+    write_dead_letter=_pipeline_dead_letter,
+)
+
+KINDS[PIPELINE.name] = PIPELINE
