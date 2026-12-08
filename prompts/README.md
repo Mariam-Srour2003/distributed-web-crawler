@@ -16,3 +16,5 @@ nothing is written into the code.
 | File | Job | Used since |
 |---|---|---|
 | `answer_rag.v1.md` | `answer` (mode `rag`): an answer from retrieved chunks, with citations | P14 |
+| `answer_rag.v2.md` | `answer` (mode `rag`): markers required in the text, a retry part (D-095, D-096) | P15 |
+| `judge.v1.md` | `judge`: grades an evaluation answer against the expected answer (`eval/`) | P15 |

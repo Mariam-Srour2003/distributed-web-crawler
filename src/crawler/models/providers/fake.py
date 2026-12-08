@@ -99,6 +99,21 @@ class FakeModelFailure(RuntimeError):
 
 # The first words of the `retry` part of the answer prompts.
 RETRY_MARK = "Correction needed."
+# A line of the judge prompt (`judge.v1`) and of no answer prompt.
+JUDGE_MARK = "Answer to grade:"
+EXPECTED = re.compile(r"^Expected answer: (.*)$", re.MULTILINE)
+GRADED = re.compile(r"^Answer to grade: (.*)$", re.MULTILINE | re.DOTALL)
+
+
+def fake_verdict(prompt: str) -> str:
+    """The fake judge: "correct" when the answer shares a number with the
+    expected answer, "wrong" when it shares none."""
+    expected = EXPECTED.search(prompt)
+    graded = GRADED.search(prompt)
+    numbers = set(re.findall(r"\d+", expected.group(1) if expected else ""))
+    shared = numbers & set(re.findall(r"\d+", graded.group(1) if graded else ""))
+    verdict = "correct" if shared else "wrong"
+    return json.dumps({"verdict": verdict, "reason": f"fake judge: {len(shared)} shared numbers"})
 
 
 def scripted_answer(_system: str, prompt: str) -> str:
@@ -123,6 +138,8 @@ def scripted_answer(_system: str, prompt: str) -> str:
     import tempfile
     from pathlib import Path
 
+    if JUDGE_MARK in prompt:
+        return fake_verdict(prompt)
     match = QUESTION.search(prompt)
     question = match.group(1) if match else ""
     if "fake-fail-always" in question:
