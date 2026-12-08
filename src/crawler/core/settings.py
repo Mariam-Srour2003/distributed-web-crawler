@@ -122,6 +122,8 @@ class Settings(BaseSettings):
     # P12; "anthropic" waits for the decision on a paid key.
     llm_provider: Literal["fake", "ollama", "anthropic"] = "ollama"
     llm_model: str = "qwen3:8b"
+    # The language model's context window, in tokens (Ollama's num_ctx).
+    llm_context_tokens: int = Field(default=8192, ge=1024)
     embedding_provider: Literal["fake", "ollama"] = "ollama"
     embedding_model: str = "bge-m3"
     embedding_dimensions: int = Field(default=1024, gt=0)

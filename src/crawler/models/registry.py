@@ -46,7 +46,11 @@ def language_model(settings: Settings) -> LanguageModel:
     if settings.llm_provider == "fake":
         return FakeLanguageModel(scripted_answer)
     if settings.llm_provider == "ollama":
-        return OllamaLanguageModel(settings.ollama_base_url, settings.llm_model)
+        return OllamaLanguageModel(
+            settings.ollama_base_url,
+            settings.llm_model,
+            context_tokens=settings.llm_context_tokens,
+        )
     raise _missing("LLM", settings.llm_provider)
 
 
