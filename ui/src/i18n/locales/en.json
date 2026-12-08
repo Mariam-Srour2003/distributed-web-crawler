@@ -257,6 +257,7 @@
     "otherSources": "Other listings given to the model ({n})",
     "consulted": "Listings that were searched ({n})",
     "refused": "No answer",
+    "figureWarning": "Check these figures: they were not found in the listings cited next to them: {figures}",
     "dead": "The question could not be answered: the model failed {n} times. It is in the pipeline's dead-letter list.",
     "scores": "fusion {rrf} · keywords {keyword} · vectors {vector}",
     "meta": "{seconds} s · model {model} · prompt {prompt} · chunks {setting}",
@@ -279,7 +280,7 @@
     "refusal": {
       "retrieval": "No listing is close enough to the question, so the model was not asked.",
       "model": "The listings found do not contain the answer.",
-      "no_valid_citation": "The model's answer cited no listing it was given, so it is not shown.",
+      "no_valid_citation": "The model's answer did not mark which listing each statement comes from, even when asked again, so it is not shown.",
       "other": "The answer could not be supported by the listings."
     }
   }
