@@ -43,14 +43,12 @@ def test_re_ranking_is_off_by_default():
 @pytest.mark.parametrize(
     ("role", "values"),
     [
-        ("language_model", {"llm_provider": "ollama"}),
         ("language_model", {"llm_provider": "anthropic"}),
-        ("embedding_model", {"embedding_provider": "ollama"}),
         ("reranker", {"reranker_provider": "bge-reranker"}),
     ],
 )
 def test_a_provider_not_built_yet_fails_clearly(role, values):
-    with pytest.raises(registry.ProviderNotAvailable, match="planned for P1"):
+    with pytest.raises(registry.ProviderNotAvailable, match=r"planned for P1[37]"):
         getattr(registry, role)(Settings(**values))
 
 

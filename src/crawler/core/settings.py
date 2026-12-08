@@ -107,11 +107,13 @@ class Settings(BaseSettings):
     # --- Models (Phase 2, decision D-077) ---
     # Read only by the Phase 2 pipeline jobs, never by crawling or
     # cleaning. The defaults are local models: the system starts and
-    # works with no key. P11 builds only the "fake" provider (tests, CI).
+    # works with no key. "fake" serves tests and CI; "ollama" is built in
+    # P12; "anthropic" waits for the decision on a paid key.
     llm_provider: Literal["fake", "ollama", "anthropic"] = "ollama"
     llm_model: str = "qwen3:8b"
     embedding_provider: Literal["fake", "ollama"] = "ollama"
     embedding_model: str = "bge-m3"
+    embedding_dimensions: int = Field(default=1024, gt=0)
     reranker_provider: Literal["none", "fake", "bge-reranker"] = "none"
     # Ollama's address; on Mariam's laptop the Ollama installed on
     # Windows, http://host.docker.internal:11434 (decision D-078).
