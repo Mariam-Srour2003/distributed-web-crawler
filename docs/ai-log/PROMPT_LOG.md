@@ -5957,7 +5957,7 @@ recorded as D-091 to D-094 for her review.
 - `docs/ai-log/{DECISIONS,PROGRESS,PROMPT_LOG}.md`.
 
 **Commits and pull requests:** `0d8b337`, `3cd3cb6`, `bcb08d3`,
-`b33cb55`, `1e22da3`, `9fad839`, `7b63dce` and the docs commit; pull
-request to be filled in.
+`b33cb55`, `1e22da3`, `9fad839`, `7b63dce`, `5bb9205`; pull request
+[#48](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/48).
 
 **Next step:** Mariam reviews the pull request; then P15 (evaluation).
