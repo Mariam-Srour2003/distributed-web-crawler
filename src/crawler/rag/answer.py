@@ -1,4 +1,4 @@
-"""The `answer` job, mode `rag` (decisions D-092 and D-093).
+"""The `answer` job, mode `rag` (decisions D-092, D-093, D-095 and D-096).
 
 1. The question's vector: from the cache, or embedded here (a job may
    call a model).
@@ -7,11 +7,18 @@
    (`refusal.refuse_before_model`): no model call at all.
 4. The sources: the best fused hits, one chunk per property, balanced
    across sites (`context.pick_balanced`), numbered [1] to [n].
-5. The model, with the prompt file `prompts/answer_rag.v1.md` and a
+5. The model, with the prompt file `prompts/answer_rag.v2.md` and a
    JSON schema. Its call runs outside any transaction.
-6. The citation check (`citations.check_citations`), then the refusal
-   after the model (`refusal.refusal_after_model`).
-7. The result is stored on the job, with the model call, in one
+6. The review of its answer: contact details removed (the Phase 1
+   rules, a second guard besides rule 7 of the prompt), the markers
+   checked (`citations.check_citations`), every figure checked against
+   the sources cited in its sentence (`figures.check_figures`).
+7. If the answer has no valid marker or a figure no cited source holds,
+   the model is asked once more with the problems named (the prompt's
+   `retry` part). After that, an answer with no valid marker is refused
+   (`no_valid_citation`); one with unsupported figures is shown with a
+   warning that names them (D-096).
+8. The result is stored on the job, with the model calls, in one
    transaction under the job's lock.
 
 A failed model call (an error, a time-out, JSON that does not fit the
@@ -24,6 +31,7 @@ import time
 from typing import Any
 
 from crawler.core import models as m
+from crawler.core.contacts import remove_contacts
 from crawler.core.db import session_scope
 from crawler.core.settings import Settings
 from crawler.jobs.kinds import PIPELINE
@@ -32,11 +40,12 @@ from crawler.models.interface import Usage
 from crawler.models.meter import write_call
 from crawler.models.registry import embedding_model, language_model
 from crawler.rag import prompts, query, refusal, retrieve
-from crawler.rag.citations import check_citations
+from crawler.rag.citations import Checked, check_citations
 from crawler.rag.context import pick_balanced
+from crawler.rag.figures import Unsupported, check_figures
 
 ROLE = "answer"
-PROMPT_VERSION = "answer_rag.v1"
+PROMPT_VERSION = "answer_rag.v2"
 EXCERPT = 280
 
 SCHEMA: dict[str, Any] = {
@@ -183,25 +192,45 @@ def answer(settings: Settings, job_id: int, token: str, payload: dict[str, Any])
         question=question,
         sources="\n\n".join(source_block(s["n"], chunks[s["chunk_id"]]) for s in sources),
     )
+    texts = {s["n"]: chunks[s["chunk_id"]]["text"] for s in sources}
     completion = llm.complete(
         prompt.system, filled, schema=SCHEMA, max_tokens=settings.answer_max_tokens
     )
+    usage = _usage(completion.usage, time.monotonic() - clock)
+    model_found, raw, _listed = parse_answer(completion.data)
+    review = review_answer(raw, texts)
+    retry: dict[str, Any] | None = None
+    if model_found and review.problems and prompt.retry:
+        retry = {"problems": review.problems, "first_answer": review.text}
+        clock_retry = time.monotonic()
+        completion = llm.complete(
+            prompt.system,
+            filled
+            + "\n\n"
+            + prompt.fill_retry(
+                previous=review.text, problems="\n".join(f"- {p}" for p in review.problems)
+            ),
+            schema=SCHEMA,
+            max_tokens=settings.answer_max_tokens,
+        )
+        usage = usage + _usage(completion.usage, time.monotonic() - clock_retry)
+        model_found, raw, _listed = parse_answer(completion.data)
+        review = review_answer(raw, texts, contacts_before=review.contacts_removed)
     timings["model"] = time.monotonic() - clock
-    model_found, text, listed = parse_answer(completion.data)
-    checked = check_citations(text, listed, len(sources))
-    reason = refusal.refusal_after_model(model_found, checked.supported)
-    usage = completion.usage
-    if not usage.seconds:
-        usage = usage + Usage(seconds=timings["model"])
+    reason = refusal.refusal_after_model(model_found, review.checked.supported)
     return {
         **base,
         "status": "refused" if reason else "answered",
         "refusal": reason,
-        "answer": checked.text if not reason else None,
-        "model_text": text,
-        "citations": list(checked.cited) if not reason else [],
-        "dropped_citations": checked.dropped,
+        "answer": review.checked.text if not reason else None,
+        "model_text": review.text,
+        "citations": list(review.checked.cited) if not reason else [],
+        "dropped_citations": review.checked.dropped,
+        "figure_warnings": [u.as_dict() for u in review.unsupported] if not reason else [],
+        "contacts_removed": review.contacts_removed,
+        "retry": retry,
         "model": llm.name,
+        "model_calls": 2 if retry else 1,
         "usage": {
             "input_tokens": usage.input_tokens,
             "output_tokens": usage.output_tokens,
@@ -210,6 +239,50 @@ def answer(settings: Settings, job_id: int, token: str, payload: dict[str, Any])
         "seconds": _rounded(timings),
         "_usage": usage,
     }
+
+
+class Review:
+    """What the checks found in one model answer."""
+
+    def __init__(
+        self, text: str, checked: Checked, unsupported: list[Unsupported], contacts_removed: int
+    ) -> None:
+        self.text = text
+        self.checked = checked
+        self.unsupported = unsupported
+        self.contacts_removed = contacts_removed
+
+    @property
+    def problems(self) -> list[str]:
+        """The problems to name when the model is asked again."""
+        found = []
+        if not self.checked.supported:
+            found.append(
+                "The answer text has no valid source marker such as [1]: "
+                "every sentence must end with the number of its source."
+            )
+        for item in self.unsupported:
+            where = (
+                "the source(s) " + "".join(f"[{n}]" for n in item.cited)
+                if item.cited
+                else "no source: its sentence has no marker"
+            )
+            found.append(
+                f'The figure "{item.figure}" is not in {where}. Sentence: "{item.sentence}"'
+            )
+        return found
+
+
+def review_answer(raw: str, texts: dict[int, str], *, contacts_before: int = 0) -> Review:
+    """Remove contact details, then check the markers and the figures of an answer."""
+    text, removed = remove_contacts(raw)
+    checked = check_citations(text, len(texts))
+    unsupported = check_figures(checked.text, texts) if checked.supported else []
+    return Review(text, checked, unsupported, contacts_before + removed)
+
+
+def _usage(usage: Usage, seconds: float) -> Usage:
+    return usage if usage.seconds else usage + Usage(seconds=seconds)
 
 
 def store(session: Any, job: m.PipelineJob, result: dict[str, Any]) -> str:
