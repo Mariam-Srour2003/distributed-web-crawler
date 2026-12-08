@@ -130,7 +130,8 @@ def test_every_new_version_is_indexed_and_embedded(catalogue):
     index_jobs = [job for job in jobs if job.kind == INDEX]
     embed_jobs = [job for job in jobs if job.kind == EMBED]
     # The outbox: exactly one index job per stored version.
-    assert summary["by_outcome"].get("stored") == len(versions) == 4
+    # Four listings and the list page, which is "stored" on every crawl.
+    assert summary["by_outcome"].get("stored") == len(versions) + 1 == 5
     assert sorted(job.version_id for job in index_jobs) == sorted(versions)
     # One embed job per version and setting.
     assert len(embed_jobs) == len(versions) * len(SETTINGS)
@@ -158,7 +159,7 @@ def test_an_edited_page_changes_only_its_own_chunks(catalogue):
     # A rent that no earlier run used, so its text is not in the cache.
     edit("edit", item=1, rent=1000 + uuid.uuid4().int % 9000)
     summary = catalogue.crawl(SITE)
-    assert summary["by_outcome"] == {"stored": 1, "unchanged": 3}
+    assert summary["by_outcome"] == {"stored": 2, "unchanged": 3}  # the list page and item 1
     wait_for_pipeline()
     after = active_chunks()
 
@@ -200,7 +201,7 @@ def test_an_unchanged_recrawl_costs_no_job_and_no_model_call(catalogue):
     first_call = last_call_id()
 
     summary = catalogue.crawl(SITE)
-    assert summary["by_outcome"] == {"unchanged": 4}
+    assert summary["by_outcome"] == {"stored": 1, "unchanged": 4}  # "stored": the list page
     time.sleep(3)  # time for anything that would have been queued
     assert len(site_jobs()) == jobs_before
     assert calls_since(first_call) == (0, 0)

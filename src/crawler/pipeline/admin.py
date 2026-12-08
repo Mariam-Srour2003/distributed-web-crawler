@@ -49,7 +49,7 @@ def enqueue_current(
         rows = session.execute(current).all()
         added = 0
         if rows:
-            added = session.execute(
+            new_ids = session.execute(
                 insert(m.PipelineJob)
                 .values(
                     [
@@ -64,7 +64,9 @@ def enqueue_current(
                     ]
                 )
                 .on_conflict_do_nothing(constraint="uq_pipeline_jobs_once")
-            ).rowcount
+                .returning(m.PipelineJob.id)
+            ).all()
+            added = len(new_ids)
     return {"documents": len(rows), "jobs_added": added, "generation": generation}
 
 
