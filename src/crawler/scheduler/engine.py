@@ -85,66 +85,139 @@ def dispatch_pending(settings: Settings, publish: Publisher) -> int:
     return len(to_publish)
 
 
+def _release_retries(model, route: str) -> list[tuple[int, str]]:
+    """Jobs of one table whose waiting time is over become `queued` again."""
+    with session_scope() as session:
+        return [
+            tuple(row)
+            for row in session.execute(
+                update(model)
+                .where(model.state == m.RETRY_WAIT, model.next_attempt_at <= func.now())
+                .values(state=m.QUEUED, state_changed_at=func.now(), next_attempt_at=None)
+                .returning(model.id, getattr(model, route))
+            ).all()
+        ]
+
+
 def release_due_retries(publish: Publisher) -> int:
     """Tasks whose waiting time is over go back to the queue."""
-    with session_scope() as session:
-        rows = session.execute(
-            update(m.CrawlTask)
-            .where(m.CrawlTask.state == m.RETRY_WAIT, m.CrawlTask.next_attempt_at <= func.now())
-            .values(state=m.QUEUED, state_changed_at=func.now(), next_attempt_at=None)
-            .returning(m.CrawlTask.id, m.CrawlTask.site_key)
-        ).all()
+    rows = _release_retries(m.CrawlTask, "site_key")
     for task_id, site_key in rows:
         publish(task_id, site_key)
     return len(rows)
 
 
-def sweep(settings: Settings, coordinator: Coordinator, publish: Publisher) -> dict[str, int]:
-    """Recover tasks that are stuck."""
+def _sweep_jobs(
+    model, route: str, settings: Settings, coordinator: Coordinator
+) -> tuple[list[tuple[int, str]], list[tuple[int, str]]]:
+    """Stuck jobs of one table: (recovered, republished), each (id, route)."""
     recovered: list[tuple[int, str]] = []
     republished: list[tuple[int, str]] = []
     now = datetime.now(UTC)
 
     with session_scope() as session:
-        # 1. A worker took the task and never came back.
+        # 1. A worker took the job and never came back.
         too_long = timedelta(seconds=settings.task_hard_time_limit_seconds + 30)
         in_progress = session.execute(
-            select(m.CrawlTask)
-            .where(m.CrawlTask.state == m.IN_PROGRESS)
-            .with_for_update(skip_locked=True)
+            select(model).where(model.state == m.IN_PROGRESS).with_for_update(skip_locked=True)
         ).scalars()
         alive: dict[str, bool] = {}
-        for task in in_progress:
-            worker = task.locked_by or ""
+        for job in in_progress:
+            worker = job.locked_by or ""
             if worker not in alive:
                 alive[worker] = coordinator.is_alive(worker)
-            if alive[worker] and now - task.state_changed_at < too_long:
+            if alive[worker] and now - job.state_changed_at < too_long:
                 continue
             reason = "its worker stopped" if not alive[worker] else "it ran too long"
-            task.state = m.QUEUED
-            task.lock_token = None
-            task.detail = f"recovered by the sweeper: {reason} ({worker})"
-            task.state_changed_at = now
-            recovered.append((task.id, task.site_key))
+            job.state = m.QUEUED
+            job.lock_token = None
+            job.detail = f"recovered by the sweeper: {reason} ({worker})"
+            job.state_changed_at = now
+            recovered.append((job.id, getattr(job, route)))
 
-        # 2. A task is `queued` but its message never arrived.
+        # 2. A job is `queued` but its message never arrived.
         lost_after = timedelta(seconds=settings.queued_republish_after_seconds)
         stale = session.execute(
-            select(m.CrawlTask)
-            .where(m.CrawlTask.state == m.QUEUED, m.CrawlTask.state_changed_at < now - lost_after)
+            select(model)
+            .where(model.state == m.QUEUED, model.state_changed_at < now - lost_after)
             .with_for_update(skip_locked=True)
         ).scalars()
-        recovered_ids = {task_id for task_id, _ in recovered}
-        for task in stale:
-            if task.id in recovered_ids:
+        recovered_ids = {job_id for job_id, _ in recovered}
+        for job in stale:
+            if job.id in recovered_ids:
                 continue
-            task.state_changed_at = now
-            republished.append((task.id, task.site_key))
+            job.state_changed_at = now
+            republished.append((job.id, getattr(job, route)))
+    return recovered, republished
 
+
+def sweep(settings: Settings, coordinator: Coordinator, publish: Publisher) -> dict[str, int]:
+    """Recover tasks that are stuck."""
+    recovered, republished = _sweep_jobs(m.CrawlTask, "site_key", settings, coordinator)
     for task_id, site_key in recovered + republished:
         publish(task_id, site_key)
     if recovered:
         logger.warning("sweeper recovered %d task(s): %s", len(recovered), recovered[:10])
+    return {"recovered": len(recovered), "republished": len(republished)}
+
+
+# --- Pipeline jobs (Phase 2, decision D-089) ---
+# The same three steps for `pipeline_jobs`: publish the pending ones (the
+# outbox), release the retries that are due, recover the stuck ones.
+
+PIPELINE_TASK_NAME = "crawler.pipeline_job"
+
+
+def pipeline_queue(kind: str) -> str:
+    return f"pipeline.{kind}"
+
+
+def celery_pipeline_publisher() -> Publisher:
+    """publish(job_id, kind) puts one message on the kind's queue."""
+    from crawler.worker.app import celery_app
+
+    def publish(job_id: int, kind: str) -> None:
+        celery_app.send_task(PIPELINE_TASK_NAME, args=[job_id], queue=pipeline_queue(kind))
+
+    return publish
+
+
+def dispatch_pipeline(settings: Settings, publish: Publisher) -> int:
+    """Publish `pending` pipeline jobs (no page limit: one job per version)."""
+    with session_scope() as session:
+        jobs = session.execute(
+            select(m.PipelineJob)
+            .where(m.PipelineJob.state == m.PENDING)
+            .order_by(m.PipelineJob.id)
+            .limit(settings.dispatch_batch_size)
+            .with_for_update(skip_locked=True)
+        ).scalars()
+        now = datetime.now(UTC)
+        to_publish = []
+        for job in jobs:
+            job.state = m.QUEUED
+            job.state_changed_at = now
+            to_publish.append((job.id, job.kind))
+    for job_id, kind in to_publish:
+        publish(job_id, kind)
+    return len(to_publish)
+
+
+def release_pipeline_retries(publish: Publisher) -> int:
+    rows = _release_retries(m.PipelineJob, "kind")
+    for job_id, kind in rows:
+        publish(job_id, kind)
+    return len(rows)
+
+
+def sweep_pipeline(
+    settings: Settings, coordinator: Coordinator, publish: Publisher
+) -> dict[str, int]:
+    recovered, republished = _sweep_jobs(m.PipelineJob, "kind", settings, coordinator)
+    for job_id, kind in recovered + republished:
+        publish(job_id, kind)
+    if recovered:
+        logger.warning("sweeper recovered %d pipeline job(s): %s", len(recovered), recovered[:10])
     return {"recovered": len(recovered), "republished": len(republished)}
 
 

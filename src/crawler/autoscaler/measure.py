@@ -10,20 +10,31 @@
   set its own) or of the site, after the safety margin, as the workers
   apply it.
 - **Busy**: whether a worker has a task in progress.
+
+The pipeline pools (`worker-pipeline`, `worker-embed`, decision D-089)
+are measured the same way from `pipeline_jobs`; they call no website,
+so no rate limit caps them.
 """
 
+from datetime import UTC, datetime, timedelta
 from urllib.parse import quote, urlsplit
 
 import httpx
-from sqlalchemy import text
+from sqlalchemy import func, select, text
 
 from crawler.autoscaler.decide import SiteLoad
+from crawler.core import models as m
 from crawler.core.coordination import effective_rate
 from crawler.core.db import session_scope
 from crawler.core.settings import Settings
 from crawler.core.sites import SitesConfig, queue_name
 
 WINDOW_SECONDS = 180
+
+# The tables whose rows are jobs that a worker locks (`locked_by`).
+JOB_TABLES = {"crawl_tasks": m.CrawlTask, "pipeline_jobs": m.PipelineJob}
+# A pipeline pool calls no website: its cap is never the limit.
+NO_RATE_LIMIT = 1e6
 
 
 def backlog_by_queue(settings: Settings, queues: list[str]) -> dict[str, int]:
@@ -87,35 +98,52 @@ def site_loads(settings: Settings, sites: SitesConfig, kind: str) -> list[SiteLo
     return loads
 
 
-def rate_per_worker(settings: Settings, worker_names: list[str]) -> float | None:
-    """Tasks one worker finished per second, over the window; None if none did."""
+def pipeline_loads(settings: Settings, queue: str) -> list[SiteLoad]:
+    """The backlog of one pipeline queue, as one load without a rate limit."""
+    backlog = backlog_by_queue(settings, [queue])[queue]
+    return [
+        SiteLoad(
+            site=queue,
+            backlog=backlog,
+            pages_per_second=NO_RATE_LIMIT,
+            seconds_per_page=settings.autoscale_default_seconds,
+        )
+    ]
+
+
+def rate_per_worker(
+    settings: Settings, worker_names: list[str], table: str = "crawl_tasks"
+) -> float | None:
+    """Jobs one worker finished per second, over the window; None if none did."""
     if not worker_names:
         return None
+    model = JOB_TABLES[table]
+    since = datetime.now(UTC) - timedelta(seconds=WINDOW_SECONDS)
     with session_scope() as session:
         rows = session.execute(
-            text(
-                "SELECT locked_by, count(*) FROM crawl_tasks "
-                "WHERE state = 'done' AND locked_by = ANY(:names) "
-                "AND state_changed_at > now() - make_interval(secs => :w) GROUP BY locked_by"
-            ),
-            {"names": worker_names, "w": WINDOW_SECONDS},
+            select(model.locked_by, func.count())
+            .where(
+                model.state == m.DONE,
+                model.locked_by.in_(worker_names),
+                model.state_changed_at > since,
+            )
+            .group_by(model.locked_by)
         ).all()
     if not rows:
         return None
     return sum(count for _, count in rows) / len(rows) / WINDOW_SECONDS
 
 
-def busy_workers(worker_names: list[str]) -> set[str]:
-    """The workers that have a task in progress right now."""
+def busy_workers(worker_names: list[str], table: str = "crawl_tasks") -> set[str]:
+    """The workers that have a job in progress right now."""
     if not worker_names:
         return set()
+    model = JOB_TABLES[table]
     with session_scope() as session:
         return set(
             session.scalars(
-                text(
-                    "SELECT DISTINCT locked_by FROM crawl_tasks "
-                    "WHERE state = 'in_progress' AND locked_by = ANY(:names)"
-                ),
-                {"names": worker_names},
+                select(model.locked_by)
+                .distinct()
+                .where(model.state == m.IN_PROGRESS, model.locked_by.in_(worker_names))
             )
         )

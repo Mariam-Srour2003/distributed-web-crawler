@@ -7,7 +7,7 @@ file: one process per container, and one message at a time.
 
 import socket
 
-from crawler.core.settings import get_settings
+from crawler.core.settings import Settings, get_settings
 from crawler.core.sites import load_sites
 from crawler.worker.app import celery_app
 
@@ -23,9 +23,18 @@ def worker_arguments(hostname: str, queue_names: list[str]) -> list[str]:
     ]
 
 
+def queues_for(settings: Settings) -> list[str]:
+    """A crawl worker reads its fetcher's site queues; a pipeline worker one kind."""
+    if settings.worker_role == "pipeline":
+        return ["pipeline.index"]
+    if settings.worker_role == "embed":
+        return ["pipeline.embed"]
+    return load_sites(settings.sites_file).queue_names_for(settings.worker_fetcher)
+
+
 def main() -> None:
     settings = get_settings()
-    queue_names = load_sites(settings.sites_file).queue_names_for(settings.worker_fetcher)
+    queue_names = queues_for(settings)
     celery_app.worker_main(worker_arguments(socket.gethostname(), queue_names))
 
 

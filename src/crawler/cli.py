@@ -10,6 +10,11 @@
     contacts clean-versions
     export [--out DIR] [--per-site N]
     prices [--site SITE]
+    pipeline backfill [--site SITE]
+    pipeline reindex --generation N [--site SITE]
+    pipeline stats
+    pipeline dlq list [--status open|retried]
+    pipeline dlq retry <dead-letter-id>
 
 The API endpoints for the same actions come with the API phase.
 """
@@ -28,6 +33,7 @@ from crawler.core.crawls import (
     start_crawl,
 )
 from crawler.core.export import ExportError, write_export
+from crawler.pipeline import admin as pipeline_admin
 
 
 def _print(data: object) -> None:
@@ -89,6 +95,23 @@ def build_parser() -> argparse.ArgumentParser:
     prices = groups.add_parser("prices", help="prices per site, type and period")
     prices.add_argument("--site")
 
+    pipeline = groups.add_parser("pipeline").add_subparsers(dest="action", required=True)
+    backfill = pipeline.add_parser(
+        "backfill", help="add an index job for every indexed document's current version"
+    )
+    backfill.add_argument("--site")
+    reindex = pipeline.add_parser(
+        "reindex", help="index every current version again, as a new generation"
+    )
+    reindex.add_argument("--generation", type=int, required=True)
+    reindex.add_argument("--site")
+    pipeline.add_parser("stats", help="chunks, embeddings, model calls and job states")
+    pipeline_dlq = pipeline.add_parser("dlq").add_subparsers(dest="dlq_action", required=True)
+    pipeline_dlq_list = pipeline_dlq.add_parser("list", help="list the pipeline's dead letters")
+    pipeline_dlq_list.add_argument("--status", choices=["open", "retried"])
+    pipeline_dlq_retry = pipeline_dlq.add_parser("retry", help="retry one pipeline dead letter")
+    pipeline_dlq_retry.add_argument("id", type=int)
+
     return parser
 
 
@@ -125,6 +148,19 @@ def main(argv: list[str] | None = None) -> int:
             _print(write_export(args.out, per_site=args.per_site))
         elif args.group == "prices":
             _print(maintenance.price_report(args.site))
+        elif args.group == "pipeline" and action == "backfill":
+            _print(pipeline_admin.enqueue_current(generation=0, site_key=args.site))
+        elif args.group == "pipeline" and action == "reindex":
+            if args.generation < 1:
+                print("error: a re-index needs a generation of 1 or more", file=sys.stderr)
+                return 2
+            _print(pipeline_admin.enqueue_current(generation=args.generation, site_key=args.site))
+        elif args.group == "pipeline" and action == "stats":
+            _print(pipeline_admin.stats())
+        elif args.group == "pipeline" and action == "dlq" and args.dlq_action == "list":
+            _print(pipeline_admin.list_dead_letters(args.status))
+        elif args.group == "pipeline" and action == "dlq" and args.dlq_action == "retry":
+            _print({"job_id": pipeline_admin.retry_dead_letter(args.id)})
     except (CrawlError, ExportError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 2

@@ -2,8 +2,9 @@
 
 The fake provider serves tests and CI. Ollama (P12) serves `qwen3:8b`
 and `bge-m3`. The others are named here so that a wrong setting fails
-with a clear message: Anthropic for Claude Haiku 5.5 (after Mariam's
-decision on a paid key) and the `bge-reranker-v2-m3` service (P17).
+with a clear message: Anthropic (not built: local models were chosen,
+decision D-090; the interface allows adding it) and the
+`bge-reranker-v2-m3` service (P17).
 """
 
 from crawler.core.settings import Settings
@@ -12,8 +13,11 @@ from crawler.models.providers.fake import FakeEmbeddingModel, FakeLanguageModel,
 from crawler.models.providers.ollama import OllamaEmbeddingModel, OllamaLanguageModel
 
 PLANNED = {
-    "anthropic": "P13 or later, after the decision on a paid key",
     "bge-reranker": "P17",
+}
+# Named, but not built, by decision.
+NOT_BUILT = {
+    "anthropic": "local models were chosen (decision D-090); the model interface allows adding it",
 }
 
 
@@ -22,6 +26,10 @@ class ProviderNotAvailable(RuntimeError):
 
 
 def _missing(role: str, provider: str) -> ProviderNotAvailable:
+    if provider in NOT_BUILT:
+        return ProviderNotAvailable(
+            f"the {role} provider {provider!r} is not built: {NOT_BUILT[provider]}"
+        )
     if provider in PLANNED:
         return ProviderNotAvailable(
             f"the {role} provider {provider!r} is planned for {PLANNED[provider]} and not built yet"
@@ -39,7 +47,7 @@ def language_model(settings: Settings) -> LanguageModel:
 
 def embedding_model(settings: Settings) -> EmbeddingModel:
     if settings.embedding_provider == "fake":
-        return FakeEmbeddingModel()
+        return FakeEmbeddingModel(settings.embedding_dimensions, settings.fake_embed_seconds)
     if settings.embedding_provider == "ollama":
         return OllamaEmbeddingModel(
             settings.ollama_base_url, settings.embedding_model, settings.embedding_dimensions

@@ -16,10 +16,13 @@ from kombu import Queue
 from crawler.core.settings import get_settings
 from crawler.core.sites import load_sites
 
+# The queues of the Phase 2 pipeline (decision D-089), one per job kind.
+PIPELINE_QUEUES = ("pipeline.index", "pipeline.embed")
+
 
 def build_app() -> Celery:
     settings = get_settings()
-    queue_names = load_sites(settings.sites_file).queue_names
+    queue_names = load_sites(settings.sites_file).queue_names + list(PIPELINE_QUEUES)
 
     app = Celery("crawler", broker=settings.broker_url)
     app.conf.update(
@@ -59,6 +62,14 @@ def process_task(self, task_id: int) -> str:
     from crawler.worker.job import run
 
     return run(task_id, self.request.hostname)
+
+
+@celery_app.task(name="crawler.pipeline_job", bind=True)
+def pipeline_job(self, job_id: int) -> str:
+    """Run one pipeline job: index or embed (see `crawler.pipeline.run`)."""
+    from crawler.pipeline.run import run
+
+    return run(job_id, self.request.hostname)
 
 
 @signals.worker_ready.connect
