@@ -47,6 +47,7 @@ from crawler.rag.figures import Unsupported, check_figures
 ROLE = "answer"
 PROMPT_VERSION = "answer_rag.v2"
 EXCERPT = 280
+RANKING = 10  # properties of the fused ranking kept with the result
 
 SCHEMA: dict[str, Any] = {
     "type": "object",
@@ -169,6 +170,12 @@ def answer(settings: Settings, job_id: int, token: str, payload: dict[str, Any])
             ),
             "max_distance": settings.rag_max_distance,
             "sources_per_site": _per_site(sources),
+            # The fused order before the sources are balanced across
+            # sites: what Recall@5 is measured on (P15).
+            "ranking": [
+                {"property": hit.property, "document_id": hit.document_id, "site_key": hit.site_key}
+                for hit in found.hits[:RANKING]
+            ],
         },
         "sources": sources,
     }
