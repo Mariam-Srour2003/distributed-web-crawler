@@ -42,9 +42,10 @@ KINDS = {
     "worker-browser": "browser",
     "worker-pipeline": "pipeline.index",
     "worker-embed": "pipeline.embed",
+    "worker-answer": "pipeline.answer",
 }
 # The pools that take pipeline jobs, with the queue each one reads.
-PIPELINE_POOLS = {"worker-pipeline", "worker-embed"}
+PIPELINE_POOLS = {"worker-pipeline", "worker-embed", "worker-answer"}
 STATE_KEY = "autoscaler:state:{}"
 MEMORY_KEY = "autoscaler:memory:{}"
 ENABLED_KEY = "autoscaler:enabled"
@@ -58,6 +59,8 @@ def bounds(settings: Settings, service: str) -> tuple[int, int]:
         return settings.autoscale_pipeline_min, settings.autoscale_pipeline_max
     if service == "worker-embed":
         return settings.autoscale_embed_min, settings.autoscale_embed_max
+    if service == "worker-answer":
+        return settings.autoscale_answer_min, settings.autoscale_answer_max
     return settings.autoscale_browser_min, settings.autoscale_browser_max
 
 

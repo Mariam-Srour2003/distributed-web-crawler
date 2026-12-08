@@ -10,7 +10,8 @@
     "check:tokens": "node scripts/check-tokens.mjs",
     "check:i18n": "node scripts/check-i18n.mjs",
     "test:checks": "node --test scripts/checks.test.mjs",
-    "check": "npm run check:tokens && npm run check:i18n && npm run test:checks && npm run typecheck"
+    "check": "npm run check:tokens && npm run check:i18n && npm run test:checks && npm run test:ask && npm run typecheck",
+    "test:ask": "node --experimental-strip-types --test scripts/ask.test.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",

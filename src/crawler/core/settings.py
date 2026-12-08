@@ -26,12 +26,14 @@ class Settings(BaseSettings):
     broker_url: str = "amqp://crawler:dev-only-rabbitmq@rabbitmq:5672//"
 
     sites_file: str = "config/sites.yaml"
+    # The prompt files of the model jobs (a deliverable of the brief).
+    prompts_dir: str = "prompts"
     # Which sites this worker takes: those fetched over plain HTTP, or
     # those that need a browser (decision D-054).
     worker_fetcher: Literal["http", "browser"] = "http"
     # What a worker container does: crawl pages, or one kind of pipeline
     # job (Phase 2, decision D-089). Each role has its own queues.
-    worker_role: Literal["crawl", "pipeline", "embed"] = "crawl"
+    worker_role: Literal["crawl", "pipeline", "embed", "answer"] = "crawl"
     places_file: str = "config/places.yaml"
 
     # Shown to every website in the User-Agent. The repository is public.
@@ -99,6 +101,8 @@ class Settings(BaseSettings):
     autoscale_pipeline_max: int = Field(default=2, ge=1)
     autoscale_embed_min: int = Field(default=1, ge=0)
     autoscale_embed_max: int = Field(default=2, ge=1)
+    autoscale_answer_min: int = Field(default=1, ge=0)
+    autoscale_answer_max: int = Field(default=2, ge=1)
     # The backlog should be gone within this time.
     autoscale_target_seconds: float = Field(default=300.0, gt=0)
     autoscale_up_cooldown_seconds: float = Field(default=30.0, ge=0)
@@ -136,6 +140,29 @@ class Settings(BaseSettings):
     embed_batch_size: int = Field(default=16, ge=1)
     # Tests only: the fake embedder waits this long per call.
     fake_embed_seconds: float = Field(default=0.0, ge=0)
+
+    # --- Hybrid search and answers (Phase 2, P14, decisions D-091 to D-093) ---
+    # The chunking setting that searches and answers read.
+    rag_setting: Literal["large", "small"] = "large"
+    # Candidates taken from each side (keywords, vectors) before fusion.
+    rag_candidates: int = Field(default=50, ge=1, le=500)
+    # The constant of reciprocal rank fusion: score = sum of 1 / (k + rank).
+    rrf_k: int = Field(default=60, ge=1)
+    # Chunks given to the model as sources, and the share one site may
+    # fill when two or more sites have hits.
+    rag_context_chunks: int = Field(default=8, ge=1, le=20)
+    rag_max_site_share: float = Field(default=0.5, gt=0, le=1)
+    # Each site's closest chunks (within rag_max_distance) that join the
+    # vector candidates even below the top N, so that the balance above
+    # has other sites to choose from.
+    rag_site_floor: int = Field(default=3, ge=0, le=20)
+    # Refusal before any model call: no keyword hit and no chunk closer
+    # than this cosine distance (calibrated on lr-dev, D-092).
+    rag_max_distance: float = Field(default=0.38, gt=0, le=2)
+    # How long a search waits for its query vector before it falls back
+    # to keywords only (D-091).
+    query_wait_seconds: float = Field(default=20.0, gt=0)
+    answer_max_tokens: int = Field(default=700, ge=50)
 
     @property
     def user_agent(self) -> str:

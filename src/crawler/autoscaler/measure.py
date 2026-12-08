@@ -98,9 +98,35 @@ def site_loads(settings: Settings, sites: SitesConfig, kind: str) -> list[SiteLo
     return loads
 
 
+# The pipeline jobs that count as work waiting for a pool: the scheduler
+# keeps most of a long backlog `pending` (the dispatch cap, P14), so the
+# broker's queue shows only a part of it; the database shows all of it.
+WAITING = (m.PENDING, m.QUEUED, m.IN_PROGRESS)
+# The job kinds behind each pipeline queue a pool reads.
+QUEUE_KINDS = {
+    "pipeline.index": ["index"],
+    "pipeline.embed": ["embed", "query"],
+    "pipeline.answer": ["answer"],
+}
+
+
+def pipeline_backlog(kinds: list[str]) -> int:
+    with session_scope() as session:
+        return session.scalar(
+            select(func.count()).where(
+                m.PipelineJob.kind.in_(kinds), m.PipelineJob.state.in_(WAITING)
+            )
+        )
+
+
 def pipeline_loads(settings: Settings, queue: str) -> list[SiteLoad]:
-    """The backlog of one pipeline queue, as one load without a rate limit."""
-    backlog = backlog_by_queue(settings, [queue])[queue]
+    """The backlog of one pipeline queue, as one load without a rate limit.
+
+    It is counted in `pipeline_jobs`, not in the broker: the waiting jobs
+    of the queue's kinds (`pipeline.embed` -> `embed`, `query`), each counted once
+    even if its message was sent twice.
+    """
+    backlog = pipeline_backlog(QUEUE_KINDS.get(queue, [queue.removeprefix("pipeline.")]))
     return [
         SiteLoad(
             site=queue,

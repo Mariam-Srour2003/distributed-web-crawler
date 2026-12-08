@@ -214,13 +214,25 @@ resume after a stop, and never repeat a chunk:
 
 ## 8. Open points
 
-- **Duplicate messages for a long backlog.** The sweeper republishes a
-  job that stays `queued` longer than 120 s. When a backfill queues
-  3,389 jobs at once, most of them wait longer than that, and get one
-  extra message every 120 s. A duplicate is harmless (its claim finds
-  the job no longer `queued` and drops it). But the autoscaler reads
-  queue length, so it saw a backlog of 9,580 messages for about 700
-  waiting jobs. Crawl tasks behave the same since Phase 1. A fix would
-  queue only as many jobs as the workers can take in 120 s.
+- **Duplicate messages for a long backlog: fixed in P14** (the first
+  commit of P14; crawl tasks are left as they were). The sweeper
+  republishes a job that stays `queued` longer than 120 s. A backfill
+  that queued 3,389 jobs at once made most of them wait longer than
+  that, so they got one extra message every 120 s, and the autoscaler,
+  which read the broker's queue length, saw 9,580 messages for about 700
+  waiting jobs. Now:
+  - each finished pipeline job stores how long it took
+    (`pipeline_jobs.seconds`, migration 0007);
+  - for each kind, the scheduler measures the mean time and the number
+    of workers that finished a job in the last 10 minutes, and queues
+    only as many jobs as those workers can start within half of the
+    120 s window (`queue_room` in `scheduler/engine.py`; 10 jobs while a
+    kind has nothing measured, at most `DISPATCH_BATCH_SIZE`); the rest
+    stay `pending` in the database;
+  - the autoscaler counts a pipeline pool's backlog in `pipeline_jobs`
+    (pending, queued and in progress), not in the broker, so it still
+    sees the whole backlog, each job once.
+  With one answer worker at 36 s a job, one job is queued at a time; with
+  index jobs at 0.05 s, the batch size is the only limit.
 - **Ranking and the HNSW index** are for P14: `retrieve.nearest` is an
   exact search over the active chunks of one setting.

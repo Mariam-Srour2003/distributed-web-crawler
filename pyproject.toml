@@ -65,6 +65,7 @@ ignore = [
 # The queries are put together from fixed fragments of this package only;
 # every value from a request is a bound parameter.
 "src/crawler/api/queries/*.py" = ["S608"]
+"src/crawler/rag/retrieve.py" = ["S608"]
 # Throwaway spike scripts: the prompt text is kept on long lines as sent;
 # seeded random numbers choose the samples.
 "scripts/spike/*.py" = ["E501", "S311"]

@@ -2151,3 +2151,117 @@ a decision that changes gets a new entry that refers to the old one.
   P16).
 - **Who decided:** Mariam (entry #74).
 - **Prompt log entry:** #74.
+
+## D-091 — The query's vector without a model call in the API
+
+- **Date:** 2026-12-08
+- **Question:** `CLAUDE.md` forbids model calls inside an API request,
+  but a hybrid search needs the vector of its text. How does the API
+  get it?
+- **Options considered:** (a) a stated exception for query embeddings
+  only (the API calls `bge-m3` directly: simplest, fastest, but the
+  rule gets its first exception and the API needs the model); (b) a
+  short-lived `query` job that the API waits for, with the embedding
+  cache in front; (c) keyword search only in the API, vectors only in
+  answers.
+- **Choice:** (b). The API normalizes the text and looks it up in
+  `embeddings` (model, text hash); on a miss it adds a `query` job to
+  `pipeline_jobs` and reads the cache every 100 ms. The scheduler
+  publishes the job to `pipeline.query`, which the embed workers read.
+  After `QUERY_WAIT_SECONDS` (20) without a vector, or if the job dies,
+  the search answers with keywords only and says so (`vector.used`
+  false). Answers are `answer` jobs (`worker-answer` pool), with the
+  same retries and dead-letter list; `POST /ask` returns 202 at once
+  and the client reads `GET /ask/{id}`.
+- **Reason:** the rule stays without exception, and a query job gets
+  retries, the dead-letter list and metering for free. The cost is
+  small: on `lr-dev` a new query waited 0.4 to 1.2 s (7.6 s for the
+  first, which loaded `bge-m3`); a repeated query costs nothing.
+- **Who decided:** Claude proposed and recorded it, as Mariam asked in
+  entry #75; for her review.
+- **Prompt log entry:** #75.
+
+## D-092 — Refusals and the citation check
+
+- **Date:** 2026-12-08
+- **Question:** How does the system know that the retrieved chunks do
+  not hold the answer, and when is an answer not shown?
+- **Options considered:** a retrieval score threshold; the model's own
+  "not found"; both.
+- **Choice:** both, either one is enough.
+  1. Retrieval: if no chunk is within `RAG_MAX_DISTANCE` = **0.38**
+     (cosine distance) of the question, the model is not called.
+     Calibrated on `lr-dev`: 12 questions the sites answer had a best
+     distance of 0.17 to 0.30; 12 off-topic ones 0.39 to 0.67. The
+     value sits just under the closest off-topic question, because a
+     wrong refusal is worse than a wasted model call that then says
+     "not found". Keyword hits do not count: with OR matching, words
+     like "rent" match almost every listing.
+  2. The model answers JSON `{found, answer, citations}`; `found` false
+     is a refusal.
+  The citation check runs after the model: the markers in the answer
+  decide (the `citations` list only for a text without markers); a
+  number is valid only if it names one of the sources given; invalid
+  ones are dropped; an answer with no valid citation left is refused
+  (`no_valid_citation`) and not shown.
+- **Reason:** the threshold saves a 10 to 30 s model call on questions
+  that are clearly off-topic; the model catches the in-domain questions
+  whose answer is not in the listings (the property tax of a warehouse
+  was refused this way on `lr-dev`).
+- **Who decided:** Claude, as Mariam asked in entry #75 ("decide and
+  document"); for her review.
+- **Prompt log entry:** #75.
+
+## D-093 — Hybrid retrieval, fusion and sources across sites
+
+- **Date:** 2026-12-08
+- **Question:** How are the keyword and vector rankings fused, and how
+  are an answer's sources chosen so that one site cannot fill them all?
+- **Choice:**
+  - One hit per property on both sides (`variant_group`, as Phase 1;
+    one chunk per property, its closest), as the P12 spike recommended.
+  - Keyword side: the Phase 1 full-text vectors, words joined with OR,
+    ranked by `ts_rank`. Vector side: exact cosine search over the
+    active chunks of one setting.
+  - Reciprocal rank fusion, k = 60, over the top 50 of each side, plus
+    each site's three closest properties within `RAG_MAX_DISTANCE`
+    further down, at their true positions.
+  - Sources: at most 8; with two or more sites, every site first gets
+    its best hit, then no site takes more than half of the places while
+    another still has hits.
+  - Chunking setting `large` (1,200 characters): on the same 12
+    questions, 94 % of the large chunks given to the model held a
+    price, against 62 % of the small ones (676 and 363 characters on
+    average); retrieval was about equal (mean best distance 0.236 and
+    0.230, same top hit for 9 of 12).
+- **Reason:** positions fuse without scaling an unbounded `ts_rank` to a
+  distance; the per-site candidates were added after an Arabic question
+  on `lr-dev` had all 100 candidates from Confidence.
+- **Cost accepted:** for that Arabic question no other site has a chunk
+  within 0.38 (iSOLD's closest is a flat in Jeita at 0.457), so the
+  sources stay Confidence only: Arabic questions do not reach listings
+  written only in English well. Open point for P15/P16: expand Arabic
+  place names with their English names from the places table.
+- **Who decided:** Claude, within Mariam's requirements of entry #75;
+  for her review.
+- **Prompt log entry:** #75.
+
+## D-094 — Queue pipeline jobs only as far as their workers reach
+
+- **Date:** 2026-12-08
+- **Question:** How to stop resending pipeline jobs that wait `queued`
+  longer than the lost-message window (pipeline.md section 8)?
+- **Options considered:** a longer window (hides lost messages); a fixed
+  small batch per kind (too slow for 0.05 s index jobs, too many for
+  36 s extraction jobs); a cap measured per kind.
+- **Choice:** per kind, the scheduler queues only as many jobs as the
+  workers that finished one in the last 10 minutes can start within
+  half of the 120 s window, from the mean time of those jobs
+  (`pipeline_jobs.seconds`, migration 0007); 10 per kind before any is
+  measured; the rest stay `pending`. The autoscaler counts a pipeline
+  pool's backlog in `pipeline_jobs` (pending, queued, in progress), not
+  in the broker. Crawl tasks are unchanged.
+- **Reason:** Mariam's instruction (entry #75): pipeline jobs only, with
+  a test, as the first commit of P14, before the extraction run of P16.
+- **Who decided:** Mariam (what and where); Claude (the measure).
+- **Prompt log entry:** #75.

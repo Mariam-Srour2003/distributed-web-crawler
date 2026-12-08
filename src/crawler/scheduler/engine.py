@@ -13,6 +13,7 @@ from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import func, select, update
+from sqlalchemy.orm import Session
 
 from crawler.core import models as m
 from crawler.core.coordination import Coordinator
@@ -182,25 +183,102 @@ def celery_pipeline_publisher() -> Publisher:
     return publish
 
 
-def dispatch_pipeline(settings: Settings, publish: Publisher) -> int:
-    """Publish `pending` pipeline jobs (no page limit: one job per version).
+# The dispatch cap (P14). A job that waits `queued` longer than
+# `queued_republish_after_seconds` is taken for a lost message and sent
+# again; on a long backlog of slow jobs (answers, extraction at about
+# 36 s each) every waiting job would be sent twice or more, and the
+# copies would inflate the queue the autoscaler reads. So only as many
+# jobs of a kind are queued as its workers can start within half of that
+# window; the rest stay `pending` in the database until there is room.
+MEASURE_SECONDS = 600  # how far back finished jobs are measured
+WINDOW_SHARE = 0.5  # the share of the lost-message window a queued job may wait
+UNMEASURED_ROOM = 10  # jobs queued per kind before any of its jobs was measured
 
-    Each kind gets its own batch, so that a long backlog of index jobs
+
+def queue_room(
+    *,
+    workers: int,
+    mean_seconds: float | None,
+    queued: int,
+    window_seconds: float,
+    batch: int,
+) -> int:
+    """How many more jobs of one kind may be queued now.
+
+    `workers` is the number of workers that finished a job of the kind
+    recently, `mean_seconds` the mean time of those jobs (None if none
+    was measured), `queued` the jobs of the kind already queued.
+    """
+    if mean_seconds is None:
+        capacity = UNMEASURED_ROOM
+    else:
+        per_worker = window_seconds * WINDOW_SHARE / max(mean_seconds, 0.001)
+        capacity = max(1, int(max(workers, 1) * per_worker))
+    return max(0, min(capacity - queued, batch))
+
+
+def pipeline_room(settings: Settings, session: Session) -> dict[str, int]:
+    """kind -> how many pending jobs of that kind may be queued now."""
+    since = datetime.now(UTC) - timedelta(seconds=MEASURE_SECONDS)
+    measured = {
+        kind: (workers, mean)
+        for kind, workers, mean in session.execute(
+            select(
+                m.PipelineJob.kind,
+                func.count(func.distinct(m.PipelineJob.locked_by)),
+                func.avg(m.PipelineJob.seconds),
+            )
+            .where(
+                m.PipelineJob.state == m.DONE,
+                m.PipelineJob.seconds.is_not(None),
+                m.PipelineJob.state_changed_at > since,
+            )
+            .group_by(m.PipelineJob.kind)
+        )
+    }
+    queued = dict(
+        session.execute(
+            select(m.PipelineJob.kind, func.count())
+            .where(m.PipelineJob.state == m.QUEUED)
+            .group_by(m.PipelineJob.kind)
+        ).all()
+    )
+    pending = session.scalars(
+        select(m.PipelineJob.kind).where(m.PipelineJob.state == m.PENDING).distinct()
+    ).all()
+    room = {}
+    for kind in pending:
+        workers, mean = measured.get(kind, (0, None))
+        room[kind] = queue_room(
+            workers=workers,
+            mean_seconds=float(mean) if mean is not None else None,
+            queued=queued.get(kind, 0),
+            window_seconds=settings.queued_republish_after_seconds,
+            batch=settings.dispatch_batch_size,
+        )
+    return room
+
+
+def dispatch_pipeline(settings: Settings, publish: Publisher) -> int:
+    """Publish `pending` pipeline jobs, as many per kind as there is room for.
+
+    Each kind gets its own room, so that a long backlog of index jobs
     (a backfill) does not hold the embed jobs back: both pools work at
-    the same time.
+    the same time. Crawl tasks are not capped (their sites' rate limits
+    already pace them).
     """
     with session_scope() as session:
-        kinds = session.scalars(
-            select(m.PipelineJob.kind).where(m.PipelineJob.state == m.PENDING).distinct()
-        ).all()
+        room = pipeline_room(settings, session)
         now = datetime.now(UTC)
         to_publish = []
-        for kind in sorted(kinds):
+        for kind in sorted(room):
+            if room[kind] <= 0:
+                continue
             jobs = session.execute(
                 select(m.PipelineJob)
                 .where(m.PipelineJob.state == m.PENDING, m.PipelineJob.kind == kind)
                 .order_by(m.PipelineJob.id)
-                .limit(settings.dispatch_batch_size)
+                .limit(room[kind])
                 .with_for_update(skip_locked=True)
             ).scalars()
             for job in jobs:

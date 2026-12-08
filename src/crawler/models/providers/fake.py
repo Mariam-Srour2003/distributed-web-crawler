@@ -85,3 +85,58 @@ class FakeReranker:
         ]
         tokens = len(wanted) * len(passages) + sum(len(_tokens(p)) for p in passages)
         return Ranking(scores=scores, usage=Usage(input_tokens=tokens))
+
+
+# --- The fake answerer of the `answer` job (P14) ------------------------------
+
+SOURCE = re.compile(r"^\[(\d+)\] (.*?)$\n(.*?)(?=^\[\d+\] |\Z)", re.MULTILINE | re.DOTALL)
+QUESTION = re.compile(r"^Question: (.*)$", re.MULTILINE)
+
+
+class FakeModelFailure(RuntimeError):
+    """A failure asked for by a test, through a word in the question."""
+
+
+def scripted_answer(_system: str, prompt: str) -> str:
+    """Answer like a careful model would, from the numbered sources only.
+
+    It cites the (at most two) sources that share the most words of four
+    letters or more with the question, and says "not found" when none
+    shares any. Words in the question drive the tests:
+
+    - `fake-fail-always`: every call fails (the job ends dead);
+    - `fake-fail-once`: the first call for this prompt fails, then it
+      works (a retried job); the mark is a file in the temp directory;
+    - `fake-not-found`: the model says the sources do not hold the answer;
+    - `fake-bad-citation`: it cites a source number that does not exist.
+    """
+    import tempfile
+    from pathlib import Path
+
+    match = QUESTION.search(prompt)
+    question = match.group(1) if match else ""
+    if "fake-fail-always" in question:
+        raise FakeModelFailure("the fake model was asked to fail")
+    if "fake-fail-once" in question:
+        mark = Path(tempfile.gettempdir()) / (
+            "fake-llm-" + hashlib.sha256(prompt.encode("utf-8")).hexdigest()[:24]
+        )
+        if not mark.exists():
+            mark.write_text("failed once", encoding="utf-8")
+            raise FakeModelFailure("the fake model fails once for this prompt")
+    if "fake-not-found" in question:
+        return json.dumps({"found": False, "answer": "The listings do not say.", "citations": []})
+    if "fake-bad-citation" in question:
+        return json.dumps({"found": True, "answer": "Something [99].", "citations": [99]})
+    wanted = {word for word in _tokens(question) if len(word) >= 4}
+    scored = []
+    for number, head, body in SOURCE.findall(prompt):
+        shared = wanted & set(_tokens(head + " " + body))
+        if shared:
+            scored.append((-len(shared), int(number), head))
+    scored.sort()
+    cited = [number for _, number, _ in scored[:2]]
+    if not cited:
+        return json.dumps({"found": False, "answer": "The listings do not say.", "citations": []})
+    text = " ".join(f"See the listing [{number}]." for number in cited)
+    return json.dumps({"found": True, "answer": text, "citations": cited}, ensure_ascii=False)

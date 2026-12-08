@@ -28,7 +28,10 @@ def queues_for(settings: Settings) -> list[str]:
     if settings.worker_role == "pipeline":
         return ["pipeline.index"]
     if settings.worker_role == "embed":
-        return ["pipeline.embed"]
+        # Query vectors are short and a search waits for them (D-091).
+        return ["pipeline.embed", "pipeline.query"]
+    if settings.worker_role == "answer":
+        return ["pipeline.answer"]
     return load_sites(settings.sites_file).queue_names_for(settings.worker_fetcher)
 
 
