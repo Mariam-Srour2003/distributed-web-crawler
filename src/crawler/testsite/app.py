@@ -387,12 +387,14 @@ def edit_listing(
     bedrooms: int | None = None,
     notes: int | None = None,
     seed: str = "",
+    around: str | None = None,
 ) -> dict:
     """Change a listing, as a website would between two crawls.
 
     `notes` adds that many long paragraphs under a "Notes" heading, made
     unique by `seed`: text no model has embedded yet, for the pipeline's
-    scenarios (P13).
+    scenarios (P13). `around` adds a paragraph under an "Around" heading:
+    what is near the listing, for the graph's scenarios (P16).
     """
     with _lock:
         if rent is not None:
@@ -401,6 +403,8 @@ def edit_listing(
             _listings[item]["bedrooms"] = bedrooms
         if notes is not None:
             _listings[item]["notes"] = [_note(seed, number) for number in range(notes)]
+        if around is not None:
+            _listings[item]["around"] = around
         return {"item": item, **_listings[item]}
 
 
@@ -410,6 +414,11 @@ def _note(seed: str, number: int) -> str:
         "a shared garden; the street is quiet at night and close to a bakery."
     )
     return " ".join([sentence] * 3)
+
+
+def _around_html(listing: dict) -> str:
+    around = listing.get("around")
+    return f"<h2>Around</h2><p>{escape(around)}</p>" if around else ""
 
 
 @app.post("/__remove")
@@ -493,6 +502,7 @@ def edit_item(number: int, request: Request) -> Response:
         '<a href="https://t.me/example_office">Telegram</a> '
         f'<a href="/edit/floorplan/{number}">Floor plan</a></p>'
         f"{costs}"
+        f"{_around_html(listing)}"
         f"{_notes_html(listing)}"
         "</main>"
         '<aside class="ad">Advertisement: buy furniture today!</aside>'
