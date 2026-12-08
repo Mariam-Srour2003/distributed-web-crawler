@@ -4,10 +4,11 @@ The questions, the runner and the measures are described in
 `eval/README.md` and decisions D-099 to D-104. This page holds the
 results of the two full runs of 2026-12-08 on `lr-dev`.
 
-**Not done yet:** Mariam's hand check of ten answers
-(`eval/results/large-b5ec7f7997/hand-check.md`). Until then, every
-"correct" below is the judge's opinion only, and citation precision and
-"period right" have no number.
+**The hand check is done** (2026-12-08, section "The hand check"): on
+ten answers of the `large` run the hand score is 70%, citation
+precision is 86% (18 of 21), no period is wrong, and the judge agrees
+with the hand check on 6 of the 8 answers it graded. Everywhere else,
+"correct" is still the judge's opinion.
 
 ## The questions and their check
 
@@ -60,9 +61,9 @@ answerable question counts as wrong, a refusal of an unanswerable one
 as correct. Seconds: from the question to the stored answer.
 
 **The judge's weakness.** The judge is `qwen3:8b`, the model that wrote
-the answers: it is likely to be too kind to them, and it has no second
-opinion. Its agreement with Mariam's hand check will say how far to
-trust the "correct" columns.
+the answers, and it has no second opinion. On the ten hand-checked
+answers it agreed on 6 of 8, and both times it differed it was
+stricter than the hand check, not kinder (see "The hand check").
 
 Judge's verdicts, counted: `large` 9 correct, 9 partly, 4 wrong, 4
 wrong refusals; `small` 5 correct, 10 partly, 8 wrong, 3 wrong
@@ -105,7 +106,8 @@ and two were still shown with a figure warning (H02: 1200; H03:
 | Answers shown with a figure warning | 0 | 2 |
 | Mean seconds per question | 22.4 | 16.0 |
 
-`large` is the setting to keep (it is already the default,
+**Decided: `large`** (D-104, accepted by Mariam on 2026-12-08, entry
+#78). `large` is the setting to keep (it is already the default,
 `RAG_SETTING=large`): the retrieval is equal, the answers are better
 where a wrong figure costs most (single facts, refusals), and Arabic
 questions fall apart on `small`. The price is 6.4 s more per question
@@ -114,7 +116,7 @@ on this laptop and about 600 more tokens per prompt.
 What speaks against reading too much into it: 30 questions, one run per
 setting, and the judge is the answering model. `small` did better on
 the 6 multi-source questions (58% against 25%), which is a difference
-of two answers. The choice is Mariam's (D-104, proposed).
+of two answers.
 
 ## Multi-hop and listing questions: the baseline for the graph mode (P18)
 
@@ -165,9 +167,20 @@ Listed one by one, so that no case hides in an average.
   "Dfouny" in Latin letters even on its Arabic page, so the Arabic
   "الدفوني" does not reach it.
 
-The limit of 0.38 is not changed here: moving it to fit these 30
-questions would be tuning on the test questions. It is a decision for
-Mariam (see the pull request).
+**A named limit: one fixed threshold.** The RAG mode refuses when the
+best vector distance is over 0.38, whatever the keyword side found.
+Three answerable questions miss it by at most 0.006 (S08, M06, H08)
+and H01 by 0.07; all four had an expected listing in the top 5. Mariam
+decided on 2026-12-08 (entry #78, D-105) to leave the limit and the
+refusal rule as they are: moving the limit to fit these 30 questions
+would be tuning on the test questions. The four refusals stay in the
+results as the cost of a single fixed threshold.
+
+**S09 and the Arabic place names.** S09 fails because PBM writes
+"Dfouny" in Latin letters on its Arabic page too. Closing this gap
+with the Arabic names of the places table is part of P16 (aliases for
+the graph and for retrieval); the questions it changes will be named
+here when it is done.
 
 ### `small`
 
@@ -193,7 +206,7 @@ Seen while reading the answers, not measured; the hand check will say:
 - **S09** (`large`): judged partly correct for an answer from the wrong
   listing, as above.
 
-## The hand check (waiting for Mariam)
+## The hand check
 
 `eval/results/large-b5ec7f7997/hand-check.md`: ten answers of the
 `large` run, each with the question, the expected answer, the system's
@@ -205,12 +218,48 @@ answers (D-102): 3 single fact, 2 multi-source, 3 multi-hop, 1 listing,
 1 unanswerable; in each category the first questions by id, English and
 Arabic in turn; refusals included. They are S01, S07, S02, M01, M02,
 H01, H04, H02, L01 and U01: three in Arabic, two refusals (H01 wrongly,
-U01 rightly), and by the judge 3 correct, 4 partly correct, 1 wrong.
+U01 rightly).
+
+**How it was checked** (2026-12-08): each answer was compared with its
+cited passages and with the expected answer, with a helper; Mariam went
+through the marks. The file is committed as she marked it.
+
+| Measure | Value |
+|---|---|
+| Verdicts by hand | 5 correct (S01, S07, S02, M01, U01), 4 partly correct (M02, H04, H02, L01), 1 wrong (H01, a refusal) |
+| Hand score, ten answers | 70% |
+| Judge's score on the same ten | 60% |
+| **Citation precision** | **18 of 21 (86%)** |
+| **Period right** | **8 of 8** answers that state a period (2 refusals state none) |
+| Judge agrees with the hand check | 6 of the 8 answers the judge graded (the two refusals are not sent to the judge) |
+
+**The three citations that do not hold.** In each, the figures are in
+the cited source but the place the question asks for is not:
+
+- M02 [2]: a flat in Baouchrieh, cited for Bikfaya;
+- H04 [7]: a flat in Kaslik whose text does not mention USEK;
+- H02 [5]: a flat in Aamchit, cited as near AUB.
+
+The figure check passes all three, because it compares digits only. A
+wrong place is what the graph mode is meant to catch: there a listing
+is a source only if an edge links it to the place or the landmark.
+
+**Where the judge and the hand check differ:**
+
+| Question | Judge | Hand | What happened |
+|---|---|---|---|
+| M01 | partly correct | correct | Both villas compared with the right figures. The answer writes "600$/year" as the listing does; the expected answer accepts either period (D-103) |
+| M02 (Arabic) | wrong | partly correct | Two of the three expected Bikfaya flats with the right size and rent, then a flat in Baouchrieh, a shop, a villa and two commercial listings |
+
+In both cases the judge was stricter than the hand check. On these ten
+answers there is no sign that the judge favours its own model's
+answers; eight graded answers are too few to say more, and S09 (judged
+partly correct for an answer from the wrong listing) was not among the
+ten.
 
 **Period.** The figure check does not see "per month" turned into "per
-year" (`docs/architecture/answers.md`, section 8). It is counted here
-by hand: one box per answer, reported with citation precision once the
-file is marked.
+year" (`docs/architecture/answers.md`, section 8). Counted by hand:
+none of the eight answers that state a period has it wrong.
 
 ## Contact details
 
