@@ -47,6 +47,8 @@ x-backend-environment: &backend-environment
   AUTOSCALE_PIPELINE_MAX: ${AUTOSCALE_PIPELINE_MAX:-2}
   AUTOSCALE_EMBED_MIN: ${AUTOSCALE_EMBED_MIN:-1}
   AUTOSCALE_EMBED_MAX: ${AUTOSCALE_EMBED_MAX:-2}
+  AUTOSCALE_ANSWER_MIN: ${AUTOSCALE_ANSWER_MIN:-1}
+  AUTOSCALE_ANSWER_MAX: ${AUTOSCALE_ANSWER_MAX:-2}
   # Models (decision D-077): local by default, no key needed. Only the
   # pipeline jobs call them, never crawling, cleaning or an API request.
   LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
@@ -58,6 +60,10 @@ x-backend-environment: &backend-environment
   # Pipeline (decision D-089). The scenario tests index the test sites.
   INDEX_TEST_SITES: ${INDEX_TEST_SITES:-false}
   EMBED_BATCH_SIZE: ${EMBED_BATCH_SIZE:-16}
+  # Hybrid search and answers (decisions D-091 to D-093).
+  RAG_SETTING: ${RAG_SETTING:-large}
+  RAG_MAX_DISTANCE: ${RAG_MAX_DISTANCE:-0.45}
+  QUERY_WAIT_SECONDS: ${QUERY_WAIT_SECONDS:-20}
   FAKE_EMBED_SECONDS: ${FAKE_EMBED_SECONDS:-0}
 
 # Every backend service is built from the same Dockerfile. No shared image
@@ -211,6 +217,15 @@ services:
     environment:
       <<: *backend-environment
       WORKER_ROLE: embed
+    command: ["python", "-m", "crawler.worker"]
+
+  # worker-answer answers questions with the LLM (P14): the `answer`
+  # jobs that POST /ask adds.
+  worker-answer:
+    <<: *model-user
+    environment:
+      <<: *backend-environment
+      WORKER_ROLE: answer
     command: ["python", "-m", "crawler.worker"]
 
   # Local models (decision D-088): CPU by default, so that a clean

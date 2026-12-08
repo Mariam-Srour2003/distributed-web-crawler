@@ -18,10 +18,11 @@ from crawler.core.db import session_scope
 from crawler.core.settings import Settings, get_settings
 from crawler.core.sites import load_sites
 from crawler.jobs.kinds import PIPELINE
-from crawler.jobs.lifecycle import Backoff, LostLock, claim, locked, release, retry
+from crawler.jobs.lifecycle import Backoff, LostLock, claim, kill, locked, release, retry
 from crawler.models.registry import embedding_model
 from crawler.pipeline import embed, index
-from crawler.pipeline.outbox import EMBED, INDEX
+from crawler.pipeline.outbox import ANSWER, EMBED, INDEX, QUERY
+from crawler.rag import answer, query
 
 logger = logging.getLogger("crawler.pipeline")
 
@@ -48,6 +49,10 @@ def run(job_id: int, worker_name: str) -> str:
             return run_index(job_id, token, settings, started)
         if kind == EMBED:
             return run_embed(job_id, token, settings, started)
+        if kind == QUERY:
+            return run_query(job_id, token, settings, started)
+        if kind == ANSWER:
+            return run_answer(job_id, token, settings, started)
         return _retry(job_id, token, settings, f"unknown pipeline job kind {kind!r}")
     except LostLock:
         logger.warning("pipeline job %s: lock lost, result discarded", job_id)
@@ -112,3 +117,31 @@ def run_embed(job_id: int, token: str, settings: Settings, started: float) -> st
         detail = f"embedded {embedded}, cache hits {cached}, calls {calls}, model {model.name}"
         finish(job, started, outcome="embedded", detail=detail)
     return "embedded"
+
+
+def run_query(job_id: int, token: str, settings: Settings, started: float) -> str:
+    """Embed the text of a search into the cache, which the API is reading (D-091)."""
+    model = embedding_model(settings)
+    with session_scope() as session:
+        job = locked(session, PIPELINE, job_id, token)
+        text = (job.payload or {}).get("text", "")
+        if not text:
+            kill(session, PIPELINE, job, "a query job without text")
+            return "dead"
+        _, cached = query.embed_query(
+            session, model, text, dimensions=settings.embedding_dimensions, job_id=job_id
+        )
+        finish(job, started, outcome="embedded", detail="cache hit" if cached else model.name)
+    return "embedded"
+
+
+def run_answer(job_id: int, token: str, settings: Settings, started: float) -> str:
+    """Answer a question with cited sources, or refuse (D-092, D-093)."""
+    with session_scope() as session:
+        payload = dict(locked(session, PIPELINE, job_id, token).payload or {})
+    result = answer.answer(settings, job_id, token, payload)
+    with session_scope() as session:
+        job = locked(session, PIPELINE, job_id, token)
+        outcome = answer.store(session, job, result)
+        finish(job, started, outcome=outcome.split(":")[0], detail=outcome)
+    return outcome.split(":")[0]

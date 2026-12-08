@@ -93,6 +93,7 @@ def store_batch(
     vectors: list[list[float]],
     usage: Usage,
     job_id: int,
+    role: str = ROLE,
 ) -> int:
     """Store one batch of vectors and its call. Returns the rows really added."""
     if len(vectors) != len(hashes):
@@ -115,7 +116,7 @@ def store_batch(
                 "vector": vector_literal(vector),
             },
         ).rowcount
-    write_call(session, role=ROLE, model=model_name, items=len(hashes), usage=usage, job_id=job_id)
+    write_call(session, role=role, model=model_name, items=len(hashes), usage=usage, job_id=job_id)
     return added
 
 
@@ -147,6 +148,7 @@ def embed_batch(
     *,
     dimensions: int,
     job_id: int | None,
+    role: str = ROLE,
 ) -> tuple[int, int]:
     """Embed one batch of (hash, text) under the text locks.
 
@@ -176,5 +178,6 @@ def embed_batch(
         vectors=result.vectors,
         usage=usage,
         job_id=job_id,
+        role=role,
     )
     return added, len(batch) - len(todo)

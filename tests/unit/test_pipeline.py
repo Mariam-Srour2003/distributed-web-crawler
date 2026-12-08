@@ -206,7 +206,11 @@ def test_every_real_site_has_an_index_block() -> None:
 
 @pytest.mark.parametrize(
     ("role", "queues"),
-    [("pipeline", ["pipeline.index"]), ("embed", ["pipeline.embed"])],
+    [
+        ("pipeline", ["pipeline.index"]),
+        ("embed", ["pipeline.embed", "pipeline.query"]),
+        ("answer", ["pipeline.answer"]),
+    ],
 )
 def test_a_pipeline_worker_reads_only_its_queue(role: str, queues: list[str]) -> None:
     assert queues_for(Settings(worker_role=role)) == queues
@@ -219,14 +223,18 @@ def test_a_crawl_worker_reads_no_pipeline_queue() -> None:
 def test_the_scheduler_publishes_to_the_queue_the_workers_read() -> None:
     assert pipeline_queue("index") in queues_for(Settings(worker_role="pipeline"))
     assert pipeline_queue("embed") in queues_for(Settings(worker_role="embed"))
+    assert pipeline_queue("query") in queues_for(Settings(worker_role="embed"))
+    assert pipeline_queue("answer") in queues_for(Settings(worker_role="answer"))
 
 
 def test_the_autoscaler_knows_the_pipeline_pools() -> None:
-    settings = Settings(autoscale_pipeline_max=3, autoscale_embed_max=5)
+    settings = Settings(autoscale_pipeline_max=3, autoscale_embed_max=5, autoscale_answer_max=4)
     assert KINDS["worker-pipeline"] == "pipeline.index"
     assert KINDS["worker-embed"] == "pipeline.embed"
     assert bounds(settings, "worker-pipeline") == (1, 3)
     assert bounds(settings, "worker-embed") == (1, 5)
+    assert KINDS["worker-answer"] == "pipeline.answer"
+    assert bounds(settings, "worker-answer") == (1, 4)
     assert {job_table(service) for service in PIPELINE_POOLS} == {"pipeline_jobs"}
     assert job_table("worker") == "crawl_tasks"
 

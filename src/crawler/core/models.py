@@ -388,9 +388,12 @@ class PipelineJob(Base):
     __tablename__ = "pipeline_jobs"
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
-    kind: Mapped[str] = mapped_column(String(16))  # index | embed
-    document_id: Mapped[int] = mapped_column(ForeignKey("documents.id", ondelete="CASCADE"))
-    version_id: Mapped[int] = mapped_column(ForeignKey("document_versions.id", ondelete="CASCADE"))
+    kind: Mapped[str] = mapped_column(String(16))  # index | embed | query | answer
+    # Empty for the jobs that are not about one document (query, answer).
+    document_id: Mapped[int | None] = mapped_column(ForeignKey("documents.id", ondelete="CASCADE"))
+    version_id: Mapped[int | None] = mapped_column(
+        ForeignKey("document_versions.id", ondelete="CASCADE")
+    )
     setting: Mapped[str] = mapped_column(String(32), default="")
     # Raised by a forced re-index, so that the same version can be done again.
     generation: Mapped[int] = mapped_column(Integer, default=0)
@@ -411,6 +414,10 @@ class PipelineJob(Base):
     last_error: Mapped[str | None] = mapped_column(Text)
     # How long the job took, written when it ends well (the dispatch cap, P14).
     seconds: Mapped[float | None] = mapped_column(Float)
+    # What a query or answer job was asked, what came out, and who asked.
+    payload: Mapped[dict | None] = mapped_column(JSONB)
+    result: Mapped[dict | None] = mapped_column(JSONB)
+    requested_by: Mapped[str | None] = mapped_column(String(64))
 
     __table_args__ = (
         UniqueConstraint(
@@ -428,8 +435,8 @@ class PipelineDeadLetter(Base):
     job_id: Mapped[int] = mapped_column(ForeignKey("pipeline_jobs.id", ondelete="CASCADE"))
     death_no: Mapped[int] = mapped_column(Integer)
     kind: Mapped[str] = mapped_column(String(16))
-    document_id: Mapped[int] = mapped_column(BigInteger)
-    version_id: Mapped[int] = mapped_column(BigInteger)
+    document_id: Mapped[int | None] = mapped_column(BigInteger)
+    version_id: Mapped[int | None] = mapped_column(BigInteger)
     setting: Mapped[str] = mapped_column(String(32))
     last_error: Mapped[str | None] = mapped_column(Text)
     attempts: Mapped[int] = mapped_column(Integer)

@@ -9,7 +9,12 @@ decision D-090; the interface allows adding it) and the
 
 from crawler.core.settings import Settings
 from crawler.models.interface import EmbeddingModel, LanguageModel, Reranker
-from crawler.models.providers.fake import FakeEmbeddingModel, FakeLanguageModel, FakeReranker
+from crawler.models.providers.fake import (
+    FakeEmbeddingModel,
+    FakeLanguageModel,
+    FakeReranker,
+    scripted_answer,
+)
 from crawler.models.providers.ollama import OllamaEmbeddingModel, OllamaLanguageModel
 
 PLANNED = {
@@ -39,10 +44,20 @@ def _missing(role: str, provider: str) -> ProviderNotAvailable:
 
 def language_model(settings: Settings) -> LanguageModel:
     if settings.llm_provider == "fake":
-        return FakeLanguageModel()
+        return FakeLanguageModel(scripted_answer)
     if settings.llm_provider == "ollama":
         return OllamaLanguageModel(settings.ollama_base_url, settings.llm_model)
     raise _missing("LLM", settings.llm_provider)
+
+
+def embedding_model_name(settings: Settings) -> str:
+    """The name `embedding_model` would give, without building the model.
+
+    The API reads cached vectors by this name and never calls a model.
+    """
+    if settings.embedding_provider == "fake":
+        return f"fake:embed-{settings.embedding_dimensions}"
+    return f"{settings.embedding_provider}:{settings.embedding_model}"
 
 
 def embedding_model(settings: Settings) -> EmbeddingModel:

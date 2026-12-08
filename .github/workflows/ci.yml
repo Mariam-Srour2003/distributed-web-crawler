@@ -88,6 +88,9 @@ jobs:
       COMPOSE_FILE: docker-compose.yml:docker-compose.host-ollama.yml
       EMBEDDING_PROVIDER: fake
       LLM_PROVIDER: fake
+      # Fake vectors are random, so no distance means anything: the
+      # refusal before the model is tested in unit tests instead.
+      RAG_MAX_DISTANCE: "2"
       INDEX_TEST_SITES: "true"
     steps:
       - uses: actions/checkout@v4
@@ -112,19 +115,19 @@ jobs:
           docker compose logs autoscaler
           exit 1
 
-      # Two HTTP workers, the browser worker, and one pipeline and one
-      # embed worker.
-      - name: The health endpoint reports five workers
+      # Two HTTP workers, the browser worker, and one pipeline, one embed
+      # and one answer worker.
+      - name: The health endpoint reports six workers
         run: |
           for attempt in 1 2 3 4 5 6; do
             body="$(curl -fsS http://localhost:8000/health || true)"
             echo "$body"
-            if echo "$body" | python3 -c 'import json,sys; d=json.load(sys.stdin); sys.exit(0 if d["status"]=="ok" and d["active_workers"]==5 else 1)'; then
+            if echo "$body" | python3 -c 'import json,sys; d=json.load(sys.stdin); sys.exit(0 if d["status"]=="ok" and d["active_workers"]==6 else 1)'; then
               exit 0
             fi
             sleep 5
           done
-          echo "The health endpoint did not report status ok with five workers."
+          echo "The health endpoint did not report status ok with six workers."
           exit 1
 
       - name: The UI answers and reaches the API

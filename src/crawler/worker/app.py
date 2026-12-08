@@ -17,7 +17,7 @@ from crawler.core.settings import get_settings
 from crawler.core.sites import load_sites
 
 # The queues of the Phase 2 pipeline (decision D-089), one per job kind.
-PIPELINE_QUEUES = ("pipeline.index", "pipeline.embed")
+PIPELINE_QUEUES = ("pipeline.index", "pipeline.embed", "pipeline.query", "pipeline.answer")
 
 
 def build_app() -> Celery:

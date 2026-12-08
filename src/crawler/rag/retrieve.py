@@ -1,0 +1,266 @@
+"""The two rankings of a hybrid search, and their fusion (decision D-093).
+
+**One hit per property.** A listing published in English and in Arabic
+is one property (Phase 1's `variant_group`); several chunks of one
+listing are one hit too, represented by its closest chunk. Without this,
+the chunks of one long listing filled the top places in the P12 spike.
+
+**Keywords.** PostgreSQL full-text search over the current versions,
+the same vectors as Phase 1's `/search` (`search_en`, `search_simple`),
+ranked by `ts_rank`. Phase 1's search box needs every word (AND); a
+question does not contain the exact words of the listing it is about,
+so here the words are joined with OR and the rank rewards listings that
+match more of them. Arabic words and numbers go to the `simple`
+configuration; the `english` one drops English stop words itself.
+
+**Vectors.** The cosine distance between the query's vector and every
+active chunk of the chosen chunking setting (an exact search; about
+11,000 chunks take a few tens of milliseconds).
+
+Both sides read only the sites asked for and leave out listings the
+site no longer shows, like Phase 1. The fusion is `fusion.rrf`.
+"""
+
+import re
+from dataclasses import dataclass
+from typing import Any
+
+from sqlalchemy import text
+from sqlalchemy.orm import Session
+
+from crawler.pipeline.embed import vector_literal
+from crawler.rag.fusion import rrf
+
+KEYWORDS = "keywords"
+VECTORS = "vectors"
+
+WORD = re.compile(r"\w+", re.UNICODE)
+ARABIC = re.compile(r"[؀-ۿ]")
+# Arabic words too common to say anything about a listing.
+ARABIC_STOP = {"في", "من", "على", "الى", "إلى", "عن", "مع", "هل", "ما", "ماذا", "كم", "أو", "او"}
+MAX_WORDS = 32
+PROPERTY = "coalesce(d.variant_group, 'doc:' || d.id)"
+
+
+def keyword_terms(question: str) -> tuple[str, str]:
+    """(english, simple): the words of a question joined with OR, per configuration."""
+    words = [word for word in WORD.findall(question) if word.lower() != "or"][:MAX_WORDS]
+    english = [word for word in words if not ARABIC.search(word)]
+    simple = [
+        word
+        for word in words
+        if (ARABIC.search(word) and len(word) > 2 and word not in ARABIC_STOP)
+        or any(char.isdigit() for char in word)
+    ]
+    return " or ".join(english), " or ".join(simple)
+
+
+@dataclass(frozen=True)
+class KeywordHit:
+    property: str
+    document_id: int
+    site_key: str
+    rank: float
+
+
+@dataclass(frozen=True)
+class VectorHit:
+    property: str
+    document_id: int
+    site_key: str
+    chunk_id: int
+    distance: float
+
+
+def keyword_ranking(
+    session: Session, question: str, *, sites: list[str], limit: int
+) -> list[KeywordHit]:
+    english, simple = keyword_terms(question)
+    if not english and not simple:
+        return []
+    rows = session.execute(
+        text(
+            f"""
+            WITH q AS (
+              SELECT websearch_to_tsquery('english', :en) AS en,
+                     websearch_to_tsquery('simple', search_normalize(:simple)) AS simple
+            ),
+            hits AS (
+              SELECT {PROPERTY} AS property, d.id AS document_id, d.site_key,
+                     ts_rank(v.search_en, q.en) + ts_rank(v.search_simple, q.simple) AS rank
+              FROM documents d
+              JOIN document_versions v ON v.document_id = d.id AND v.version = d.current_version
+              JOIN listings l ON l.document_id = d.id
+              JOIN pages pg ON pg.id = d.page_id
+              CROSS JOIN q
+              WHERE (v.search_en @@ q.en OR v.search_simple @@ q.simple)
+                AND d.site_key = ANY(:sites) AND pg.state <> 'removed'
+            ),
+            best AS (
+              SELECT DISTINCT ON (property) * FROM hits
+              ORDER BY property, rank DESC, document_id
+            )
+            SELECT property, document_id, site_key, rank FROM best
+            ORDER BY rank DESC, document_id LIMIT :limit
+            """
+        ),
+        {"en": english, "simple": simple, "sites": sites, "limit": limit},
+    ).all()
+    return [KeywordHit(row[0], row[1], row[2], float(row[3])) for row in rows]
+
+
+def vector_ranking(
+    session: Session, vector: list[float], *, model_name: str, setting: str, sites: list[str]
+) -> list[VectorHit]:
+    """Every property's closest chunk, closest first (all of them, not a top N)."""
+    rows = session.execute(
+        text(
+            f"""
+            WITH best AS (
+              SELECT DISTINCT ON ({PROPERTY})
+                     {PROPERTY} AS property, c.document_id, d.site_key, c.id AS chunk_id,
+                     e.vector <=> CAST(:query AS vector) AS distance
+              FROM chunks c
+              JOIN embeddings e ON e.content_hash = c.content_hash AND e.model = :model
+              JOIN documents d ON d.id = c.document_id
+              JOIN pages pg ON pg.id = d.page_id
+              WHERE c.active AND c.setting = :setting
+                AND d.site_key = ANY(:sites) AND pg.state <> 'removed'
+              ORDER BY {PROPERTY}, distance, c.id
+            )
+            SELECT property, document_id, site_key, chunk_id, distance FROM best
+            ORDER BY distance, chunk_id
+            """
+        ),
+        {
+            "query": vector_literal(vector),
+            "model": model_name,
+            "setting": setting,
+            "sites": sites,
+        },
+    ).all()
+    return [VectorHit(row[0], row[1], row[2], row[3], float(row[4])) for row in rows]
+
+
+@dataclass(frozen=True)
+class Hit:
+    """One property, with what each side said about it."""
+
+    property: str
+    document_id: int
+    site_key: str
+    # The chunk that represents the property (its closest one); None
+    # when the search ran without a vector.
+    chunk_id: int | None
+    rrf_score: float
+    keyword_position: int | None
+    keyword_rank: float | None
+    vector_position: int | None
+    vector_distance: float | None
+
+
+@dataclass(frozen=True)
+class Retrieval:
+    hits: list[Hit]
+    keyword_hits: int
+    # The smallest distance over every chunk searched; None without a vector.
+    best_distance: float | None
+
+
+def fuse(
+    keywords: list[KeywordHit], vectors: list[VectorHit], *, candidates: int, k: int
+) -> list[Hit]:
+    """Fuse the top `candidates` of each side; every fused property is returned."""
+    by_keyword = {hit.property: hit for hit in keywords}
+    by_vector = {hit.property: hit for hit in vectors}
+    fused = rrf(
+        {
+            KEYWORDS: [hit.property for hit in keywords[:candidates]],
+            VECTORS: [hit.property for hit in vectors[:candidates]],
+        },
+        k=k,
+    )
+    hits = []
+    for item in fused:
+        keyword = by_keyword.get(item.key)
+        # A property found only by keywords still has a closest chunk,
+        # outside the vector side's top N: that chunk represents it.
+        near = by_vector.get(item.key)
+        chosen: Any = near or keyword
+        hits.append(
+            Hit(
+                property=item.key,
+                document_id=chosen.document_id,
+                site_key=chosen.site_key,
+                chunk_id=near.chunk_id if near else None,
+                rrf_score=item.score,
+                keyword_position=item.positions.get(KEYWORDS),
+                keyword_rank=keyword.rank if keyword else None,
+                vector_position=item.positions.get(VECTORS),
+                vector_distance=near.distance if near else None,
+            )
+        )
+    return hits
+
+
+def hybrid(
+    session: Session,
+    question: str,
+    vector: list[float] | None,
+    *,
+    model_name: str,
+    setting: str,
+    sites: list[str],
+    candidates: int,
+    k: int,
+) -> Retrieval:
+    keywords = keyword_ranking(session, question, sites=sites, limit=candidates)
+    vectors = (
+        vector_ranking(session, vector, model_name=model_name, setting=setting, sites=sites)
+        if vector is not None
+        else []
+    )
+    return Retrieval(
+        hits=fuse(keywords, vectors, candidates=candidates, k=k),
+        keyword_hits=len(keywords),
+        best_distance=vectors[0].distance if vectors else None,
+    )
+
+
+def chunk_details(session: Session, chunk_ids: list[int]) -> dict[int, dict[str, Any]]:
+    if not chunk_ids:
+        return {}
+    rows = (
+        session.execute(
+            text(
+                "SELECT c.id, c.document_id, c.heading_path, c.text, c.lang, "
+                "d.url, d.site_key, v.title "
+                "FROM chunks c JOIN documents d ON d.id = c.document_id "
+                "JOIN document_versions v ON v.id = c.version_id "
+                "WHERE c.id = ANY(:ids)"
+            ),
+            {"ids": chunk_ids},
+        )
+        .mappings()
+        .all()
+    )
+    return {row["id"]: dict(row) for row in rows}
+
+
+def document_details(session: Session, document_ids: list[int]) -> dict[int, dict[str, Any]]:
+    if not document_ids:
+        return {}
+    rows = (
+        session.execute(
+            text(
+                "SELECT d.id, d.url, d.site_key, d.lang, v.title "
+                "FROM documents d JOIN document_versions v "
+                "ON v.document_id = d.id AND v.version = d.current_version "
+                "WHERE d.id = ANY(:ids)"
+            ),
+            {"ids": document_ids},
+        )
+        .mappings()
+        .all()
+    )
+    return {row["id"]: dict(row) for row in rows}

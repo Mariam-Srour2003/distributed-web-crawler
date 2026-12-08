@@ -34,6 +34,7 @@ FROM deps AS base
 COPY alembic.ini ./
 COPY migrations ./migrations
 COPY config ./config
+COPY prompts ./prompts
 COPY src ./src
 RUN uv sync --frozen --no-dev
 
@@ -102,6 +103,7 @@ FROM browser-deps AS browser
 COPY alembic.ini ./
 COPY migrations ./migrations
 COPY config ./config
+COPY prompts ./prompts
 COPY src ./src
 RUN uv sync --frozen --no-dev --extra browser
 
