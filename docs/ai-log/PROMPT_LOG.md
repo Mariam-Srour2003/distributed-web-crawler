@@ -6249,7 +6249,7 @@ with it citation precision, "period right" and the judge's agreement.
 
 **Commits and pull requests:** `fd1950b`, `28d55db`, `7069218`,
 `c5279c9`, `a212c3a`, and the commit of this entry; pull request:
-PR_LINK.
+[#50](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/50).
 
 **Next step:** Mariam marks the hand-check file (about 30 minutes) and
 reviews the pull request; then the hand-check numbers are added.
