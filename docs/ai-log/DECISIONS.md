@@ -2414,3 +2414,79 @@ a decision that changes gets a new entry that refers to the old one.
   changes an answer, so the same settings never ask twice.
 - **Who decided:** Claude, for Mariam's review.
 - **Prompt log entry:** #76.
+
+## D-102 — The hand check: which ten answers, and the period counted by hand
+
+- **Date:** 2026-12-08
+- **Question:** Which ten answers does Mariam check by hand, and how is
+  a changed period ("per month" answered as "per year") measured?
+- **Options considered:** for the answers: ten answered questions in
+  turn from each category (the first version); the ten best; a rule
+  that does not look at the answers. For the period: a parser of
+  periods in the figure check; a count by hand.
+- **Choice:** a rule fixed before the runs: 3 single fact, 2
+  multi-source, 3 multi-hop, 1 listing and 1 unanswerable; in each
+  category the first questions by id, English and Arabic in turn;
+  refusals included. The file quotes the passage of every cited source
+  (read from the answer job's chunks, through the contact scan) and has
+  three kinds of boxes: verdict, each citation holds or not, period
+  right / wrong / no period. No parser is built; "period right" is
+  reported with citation precision.
+- **Reason:** Mariam asked for every question type and both languages,
+  not the ten best, and for the period to be counted by hand: listings
+  write periods in too many ways for a rule to be trusted. A rule blind
+  to the answers cannot favour the system.
+- **Who decided:** Mariam (the period by hand, the coverage); Claude
+  (the quota and the order), for her review.
+- **Prompt log entry:** #77.
+
+## D-103 — The check of the 30 questions and its three fixes
+
+- **Date:** 2026-12-08
+- **Question:** How are the three questions Mariam marked "fix"
+  changed?
+- **Options considered:** S05: name iSOLD, or Amioun. H05: add the two
+  iSOLD apartments to the expected answer, or list them as not
+  required. M01: as Mariam wrote it.
+- **Choice:** S05 names both iSOLD and Amioun. H05: documents 858 and
+  1461 are required sources, so the question expects 5 listings. M01:
+  the expected answer says that 600$ is right per year or per month and
+  that the period does not count. Each fixed question carries a `note`.
+  The check is recorded in the header of `eval/questions.json`
+  (`checked_by`): the passages and the completeness were checked with a
+  helper against the database; Mariam read and approved the marks (27
+  right, 3 to fix) on 2026-12-08. Her marked file is committed as she
+  marked it.
+- **Reason:** Amioun alone does not name one listing: Confidence
+  documents 4949 and 4951 are on the road in Amioun too, and iSOLD has
+  one office for rent in Koura. H05 asks "what other apartments are for
+  rent in that area", so an apartment there belongs to the answer; "not
+  required" would have made the question easier than it reads.
+- **Who decided:** Mariam (the three fixes); Claude (iSOLD and Amioun
+  together; "required" for H05), as she asked to be told.
+- **Prompt log entry:** #77.
+
+## D-104 — The chunking setting after the evaluation (proposed)
+
+- **Date:** 2026-12-08
+- **Question:** `large` or `small` chunks for the RAG mode?
+- **Options considered:** `large` (the default so far); `small`.
+- **Choice (proposed):** keep `large`.
+- **Reason:** on the 30 questions (`docs/evidence/evaluation.md`), Hit@5
+  (96%) and Recall@5 (82%) are equal, question by question. The judge's
+  score is 58% on `large` and 40% on `small`; single facts 80% against
+  45%; `large` refused 4 of 4 unanswerable questions, `small` 2 of 4;
+  `small` joined prices to the wrong listing (S05, S07, S10) and showed
+  two answers with a figure warning. `large` costs 22.4 s a question
+  against 16.0 s. Weak points of the evidence: one run per setting, 30
+  questions, the judge is the answering model, and `small` was better
+  on the 6 multi-source questions.
+- **Who decided:** proposed by Claude; Mariam decides after her hand
+  check.
+- **Prompt log entry:** #77.
+
+## Note of 2026-12-08 on D-096, D-097 and D-098
+
+Mariam reviewed the three decisions in entry #77 and keeps them: one
+retry, then the answer with a visible warning (D-096); `bge-m3` on the
+CPU for `lr-dev` only (D-097); 8,192 tokens of context (D-098).

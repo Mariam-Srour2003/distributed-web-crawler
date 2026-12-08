@@ -57,7 +57,7 @@ changes in its section 10. Each work phase has one issue.
 | P12 | Spike: pgvector image, Ollama on the host (`OLLAMA_BASE_URL`), embeddings, measured extraction trial on a sample, cost shown before any full run | A2, C1–C2 trial | 0.5–1 day | done (merged 2026-12-08, `7d8f4f6`) | [#43](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/43) | [#44](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/44) |
 | P13 | Pipeline and RAG index: `pipeline_jobs`, outbox, chunker, boilerplate rules, embeddings with cache, re-index; `lr-dev` on pgvector; Chromium headless shell | A1–A3 | 1.5 days | done (merged 2026-12-08, `ff3f440`) | [#45](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/45) | [#46](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/46) |
 | P14 | Hybrid search, cited answers, Ask page; the dispatch cap for pipeline jobs | A4–A6, API, UI | 1.5 days | done (merged 2026-12-08, `926c7ca`) | [#47](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/47) | [#48](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/48) |
-| P15 | Evaluation: 30 questions (Mariam checks), runner, metrics, two chunking settings; first the three answer fixes of entry #76 | B | 1 day + Mariam | in progress: questions drafted, waiting for Mariam's check (entry #76) | [#49](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/49) | — |
+| P15 | Evaluation: 30 questions (Mariam checks), runner, metrics, two chunking settings; first the three answer fixes of entry #76 | B | 1 day + Mariam | in review, not finished: questions checked by Mariam, full runs done (entry #77); her hand check of ten answers is open | [#49](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/49) | — |
 | P16 | Graph: ontology, extraction, resolution (20 merges, Mariam checks), traversal, updates, graph view | C1–C6 | 2.5 days | planned | — | — |
 | P17 | Bonuses: re-ranker, link-table edges, both measured | A+, C+ | 0.5–1 day | planned | — | — |
 | P18 | Comparison, report, video, deliverables | C7, Report, Video | 1 day | planned | — | — |
@@ -70,35 +70,39 @@ pull request first.
 
 ## Current phase
 
-**P15, evaluation, is in progress (entry #76): the questions are
-drafted and the runner works; the full run waits for Mariam's check of
-the questions.** P14 is merged (`926c7ca`). Branch
-`feat/rag-evaluation`, issue #49.
+**P15, evaluation: the full runs are done and the pull request is open
+for review (entry #77); Mariam's hand check of ten answers is still to
+do.** P14 is merged (`926c7ca`). Branch `feat/rag-evaluation`, issue
+#49.
 
-- **Three answer fixes first** (`docs/architecture/answers.md` section
-  7; D-095 to D-098):
-  - only the markers in the text count; no marker after one retry is
-    refused as `no_valid_citation`;
-  - every price or size must be in a source cited next to it; one
-    retry, then the answer is shown with a warning;
-  - `bge-m3` on the CPU (`OLLAMA_EMBED_NUM_GPU=0`): the query vector
-    after an answer 6.4–7.1 s → 0.6–1.1 s, answers 33–37 s → 17–22 s;
-  - the contact scan runs over every answer; the context stays at
-    8,192 tokens (4,096 tested: faster, one answer changed).
-- **Evaluation** (`eval/README.md`; D-099 to D-101): 30 questions in
-  the brief's mix with quoted passages, all found in the stored text;
-  `eval/check-questions.md` for Mariam; `scripts/eval.sh` runs the
-  resumable runner through `POST /ask`, a `judge` job on the answer
-  worker, Hit@5, Recall@5, refusals on both sides, the hand check and
-  the comparison of runs.
-- **Trial on 5 questions** (`docs/evidence/evaluation.md`): 4 answered
-  with the expected listing first or in the top 3, 1 right refusal; the
-  judge gave 3 correct and 1 partly correct; 1 min 58 s in all.
-- **Tests:** 521 unit tests; 91 scenarios on a throwaway project with
-  the fake models (5 new).
+- **Questions checked** (D-103): Mariam approved the marks on
+  2026-12-08 (27 right, 3 to fix: S05, M01, H05); the fixes are in
+  `eval/questions.json`, 168 passages, all found.
+- **Full runs** on `lr-dev`, 30 of 30 questions each
+  (`docs/evidence/evaluation.md`):
 
-Next: Mariam checks `eval/check-questions.md`; then the full run on
-`large` and `small`, the ten hand checks, and the comparison.
+  | | `large` | `small` |
+  |---|---|---|
+  | Hit@5 / Recall@5 | 96% / 82% | 96% / 82% |
+  | Judge's score, all | 58% | 40% |
+  | Multi-hop (judge) | 31% | 12% |
+  | Listing (judge) | 75% | 50% |
+  | Unanswerable refused | 4 of 4 | 2 of 4 |
+  | Answerable wrongly refused | 4 of 26 | 3 of 26 |
+  | Seconds per question, mean | 22.4 | 16.0 |
+
+- **Proposed** (D-104): keep `large`.
+- **Hand check** (D-102): `eval/results/large-b5ec7f7997/hand-check.md`,
+  ten answers picked by a rule blind to the answers, with the cited
+  passages and boxes for verdict, citations and period. Citation
+  precision, "period right" and the judge's agreement wait for it.
+- **Earlier in P15** (entry #76): the three answer fixes (D-095 to
+  D-098, kept by Mariam in entry #77), the judge job, the runner.
+- **Tests:** 525 unit tests; 91 scenarios on a throwaway project with the fake models.
+
+Next: Mariam marks the hand-check file and reviews the pull request;
+then the hand-check numbers are added, and her decisions on the setting
+(D-104) and on the retrieval limit of 0.38.
 
 **Earlier: P14, hybrid search and cited answers, is built and in review (entry
 #75).** P13 is merged (`ff3f440`). Details and measurements:
@@ -487,6 +491,15 @@ Next:
 
 ## Open risks
 
+- **RAG refuses too early** (P15, entry #77). On `large`, 4 of 26
+  answerable questions were refused by retrieval although an expected
+  listing was in the top 5; three were within 0.006 of the limit of
+  0.38. The limit was set on 24 calibration questions and is not
+  changed without Mariam's decision.
+- **Multi-hop answers are weak in RAG** (31% by the judge on `large`):
+  expected, and the baseline for the graph mode in P18.
+- **The judge is the answering model**; until the hand check is done,
+  "correct" is its opinion only.
 - **Time.** Three phases remain after P6 (API and UI, failure
   scenarios and benchmark, report) and the deadline is the end of
   Friday 2026-12-04. P6 ended on Wednesday at about 01:40. With the

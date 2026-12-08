@@ -6122,3 +6122,134 @@ request yet (P15 continues after the check).
 
 **Next step:** Mariam marks `eval/check-questions.md`; then the full
 run on both settings, the hand check and the comparison.
+
+## Entry #77
+- **Date and time:** 2026-12-08 21:00 (UTC+02:00)
+- **Phase:** P15 — evaluation: the questions' check, the full runs, the comparison
+- **Git branch:** `feat/rag-evaluation`
+- **Sent by:** Mariam
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`) at the start; Mariam switched it to Fable 5.2 (`claude-fable-5-2`) during the work, before the runs were written up. No sub-agent.
+
+**Message:**
+```text
+I reviewed the branch `feat/rag-evaluation` at `ad518fc`: the 521 unit tests pass on my side, and I read the marker check, the figure check and the retry. The three fixes are what I asked for. Decisions: I keep D-096 (one retry, then the answer with a visible warning), D-097 (`bge-m3` on the CPU for `lr-dev` only) and D-098 (8,192 tokens).
+The check of the 30 questions is done. I had all 160 quoted passages compared with the stored text again (all found), every question searched in the database for other listings that match it, and I went through the result. The marked file is eval/check-questions.md in the working folder, not committed: 27 are marked right and 3 are marked fix. Read the marks, apply every "fix", regenerate eval/questions.json from them, run `crawler eval prepare` again so every passage is still found, and commit the file as marked. Record the check as it was done: passages and completeness checked with a helper against the database, the marks read and approved by me, with today's date. If a fix is unclear, ask before the full run.
+The three fixes, so you know why:
+
+* S05 is ambiguous. Three Confidence offices in Kousba, Koura (documents 4727, 4730, 4733) are "directly on the Beirut–Arz Highway", so "the office in Koura that faces the highway" does not name one listing. Make the question name iSOLD or Amioun.
+* H05 is incomplete. iSOLD documents 858 (550 m²) and 1461 (250 m²) are apartments whose text says Brazilia / Baabda. Add them to the expected answer, or as "not required" with the reason, and say which you chose.
+* M01: the iSOLD villa is written "600$/year", surely a monthly price. Accept an answer that gives 600$ either way, and do not count the period against it.
+
+One more check to add before the full run, small: the figure check lets a changed period through (your retry turned "/ Month" into "/year"). Do not build a parser for it. Count it in the hand-check instead: in the 10 answers I check by hand, add a column "period right" and report it with citation precision. Write the limit in `answers.md`.
+Go for the rest of P15:
+
+1. The full run of the 30 questions on "large" and on "small", through the same `answer` jobs, with the judge.
+2. The 10 answers for my hand-check, in one file like the question file: the question, the expected answer, the system's answer, each cited passage, and boxes for correct / partly / wrong, each citation holds / does not hold, and period right / wrong. Pick them to cover every question type and both languages, not the 10 best. Tell me how long it should take me.
+3. The measures and the comparison table for the two settings, with a recommendation and its reason. Report the multi-hop and the listing questions separately as well: they are the baseline the graph mode has to beat in P18.
+4. Where the judge and the expected documents disagree (for example a correct answer from a listing that is not in the expected list), list the cases instead of hiding them in an average.
+5. Open the pull request when this is done, with the unit tests, the scenarios and the contact scan run for real, and the scan's new baseline explained.
+
+Stop for review after the full runs, with the hand-check file ready for me. Rules as before: nothing paid, no download, never `docker compose down -v`, real numbers only, say what went wrong.
+```
+
+**Why I asked this:** To record my check of the 30 questions and my
+decisions on the three fixes, and to get the rest of P15: the full runs
+on both settings, the answers for my hand check, the comparison and the
+pull request.
+
+**What Claude did:**
+- **Marks read and fixes applied (D-103):** 27 right, 3 to fix.
+  - S05 now names iSOLD and Amioun. Amioun alone was checked in the
+    database and is not enough: Confidence documents 4949 and 4951 are
+    on the road in Amioun too; iSOLD has one office for rent in Koura.
+  - H05: iSOLD documents 858 and 1461 added as required sources (the
+    question asks for the other apartments in the area), with 7
+    passages; H05 now expects 5 listings.
+  - M01: 600$ is right per year or per month; the period is not
+    counted.
+  - `crawler eval prepare` found all 168 passages (160, plus 1 for S05
+    and 7 for H05). The marked file is committed as marked; the check
+    is recorded in `checked_by` as Mariam described it.
+- **Period (D-102):** no parser. The hand-check file has a box "period
+  right / wrong / no period in the answer" per answer, reported with
+  citation precision; the limit is written in `answers.md` section 8.
+- **Full runs** on `lr-dev`, through `POST /ask` and the `answer` jobs,
+  with the `judge` jobs: `large` in 13 min 01 s, `small` in 10 min
+  59 s, 30 of 30 each. Five `large` answers (S01, S07, M04, H06, U01)
+  are those of the trial of entry #76 (same key, questions unchanged).
+
+  | | `large` | `small` |
+  |---|---|---|
+  | Hit@5 / Recall@5 | 96% / 82% | 96% / 82% |
+  | Judge's score, all 30 | 58% | 40% |
+  | Single fact / multi-source | 80% / 25% | 45% / 58% |
+  | Multi-hop / listing | 31% / 75% | 12% / 50% |
+  | Unanswerable refused | 4 of 4 | 2 of 4 |
+  | Answerable wrongly refused | 4 of 26 | 3 of 26 |
+  | Seconds per question, mean / median | 22.4 / 18.9 | 16.0 / 12.4 |
+
+- **Recommendation (D-104, proposed):** keep `large`. Retrieval is
+  equal question by question; `small` joins prices to the wrong listing
+  (S05, S07, S10), answered two unanswerable questions (U02 with an
+  invented fee) and showed two answers with a figure warning. Weak
+  points: one run per setting, 30 questions, the judge is the answering
+  model, and `small` was better on the 6 multi-source questions.
+- **Multi-hop and listing** are reported one by one, as the baseline
+  for the graph mode (P18): on `large` one of eight multi-hop questions
+  is judged correct.
+- **Disagreements listed**, not averaged (report and evidence page):
+  on `large`, S08, M06, H08 and H01 refused by retrieval although an
+  expected listing was in the top 5 (three at 0.3804 to 0.3859, against
+  the limit of 0.38); S09 judged partly correct for an answer from
+  another listing with the same yearly rent. Two verdicts of the judge
+  look doubtful when read (M02 too strict, S09 too kind).
+- **Hand-check file:** `eval/results/large-b5ec7f7997/hand-check.md`,
+  ten answers by a rule that does not look at the answers (3 single
+  fact, 2 multi-source, 3 multi-hop, 1 listing, 1 unanswerable; English
+  and Arabic in turn; refusals included): S01, S07, S02, M01, M02, H01,
+  H04, H02, L01, U01, with 21 cited passages.
+- **Tests:** 525 unit tests pass (4 new); 91 scenarios pass on the throwaway project `lr-p15` with the fake models (7 min 39 s), the runner scenario now also reading the cited passages. Contact scan:
+  340 reported (baseline 277): of the 63 new ones, 57 are PBM listing
+  numbers inside page links and property keys in `eval/`, and 6 are
+  the commit hash `7069218`, which happens to be all digits (2 in the
+  `small` run's files, 4 in the documents that name it). No contact
+  detail; 0 contacts removed from the 60 answers.
+
+**What went wrong:**
+- The first time shown for this entry's work was read from a command
+  that printed UTC (19:00); the real time was 21:00.
+- The first commit message of the fixes said 167 passages; it is 168.
+  The commit was not pushed yet and its message was corrected.
+- A patch script written inline failed on its quotes; it was written as
+  a file instead. Nothing was changed by the failed command.
+- The runs started on the earlier image, whose report code wrote the
+  hand-check file in the old format. The api image was rebuilt (no data
+  touched) and both files were written again. The answer code of the
+  image was compared with the checkout by hash: the same.
+- The `large` run records commit `fd1950b` and the `small` run
+  `7069218`: the report code was committed between them; the answer
+  code is the same.
+
+**Questions and answers:** none asked; the fixes were clear. For Mariam
+to decide: the setting (D-104), and whether the limit of 0.38 should
+move (not changed: that would be tuning on the evaluation questions).
+
+**Outcome:** the full runs, the comparison and the hand-check file are
+ready; the pull request is open. Not done: Mariam's hand check, and
+with it citation precision, "period right" and the judge's agreement.
+
+**Files changed:**
+- `eval/questions.json`, `eval/check-questions.md`, `eval/README.md`;
+- `eval/results/large-b5ec7f7997/`, `eval/results/small-b2cd4286a7/`
+  (`run.json`, `answers.jsonl`, `report.md`, `hand-check.md`);
+- `src/crawler/evaluation/{report,commands}.py`;
+- `tests/unit/test_evaluation.py`, `tests/scenarios/test_evaluation.py`;
+- `docs/architecture/answers.md`, `docs/evidence/evaluation.md`;
+- `docs/ai-log/{DECISIONS,PROGRESS,PROMPT_LOG}.md`.
+
+**Commits and pull requests:** `fd1950b`, `28d55db`, `7069218`,
+`c5279c9`, `a212c3a`, and the commit of this entry; pull request:
+PR_LINK.
+
+**Next step:** Mariam marks the hand-check file (about 30 minutes) and
+reviews the pull request; then the hand-check numbers are added.
