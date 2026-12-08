@@ -2265,3 +2265,79 @@ a decision that changes gets a new entry that refers to the old one.
   a test, as the first commit of P14, before the extraction run of P16.
 - **Who decided:** Mariam (what and where); Claude (the measure).
 - **Prompt log entry:** #75.
+
+## D-095 — Only the markers in an answer's text are citations
+
+- **Date:** 2026-12-08
+- **Question:** What counts as an answer's citations when its text has
+  no `[n]` marker?
+- **Options considered:** the model's `citations` list as a fallback
+  (P14); refuse at once; ask again once, then refuse.
+- **Choice:** only markers in the text count; the list is not used.
+  An answer without a valid marker is asked again once, with a stricter
+  instruction (prompt `answer_rag.v2`, retry part), and refused as
+  `no_valid_citation` if it still has none.
+- **Reason:** Mariam's instruction (entry #76): an Arabic answer about
+  Jal El Dib had no marker, and its list made the page show offices in
+  Antelias and Dora as citations. That is not a checked citation.
+- **Who decided:** Mariam.
+- **Prompt log entry:** #76.
+
+## D-096 — Figures must be in the source cited next to them
+
+- **Date:** 2026-12-08
+- **Question:** What happens when a price or size in an answer is not in
+  the source cited for it?
+- **Options considered:** refuse the answer; show it with a warning; ask
+  again once, then show it with a warning.
+- **Choice:** every figure (a number next to a currency or an area
+  unit, or any number of three digits or more) must appear, digits
+  only, in a source of the nearest marker group before or after it in
+  its sentence. On a mismatch the model is asked again once with the
+  figures named; if a figure is still unsupported, the answer is shown
+  with a warning above it that names the figures (`figure_warnings`).
+- **Reason:** a wrong figure usually sits in an otherwise good answer
+  (P14 question 8: four right figures, one wrong); refusing would hide
+  the good part, and a silent answer would hide the wrong one. The
+  retry fixed the only mismatch seen on `lr-dev` (job 30593). Checking
+  against every marker of the sentence missed the P14 error (another
+  source held 15,000); checking only the next marker failed on correct
+  answers written "the chalet in source [1] costs 1250$".
+- **Who decided:** Claude, as Mariam asked (entry #76); open to her
+  review.
+- **Prompt log entry:** #76.
+
+## D-097 — Keep the embedding model on the CPU on this laptop
+
+- **Date:** 2026-12-08
+- **Question:** How to stop the 5 to 12 s wait for a new search's vector
+  on a 6 GB GPU?
+- **Options considered:** a longer `keep_alive` (does not help: the two
+  models evict each other, not the timer); `bge-m3` on the CPU;
+  caching more queries (does not help new ones); a smaller context for
+  `qwen3:8b` (still does not fit both, see D-098).
+- **Choice:** a setting, `OLLAMA_EMBED_NUM_GPU` (default -1, Ollama
+  decides); 0 on `lr-dev`, which keeps `bge-m3` on the CPU beside
+  `qwen3:8b`. Measured: a query embedding after an answer 5.4 s → 0.1 s,
+  the next answer's model load 9.6 s → 0.4 s; bulk embedding 37.5 →
+  2.0 chunks/s, 1.16 GB of RAM.
+- **Reason:** the cheapest change that removes both reloads; no
+  download. The default stays -1 because bulk embedding is 18 times
+  slower on the CPU and a larger GPU holds both.
+- **Who decided:** Claude, as Mariam asked (entry #76); one more line in
+  her `.env` is her choice.
+- **Prompt log entry:** #76.
+
+## D-098 — Keep the language model's context at 8,192 tokens
+
+- **Date:** 2026-12-08
+- **Question:** Should `qwen3:8b` run with 4,096 tokens of context?
+- **Options considered:** 4,096; 8,192 (P14).
+- **Choice:** 8,192, now the setting `LLM_CONTEXT_TOKENS`.
+- **Reason:** 4,096 made warm answers about a quarter faster (14.9 s
+  against 20.2 s) with the same answers on 10 of 11 questions, but the
+  longest prompt already took 3,904 tokens: longer chunks or the retry
+  prompt would be cut by Ollama without an error, and the model still
+  did not fit on the GPU.
+- **Who decided:** Claude, from the test Mariam allowed (entry #76).
+- **Prompt log entry:** #76.

@@ -67,23 +67,36 @@ one:
 An answer embeds its question inside its own job, through the same
 cache.
 
-## 4. Answers, citations and refusals (A5, A6; D-092, D-093)
+## 4. Answers, citations and refusals (A5, A6; D-092, D-093, D-095, D-096)
 
 - **Sources.** The best fused hits, one chunk per property, at most 8.
   When two or more sites have hits, every site gets its best hit first,
   then no site may take more than half of the places while another site
   still has hits (`context.pick_balanced`). Places nobody else can fill
   go back to the best remaining hits.
-- **The prompt** (`prompts/answer_rag.v1.md`): answer only from the
+- **The prompt** (`prompts/answer_rag.v2.md` since P15; `v1` in P14):
+  answer only from the
   numbered sources, cite each statement as [n], answer in the language
   of the question, say "not found" instead of guessing, never give phone
   numbers or e-mail addresses. The model must answer as JSON
   (`found`, `answer`, `citations`), with the schema passed to Ollama.
-- **The citation check.** A number is valid only if it names one of the
-  sources the model was given; invalid ones are dropped and their
-  markers removed. The links shown come from the stored chunks, never
-  from text the model wrote. An answer with no valid citation left is
-  not shown as an answer.
+- **The review of every answer** (P15), in this order:
+  1. contact details are removed with the Phase 1 rules and counted
+     (`contacts_removed`), a second guard besides rule 7 of the prompt;
+  2. **markers**: only the `[n]` markers in the text count (D-095). A
+     number is valid only if it names one of the sources the model was
+     given; invalid ones are dropped and their markers removed. The
+     model's `citations` list is not used: in P14 an Arabic answer with
+     no marker fell back to a list that named all 8 sources;
+  3. **figures** (D-096): every price or size must appear, digits only,
+     in a source cited next to it (the nearest marker group before or
+     after it in its sentence). "2,000", "2000" and "٢٠٠٠" match.
+  If the answer has no valid marker or an unsupported figure, the model
+  is asked once more, with its first answer and the problems named (the
+  prompt's retry part). After that, an answer with no valid marker is
+  refused (`no_valid_citation`); unsupported figures are kept and shown
+  above the answer as a warning that names them. The links shown come
+  from the stored chunks, never from text the model wrote.
 - **Refusals**, two signals:
   1. retrieval: if no chunk is within `RAG_MAX_DISTANCE` of the
      question, the model is not called at all;
@@ -182,21 +195,92 @@ jobs of 0.08 s, the time a worker spends between jobs (receiving,
 acknowledging) is as long as the job itself, and `seconds` measures the
 job only. For the 36 s extraction jobs of P16 this overhead is small.
 
-## 7. Limits and open points
+## 7. P15: the fixes measured on `lr-dev`
 
+Measured on 2026-12-08 after the fixes of entry #76, on the ten
+questions of section 6 plus "كم إيجار مكتب في جل الديب؟".
+
+### Markers and figures
+
+- Applied to the stored P14 answers, the new review changes **2 of
+  the 10**: question 4 (Arabic, no marker: it would be asked again) and
+  question 8 ("$15,000/year" next to [2] and [4], which say $15,600
+  and $18,000). The other answers pass; the refusals are unchanged.
+- Asked again with `answer_rag.v2` (jobs 30586 to 30596), all 11 carry
+  markers, including the three Arabic ones. One answer was asked twice:
+  question 8 first added monthly sums it had calculated ("$15,600/year
+  ($1,300/month)"); the second answer dropped them. No answer ended
+  with a warning. The second answer also turned PBM's "$15,600 / Month"
+  into "/year": a changed period is not a figure, so the check does not
+  see it (`docs/evidence/data-issues.md`).
+- On the first version of the rule (any marker of the sentence),
+  question 8 of P14 passed, because [6] holds 15,000. On a "next marker
+  only" rule, the Faqra answer ("the chalet in source [1] costs 1250$")
+  failed on 7 correct figures. Hence the nearest marker on either side.
+
+### The wait for a new search (D-097)
+
+On a 6 GB GPU `bge-m3` and `qwen3:8b` evict each other. Measured on the
+host's Ollama:
+
+| | `bge-m3` on the GPU (before) | `bge-m3` on the CPU (`OLLAMA_EMBED_NUM_GPU=0`) |
+|---|---|---|
+| embed a query, model loaded | 0.03 s | 0.06 to 0.15 s |
+| embed a query right after an answer | 5.3 to 5.4 s (reload) | 0.1 s (both stay loaded)¹ |
+| next answer's model load | 9.6 to 9.7 s (reload) | 0.4 to 0.5 s |
+| bulk embedding | 37.5 chunks/s | 2.0 chunks/s |
+| memory | 0.64 GB of VRAM | 1.16 GB of RAM |
+
+¹ The first load of `qwen3:8b` after both were unloaded still evicts
+`bge-m3` once (2.5 s to reload it on the CPU); after that both stay.
+
+Through the API on `lr-dev` (`/search/hybrid` with a new query right
+after an answer): the vector wait was 6.4 and 7.1 s before; after, in
+three rounds with both models loaded, 0.6 to 1.1 s, and answers took 17
+to 22 s instead of 33 to 37 s since `qwen3:8b` is no longer reloaded.
+Most of the remaining second is the `query` job's trip through the
+scheduler, not the model (0.1 s). One search waited 20.6 s and fell
+back to keywords: the model answered in 0.31 s, then the worker stalled
+for 12 s while every worker missed its heartbeat. The laptop had 0.5 GB
+of 11.7 GB free; the 1.16 GB that `bge-m3` takes in RAM adds to that
+pressure. The full re-embedding of every chunk on the CPU would take
+about 2 h 15 min instead of about 7 min; with the cache, a daily
+re-crawl embeds only changed pages.
+
+### A context of 4,096 tokens
+
+The same 11 questions with `LLM_CONTEXT_TOKENS=4096` (168 s for the
+run, against 217 s at 8,192): warm answers 14.9 s on average (median
+10.8 s) against 20.2 s (median 14.7 s). `qwen3:8b` still runs partly on
+the CPU (4.03 of 5.39 GB on the GPU). Ten answers were the same; the
+Byblos answer added a seventh studio, the $550 one in Beit Mery that
+P14 already got wrong. The longest prompt was 3,904 tokens, so 4,096
+leaves almost no room: 8 longer chunks or the retry prompt would not
+fit, and Ollama then cuts the prompt without an error. 8,192 is kept
+(D-098).
+
+## 8. Limits and open points
+
+- **Question 10 is a named limit.** "What is the cheapest 2-bedroom
+  apartment for rent in Achrafieh?" needs every 2-bedroom listing in
+  Achrafieh, compared; RAG gives the model 8 retrieved chunks, so it
+  answers with the cheapest it was shown ($850; the database has $650,
+  $750 and $800). This is not solved in RAG. The question is kept for
+  the comparison with the graph mode in P18.
 - **Arabic questions reach English listings poorly.** bge-m3 puts an
   Arabic question nearer Confidence's Arabic titles than any English
   listing (question 4). The per-site floor does not help when the other
   sites' nearest chunks are wrong places. Next: expand Arabic place
   names through the places table (P15, P16).
-- **Aggregation** ("the cheapest", "how many") is not RAG's job
-  (question 10).
-- **Data found while checking**: a PBM listing that gives
-  $15,600 a month for an office (probably a year), and an iSOLD price
-  that differs between the listing text (2,500) and the Phase 1
-  extraction (2,600).
-- **Hardware**: the model swaps and the CPU share make answers 10 to
-  30 s; a context of 4,096 tokens could keep `qwen3:8b` on the GPU and
-  is worth a test.
+- **Data found while checking**: a PBM listing that gives $15,600 a
+  month for an office (probably a year) and an iSOLD listing whose
+  price field and description disagree (2,600 and 2,500); both in
+  `docs/evidence/data-issues.md`, the data unchanged.
+- **Hardware**: `qwen3:8b` runs partly on the CPU; answers take 10 to
+  30 s. A context of 4,096 tokens saves about a quarter but leaves no
+  room (section 7). The laptop's RAM is nearly full with both models
+  loaded.
+- **Periods**: the figure check compares digits, not "per month"
+  against "per year".
 - **Tests**: the scenarios index one test site, so the balance across
   two sites is checked by unit tests and on `lr-dev`.
