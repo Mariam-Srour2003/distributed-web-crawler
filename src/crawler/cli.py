@@ -18,6 +18,10 @@
     eval prepare [--dir DIR] [--force]
     eval run --setting large|small [--only S01,M02] [--api URL] [--commit SHA] [--no-judge]
     eval report RUN_DIR [RUN_DIR ...] [--dir DIR]
+    graph seed | build [--site SITE] | stats
+    graph seed-check [--out FILE]
+    graph extract [--limit N] [--generation N]
+    graph read [--out FILE]
 
 The API endpoints for the same actions come with the API phase.
 """
@@ -38,6 +42,7 @@ from crawler.core.crawls import (
 )
 from crawler.core.export import ExportError, write_export
 from crawler.evaluation import commands as evaluation
+from crawler.graph import commands as graph
 from crawler.pipeline import admin as pipeline_admin
 
 
@@ -133,6 +138,25 @@ def build_parser() -> argparse.ArgumentParser:
     report = evaluation_group.add_parser("report", help="write the reports and compare runs")
     report.add_argument("runs", type=Path, nargs="+")
     report.add_argument("--dir", type=Path, default=Path("eval"))
+
+    graph_group = groups.add_parser("graph").add_subparsers(dest="action", required=True)
+    graph_group.add_parser("seed", help="places, sites, amenities and landmarks as nodes")
+    graph_build = graph_group.add_parser(
+        "build", help="every listing's node and field edges (no model)"
+    )
+    graph_build.add_argument("--site")
+    graph_group.add_parser("stats", help="nodes, edges, extractions, rejects and model time")
+    seed_check = graph_group.add_parser("seed-check", help="write the landmark seed's check file")
+    seed_check.add_argument("--out", type=Path, default=Path("graph/check-landmarks.md"))
+    graph_extract = graph_group.add_parser(
+        "extract", help="add an extract job for each prefiltered chunk"
+    )
+    graph_extract.add_argument("--limit", type=int, help="a trial: only this many chunks")
+    graph_extract.add_argument("--generation", type=int, default=0)
+    graph_read = graph_group.add_parser(
+        "read", help="write the model's edges with their evidence, for reading"
+    )
+    graph_read.add_argument("--out", type=Path, default=Path("graph/read-edges.md"))
     return parser
 
 
@@ -201,6 +225,18 @@ def main(argv: list[str] | None = None) -> int:
         elif args.group == "eval" and action == "report":
             sys.stdout.reconfigure(encoding="utf-8")
             print(evaluation.write_reports(args.dir, args.runs))
+        elif args.group == "graph" and action == "seed":
+            _print(graph.seed_graph())
+        elif args.group == "graph" and action == "build":
+            _print(graph.build_graph(args.site))
+        elif args.group == "graph" and action == "stats":
+            _print(graph.stats())
+        elif args.group == "graph" and action == "seed-check":
+            _print(graph.seed_check(args.out))
+        elif args.group == "graph" and action == "extract":
+            _print(graph.enqueue_extract(limit=args.limit, generation=args.generation))
+        elif args.group == "graph" and action == "read":
+            _print(graph.read_file(args.out))
     except (CrawlError, ExportError, ValueError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 2

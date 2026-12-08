@@ -63,7 +63,15 @@ class FakeLanguageModel:
         max_tokens: int = 1024,
     ) -> Completion:
         text = self._responder(system, prompt)
-        data = json.loads(text) if schema is not None else None
+        data = None
+        if schema is not None:
+            # As the real providers do: an answer that is not a JSON object
+            # gives no data, and the caller rejects it.
+            try:
+                parsed = json.loads(text)
+            except json.JSONDecodeError:
+                parsed = None
+            data = parsed if isinstance(parsed, dict) else None
         usage = Usage(
             input_tokens=len(_tokens(system)) + len(_tokens(prompt)),
             output_tokens=min(len(_tokens(text)), max_tokens),
@@ -116,6 +124,87 @@ def fake_verdict(prompt: str) -> str:
     return json.dumps({"verdict": verdict, "reason": f"fake judge: {len(shared)} shared numbers"})
 
 
+# The first line of the user part of the extract prompt (`extract.v1`).
+EXTRACT_MARK = "Listing text:"
+NEAR_NAME = re.compile(r"(?:near|close to|next to) ((?:[A-Z][\w'-]*)(?: [A-Z][\w'-]*){0,3})")
+IN_NAME = re.compile(r"in the ((?:[A-Z][\w'-]*)(?: [A-Z][\w'-]*){0,3}) (?:project|tower|resort)")
+FAKE_AMENITIES = ("generator", "elevator", "swimming pool", "garden", "parking")
+
+
+def fake_extraction(prompt: str) -> str:
+    """The fake extractor of the `extract` job (P16): rules, no model.
+
+    From the listing text it gives a NEAR fact for a capitalized name
+    after "near", "close to" or "next to", an IN_PROJECT fact for
+    "in the X project / tower / resort", and a HAS_AMENITY fact for a
+    few amenity words. Words in the text drive the tests:
+
+    - `fake-extract-broken`: the answer is not JSON, also when asked again;
+    - `fake-extract-broken-once`: not JSON at first, right when asked again;
+    - `fake-extract-wrong-endpoint`: a NEAR edge that ends at an Amenity;
+    - `fake-extract-invented`: a NEAR edge whose evidence is not in the text.
+    """
+    listing = prompt.split(EXTRACT_MARK, 1)[1].strip()
+    asked_again = RETRY_MARK in prompt
+    if "fake-extract-broken" in listing and not (
+        "fake-extract-broken-once" in listing and asked_again
+    ):
+        return '{"facts": [{"edge": "NEAR", "target_type": "Landm'
+    facts = []
+    for match in NEAR_NAME.finditer(listing):
+        facts.append(
+            {
+                "edge": "NEAR",
+                "target_type": "Landmark",
+                "name": match.group(1),
+                "distance": match.group(0).split(" ")[0],
+                "evidence": match.group(0),
+            }
+        )
+    for match in IN_NAME.finditer(listing):
+        facts.append(
+            {
+                "edge": "IN_PROJECT",
+                "target_type": "Project",
+                "name": match.group(1),
+                "distance": "",
+                "evidence": match.group(0),
+            }
+        )
+    for amenity in FAKE_AMENITIES:
+        if amenity in listing.lower():
+            facts.append(
+                {
+                    "edge": "HAS_AMENITY",
+                    "target_type": "Amenity",
+                    "name": amenity,
+                    "distance": "",
+                    "evidence": amenity,
+                }
+            )
+    if "fake-extract-wrong-endpoint" in listing:
+        facts.append(
+            {
+                "edge": "NEAR",
+                "target_type": "Amenity",
+                "name": "generator",
+                "distance": "",
+                "evidence": "fake-extract-wrong-endpoint",
+            }
+        )
+    if "fake-extract-invented" in listing:
+        facts.append(
+            {
+                "edge": "NEAR",
+                "target_type": "Landmark",
+                "name": "Invented University",
+                "distance": "",
+                "evidence": "a sentence that is not in the listing",
+            }
+        )
+    return json.dumps({"facts": facts}, ensure_ascii=False)
+
+
 def scripted_answer(_system: str, prompt: str) -> str:
     """Answer like a careful model would, from the numbered sources only.
 
@@ -140,6 +229,8 @@ def scripted_answer(_system: str, prompt: str) -> str:
 
     if JUDGE_MARK in prompt:
         return fake_verdict(prompt)
+    if EXTRACT_MARK in prompt:
+        return fake_extraction(prompt)
     match = QUESTION.search(prompt)
     question = match.group(1) if match else ""
     if "fake-fail-always" in question:

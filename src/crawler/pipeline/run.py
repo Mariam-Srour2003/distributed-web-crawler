@@ -18,11 +18,12 @@ from crawler.core.db import session_scope
 from crawler.core.settings import Settings, get_settings
 from crawler.core.sites import load_sites
 from crawler.evaluation import judge
+from crawler.graph import extract
 from crawler.jobs.kinds import PIPELINE
 from crawler.jobs.lifecycle import Backoff, LostLock, claim, kill, locked, release, retry
 from crawler.models.registry import embedding_model
 from crawler.pipeline import embed, index
-from crawler.pipeline.outbox import ANSWER, EMBED, INDEX, JUDGE, QUERY
+from crawler.pipeline.outbox import ANSWER, EMBED, EXTRACT, INDEX, JUDGE, QUERY
 from crawler.rag import answer, query
 
 logger = logging.getLogger("crawler.pipeline")
@@ -56,6 +57,8 @@ def run(job_id: int, worker_name: str) -> str:
             return run_answer(job_id, token, settings, started)
         if kind == JUDGE:
             return run_judge(job_id, token, settings, started)
+        if kind == EXTRACT:
+            return run_extract(job_id, token, settings, started)
         return _retry(job_id, token, settings, f"unknown pipeline job kind {kind!r}")
     except LostLock:
         logger.warning("pipeline job %s: lock lost, result discarded", job_id)
@@ -159,4 +162,13 @@ def run_judge(job_id: int, token: str, settings: Settings, started: float) -> st
         job = locked(session, PIPELINE, job_id, token)
         outcome = judge.store(session, job, result)
         finish(job, started, outcome=outcome, detail=outcome)
+    return outcome
+
+
+def run_extract(job_id: int, token: str, settings: Settings, started: float) -> str:
+    """Read one chunk for the graph: model, validation, edges with evidence (P16)."""
+    outcome, detail = extract.run(settings, job_id, token)
+    with session_scope() as session:
+        job = locked(session, PIPELINE, job_id, token)
+        finish(job, started, outcome=outcome, detail=detail)
     return outcome

@@ -35,6 +35,7 @@ COPY alembic.ini ./
 COPY migrations ./migrations
 COPY config ./config
 COPY prompts ./prompts
+COPY graph ./graph
 COPY src ./src
 RUN uv sync --frozen --no-dev
 
@@ -104,6 +105,7 @@ COPY alembic.ini ./
 COPY migrations ./migrations
 COPY config ./config
 COPY prompts ./prompts
+COPY graph ./graph
 COPY src ./src
 RUN uv sync --frozen --no-dev --extra browser
 

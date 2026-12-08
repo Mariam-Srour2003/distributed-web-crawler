@@ -33,6 +33,9 @@ def queues_for(settings: Settings) -> list[str]:
     if settings.worker_role == "answer":
         # The evaluation's judge uses the same model (P15).
         return ["pipeline.answer", "pipeline.judge"]
+    if settings.worker_role == "extract":
+        # The graph's extraction (P16): long jobs, their own pool.
+        return ["pipeline.extract"]
     return load_sites(settings.sites_file).queue_names_for(settings.worker_fetcher)
 
 

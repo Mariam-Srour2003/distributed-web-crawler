@@ -33,8 +33,10 @@ class Settings(BaseSettings):
     worker_fetcher: Literal["http", "browser"] = "http"
     # What a worker container does: crawl pages, or one kind of pipeline
     # job (Phase 2, decision D-089). Each role has its own queues.
-    worker_role: Literal["crawl", "pipeline", "embed", "answer"] = "crawl"
+    worker_role: Literal["crawl", "pipeline", "embed", "answer", "extract"] = "crawl"
     places_file: str = "config/places.yaml"
+    # The landmarks and projects the graph may use (P16), checked by hand.
+    landmarks_file: str = "graph/landmarks.yaml"
 
     # Shown to every website in the User-Agent. The repository is public.
     crawler_contact: str = REPOSITORY_URL
@@ -170,6 +172,17 @@ class Settings(BaseSettings):
     # to keywords only (D-091).
     query_wait_seconds: float = Field(default=20.0, gt=0)
     answer_max_tokens: int = Field(default=700, ge=50)
+
+    # --- The knowledge graph (Phase 2, P16) ---
+    # The chunks of this setting are read by the `extract` job.
+    graph_setting: Literal["large", "small"] = "large"
+    # A cut-off answer is asked for once more, then rejected (P12 spike:
+    # the two invalid answers of 50 were repetition loops at 1,500 tokens).
+    extract_max_tokens: int = Field(default=800, ge=100)
+    # One extraction is up to two model calls of about a minute each on
+    # a laptop GPU: the extract worker gets its own time limits.
+    extract_soft_time_limit_seconds: int = Field(default=420, ge=1)
+    extract_hard_time_limit_seconds: int = Field(default=480, ge=1)
 
     @property
     def user_agent(self) -> str:
