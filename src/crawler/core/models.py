@@ -409,6 +409,8 @@ class PipelineJob(Base):
     times_dead: Mapped[int] = mapped_column(Integer, default=0)
     next_attempt_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     last_error: Mapped[str | None] = mapped_column(Text)
+    # How long the job took, written when it ends well (the dispatch cap, P14).
+    seconds: Mapped[float | None] = mapped_column(Float)
 
     __table_args__ = (
         UniqueConstraint(

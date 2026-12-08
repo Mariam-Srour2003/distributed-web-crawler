@@ -235,3 +235,52 @@ def test_the_fake_embedder_has_the_configured_dimensions() -> None:
     model = embedding_model(Settings(embedding_provider="fake", embedding_dimensions=1024))
     assert model.dimensions == 1024
     assert len(model.embed(["x"]).vectors[0]) == 1024
+
+
+# --- the dispatch cap (P14) -------------------------------------------------
+
+
+def room(**values) -> int:
+    from crawler.scheduler.engine import queue_room
+
+    base = {"workers": 1, "mean_seconds": 36.0, "queued": 0, "window_seconds": 120.0}
+    return queue_room(**{**base, "batch": 500, **values})
+
+
+def test_slow_jobs_are_queued_only_as_far_as_the_workers_reach_in_half_the_window() -> None:
+    # One worker, 36 s a job, a 120 s window: 60 s of work is one job.
+    assert room() == 1
+    assert room(workers=2) == 3
+    assert room(workers=2, queued=3) == 0
+    # A job slower than the whole window still gets one place.
+    assert room(mean_seconds=500.0) == 1
+
+
+def test_fast_jobs_are_held_back_only_by_the_batch_size() -> None:
+    assert room(mean_seconds=0.05, workers=1) == 500
+    assert room(mean_seconds=0.05, workers=1, batch=20) == 20
+
+
+def test_an_unmeasured_kind_starts_with_a_few_jobs() -> None:
+    from crawler.scheduler.engine import UNMEASURED_ROOM
+
+    assert room(mean_seconds=None, workers=0) == UNMEASURED_ROOM
+    assert room(mean_seconds=None, workers=0, queued=UNMEASURED_ROOM + 5) == 0
+
+
+def test_no_queued_job_waits_past_half_the_lost_message_window() -> None:
+    from crawler.scheduler.engine import WINDOW_SHARE
+
+    for workers in (1, 2, 4):
+        for seconds in (0.2, 3.0, 36.0, 59.0):
+            queued = room(workers=workers, mean_seconds=seconds)
+            # The last queued job starts after the ones before it are done.
+            wait = (queued - 1) * seconds / workers
+            assert wait <= 120.0 * WINDOW_SHARE
+
+
+def test_the_autoscaler_counts_pipeline_work_in_the_database() -> None:
+    from crawler.autoscaler.measure import WAITING
+    from crawler.core import models as m
+
+    assert set(WAITING) == {m.PENDING, m.QUEUED, m.IN_PROGRESS}
