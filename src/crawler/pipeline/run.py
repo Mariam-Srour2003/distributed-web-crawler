@@ -9,7 +9,6 @@ the scheduler's sweeper gives it back.
 """
 
 import logging
-import time
 
 from celery.exceptions import SoftTimeLimitExceeded
 
@@ -19,7 +18,6 @@ from crawler.core.settings import Settings, get_settings
 from crawler.core.sites import load_sites
 from crawler.jobs.kinds import PIPELINE
 from crawler.jobs.lifecycle import Backoff, LostLock, claim, locked, release, retry
-from crawler.models.interface import Usage
 from crawler.models.registry import embedding_model
 from crawler.pipeline import embed, index
 from crawler.pipeline.outbox import EMBED, INDEX
@@ -88,23 +86,18 @@ def run_embed(job_id: int, token: str, settings: Settings) -> str:
 
     embedded = calls = 0
     for batch in embed.batches(todo, settings.embed_batch_size):
-        started = time.monotonic()
-        result = model.embed([chunk_text for _, chunk_text in batch])
-        usage = result.usage
-        if not usage.seconds:
-            usage = usage + Usage(seconds=time.monotonic() - started)
         with session_scope() as session:
             locked(session, PIPELINE, job_id, token)
-            embedded += embed.store_batch(
+            added, hits = embed.embed_batch(
                 session,
-                model_name=model.name,
+                model,
+                batch,
                 dimensions=settings.embedding_dimensions,
-                hashes=[content_hash for content_hash, _ in batch],
-                vectors=result.vectors,
-                usage=usage,
                 job_id=job_id,
             )
-        calls += 1
+        embedded += added
+        cached += hits
+        calls += 1 if len(batch) > hits else 0
 
     with session_scope() as session:
         job = locked(session, PIPELINE, job_id, token)

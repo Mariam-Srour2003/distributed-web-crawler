@@ -8,6 +8,7 @@ cache. The system must run with `INDEX_TEST_SITES=true` and, in CI, the
 fake embedding model.
 """
 
+import threading
 import time
 import uuid
 
@@ -19,7 +20,9 @@ from crawler.core import models as m
 from crawler.core.db import session_scope
 from crawler.core.settings import get_settings
 from crawler.jobs.lifecycle import Backoff
-from crawler.pipeline import admin, index
+from crawler.models.cache import text_hash
+from crawler.models.providers.fake import FakeEmbeddingModel
+from crawler.pipeline import admin, embed, index
 from crawler.pipeline import run as pipeline_run
 from crawler.pipeline.chunker import SETTINGS
 from crawler.pipeline.outbox import EMBED, INDEX
@@ -293,3 +296,38 @@ def test_the_pipeline_calls_no_website(catalogue):
     requests_after_crawl = len(catalogue.log(HOST).entries)
     wait_for_pipeline()
     assert len(catalogue.log(HOST).entries) == requests_after_crawl
+
+
+def test_two_jobs_that_share_a_text_send_it_to_the_model_once(system):
+    """The advisory locks of the embed batches (the race found on lr-dev)."""
+    sent: list[str] = []
+
+    class SlowModel(FakeEmbeddingModel):
+        def embed(self, texts):
+            sent.extend(texts)
+            time.sleep(1.0)  # both batches are in flight at the same time
+            return super().embed(texts)
+
+    model = SlowModel(get_settings().embedding_dimensions)
+    seed = uuid.uuid4().hex
+    texts = [f"A shared chunk text {seed}, number {number}." for number in range(3)]
+    batch = [(text_hash(chunk_text), chunk_text) for chunk_text in texts]
+    first_call = last_call_id()
+
+    def one_job(part):
+        with session_scope() as session:
+            embed.embed_batch(session, model, part, dimensions=model.dimensions, job_id=None)
+
+    jobs = [
+        threading.Thread(target=one_job, args=(batch,)),
+        threading.Thread(target=one_job, args=(list(reversed(batch[1:])),)),
+    ]
+    for job in jobs:
+        job.start()
+    for job in jobs:
+        job.join(timeout=30)
+
+    assert sorted(sent) == sorted(texts), "a text was sent to the model twice"
+    hashes = {content_hash for content_hash, _ in batch}
+    assert cached(hashes) == hashes
+    assert calls_since(first_call)[1] == len(texts)  # each text counted once
