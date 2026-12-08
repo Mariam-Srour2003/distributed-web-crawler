@@ -183,21 +183,30 @@ def celery_pipeline_publisher() -> Publisher:
 
 
 def dispatch_pipeline(settings: Settings, publish: Publisher) -> int:
-    """Publish `pending` pipeline jobs (no page limit: one job per version)."""
+    """Publish `pending` pipeline jobs (no page limit: one job per version).
+
+    Each kind gets its own batch, so that a long backlog of index jobs
+    (a backfill) does not hold the embed jobs back: both pools work at
+    the same time.
+    """
     with session_scope() as session:
-        jobs = session.execute(
-            select(m.PipelineJob)
-            .where(m.PipelineJob.state == m.PENDING)
-            .order_by(m.PipelineJob.id)
-            .limit(settings.dispatch_batch_size)
-            .with_for_update(skip_locked=True)
-        ).scalars()
+        kinds = session.scalars(
+            select(m.PipelineJob.kind).where(m.PipelineJob.state == m.PENDING).distinct()
+        ).all()
         now = datetime.now(UTC)
         to_publish = []
-        for job in jobs:
-            job.state = m.QUEUED
-            job.state_changed_at = now
-            to_publish.append((job.id, job.kind))
+        for kind in sorted(kinds):
+            jobs = session.execute(
+                select(m.PipelineJob)
+                .where(m.PipelineJob.state == m.PENDING, m.PipelineJob.kind == kind)
+                .order_by(m.PipelineJob.id)
+                .limit(settings.dispatch_batch_size)
+                .with_for_update(skip_locked=True)
+            ).scalars()
+            for job in jobs:
+                job.state = m.QUEUED
+                job.state_changed_at = now
+                to_publish.append((job.id, job.kind))
     for job_id, kind in to_publish:
         publish(job_id, kind)
     return len(to_publish)
