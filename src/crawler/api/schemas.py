@@ -270,3 +270,79 @@ class RawPage(BaseModel):
     html: str | None = Field(
         description="The page as the website served it, with contact details masked."
     )
+
+
+# --- hybrid search and answers (P14) ------------------------------------------
+
+
+class SideScore(BaseModel):
+    position: int | None = Field(
+        description="Place in this side's ranking, from 1; null if not in its top N."
+    )
+    score: float | None = Field(
+        description="keywords: ts_rank (higher is better); vectors: cosine distance "
+        "of the closest chunk (lower is better)."
+    )
+
+
+class HybridHit(BaseModel):
+    position: int = Field(description="Place in the fused ranking, from 1.")
+    document_id: int
+    site_key: str
+    url: str
+    title: str
+    lang: str | None
+    chunk_id: int | None = Field(description="The property's closest chunk.")
+    heading_path: str | None
+    excerpt: str | None
+    rrf_score: float = Field(description="Sum over the sides of 1 / (k + position).")
+    keywords: SideScore
+    vectors: SideScore
+
+
+class QueryVectorInfo(BaseModel):
+    used: bool = Field(description="False: the search ran on keywords only.")
+    source: Literal["cache", "job", "timeout", "failed"]
+    job_id: int | None
+    waited_seconds: float
+
+
+class HybridPage(BaseModel):
+    query: str
+    sites: list[str]
+    setting: str
+    k: int
+    candidates: int = Field(description="Hits taken from each side before fusion.")
+    vector: QueryVectorInfo
+    keyword_hits: int
+    best_distance: float | None
+    total: int
+    items: list[HybridHit]
+
+
+class AskRequest(BaseModel):
+    question: str = Field(min_length=3, max_length=500)
+    mode: Literal["rag"] = Field(
+        default="rag", description="rag: hybrid retrieval; graph comes in P15."
+    )
+    site: str | None = Field(default=None, description="Key of one site; all real sites if empty.")
+    setting: Literal["large", "small"] | None = Field(
+        default=None, description="Chunking setting; the configured one if empty."
+    )
+
+
+class AskJob(BaseModel):
+    id: int
+    state: str = Field(description="pending, queued, in_progress, retry_wait, done or dead.")
+    question: str
+    mode: str
+    sites: list[str]
+    requested_by: str | None
+    created_at: datetime
+    state_changed_at: datetime
+    attempts: int
+    last_error: str | None
+    seconds: float | None = Field(description="How long the job ran, when it is done.")
+    result: dict[str, Any] | None = Field(
+        description="status answered or refused; the answer, its citations and sources."
+    )

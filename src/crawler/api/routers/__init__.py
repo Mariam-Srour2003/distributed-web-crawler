@@ -8,7 +8,15 @@ Phase 2 adds its routers here (hybrid search, answers, the graph).
 The order of `ROUTERS` is the order of the API's documentation.
 """
 
-from crawler.api.routers import auth, catalogue, crawling, dead_letters, documents, search
+from crawler.api.routers import (
+    auth,
+    catalogue,
+    crawling,
+    dead_letters,
+    documents,
+    rag,
+    search,
+)
 
 ROUTERS = (
     auth.router,
@@ -18,4 +26,5 @@ ROUTERS = (
     documents.router,
     documents.raw,
     search.router,
+    rag.router,
 )
