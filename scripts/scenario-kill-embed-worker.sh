@@ -9,9 +9,11 @@
 # "docker kill", in the middle of its next call.
 #
 # Expected: the sweeper gives the job back; the other embed worker
-# finishes it; every chunk has its vector (nothing lost); every chunk
+# finishes it; every chunk has its vector (nothing lost); every text
 # was stored and counted once (nothing embedded twice); the batches
-# stored before the kill are not sent again.
+# stored before the kill are not sent again. The one batch whose call
+# was running at the kill is sent again by the next worker: its first
+# result was never stored, so it is stored and counted once.
 #
 # Usage (the system must be running, with the fake embedding model and
 # the test sites indexed):
@@ -45,6 +47,9 @@ for _ in $(seq 1 60); do
 done
 echo "[$(stamp)] worker-embed containers running: $running"
 
+# Totals before anything is embedded: vectors stored, items counted.
+vectors_before=$(sql "SELECT count(*) FROM embeddings")
+items_before=$(sql "SELECT coalesce(sum(items), 0) FROM model_calls WHERE role = 'embed'")
 dc exec -T api python -c "import httpx; httpx.post('http://testsite:8000/__reset').raise_for_status(); httpx.post('http://testsite:8000/__edit', params={'item': 2, 'notes': 12, 'seed': '$SEED'}).raise_for_status()"
 crawl_id=$(dc exec -T api python -m crawler.cli crawl start "$SITE" | python -c "import json,sys; print(json.load(sys.stdin)['crawl_id'])")
 echo "[$(stamp)] crawl $crawl_id started; listing 2 now has 12 new notes"
@@ -101,10 +106,21 @@ dc logs scheduler 2>&1 | grep "sweeper recovered .* pipeline" | tail -1 | sed 's
 echo "--- chunks of the job with a vector (expected: $total of $total, nothing lost)"
 with_vector=$(sql "SELECT count(DISTINCT c.content_hash) FROM chunks c JOIN pipeline_jobs j ON j.version_id = c.version_id AND j.setting = c.setting JOIN embeddings e ON e.content_hash = c.content_hash WHERE j.id = $job_id")
 echo "$with_vector of $total"
-echo "--- chunks stored and counted by the job's model calls (expected: $total, nothing twice)"
+echo "--- the job's model calls"
 counted=$(sql "SELECT coalesce(sum(items), 0) FROM model_calls WHERE job_id = $job_id")
 calls=$(sql "SELECT count(*) FROM model_calls WHERE job_id = $job_id")
-echo "$counted chunks in $calls calls: $stored_before before the kill, $((calls - stored_before)) after"
+echo "$counted chunks in $calls calls: $stored_before before the kill, $((calls - stored_before)) after;"
+echo "the other $((total - counted)) were cache hits (texts embedded by the version's other embed job)"
+# Every embed job of this crawl must have ended before the totals are compared.
+for _ in $(seq 1 240); do
+  open=$(sql "SELECT count(*) FROM pipeline_jobs WHERE state IN ('pending', 'queued', 'in_progress', 'retry_wait')")
+  [ "$open" = "0" ] && break
+  sleep 1
+done
+echo "--- every embedded text stored once and counted once (expected: the two numbers equal)"
+new_vectors=$(( $(sql "SELECT count(*) FROM embeddings") - vectors_before ))
+new_items=$(( $(sql "SELECT coalesce(sum(items), 0) FROM model_calls WHERE role = 'embed'") - items_before ))
+echo "new vectors: $new_vectors, items counted by model calls: $new_items"
 echo "--- vectors per chunk text (expected: 1 for each)"
 sql "SELECT 'most vectors for one text: ' || coalesce(max(n), 0) FROM (SELECT count(*) AS n FROM embeddings e JOIN chunks c ON c.content_hash = e.content_hash JOIN pipeline_jobs j ON j.version_id = c.version_id AND j.setting = c.setting WHERE j.id = $job_id GROUP BY e.model, e.content_hash) t"
 echo "--- time from the kill to the finished job"
@@ -112,12 +128,12 @@ python -c "print(f'{$finished_at - $killed_at:.1f} seconds')"
 
 echo
 final=$(sql "SELECT state || '/' || coalesce(outcome, '-') || '/' || coalesce(locked_by, '-') FROM pipeline_jobs WHERE id = $job_id")
-if [ "${final%%/*}" = "done" ] && [ "$with_vector" = "$total" ] && [ "$counted" = "$total" ] \
+if [ "${final%%/*}" = "done" ] && [ "$with_vector" = "$total" ] && [ "$new_vectors" = "$new_items" ] \
   && [ "${final##*/}" != "$worker_name" ]; then
   echo "RESULT: recovered. Another embed worker finished the job; nothing lost, nothing embedded twice."
   status=0
 else
-  echo "RESULT: NOT as expected (job $final, with vector $with_vector, counted $counted, of $total)."
+  echo "RESULT: NOT as expected (job $final, with vector $with_vector of $total, new vectors $new_vectors, counted $new_items)."
   status=1
 fi
 
