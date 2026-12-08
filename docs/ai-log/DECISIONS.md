@@ -2044,7 +2044,7 @@ a decision that changes gets a new entry that refers to the old one.
   search byte-identical on 10 queries. `lr-dev` is not switched; the
   switch is Mariam's decision.
 - **Reason:** see `docs/architecture/phase2-spike.md`, section 1.
-- **Who decided:** Claude proposes; Mariam decides the switch.
+- **Who decided:** Claude proposed; Mariam agreed in entry #74 (switch done at the start of P13).
 - **Prompt log entry:** #73.
 
 ## D-087 — Extraction runs on prefiltered chunks, landmarks from the seed
@@ -2054,7 +2054,7 @@ a decision that changes gets a new entry that refers to the old one.
 - **Options considered:** every chunk locally (28 to 47 hours of GPU);
   every chunk with Claude Haiku 5.5 (about $1.36); only the chunks that
   can hold an LLM-only fact (706 of 4,733), locally or with Haiku.
-- **Choice (proposed):** prefilter the chunks; landmarks only from the
+- **Choice (agreed, entry #74):** prefilter the chunks; landmarks only from the
   hand-checked landmark seed (with localities and aliases), now
   required; amenities and PBM proximity lists from selectors; validator
   fixes (names to ids, amenity synonyms, duplicates, compact JSON, 800
@@ -2063,7 +2063,7 @@ a decision that changes gets a new entry that refers to the old one.
 - **Reason:** half of the `NEAR` edges were generic words; where a
   landmark is cannot be read from a listing; `qwen3:8b` only partly
   fits the 6 GB GPU (12.4 tokens per second).
-- **Who decided:** Claude proposes; Mariam decides (paid key or local).
+- **Who decided:** Claude proposed; Mariam agreed in entry #74 (local models, D-090).
 - **Prompt log entry:** #73.
 
 ## D-088 — Ollama in compose: CPU by default, GPU and host files
@@ -2074,7 +2074,7 @@ a decision that changes gets a new entry that refers to the old one.
 - **Options considered:** a GPU reservation by default (fails without an
   NVIDIA GPU); a profile off by default (a clean start then has no
   model); a default CPU service with optional files.
-- **Choice (proposed):** `ollama` and a one-time `ollama-pull` job in
+- **Choice (agreed, entry #74):** `ollama` and a one-time `ollama-pull` job in
   `docker-compose.yml` (CPU); `docker-compose.gpu.yml` adds the GPU;
   `docker-compose.host-ollama.yml` moves both into a profile nobody
   turns on, selected on Mariam's laptop with `COMPOSE_FILE` and
@@ -2083,5 +2083,71 @@ a decision that changes gets a new entry that refers to the old one.
   image (3.4 GB) is not pulled.
 - **Reason:** the one-command start keeps working with no key and no
   GPU; nothing is downloaded twice on the laptop.
-- **Who decided:** Claude proposes; Mariam decides (built in P13).
+- **Who decided:** Claude proposed; Mariam agreed in entry #74 (built in P13).
 - **Prompt log entry:** #73.
+
+## D-089 — The pipeline: outbox rows, one job table, two worker pools
+
+- **Date:** 2026-12-08
+- **Question:** How does a new document version reach the RAG index
+  without the crawler calling a model, and without losing or repeating
+  work when a worker dies?
+- **Options considered:** the crawl worker publishes an index message
+  after its commit (lost if it dies between the two); a trigger in the
+  database (hidden logic, hard to test); an outbox row written in the
+  crawl's own transaction and published by the scheduler.
+- **Choice:** the outbox. `store_listing` adds an `index` row to
+  `pipeline_jobs` in the transaction that stores the version (only for
+  sites with an `index` block; test sites only with `INDEX_TEST_SITES`).
+  `pipeline_jobs` has the lifecycle columns of `crawl_tasks` (D-080):
+  the same claim, lock token, retry, backoff, dead-letter list
+  (`pipeline_dead_letters`) and sweeper. The scheduler publishes to
+  `pipeline.index` and `pipeline.embed`; `WORKER_ROLE` gives each
+  worker one queue; `worker-pipeline` and `worker-embed` are their own
+  compose services, scaled by the autoscaler with no rate-limit cap.
+  - The index job locks the document, skips a superseded version,
+    writes the chunks of both settings (replacing them only if they
+    differ), retires the active chunks of other versions and adds one
+    embed job per setting, all in one transaction.
+  - The embed job sends only the texts missing from the cache
+    (`embeddings`, unique per model and content hash) in batches; each
+    batch is stored with its `model_calls` row in one transaction,
+    under the lock token.
+  - A re-index is a new `generation` of index jobs (`pipeline reindex
+    --generation N`); unchanged texts are cache hits.
+- **Reason:** a job exists if and only if its version does; the
+  crawler stays LLM-free; a killed worker loses at most the batch in
+  flight, which is sent again but stored and counted once.
+- **Trade-off:** between the index job and the embed job of a changed
+  page, its new chunks have no vector yet, so the page is not found for
+  a few seconds. Accepted: an old version must not be retrieved.
+- **Who decided:** Claude, within the plan approved in entry #71 and
+  the P13 request (entry #74).
+- **Prompt log entry:** #74.
+
+## D-090 — Local models only: qwen3:8b for extraction, answers and the judge
+
+- **Date:** 2026-12-08
+- **Question:** Which model extracts the graph, writes the answers and
+  judges the evaluation: the local `qwen3:8b` or a paid Claude model?
+- **Options considered:** Claude Haiku 5.5 through a paid key (about
+  $0.70 to $1.80 for the whole dataset, better landmark links);
+  `qwen3:8b` through Ollama (no cost, no key).
+- **Choice:** `qwen3:8b` through Ollama, for all three roles. The
+  Anthropic provider is not built; its name stays in the registry with
+  a clear error ("not built: local models were chosen"). The model
+  interface (D-077) allows adding it later without changing callers.
+- **Reason:** the spike's numbers (P12, `phase2-spike.md`): 96 % valid
+  JSON from `qwen3:8b`, no key, no cost, and the system keeps working
+  offline from a clean checkout.
+- **Cost accepted:** weaker landmark links (half of its `NEAR` edges in
+  the trial were generic words), so landmarks come from the
+  hand-checked seed (D-087); and a run of several hours on the 706
+  prefiltered chunks. That run must go overnight, resume after a stop
+  and never repeat a chunk that is done: it will be queued as one
+  `extract` job per chunk in `pipeline_jobs`, with its result cached by
+  (role, model, prompt version, content hash), so a stopped run
+  continues where it was and a finished chunk is a cache hit (built in
+  P16).
+- **Who decided:** Mariam (entry #74).
+- **Prompt log entry:** #74.

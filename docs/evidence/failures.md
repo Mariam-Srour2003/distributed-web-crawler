@@ -132,3 +132,73 @@ These run in the scenario suite on every push:
 | Two messages for one task: only one worker gets it | `test_claims.py` |
 | A browser page whose frame appears before its data is not stored | `test_javascript.py` |
 | A throttled data request of a page pauses the host | `test_javascript.py` |
+
+## 5. Phase 2 (P13): the kill scripts again, and an embed worker killed
+
+Run on 2026-12-08, on a throwaway project (`lr-p13`) set up as in CI:
+- the fake model provider, with the test sites indexed;
+- the browser image with only the Chromium headless shell
+  (`--only-shell`).
+
+All 76 scenarios passed, and the four kill scripts below.
+
+**Browser worker** (`scenario-kill-browser-worker.sh`).
+- **First run:** it did not test what it should. The worker had just
+  deferred the task (a rate-limit wait, a controlled exit) 0.3 s before
+  `docker kill`, so it was killed while idle. The task finished anyway.
+- **Second run:** killed while loading. The sweeper recovered the task
+  14 s after the kill; another worker finished it (`done/unchanged`).
+  One stored result; the site was asked twice; 20.0 s from the kill to
+  the finished task. `--only-shell` changed nothing.
+
+**HTTP worker** (`scenario-kill-worker.sh`). Recovered: one stored
+result, the page asked twice, 27.1 s.
+
+**Autoscaler** (`scenario-kill-autoscaler.sh`).
+- **First run:** "NOT as expected", 4 workers after the kill where 3
+  were expected. The script had counted while the autoscaler was still
+  starting the last container of one step (three containers created at
+  10:46:56–57, counted at 10:46:58). No container was created after
+  the kill.
+- **The fix:** the script now counts once the number has been steady
+  for 6 seconds.
+- **Second run:** 4 workers before, 4 after; 624 pages, each fetched
+  once; the autoscaler resumed with the lease.
+
+**Embed worker** (`scenario-kill-embed-worker.sh`, new). A slow fake
+model (1.5 s per call, one chunk per call). One listing gets twelve
+new notes; its embed job (`small` setting) has 26 distinct chunks. The
+worker is killed in the middle of its fifth call.
+
+```text
+[11:29:53] docker kill 4c63a4a2aad8 (worker@4c63a4a2aad8), after 4 stored batches
+
+--- the job
+state: done, outcome: embedded, finished by: worker@97364b0cf266, attempts: 0
+  detail: embedded 20, cache hits 6, calls 20, model fake:embed-1024
+--- what the sweeper did
+2026-12-08 11:30:04,305 crawler.scheduler sweeper recovered 1 pipeline job(s): [(1024, 'embed')]
+--- chunks of the job with a vector (expected: 26 of 26, nothing lost)
+26 of 26
+--- the job's model calls
+24 chunks in 24 calls: 4 before the kill, 20 after;
+the other 2 were cache hits (texts embedded by the version's other embed job)
+--- every embedded text stored once and counted once (expected: the two numbers equal)
+new vectors: 31, items counted by model calls: 31
+--- vectors per chunk text (expected: 1 for each)
+most vectors for one text: 1
+--- time from the kill to the finished job
+44.0 seconds
+
+RESULT: recovered. Another embed worker finished the job; nothing lost, nothing embedded twice.
+```
+
+- The 4 batches stored before the kill were not sent again: they are
+  4 of the second worker's 6 cache hits.
+- The batch in flight at the kill was sent again, because its first
+  result was never stored; it was stored and counted once.
+- **An earlier version of this check failed** ("counted 25 of 26"). It
+  compared the job's own calls with all of its chunks. But a chunk
+  that the version's other embed job had already embedded is rightly a
+  cache hit. The check now compares new vectors with counted items
+  over all jobs.
