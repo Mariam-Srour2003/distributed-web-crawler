@@ -1,0 +1,418 @@
+# The landmark seed: the landmarks and projects the graph may use.
+#
+# Written by hand for this project (P16, prompt log entry #78). Every
+# entry was found in the text of the crawled listings first, then given
+# its names and its place from general knowledge of Lebanon. It was not
+# copied from a dataset. Mariam checks it with `graph/check-landmarks.md`,
+# which `crawler graph seed-check` writes from this file and from the
+# listings that mention each entry.
+#
+# The `extract` job may only create a NEAR or IN_PROJECT edge to an entry
+# of this file: a name that is not here is rejected and counted, so
+# "schools", "shops" or "a well-known centre" never become nodes.
+#
+# Fields:
+#   key       stable identity of the node; never reused for another thing
+#   kind      university | hospital | mall | school | hotel | embassy |
+#             museum | square | souk | sight | project
+#             ("project" entries become Project nodes, the others Landmark)
+#   en, ar    the name; `aliases` are the other ways listings write it,
+#             in either language. Matching ignores case, accents and
+#             punctuation, and needs the whole name.
+#   place     the locality (or district) of the places table it stands in,
+#             as "Locality, District" or "District"
+#   only_in   optional: districts in which a mention may be read as this
+#             entry. For a name that two places share (LAU, ABC): a
+#             mention in a listing outside these districts is not this
+#             entry.
+#   note      optional, for the reader
+
+landmarks:
+  # --- Universities ---------------------------------------------------------
+  - key: lau-byblos
+    kind: university
+    en: LAU Byblos campus
+    ar: الجامعة اللبنانية الأميركية - جبيل
+    aliases: [LAU, LAU Byblos, LAU Jbeil, LAU University, Lebanese American University, الجامعة اللبنانية الأميركية, الجامعة اللبنانية الأمريكية, جامعة LAU]
+    place: Blat, Jbeil
+    only_in: [Jbeil]
+  - key: lau-beirut
+    kind: university
+    en: LAU Beirut campus
+    ar: الجامعة اللبنانية الأميركية - بيروت
+    aliases: [LAU, LAU Beirut, LAU University, Lebanese American University, الجامعة اللبنانية الأميركية, الجامعة اللبنانية الأمريكية, جامعة LAU]
+    place: Koraytem, Beirut
+    only_in: [Beirut]
+  - key: aub
+    kind: university
+    en: American University of Beirut (AUB)
+    ar: الجامعة الأميركية في بيروت
+    aliases: [AUB, American University of Beirut, الجامعة الأمريكية في بيروت]
+    place: Bliss, Beirut
+  - key: usek
+    kind: university
+    en: Holy Spirit University of Kaslik (USEK)
+    ar: جامعة الروح القدس - الكسليك
+    aliases: [USEK, USEK University, Holy Spirit University, جامعة الروح القدس, جامعة USEK]
+    place: Kaslik, Keserwan
+  - key: ndu
+    kind: university
+    en: Notre Dame University - Louaize (NDU)
+    ar: جامعة سيدة اللويزة
+    aliases: [NDU, NDU University, NDU college, Notre Dame University]
+    place: Zouk Mosbeh, Keserwan
+  - key: liu-beirut
+    kind: university
+    en: Lebanese International University (LIU), Beirut campus
+    ar: الجامعة اللبنانية الدولية
+    aliases: [LIU, LIU Beirut, Lebanese International University]
+    place: Msaytbeh, Beirut
+    only_in: [Beirut]
+  - key: aust
+    kind: university
+    en: American University of Science and Technology (AUST)
+    ar: الجامعة الأميركية للعلوم والتكنولوجيا
+    aliases: [AUST]
+    place: Achrafieh, Beirut
+  - key: bau-beirut
+    kind: university
+    en: Beirut Arab University (BAU)
+    ar: جامعة بيروت العربية
+    aliases: [BAU, Beirut Arab University]
+    place: Tariq el Jdideh, Beirut
+    only_in: [Beirut]
+  - key: balamand
+    kind: university
+    en: University of Balamand
+    ar: جامعة البلمند
+    aliases: [Balamand University, University of Balamand]
+    place: Koura
+  - key: lu-fine-arts
+    kind: university
+    en: Lebanese University, Faculty of Fine Arts
+    ar: الجامعة اللبنانية - كلية الفنون الجميلة
+    aliases: [Lebanese University – Faculty of Fine Arts, Lebanese University Faculty of Fine Arts]
+    place: Furn El Chebbak, Baabda
+
+  # --- Hospitals --------------------------------------------------------------
+  - key: aubmc
+    kind: hospital
+    en: AUB Medical Center (AUBMC)
+    ar: المركز الطبي في الجامعة الأميركية في بيروت
+    aliases: [AUBMC, AUB MC, AUB Medical Center]
+    place: Hamra, Beirut
+  - key: rizk-hospital
+    kind: hospital
+    en: LAU Medical Center - Rizk Hospital
+    ar: مستشفى رزق
+    aliases: [Rizk Hospital, Hospital Rizk, LAU Medical Center]
+    place: Rizk, Beirut
+  - key: saint-george-hospital
+    kind: hospital
+    en: Saint George Hospital (Roum Hospital)
+    ar: مستشفى القديس جاورجيوس (مستشفى الروم)
+    aliases: [Saint George Hospital, Saint Georges Hospital, St George Hospital, Roum Hospital, مستشفى الروم, مستشفى القديس جورج, مستشفى القديس جاورجيوس, مستشفى سانت جورج]
+    place: Rmeil, Beirut
+  - key: hotel-dieu
+    kind: hospital
+    en: Hôtel-Dieu de France hospital
+    ar: مستشفى أوتيل ديو
+    aliases: [Hotel Dieu, Hôtel-Dieu, Hotel Dieu de France, فندق ديو, أوتيل ديو]
+    place: Hotel Dieu, Beirut
+    note: PBM also uses "Hotel Dieu" as the name of the neighbourhood; that is the place, not a mention of the hospital.
+  - key: serhal-hospital
+    kind: hospital
+    en: Serhal Hospital
+    ar: مستشفى سرحال
+    aliases: [Serhal Hospital]
+    place: Rabieh, Metn
+  - key: mount-lebanon-hospital
+    kind: hospital
+    en: Mount Lebanon Hospital
+    ar: مستشفى جبل لبنان
+    aliases: [Mount Lebanon Hospital]
+    place: Hazmieh, Baabda
+  - key: notre-dame-des-secours
+    kind: hospital
+    en: Notre-Dame des Secours hospital
+    ar: مستشفى سيدة المعونات
+    aliases: [Hôpital Notre-Dame de Secours, Notre-Dame de Secours, Notre Dame des Secours, مستشفى نوتردام دي سيكور]
+    place: Jbeil Town, Jbeil
+  - key: meih
+    kind: hospital
+    en: Middle East Institute of Health (MEIH)
+    ar: مستشفى الشرق الأوسط
+    aliases: [MEIH, Middle East Institute of Health]
+    place: Bsalim, Metn
+
+  # --- Malls and shops ---------------------------------------------------------
+  - key: abc-achrafieh
+    kind: mall
+    en: ABC Achrafieh mall
+    ar: مجمع ABC الأشرفية
+    aliases: [ABC, ABC Mall, ABC Achrafieh, ABC shopping mall]
+    place: Achrafieh, Beirut
+    only_in: [Beirut]
+    note: A mention in Verdun is ABC Verdun, the next entry; the two share the district, so the listing's locality decides.
+  - key: abc-verdun
+    kind: mall
+    en: ABC Verdun mall
+    ar: مجمع ABC فردان
+    aliases: [ABC, ABC Mall, ABC Verdun]
+    place: Verdun, Beirut
+    only_in: [Verdun]
+  - key: abc-dbayeh
+    kind: mall
+    en: ABC Dbayeh mall
+    ar: مجمع ABC ضبية
+    aliases: [ABC, ABC Mall, ABC Dbayeh, ABC shopping mall]
+    place: Dbayeh, Metn
+    only_in: [Metn]
+  - key: le-mall-sin-el-fil
+    kind: mall
+    en: Le Mall, Sin El Fil
+    ar: لو مول سن الفيل
+    aliases: [Le Mall]
+    place: Sin El Fil, Metn
+    only_in: [Metn]
+  - key: city-centre-beirut
+    kind: mall
+    en: City Centre Beirut mall
+    ar: سيتي سنتر بيروت
+    aliases: [City Centre, City Center, City Centre Beirut]
+    place: Hazmieh, Baabda
+    only_in: [Baabda]
+    note: '"Jounieh City Center" in one listing is the middle of Jounieh, not this mall.'
+  - key: galaxy-mall
+    kind: mall
+    en: Galaxy Mall
+    ar: غالاكسي مول
+    aliases: [Galaxy Mall]
+    place: Ain El Remmaneh, Baabda
+  - key: beirut-souks
+    kind: mall
+    en: Beirut Souks
+    ar: أسواق بيروت
+    aliases: [Beirut Souks, Beirut Souk]
+    place: Downtown, Beirut
+  - key: spinneys-jnah
+    kind: mall
+    en: Spinneys supermarket, Jnah
+    ar: سبينيس الجناح
+    aliases: [Spinneys]
+    place: Jnah, Beirut
+    only_in: [Jnah]
+  - key: bhv-jnah
+    kind: mall
+    en: BHV department store, Jnah
+    ar: BHV الجناح
+    aliases: [BHV]
+    place: Jnah, Beirut
+    only_in: [Jnah]
+
+  # --- Schools -------------------------------------------------------------------
+  - key: grand-lycee
+    kind: school
+    en: Grand Lycée Franco-Libanais
+    ar: الليسيه الفرنسية اللبنانية الكبرى
+    aliases: [Grand Lycée franco-Libanais, Grand Lycee Franco-Libanais, Lycée Français, LYCEE FRANCAIS, مدرسة ليسيه فرانسيه]
+    place: Lycee, Beirut
+    note: PBM uses "Lycee" as the name of the neighbourhood; that is the place.
+  - key: acs-beirut
+    kind: school
+    en: American Community School (ACS)
+    ar: مدرسة الجالية الأميركية
+    aliases: [ACS, American Community School]
+    place: Ain el Mraiseh, Beirut
+    only_in: [Beirut]
+  - key: lwis-adma
+    kind: school
+    en: LWIS Adma International School
+    ar: مدرسة LWIS أدما
+    aliases: [LWIS, مدرسة LWIS]
+    place: Fatqa, Keserwan
+    only_in: [Keserwan]
+  - key: sabis-adma
+    kind: school
+    en: SABIS International School, Adma
+    ar: مدرسة سابس أدما
+    aliases: [Sabis, Sabis school, مدرسة سابس]
+    place: Adma w Dafnah, Keserwan
+    only_in: [Keserwan]
+  - key: eastwood-college
+    kind: school
+    en: Eastwood College, Mansourieh
+    ar: مدرسة إيست وود
+    aliases: [East Wood College, Eastwood College, إيست وود]
+    place: Mansourieh, Metn
+
+  # --- Hotels ------------------------------------------------------------------------
+  - key: hilton-habtoor
+    kind: hotel
+    en: Hilton Beirut Habtoor Grand hotel
+    ar: فندق هيلتون حبتور
+    aliases: [Hilton Habtoor, Hilton Habtoor hotel, Habtoor]
+    place: Horsh Tabet, Metn
+  - key: commodore-hotel
+    kind: hotel
+    en: Commodore Hotel
+    ar: فندق الكومودور
+    aliases: [Commodore Hotel]
+    place: Hamra, Beirut
+  - key: phoenicia-hotel
+    kind: hotel
+    en: Phoenicia Hotel
+    ar: فندق فينيسيا
+    aliases: [Phoenicia Hotel]
+    place: Ain el Mraiseh, Beirut
+  - key: marriott-jnah
+    kind: hotel
+    en: Beirut Marriott hotel, Jnah
+    ar: فندق ماريوت الجناح
+    aliases: [Marriott, ماريوت]
+    place: Jnah, Beirut
+    only_in: [Beirut]
+  - key: casino-du-liban
+    kind: sight
+    en: Casino du Liban
+    ar: كازينو لبنان
+    aliases: [Casino du Liban]
+    place: Maameltein, Keserwan
+
+  # --- Embassies, museums, squares, sights ----------------------------------------------
+  - key: us-embassy
+    kind: embassy
+    en: Embassy of the United States, Awkar
+    ar: السفارة الأميركية
+    aliases: [American Embassy, US Embassy, السفارة الأمريكية]
+    place: Awkar, Metn
+  - key: russian-embassy
+    kind: embassy
+    en: Embassy of Russia
+    ar: السفارة الروسية
+    aliases: [Russian Embassy]
+    place: Mar Elias, Beirut
+  - key: french-embassy
+    kind: embassy
+    en: Embassy of France
+    ar: السفارة الفرنسية
+    aliases: [French Embassy]
+    place: Mathaf, Beirut
+  - key: national-museum
+    kind: museum
+    en: National Museum of Beirut
+    ar: المتحف الوطني
+    aliases: [National Museum]
+    place: Mathaf, Beirut
+  - key: sursock-museum
+    kind: museum
+    en: Sursock Museum
+    ar: متحف سرسق
+    aliases: [Sursock Museum]
+    place: Sursock, Beirut
+    note: '"Sursock" alone is the neighbourhood.'
+  - key: sassine-square
+    kind: square
+    en: Sassine Square
+    ar: ساحة ساسين
+    aliases: [Sassine Square]
+    place: Sassine, Beirut
+    note: '"Sassine" alone is the neighbourhood.'
+  - key: jbeil-old-souk
+    kind: souk
+    en: Jbeil old souk
+    ar: سوق جبيل القديم
+    aliases: [Jbeil Souk, Jbeil Souks, Souk Jbeil, Jbeil Old Souk, Byblos Old Souks, سوق جبيل]
+    place: Jbeil Town, Jbeil
+  - key: batroun-souks
+    kind: souk
+    en: Batroun old souks
+    ar: أسواق البترون القديمة
+    aliases: [Batroun Souks, Batroun Souk]
+    place: Batroun Town, Batroun
+  - key: raouche-rock
+    kind: sight
+    en: Raouche Rock (Pigeon Rocks)
+    ar: صخرة الروشة
+    aliases: [Raouche Rock, Pigeon Rocks]
+    place: Rawche, Beirut
+
+  # --- Projects (named buildings, resorts and developments) --------------------------------
+  - key: diya
+    kind: project
+    en: DIYA
+    ar: ديا
+    aliases: [DIYA]
+    place: Brazilia, Baabda
+  - key: waterfront-city
+    kind: project
+    en: Waterfront City Dbayeh
+    ar: واترفرونت سيتي ضبية
+    aliases: [Waterfront City]
+    place: Dbayeh, Metn
+  - key: damac-tower
+    kind: project
+    en: DAMAC Tower
+    ar: برج داماك
+    aliases: [Damac Tower]
+    place: Downtown, Beirut
+  - key: qubic-center
+    kind: project
+    en: Qubic Business Center
+    ar: مركز كيوبيك
+    aliases: [Qubic Center, Qubic square center, Qubic]
+    place: Horsh Tabet, Metn
+  - key: forty-four-tower
+    kind: project
+    en: Forty Four Tower
+    ar: برج فورتي فور
+    aliases: [Forty Four Tower]
+    place: Dekwaneh, Metn
+  - key: boulevard-heights
+    kind: project
+    en: Boulevard Heights
+    ar: بوليفارد هايتس
+    aliases: [Boulevard Heights]
+    place: Tripoli
+  - key: malibu-bay
+    kind: project
+    en: Malibu Bay resort
+    ar: منتجع ماليبو باي
+    aliases: [Malibu Bay, Malibu Bay Resort]
+    place: Kaslik, Keserwan
+  - key: samaya
+    kind: project
+    en: Samaya Beach Resort
+    ar: منتجع سمايا
+    aliases: [Samaya, Samaya Beach Resort]
+    place: Kaslik, Keserwan
+  - key: aqua-marina
+    kind: project
+    en: Aqua Marina resort
+    ar: أكوا مارينا
+    aliases: [Aqua Marina]
+    place: Tabarja, Keserwan
+  - key: st-remon
+    kind: project
+    en: St Remon Resort
+    ar: منتجع سان ريمون
+    aliases: [St Remon Resort, St Remon]
+    place: Bouar, Keserwan
+  - key: heri-bolieu
+    kind: project
+    en: Bolieu Resort, Heri
+    ar: الهري بولييو
+    aliases: [HERI Bolieu Resort, Bolieu Resort, Bolieu, بولييو]
+    place: Batroun
+  - key: satellity
+    kind: project
+    en: Satellity resort
+    ar: منتجع ساتيليتي
+    aliases: [Satellity, Satellity resort]
+    place: Faitroun, Keserwan
+  - key: zaarour-club
+    kind: project
+    en: Zaarour Club
+    ar: نادي الزعرور
+    aliases: [Zaarour Club]
+    place: Zaarour, Metn
