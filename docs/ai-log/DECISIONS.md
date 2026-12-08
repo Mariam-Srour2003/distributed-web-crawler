@@ -2016,3 +2016,72 @@ a decision that changes gets a new entry that refers to the old one.
   structural change comes first and the cheapest to postpone last.
 - **Who decided:** Mariam (entry #71).
 - **Prompt log entry:** #71.
+
+## D-085 — Ollama providers: constrained JSON, thinking off
+
+- **Date:** 2026-12-08
+- **Question:** How do the local models sit behind the P11 interface?
+- **Options considered:** the `ollama` Python package; plain HTTP with
+  `httpx` (already a dependency).
+- **Choice:** `OllamaEmbeddingModel` (`/api/embed`, batches) and
+  `OllamaLanguageModel` (`/api/chat`, JSON schema in `format`, thinking
+  off, temperature 0). A chat answer that is not a JSON object gives
+  `data=None`, so the job counts and rejects it. Anthropic stays a named
+  provider that fails clearly until Mariam decides on a key.
+- **Reason:** no new dependency; constrained output gave 96 % valid JSON
+  on real chunks (the rest were cut off at the token cap).
+- **Who decided:** Claude, within Mariam's brief for P12 (entry #73).
+- **Prompt log entry:** #73.
+
+## D-086 — pgvector image: evidence for the switch
+
+- **Date:** 2026-12-08
+- **Question:** Does our image keep the `lr-dev` data as it is?
+- **Options considered:** the image of D-079; dump and restore.
+- **Choice:** `docker/postgres.Dockerfile` (pgvector 0.8.7, gcc, make
+  and musl-dev in a throwaway stage). On a physical copy of `lr-dev`:
+  no warning, no collation version (musl), extension created, Phase 1
+  search byte-identical on 10 queries. `lr-dev` is not switched; the
+  switch is Mariam's decision.
+- **Reason:** see `docs/architecture/phase2-spike.md`, section 1.
+- **Who decided:** Claude proposes; Mariam decides the switch.
+- **Prompt log entry:** #73.
+
+## D-087 — Extraction runs on prefiltered chunks, landmarks from the seed
+
+- **Date:** 2026-12-08
+- **Question:** Can `qwen3:8b` extract the graph from every chunk?
+- **Options considered:** every chunk locally (28 to 47 hours of GPU);
+  every chunk with Claude Haiku 5.5 (about $1.36); only the chunks that
+  can hold an LLM-only fact (706 of 4,733), locally or with Haiku.
+- **Choice (proposed):** prefilter the chunks; landmarks only from the
+  hand-checked landmark seed (with localities and aliases), now
+  required; amenities and PBM proximity lists from selectors; validator
+  fixes (names to ids, amenity synonyms, duplicates, compact JSON, 800
+  output tokens and one retry); a project with no place takes the
+  listing's place. The model of the full run is Mariam's decision.
+- **Reason:** half of the `NEAR` edges were generic words; where a
+  landmark is cannot be read from a listing; `qwen3:8b` only partly
+  fits the 6 GB GPU (12.4 tokens per second).
+- **Who decided:** Claude proposes; Mariam decides (paid key or local).
+- **Prompt log entry:** #73.
+
+## D-088 — Ollama in compose: CPU by default, GPU and host files
+
+- **Date:** 2026-12-08
+- **Question:** How does Ollama fit the one-command start, and how is it
+  skipped when `OLLAMA_BASE_URL` points to the host?
+- **Options considered:** a GPU reservation by default (fails without an
+  NVIDIA GPU); a profile off by default (a clean start then has no
+  model); a default CPU service with optional files.
+- **Choice (proposed):** `ollama` and a one-time `ollama-pull` job in
+  `docker-compose.yml` (CPU); `docker-compose.gpu.yml` adds the GPU;
+  `docker-compose.host-ollama.yml` moves both into a profile nobody
+  turns on, selected on Mariam's laptop with `COMPOSE_FILE` and
+  `OLLAMA_BASE_URL` in her `.env`. Model users depend on `ollama-pull`
+  with `required: false`. Checked with `docker compose config`; the
+  image (3.4 GB) is not pulled.
+- **Reason:** the one-command start keeps working with no key and no
+  GPU; nothing is downloaded twice on the laptop.
+- **Who decided:** Claude proposes; Mariam decides (built in P13).
+- **Prompt log entry:** #73.

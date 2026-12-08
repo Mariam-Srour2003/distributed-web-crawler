@@ -5557,3 +5557,94 @@ the commit of this entry; pull request [#42](https://github.com/Mariam-Srour2003
 
 **Next step:** Mariam reviews and merges; then P12, the spike, after
 her decision on a paid key.
+
+## Entry #73
+
+- **Date and time:** 2026-12-08 08:17 (UTC+02:00)
+- **Phase:** P12 — spike: models, pgvector and the graph's yield
+- **Git branch:** `main`, then `feat/phase2-spike`
+- **Sent by:** Mariam
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). One sub-agent on
+  Fable (`web-fetch`): read Anthropic's price page for Claude Haiku 5.5.
+
+**Message:**
+
+```text
+Pull request [#42](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/42) is reviewed and merged (`main` is at `4d631e8`). Good work on P11: the schema, the bundle and the moved code being identical made it quick to check. Note for later: core/extract.py was not split; leave it as it is unless P13 really needs it.
+Clean-up first: you may remove the two throwaway volumes `lr-p11_postgres-data` and `lr-p11_rabbitmq-data`, those two by exact name and nothing else.
+Go for P12, the spike. Open its issue, branch from the updated `main`. Its purpose is to answer questions with numbers before we build P13 to P16, so keep the code small and say which parts are throwaway.
+No paid call in P12. Use only the local models already on this laptop through the Ollama installed on Windows (`OLLAMA_BASE_URL=http://host.docker.internal:11434`): `bge-m3` for embeddings and `qwen3:8b` for extraction. No model download.
+What I want measured, on real data from `lr-dev` (read only):
+
+1. pgvector image. Build our own image `FROM postgres:16-alpine` with pgvector. Tell me its size before you build. Test it first on a copy of the data in a throwaway project (not `lr-dev`): it starts with no collation warning, the extension is created, and Phase 1 search gives the same results for 10 queries as `lr-dev` does. Do not switch `lr-dev` to it in this pull request; show me the evidence and I decide.
+2. Embeddings. bge-m3 on about 200 real chunks, English and Arabic: seconds per chunk, and the estimated time for all 3,389 documents. Check with 5 queries (2 in Arabic) that the nearest chunks make sense.
+3. Extraction. The draft ontology on 50 real chunks chosen across the three sites (include Arabic pages and the pages near the landmarks of section 6) with `qwen3:8b`: valid JSON rate, entities and edges per chunk, seconds per chunk, estimated time for the whole dataset, and the typical mistakes with examples.
+4. Can the graph answer multi-hop questions? From the extraction output, show at least two of the chains of section 6 really found (for example listing → near LAU → Blat → Jbeil district), or say plainly that they were not found and why.
+5. Cost of the hosted model, without calling it. Count the input and output tokens of the 50 extractions and work out what the whole dataset would cost with Claude Haiku 5.5 at its published price. Give the link to the price page you used and the date. I decide about the key from this number and from the quality you saw in point 3.
+6. Ollama in the stack. Your proposal for the compose side: CPU service by default, GPU as an optional override, and how the service is skipped when `OLLAMA_BASE_URL` points to the host. Proposal only, with the image size; do not pull the Ollama image yet.
+
+Also: images will have to be rebuilt at some point and Docker's build cache is empty, so a rebuild downloads Chromium again. Tell me the download size and when you would need it; do not start it without my yes.
+Deliver: the real provider classes for Ollama behind the P11 interface (embedder and chat), with unit tests using the fake; a short results file docs/architecture/phase2-spike.md with the numbers above and your recommendation for each (keep the plan, or change it); the decisions recorded. Then stop for review.
+```
+
+**Why I asked this:** To answer the risky questions of Phase 2 with
+real numbers (speed, quality, cost, the graph's yield) before P13 to
+P16 are built.
+
+**What Claude did:**
+
+- **Clean-up:** removed exactly `lr-p11_postgres-data` and
+  `lr-p11_rabbitmq-data`.
+- **Issue and branch:** issue #43, branch `feat/phase2-spike` from
+  `main` at `4d631e8`.
+- **Ollama providers** (kept): `crawler/models/providers/ollama.py`,
+  embedder and chat behind the P11 interface, wired in the registry;
+  `embedding_dimensions` setting; 11 unit tests against a fake Ollama
+  server (420 unit tests pass).
+- **pgvector image** (kept, not used by compose): asked Mariam with the
+  size first; she answered "Build it". Final image 420 MB, 541 kB of
+  its own. Tested on a physical copy of the `lr-dev` data
+  (`pg_basebackup`, read only) in a throwaway container: no warning,
+  extension 0.8.7 created, HNSW index works, Phase 1 search
+  byte-identical on 10 queries.
+- **Throwaway scripts** in `scripts/spike/`: trial chunker (4,733
+  chunks), bge-m3 trial, qwen3:8b trial on 50 chunks, analysis and
+  cost, chain finder, search comparison. The `lr-dev` export they read
+  stays outside the repository.
+- **Results** in `docs/architecture/phase2-spike.md`; decisions D-085
+  to D-088.
+- **Disclosed slips:** a `curlimages/curl` image (36 MB) was pulled by
+  mistake while checking Ollama from a container, then removed; the
+  70 MB of Alpine build packages were downloaded once in a throwaway
+  container while measuring their size, before the question.
+
+**Questions and answers:**
+
+1. pgvector image: may I build it now (about 421 MB, under 1 MB of its
+   own; about 70 MB downloaded)? — Mariam: "Build it (Recommended)".
+
+**Outcome:**
+
+- bge-m3 embeds all 4,733 chunks in 145 s.
+- qwen3:8b gives 96 % valid JSON and 3.2 valid edges per chunk. It
+  takes 36 s per chunk, so 28 to 47 hours for every chunk. Half of the
+  `NEAR` edges are generic words.
+- The LAU Byblos chain is found (5 listings, 2 agencies). The Badaro
+  pair is found by the rule. DIYA is found only with a fallback rule.
+- Haiku 5.5 would cost about $1.36 for every chunk ($0.68 in batch).
+- Recommendation: extract only the 706 prefiltered chunks, and make the
+  landmark seed required.
+
+**Files changed:** `src/crawler/models/providers/ollama.py`,
+`src/crawler/models/registry.py`, `src/crawler/core/settings.py`,
+`tests/unit/test_models.py`, `tests/unit/test_ollama_provider.py`,
+`docker/postgres.Dockerfile`, `scripts/spike/*`, `pyproject.toml`,
+`docs/architecture/phase2-spike.md`, `docs/ai-log/DECISIONS.md`,
+`docs/ai-log/PROGRESS.md`, `docs/ai-log/PROMPT_LOG.md`.
+
+**Commits and pull requests:** `0a2334e`, `a99e46d`, `25131ec`,
+`a79efec` and the commit of this entry; pull request [#44](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/44).
+
+**Next step:** Mariam reviews. She decides about the paid key, the
+`lr-dev` switch to the pgvector image and the Chromium download. Then
+P13.
