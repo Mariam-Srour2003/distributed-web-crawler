@@ -3,7 +3,7 @@
 | File | What it is |
 |---|---|
 | `questions.json` | The 30 questions: category, language, question, expected answer, and for each source the document id, url, property and the exact passages that hold the answer |
-| `check-questions.md` | Mariam's check of the questions: right, wrong or to fix |
+| `check-questions.md` | Mariam's check of the questions, as she marked it on 2026-12-08: 27 right, 3 to fix. The fixes are applied in `questions.json` (each fixed question has a `note`); the header's `checked_by` records how the check was done |
 | `results/<setting>-<key>/` | One run: `run.json` (models, prompts, setting, commit), `answers.jsonl` (every step of every question), `report.md`, `hand-check.md` |
 
 The key of a run is a hash of what decides its answers: the models, the
@@ -34,10 +34,25 @@ judge. A run that stops is started again with the same command.
 - **Correctness**: the judge (`prompts/judge.v1.md`, the same model as
   the answers: likely too kind), and ten answers checked by hand in
   `hand-check.md`, with the agreement between the two.
+- **The ten answers** follow a rule that does not look at the answers:
+  3 single fact, 2 multi-source, 3 multi-hop, 1 listing and 1
+  unanswerable; in each category the first questions by id, English and
+  Arabic in turn; refusals included.
 - **Citation precision**: on the ten hand-checked answers, the cited
-  sources that hold their statement.
+  sources that hold their statement. The file quotes each cited passage.
+- **Period right**: on the same answers, whether "per month" and "per
+  year" are as in the cited listing. The figure check compares digits
+  only, so this is counted by hand.
+- **Disagreements**: every report lists, one by one, the answers judged
+  right without an expected listing found or cited, those judged wrong
+  with every expected listing found, the wrong refusals, the
+  unanswerable questions answered and the answers shown with a figure
+  warning. `report` on two runs adds the multi-hop and listing
+  questions one by one (the baseline for the graph mode).
 - **Refusals**, both sides: unanswerable questions refused, answerable
   ones refused by mistake.
 
-Nothing with contact details is stored: no listing text, only document
-ids, sites and links; the answers have been through the contact scan.
+A run's `answers.jsonl` holds no listing text: only document ids, sites
+and links, and answers that have been through the contact scan. The
+hand-check file quotes the cited passages from the stored text (where
+contact details are already removed), through the contact scan again.
