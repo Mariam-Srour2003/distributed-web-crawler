@@ -157,7 +157,13 @@ this order; the first that fails rejects it:
 | 7 | **Place:** the seed entry may be meant by a listing in this place. A name that is the listing's own locality is the place, not a landmark (PBM calls a neighbourhood "Hotel Dieu"). An entry with `only_in` is admitted only inside those places. If several entries are left, the one in the listing's own locality wins; if none or several do, the name is ambiguous. | `is_the_place`, `wrong_place`, `ambiguous` |
 | 8 | The evidence itself names the entry (in the spike, one `NEAR` LAU edge quoted "close to all shops and services"). | `name_not_in_evidence` |
 | 9 | **Vocabulary:** an amenity is a name of the vocabulary, or one of its synonyms. | `amenity_not_in_vocabulary` |
-| 10 | The same edge was not already given in this answer. | `duplicate` |
+| 10 | The evidence itself says the amenity, by its name or a synonym, as whole words (in the P16 trial, five amenities came with the one sentence "New building with all amenities around"). | `name_not_in_evidence` |
+| 11 | The same edge was not already given in this answer. | `duplicate` |
+
+One thing is corrected, not rejected: the `distance` of a `NEAR` edge is
+kept only if the chunk says those words. In the P16 trial the model
+wrote "walking distance" on 4 of 20 edges whose text gave no distance;
+the edge is kept and the distance left empty.
 
 Every reject is stored in `kg_rejects` with its reason, the fact as the
 model gave it, the chunk and the document version, and is counted by

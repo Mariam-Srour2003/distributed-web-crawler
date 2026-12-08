@@ -102,6 +102,33 @@ def _squash(value: str) -> str:
     return _SPACE.sub(" ", re.sub(r"[^\w]+", " ", seed.fold(value))).strip()
 
 
+# What an Arabic word may carry in front: "the", "and", "with the", "for the".
+_ARABIC_PREFIX = re.compile(r"^(?:وال|بال|لل|ال|و)(?=\w{2})")
+_AMENITY_WORDS = {
+    name: [tuple(_squash(alias).split()) for alias in (name, *synonyms)]
+    for name, synonyms in ontology.AMENITIES.items()
+}
+
+
+def names_amenity(evidence: str, amenity: str) -> bool:
+    """Whether the passage says the amenity, by its name or one of its synonyms.
+
+    Whole words only ("ac" is not in "space"); an Arabic word may carry
+    its article. Found in the trial: five amenities given with one
+    sentence that named none of them.
+    """
+    words = _squash(evidence).split()
+    bare = [_ARABIC_PREFIX.sub("", word) for word in words]
+    for alias in _AMENITY_WORDS[amenity]:
+        size = len(alias)
+        for start in range(len(words) - size + 1):
+            if tuple(words[start : start + size]) == alias:
+                return True
+            if tuple(bare[start : start + size]) == alias:
+                return True
+    return False
+
+
 @dataclass(frozen=True)
 class Fact:
     edge: str
@@ -188,6 +215,9 @@ def validate(
             if amenity is None:
                 reject("amenity_not_in_vocabulary", f"{name!r} is not in the vocabulary", item)
                 continue
+            if not names_amenity(evidence, amenity):
+                reject("name_not_in_evidence", f"the evidence does not say {amenity!r}", item)
+                continue
             key, target_name, resolved = amenity, amenity, "vocabulary"
         else:
             candidates = matcher.by_name(name) or [
@@ -216,6 +246,11 @@ def validate(
             reject("duplicate", f"{edge} to {target_name!r} was already given", item)
             continue
         seen.add((edge, key))
+        # A distance is kept only in the chunk's own words: in the trial the
+        # model wrote "walking distance" where the text gave none.
+        said = _squash(distance)
+        if edge != ontology.NEAR or not said or said not in haystack:
+            distance = ""
         out.facts.append(
             Fact(
                 edge=edge,
@@ -223,7 +258,7 @@ def validate(
                 target_key=key,
                 target_name=target_name,
                 passage=evidence,
-                distance=distance.strip() if edge == ontology.NEAR else "",
+                distance=distance.strip(),
                 resolved=resolved,
             )
         )

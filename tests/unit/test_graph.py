@@ -342,6 +342,35 @@ def test_amenities_come_from_the_vocabulary_and_its_synonyms(matcher):
     assert reasons(result) == ["amenity_not_in_vocabulary"]
 
 
+def test_an_amenity_must_be_said_by_its_own_evidence(matcher):
+    """Found in the trial: amenities given with a sentence that named none of them."""
+    result = check(
+        fact("HAS_AMENITY", "Amenity", "generator", "close to all shops"),
+        fact("HAS_AMENITY", "Amenity", "generator", "has a generator"),
+        matcher=matcher,
+    )
+    assert [reject.reason for reject in result.rejects] == ["name_not_in_evidence"]
+    assert [edge.target_key for edge in result.facts] == ["generator"]
+
+
+@pytest.mark.parametrize(
+    ("evidence", "amenity", "said"),
+    [
+        ("Services - Lift", "elevator", True),
+        ("split Ac in all rooms", "air conditioning", True),
+        ("a large open space", "air conditioning", False),  # "ac" inside a word
+        ("Electricity 24/24", "24/7 electricity", True),
+        ("موقفان للسيارات في الطابق السفلي", "parking", True),
+        ("المصعد والمولد", "elevator", True),
+        ("المصعد والمولد", "generator", True),
+        ("Sweet water well", "water well", True),
+        ("3000 tank of water", "water well", False),
+    ],
+)
+def test_an_amenity_is_found_as_whole_words_in_both_languages(evidence, amenity, said):
+    assert extract.names_amenity(evidence, amenity) is said
+
+
 def test_a_repeated_fact_is_kept_once_and_counted(matcher):
     result = check(
         fact(),
@@ -372,6 +401,15 @@ def test_only_near_keeps_a_distance(matcher):
         matcher=matcher,
     )
     assert result.facts[0].distance == ""
+
+
+def test_a_distance_the_chunk_does_not_say_is_dropped_and_the_edge_kept(matcher):
+    """Found in the trial: "walking distance" written where the text gave none."""
+    result = check(fact(distance="5 minutes by car"), matcher=matcher)
+    assert result.rejects == []
+    assert result.facts[0].distance == ""
+    said = check(fact(distance="Walking  Distance"), matcher=matcher)
+    assert said.facts[0].distance == "Walking  Distance"
 
 
 # --- The fake extractor, as the job uses it ------------------------------------------------
