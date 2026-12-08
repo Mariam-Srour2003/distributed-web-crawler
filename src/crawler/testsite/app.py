@@ -381,14 +381,35 @@ def _rent_label(listing: dict) -> str:
 
 
 @app.post("/__edit")
-def edit_listing(item: int, rent: int | None = None, bedrooms: int | None = None) -> dict:
-    """Change a listing, as a website would between two crawls."""
+def edit_listing(
+    item: int,
+    rent: int | None = None,
+    bedrooms: int | None = None,
+    notes: int | None = None,
+    seed: str = "",
+) -> dict:
+    """Change a listing, as a website would between two crawls.
+
+    `notes` adds that many long paragraphs under a "Notes" heading, made
+    unique by `seed`: text no model has embedded yet, for the pipeline's
+    scenarios (P13).
+    """
     with _lock:
         if rent is not None:
             _listings[item]["rent"] = rent
         if bedrooms is not None:
             _listings[item]["bedrooms"] = bedrooms
+        if notes is not None:
+            _listings[item]["notes"] = [_note(seed, number) for number in range(notes)]
         return {"item": item, **_listings[item]}
+
+
+def _note(seed: str, number: int) -> str:
+    sentence = (
+        f"Note {number + 1} ({seed}): the building has a generator, a water tank and "
+        "a shared garden; the street is quiet at night and close to a bakery."
+    )
+    return " ".join([sentence] * 3)
 
 
 @app.post("/__remove")
@@ -472,6 +493,7 @@ def edit_item(number: int, request: Request) -> Response:
         '<a href="https://t.me/example_office">Telegram</a> '
         f'<a href="/edit/floorplan/{number}">Floor plan</a></p>'
         f"{costs}"
+        f"{_notes_html(listing)}"
         "</main>"
         '<aside class="ad">Advertisement: buy furniture today!</aside>'
         '<section class="similar"><h2>Similar properties</h2>'
@@ -488,6 +510,13 @@ def edit_item(number: int, request: Request) -> Response:
     if request.headers.get("if-none-match") == etag:
         return Response(status_code=304, headers={"ETag": etag})
     return HTMLResponse(html, headers={"ETag": etag})
+
+
+def _notes_html(listing: dict) -> str:
+    notes = listing.get("notes") or []
+    if not notes:
+        return ""
+    return "<h2>Notes</h2>" + "".join(f"<p>{escape(note)}</p>" for note in notes)
 
 
 # --- js.testsite: listings drawn in the browser --------------------------------
