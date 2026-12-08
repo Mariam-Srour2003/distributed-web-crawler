@@ -1,0 +1,459 @@
+"""The knowledge graph (P16): the ontology, the landmark seed, the validator.
+
+No model and no database: the validator and the seed's rules are pure.
+"""
+
+import re
+from pathlib import Path
+
+import pytest
+
+from crawler.graph import extract, ontology, seed
+from crawler.models.providers.fake import FakeLanguageModel, scripted_answer
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+# --- The ontology and its document ------------------------------------------------
+
+
+def _table(text: str, first_cell: str) -> list[list[str]]:
+    """The rows of the first markdown table whose header starts with `first_cell`."""
+    lines = text.splitlines()
+    start = next(i for i, line in enumerate(lines) if line.startswith(f"| {first_cell} |"))
+    rows = []
+    for line in lines[start + 2 :]:
+        if not line.startswith("|"):
+            break
+        rows.append([cell.strip().strip("`") for cell in line.strip("|").split("|")])
+    return rows
+
+
+def test_the_ontology_has_the_size_the_brief_asks_for():
+    assert 4 <= len(ontology.NODE_TYPES) <= 8
+    assert 5 <= len(ontology.EDGE_TYPES) <= 10
+
+
+def test_the_document_and_the_code_name_the_same_node_types():
+    document = (ROOT / "graph" / "ontology.md").read_text(encoding="utf-8")
+    rows = {row[0]: row for row in _table(document, "Node type")}
+    assert set(rows) == set(ontology.NODE_TYPES)
+    for name, node in ontology.NODE_TYPES.items():
+        assert rows[name][1] == node.definition
+        assert rows[name][2] == node.identity
+        assert rows[name][3] == node.origin
+
+
+def test_the_document_and_the_code_name_the_same_edges_and_endpoints():
+    document = (ROOT / "graph" / "ontology.md").read_text(encoding="utf-8")
+    rows = {row[0]: row for row in _table(document, "Edge type")}
+    assert set(rows) == set(ontology.EDGE_TYPES)
+    for name, edge in ontology.EDGE_TYPES.items():
+        assert (rows[name][1], rows[name][2]) == (edge.source, edge.target)
+        assert rows[name][3] == edge.definition
+        assert rows[name][4] == edge.origin
+
+
+def test_every_edge_joins_known_node_types():
+    for edge in ontology.EDGE_TYPES.values():
+        assert edge.source in ontology.NODE_TYPES
+        assert edge.target in ontology.NODE_TYPES
+        ontology.check_edge(edge.name, edge.source, edge.target)
+
+
+@pytest.mark.parametrize(
+    ("edge", "source", "target"),
+    [
+        ("NEAR", "Listing", "Amenity"),  # the spike's HAS_AMENITY from a landmark, reversed
+        ("LANDMARK_IN", "Place", "Place"),  # seen in the spike
+        ("HAS_AMENITY", "Landmark", "Amenity"),
+        ("LOCATED_IN", "Place", "Listing"),  # the right types, the wrong way round
+        ("OWNS", "Listing", "Site"),
+        ("NEAR", "Listing", "Person"),
+    ],
+)
+def test_an_edge_with_wrong_endpoints_is_refused(edge, source, target):
+    with pytest.raises(ontology.OntologyError):
+        ontology.check_edge(edge, source, target)
+
+
+def test_the_model_may_only_propose_edges_from_the_listing():
+    assert ontology.MODEL_EDGES == {
+        "NEAR": "Landmark",
+        "IN_PROJECT": "Project",
+        "HAS_AMENITY": "Amenity",
+    }
+    for name in ontology.MODEL_EDGES:
+        assert ontology.EDGE_TYPES[name].source == ontology.LISTING
+
+
+def test_the_amenities_of_the_document_are_the_vocabulary():
+    document = (ROOT / "graph" / "ontology.md").read_text(encoding="utf-8")
+    section = document.split("## 5. The amenity vocabulary")[1].split("## 6.")[0]
+    paragraph = next(part for part in section.split("\n\n") if part.startswith("swimming pool"))
+    listed = [name.strip() for name in paragraph.replace("\n", " ").rstrip(".").split(",")]
+    assert listed == list(ontology.AMENITIES)
+
+
+# --- The landmark seed ----------------------------------------------------------------
+
+
+@pytest.fixture(scope="module")
+def entries():
+    return seed.load(ROOT / "graph" / "landmarks.yaml")
+
+
+@pytest.fixture(scope="module")
+def matcher(entries):
+    return seed.Matcher(entries)
+
+
+def test_the_seed_file_loads_and_every_entry_is_complete(entries):
+    assert len(entries) >= 40
+    assert len({entry.key for entry in entries}) == len(entries)
+    for entry in entries:
+        assert entry.kind in seed.KINDS
+        assert entry.en and entry.ar
+        assert re.search("[؀-ۿ]", entry.ar), f"{entry.key}: no Arabic name"
+        assert 1 <= len(entry.place) <= 2
+
+
+def test_the_seed_holds_no_contact_detail(entries):
+    text = (ROOT / "graph" / "landmarks.yaml").read_text(encoding="utf-8")
+    assert not re.search(r"\d{6,}", text)
+    assert "@" not in text
+
+
+def test_a_broken_seed_entry_is_refused(tmp_path):
+    path = tmp_path / "seed.yaml"
+    path.write_text("landmarks:\n  - {key: x, kind: castle, en: X, ar: س, place: A}\n", "utf-8")
+    with pytest.raises(seed.SeedError, match="unknown kind"):
+        seed.load(path)
+    path.write_text("landmarks:\n  - {key: x, kind: mall, en: X, place: A}\n", "utf-8")
+    with pytest.raises(seed.SeedError, match="'ar' is missing"):
+        seed.load(path)
+
+
+def test_a_name_is_found_whole_and_whatever_its_case_or_accents(matcher):
+    def keys(text):
+        return {mention.entry.key for mention in matcher.mentions(text)}
+
+    assert keys("just 1 minute from Hôpital Notre-Dame de Secours.") == {"notre-dame-des-secours"}
+    assert keys("near serhal hospital") == {"serhal-hospital"}
+    assert keys("بالقرب من مستشفى سرحال") == {"serhal-hospital"}
+    # "الأمريكية" and "الأميركية" are one word.
+    assert "aub" in keys("دقائق من الجامعة الأمريكية في بيروت (AUB)")
+    # An acronym is matched as written, and never inside a word.
+    assert keys("the best bau we had") == set()
+    assert keys("LAUNDRY room and ABCD") == set()
+
+
+def test_a_short_name_inside_a_longer_one_is_not_counted(matcher):
+    keys = [mention.entry.key for mention in matcher.mentions("Hamra, near AUB Medical Center")]
+    assert keys == ["aubmc"]
+
+
+def test_one_name_in_two_places_is_resolved_by_the_listings_place(matcher):
+    campuses = matcher.by_name("LAU")
+    assert {entry.key for entry in campuses} == {"lau-beirut", "lau-byblos"}
+    byblos, _ = seed.resolve(campuses, ["Blat", "Jbeil", "Mount Lebanon"])
+    beirut, _ = seed.resolve(campuses, ["Hamra", "Beirut", "Beirut"])
+    assert (byblos.key, beirut.key) == ("lau-byblos", "lau-beirut")
+    nowhere, reason = seed.resolve(campuses, ["Zahle Town", "Zahle", "Beqaa"])
+    assert nowhere is None and reason == "wrong_place"
+
+
+def test_the_listings_own_locality_decides_between_two_entries_of_a_district(matcher):
+    malls = matcher.by_name("ABC")
+    verdun, _ = seed.resolve(malls, ["Verdun", "Beirut", "Beirut"])
+    achrafieh, _ = seed.resolve(malls, ["Sassine", "Beirut", "Beirut"])
+    dbayeh, _ = seed.resolve(malls, ["Dbayeh", "Metn", "Mount Lebanon"])
+    assert (verdun.key, achrafieh.key, dbayeh.key) == (
+        "abc-verdun",
+        "abc-achrafieh",
+        "abc-dbayeh",
+    )
+
+
+def test_a_name_that_is_the_listings_own_locality_is_the_place(matcher):
+    entry, reason = seed.resolve(matcher.by_name("Hotel Dieu"), ["Hotel Dieu", "Beirut"])
+    assert entry is None and reason == "is_the_place"
+    entry, _ = seed.resolve(matcher.by_name("Hotel Dieu"), ["Achrafieh", "Beirut"])
+    assert entry.key == "hotel-dieu"
+
+
+def test_a_name_that_is_not_in_the_seed_has_no_entry(matcher):
+    assert matcher.by_name("schools") == []
+    assert seed.resolve([], ["Blat", "Jbeil"]) == (None, "not_in_seed")
+
+
+# --- The prefilter -----------------------------------------------------------------------
+
+
+def test_the_prefilter_keeps_what_only_the_model_can_read(matcher):
+    assert extract.needs_model("Furnished studio within walking distance of the campus", matcher)
+    assert extract.needs_model("شقة للإيجار بالقرب من الجامعة", matcher)
+    assert extract.needs_model("Chalet, Satellity, 3 bedrooms", matcher)  # a seed name alone
+    assert not extract.needs_model("Property Type: Office Area Size: 120 m² Parkings: 2", matcher)
+
+
+# --- The validator -------------------------------------------------------------------------
+
+CHUNK = (
+    "Furnished studio for rent within walking distance of LAU Byblos, close to all shops "
+    "and services. The building has a generator and an elevator. Sea view. "
+    "5 minutes from Jbeil Souk."
+)
+BLAT = ["Blat", "Jbeil", "Mount Lebanon"]
+
+
+def fact(
+    edge="NEAR",
+    target_type="Landmark",
+    name="LAU",
+    evidence="walking distance of LAU Byblos",
+    **more,
+):
+    return {
+        "edge": edge,
+        "target_type": target_type,
+        "name": name,
+        "distance": more.pop("distance", ""),
+        "evidence": evidence,
+        **more,
+    }
+
+
+def check(*facts, chunk=CHUNK, chain=None, matcher):
+    return extract.validate(
+        {"facts": list(facts)}, chunk, BLAT if chain is None else chain, matcher
+    )
+
+
+def reasons(result):
+    return [reject.reason for reject in result.rejects]
+
+
+def test_a_right_fact_becomes_an_edge_to_the_seed_entry(matcher):
+    result = check(fact(distance="walking distance"), matcher=matcher)
+    assert reasons(result) == []
+    (edge,) = result.facts
+    assert (edge.edge, edge.target_type, edge.target_key) == ("NEAR", "Landmark", "lau-byblos")
+    assert edge.distance == "walking distance"
+    assert edge.passage == "walking distance of LAU Byblos"
+
+
+def test_the_same_name_in_another_place_is_another_landmark(matcher):
+    chunk = "Apartment in Hamra, one minute from LAU."
+    result = check(
+        fact(evidence="one minute from LAU"),
+        chunk=chunk,
+        chain=["Hamra", "Beirut", "Beirut"],
+        matcher=matcher,
+    )
+    assert [edge.target_key for edge in result.facts] == ["lau-beirut"]
+
+
+def test_an_answer_that_is_not_a_list_of_facts_is_rejected_whole(matcher):
+    for data in (None, [], {"edges": []}, {"facts": "none"}):
+        result = extract.validate(data, CHUNK, BLAT, matcher)
+        assert result.facts == []
+        assert [(r.level, r.reason) for r in result.rejects] == [("output", "invalid_output")]
+
+
+def test_an_unknown_edge_type_is_rejected(matcher):
+    result = check(fact(edge="LOCATED_IN", target_type="Place", name="Blat"), matcher=matcher)
+    assert reasons(result) == ["unknown_edge_type"] and result.facts == []
+
+
+def test_wrong_endpoints_are_rejected(matcher):
+    result = check(
+        fact(edge="NEAR", target_type="Amenity", name="generator", evidence="a generator"),
+        fact(edge="HAS_AMENITY", target_type="Landmark"),
+        matcher=matcher,
+    )
+    assert reasons(result) == ["wrong_endpoint", "wrong_endpoint"] and result.facts == []
+
+
+def test_a_generic_word_is_not_a_landmark(matcher):
+    result = check(
+        fact(name="shops and services", evidence="close to all shops and services"),
+        matcher=matcher,
+    )
+    assert reasons(result) == ["landmark_not_in_seed"] and result.facts == []
+
+
+def test_a_project_must_be_a_project_of_the_seed(matcher):
+    chunk = "Office in a very prestigious building, next to Forty Four Tower."
+    result = check(
+        fact("IN_PROJECT", "Project", "very prestigious building", "a very prestigious building"),
+        fact(
+            "IN_PROJECT", "Project", "LAU", "next to Forty Four Tower"
+        ),  # a landmark, not a project
+        fact("IN_PROJECT", "Project", "Forty Four Tower", "next to Forty Four Tower"),
+        chunk=chunk,
+        chain=["Dekwaneh", "Metn"],
+        matcher=matcher,
+    )
+    assert reasons(result) == ["project_not_in_seed", "project_not_in_seed"]
+    assert [edge.target_key for edge in result.facts] == ["forty-four-tower"]
+
+
+def test_evidence_that_is_not_in_the_chunk_is_rejected(matcher):
+    result = check(fact(evidence="right next to LAU Byblos campus gate"), matcher=matcher)
+    assert reasons(result) == ["evidence_not_in_chunk"]
+
+
+def test_evidence_is_compared_without_case_spaces_and_punctuation(matcher):
+    result = check(fact(evidence="WALKING   distance of  lau byblos,"), matcher=matcher)
+    assert reasons(result) == []
+    assert [edge.target_key for edge in result.facts] == ["lau-byblos"]
+
+
+def test_evidence_that_does_not_name_the_landmark_is_rejected(matcher):
+    result = check(fact(evidence="close to all shops and services"), matcher=matcher)
+    assert reasons(result) == ["name_not_in_evidence"]
+
+
+def test_a_landmark_in_the_wrong_place_is_rejected(matcher):
+    result = check(fact(), chain=["Zahle Town", "Zahle", "Beqaa"], matcher=matcher)
+    assert reasons(result) == ["wrong_place"]
+
+
+def test_a_neighbourhood_named_after_a_landmark_is_not_near_it(matcher):
+    chunk = "Office for rent in Beirut , Hotel Dieu US$24,000 / Yearly"
+    result = check(
+        fact(name="Hotel Dieu", evidence="in Beirut , Hotel Dieu"),
+        chunk=chunk,
+        chain=["Hotel Dieu", "Beirut"],
+        matcher=matcher,
+    )
+    assert reasons(result) == ["is_the_place"]
+
+
+def test_amenities_come_from_the_vocabulary_and_its_synonyms(matcher):
+    result = check(
+        fact("HAS_AMENITY", "Amenity", "generator", "has a generator"),
+        fact("HAS_AMENITY", "Amenity", "Lift", "an elevator"),
+        fact("HAS_AMENITY", "Amenity", "Quiet & Peaceful Area", "Sea view"),
+        matcher=matcher,
+    )
+    assert [edge.target_key for edge in result.facts] == ["generator", "elevator"]
+    assert reasons(result) == ["amenity_not_in_vocabulary"]
+
+
+def test_a_repeated_fact_is_kept_once_and_counted(matcher):
+    result = check(
+        fact(),
+        fact(name="LAU Byblos"),
+        fact("HAS_AMENITY", "Amenity", "sea view", "Sea view"),
+        fact("HAS_AMENITY", "Amenity", "sea view", "Sea view"),
+        matcher=matcher,
+    )
+    assert [edge.target_key for edge in result.facts] == ["lau-byblos", "sea view"]
+    assert reasons(result) == ["duplicate", "duplicate"]
+
+
+def test_a_malformed_fact_is_rejected_and_the_others_are_kept(matcher):
+    result = check(
+        "NEAR LAU",
+        {"edge": "NEAR", "target_type": "Landmark", "name": 5, "evidence": "x"},
+        fact(name=" "),
+        fact(),
+        matcher=matcher,
+    )
+    assert reasons(result) == ["bad_item", "bad_item", "bad_item"]
+    assert len(result.facts) == 1
+
+
+def test_only_near_keeps_a_distance(matcher):
+    result = check(
+        fact("HAS_AMENITY", "Amenity", "generator", "has a generator", distance="5 minutes"),
+        matcher=matcher,
+    )
+    assert result.facts[0].distance == ""
+
+
+# --- The fake extractor, as the job uses it ------------------------------------------------
+
+
+def _ask(listing: str, *, again: bool = False):
+    model = FakeLanguageModel(scripted_answer)
+    prompt = ("Correction needed.\n\n" if again else "") + f"Listing text:\n{listing}"
+    return model.complete("system", prompt, schema=extract.SCHEMA, max_tokens=800)
+
+
+def test_the_fake_extractor_reads_names_and_amenities(matcher):
+    completion = _ask("Studio near Serhal Hospital with a generator.")
+    result = extract.validate(
+        completion.data,
+        "Studio near Serhal Hospital with a generator.",
+        ["Rabieh", "Metn"],
+        matcher,
+    )
+    assert [(e.edge, e.target_key) for e in result.facts] == [
+        ("NEAR", "serhal-hospital"),
+        ("HAS_AMENITY", "generator"),
+    ]
+
+
+def test_a_broken_answer_gives_no_data_and_a_second_try_can_mend_it():
+    assert _ask("fake-extract-broken near Serhal Hospital").data is None
+    assert _ask("fake-extract-broken near Serhal Hospital", again=True).data is None
+    assert _ask("fake-extract-broken-once near Serhal Hospital").data is None
+    mended = _ask("fake-extract-broken-once near Serhal Hospital", again=True)
+    assert extract.check_shape(mended.data)
+
+
+def test_the_fakes_bad_facts_are_the_ones_validation_rejects(matcher):
+    listing = "Flat near Serhal Hospital. fake-extract-wrong-endpoint fake-extract-invented"
+    result = extract.validate(_ask(listing).data, listing, ["Rabieh", "Metn"], matcher)
+    assert [e.target_key for e in result.facts] == ["serhal-hospital"]
+    assert sorted(reasons(result)) == ["evidence_not_in_chunk", "wrong_endpoint"]
+
+
+def test_the_extract_prompt_has_its_three_parts_and_the_vocabulary_slot():
+    from crawler.rag import prompts
+
+    prompt = prompts.load(str(ROOT / "prompts"), extract.PROMPT_VERSION)
+    assert "{amenities}" in prompt.system
+    assert "{text}" in prompt.user and "{text}" in prompt.retry
+    assert prompt.user.startswith("Listing text:")
+    assert prompt.retry.startswith("Correction needed.")
+    assert '"generator"' in extract.amenity_list()
+
+
+# --- The extract worker pool ------------------------------------------------------------
+
+
+def test_the_extract_worker_reads_its_own_queue():
+    from crawler.core.settings import Settings
+    from crawler.scheduler.engine import pipeline_queue
+    from crawler.worker.__main__ import queues_for
+    from crawler.worker.app import PIPELINE_QUEUES
+
+    assert queues_for(Settings(worker_role="extract")) == [pipeline_queue("extract")]
+    assert pipeline_queue("extract") in PIPELINE_QUEUES
+    for role in ("pipeline", "embed", "answer", "crawl"):
+        assert pipeline_queue("extract") not in queues_for(Settings(worker_role=role))
+
+
+def test_the_compose_file_has_one_extract_worker_that_may_finish_its_call():
+    import yaml
+
+    compose = yaml.safe_load((ROOT / "docker-compose.yml").read_text(encoding="utf-8"))
+    service = compose["services"]["worker-extract"]
+    assert service["environment"]["WORKER_ROLE"] == "extract"
+    assert service["command"] == ["python", "-m", "crawler.worker"]
+    assert service["stop_grace_period"] == "2m"
+    # The autoscaler leaves this pool alone: one model call at a time.
+    from crawler.autoscaler.main import KINDS
+
+    assert "worker-extract" not in KINDS
+
+
+def test_the_images_carry_the_seed_and_the_start_loads_it():
+    dockerfile = (ROOT / "docker" / "backend.Dockerfile").read_text(encoding="utf-8")
+    assert dockerfile.count("COPY graph ./graph") == 2
+    compose = (ROOT / "docker-compose.yml").read_text(encoding="utf-8")
+    assert "python -m crawler.cli graph seed" in compose
