@@ -1,7 +1,11 @@
 {
   "version": 1,
   "about": "The 30 evaluation questions of Phase 2 (brief Part B). Drafted by Claude from listing pages stored in lr-dev; each source names the exact passages that hold the expected answer. url and property are filled from the database by `crawler eval prepare`.",
-  "checked_by": null,
+  "checked_by": {
+    "by": "Mariam",
+    "date": "2026-12-08",
+    "how": "The 160 quoted passages were compared with the stored text again and every question was searched in the database for other matching listings, with a helper; Mariam read and approved the marks in check-questions.md: 27 right, 3 to fix (S05, M01, H05), applied by Claude the same day."
+  },
   "questions": [
     {
       "id": "S01",
@@ -90,7 +94,7 @@
       "id": "S05",
       "category": "single_fact",
       "lang": "en",
-      "question": "What is the monthly rent of the office in Koura that faces the highway, and how large is it?",
+      "question": "What is the monthly rent of the iSOLD office in Amioun, Koura, that faces the highway, and how large is it?",
       "expected": "350 $ a month (cash) for 52 m² (iSOLD).",
       "refuse": false,
       "sources": [
@@ -101,10 +105,12 @@
           "property": "isold:GF82.O.1",
           "passages": [
             "A 52 m2 office for rent in Koura- facing highway",
+            "-City: amioun, koura",
             "-rent per month: 350 $ (cash)"
           ]
         }
-      ]
+      ],
+      "note": "Fixed after Mariam's check: three Confidence offices in Kousba (documents 4727, 4730, 4733) are also on the highway, and Confidence 4949 and 4951 are on the road in Amioun, so the question names iSOLD and Amioun."
     },
     {
       "id": "S06",
@@ -232,7 +238,7 @@
       "category": "multi_source",
       "lang": "en",
       "question": "Compare the villas for rent in Batroun on PBM and on iSOLD: size, bedrooms and rent.",
-      "expected": "PBM: 500 m², 5 bedrooms, US$42,000 a year with a 1500$ deposit. iSOLD: 300 m², 3 bedrooms, 400 m² of terraces, \"600$/year (1 year in advance)\" as the listing writes it.",
+      "expected": "PBM: 500 m², 5 bedrooms, US$42,000 a year with a 1500$ deposit. iSOLD: 300 m², 3 bedrooms, 400 m² of terraces, 600$ (the listing writes \"600$/year (1 year in advance)\", surely a monthly price: 600$ per year or per month are both right; the period does not count against the answer).",
       "refuse": false,
       "sources": [
         {
@@ -258,7 +264,8 @@
             "3 bedrooms"
           ]
         }
-      ]
+      ],
+      "note": "Fixed after Mariam's check: 600$ is accepted either way, and the period is not counted against it."
     },
     {
       "id": "M02",
@@ -563,7 +570,7 @@
       "category": "multi_hop",
       "lang": "en",
       "question": "In which area is the DIYA residential project, and what other apartments are for rent in that area?",
-      "expected": "Brazilia (Baabda): the DIYA flat on PBM is 215 m², 3 bedrooms, US$24,000 a year. Others there: PBM 298 m² at US$18,000 a year; Confidence 280 sqm, 4 bedrooms, 1800$ a month (6 months in advance).",
+      "expected": "Brazilia (Baabda): the DIYA flat on PBM is 215 m², 3 bedrooms, US$24,000 a year. Others there: PBM 298 m² at US$18,000 a year; Confidence 280 sqm, 4 bedrooms, 1800$ a month (6 months in advance); iSOLD 550 m², 5 bedrooms, 3,750 $ (period not written); iSOLD 250 m² with a 130 m² terrace, 3 master bedrooms, 2,200$ negotiable.",
       "refuse": false,
       "sources": [
         {
@@ -599,8 +606,32 @@
             "PRICE:. 1800$ per month ( 6 month in advance)",
             "offers 280 sqm of indoor space. It consists of 4 bedrooms"
           ]
+        },
+        {
+          "document_id": 858,
+          "url": "https://www.isoldrealestate.com/real-estate/property/34265-apartment-for-rent-baabda-town",
+          "site_key": "isold",
+          "property": "isold:MR95.A.72",
+          "passages": [
+            "A 550 m2 apartment for rent in Baabda / Brazilia",
+            "5 bedrooms (2 master)",
+            "Price: 3,750 $"
+          ]
+        },
+        {
+          "document_id": 1461,
+          "url": "https://www.isoldrealestate.com/real-estate/property/49317-apartment-for-rent-baabda-town",
+          "site_key": "isold",
+          "property": "isold:MR95.A.176",
+          "passages": [
+            "A decorated 250 m2 apartment with a terrace for rent in Brazilia/Baabda",
+            "-250 sqm+ 130 sqm terrace",
+            "-3 master bedrooms",
+            "Rental Price : 2,200$ Negotiable"
+          ]
         }
-      ]
+      ],
+      "note": "Fixed after Mariam's check: iSOLD documents 858 and 1461, apartments in Brazilia / Baabda, were added to the expected answer as required (the question asks for the other apartments there)."
     },
     {
       "id": "H06",

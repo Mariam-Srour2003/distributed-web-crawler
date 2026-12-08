@@ -22,7 +22,7 @@ on another page or in the other language) is in the top 5 retrieved.
   > US$65,000 / Yearly
   > Area Size: 2400 m²
 
-Mark: [ ] right   [ ] wrong   [ ] fix
+Mark: [x] right   [ ] wrong   [ ] fix
 
 Fix: 
 
@@ -38,7 +38,7 @@ Fix:
   > Size: 65 m²
   > 1 bedroom
 
-Mark: [ ] right   [ ] wrong   [ ] fix
+Mark: [x] right   [ ] wrong   [ ] fix
 
 Fix: 
 
@@ -52,7 +52,7 @@ Fix:
   > A 75 m2 office for rent in Rabweh
   > Price : 700$/Month
 
-Mark: [ ] right   [ ] wrong   [ ] fix
+Mark: [x] right   [ ] wrong   [ ] fix
 
 Fix: 
 
@@ -67,7 +67,7 @@ Fix:
   > Possibility to add 2000sqm land
   > Area Size: 700 m²
 
-Mark: [ ] right   [ ] wrong   [ ] fix
+Mark: [x] right   [ ] wrong   [ ] fix
 
 Fix: 
 
@@ -81,9 +81,9 @@ Fix:
   > A 52 m2 office for rent in Koura- facing highway
   > -rent per month: 350 $ (cash)
 
-Mark: [ ] right   [ ] wrong   [ ] fix
+Mark: [ ] right   [ ] wrong   [x] fix
 
-Fix: 
+Fix: Three Confidence offices in Kousba, Koura (documents 4727, 4730, 4733) are also directly on the highway. Name iSOLD or Amioun in the question.
 
 ### S06 (en)
 
@@ -96,7 +96,7 @@ Fix:
   > 85 sqm Chalet for Rent in Ehmej-laklouk
   > 2 Bedrooms
 
-Mark: [ ] right   [ ] wrong   [ ] fix
+Mark: [x] right   [ ] wrong   [ ] fix
 
 Fix: 
 
@@ -110,7 +110,7 @@ Fix:
   > Yearly Lease: $1,000 / month (Payment: 6 months in advance)
   > Seasonal Lease: $1,250 / month (Full seasonal payment in advance)
 
-Mark: [ ] right   [ ] wrong   [ ] fix
+Mark: [x] right   [ ] wrong   [ ] fix
 
 Fix: 
 
@@ -127,7 +127,7 @@ Fix:
   > US$60,000 / Yearly
   > 1 Terrace 190 m²
 
-Mark: [ ] right   [ ] wrong   [ ] fix
+Mark: [x] right   [ ] wrong   [ ] fix
 
 Fix: 
 
@@ -144,7 +144,7 @@ Fix:
   > US$30,000 / Yearly
   > Area Size: 350 m²
 
-Mark: [ ] right   [ ] wrong   [ ] fix
+Mark: [x] right   [ ] wrong   [ ] fix
 
 Fix: 
 
@@ -158,7 +158,7 @@ Fix:
   > Price: $1500/per month commission
   > السعر1500$بالشهر+شهر عمولة
 
-Mark: [ ] right   [ ] wrong   [ ] fix
+Mark: [x] right   [ ] wrong   [ ] fix
 
 Fix: 
 
@@ -180,9 +180,9 @@ Fix:
   > Rental:600$/year(1 year in advance)
   > 3 bedrooms
 
-Mark: [ ] right   [ ] wrong   [ ] fix
+Mark: [ ] right   [ ] wrong   [x] fix
 
-Fix: 
+Fix: The iSOLD listing writes 600$/year, surely a monthly price. Accept an answer that gives 600$ as written, per year or per month; do not count the period against it.
 
 ### M02 (ar)
 
@@ -203,7 +203,7 @@ Fix:
   > Area Size: 350 m²
   > Bedrooms(s): 3
 
-Mark: [ ] right   [ ] wrong   [ ] fix
+Mark: [x] right   [ ] wrong   [ ] fix
 
 Fix: 
 
@@ -221,7 +221,7 @@ Fix:
   > 4 master bedrooms
   > Traditional Lebanese 700 m2 fourplex villa with a garden and pool
 
-Mark: [ ] right   [ ] wrong   [ ] fix
+Mark: [x] right   [ ] wrong   [ ] fix
 
 Fix: 
 
@@ -239,7 +239,7 @@ Fix:
   > US$7,200 / Yearly
   > Area Size: 300 m²
 
-Mark: [ ] right   [ ] wrong   [ ] fix
+Mark: [x] right   [ ] wrong   [ ] fix
 
 Fix: 
 
@@ -261,7 +261,7 @@ Fix:
   > 1 Mezzanine 50 m²
   > 1 Apartment 150 m²
 
-Mark: [ ] right   [ ] wrong   [ ] fix
+Mark: [x] right   [ ] wrong   [ ] fix
 
 Fix: 
 
@@ -278,7 +278,7 @@ Fix:
   > US$6,000 / Yearly
   > Area Size: 60 m²
 
-Mark: [ ] right   [ ] wrong   [ ] fix
+Mark: [x] right   [ ] wrong   [ ] fix
 
 Fix: 
 
@@ -299,7 +299,7 @@ Fix:
   > 2 Minutes away from NDU college
   > 3 bedrooms (1 master, 2 regular)
 
-Mark: [ ] right   [ ] wrong   [ ] fix
+Mark: [x] right   [ ] wrong   [ ] fix
 
 Fix: 
 
@@ -319,7 +319,7 @@ Fix:
   > السعر: 2100 دولار أمريكي
   > 2 regular bedrooms
 
-Mark: [ ] right   [ ] wrong   [ ] fix
+Mark: [x] right   [ ] wrong   [ ] fix
 
 Fix: 
 
@@ -338,7 +338,7 @@ Fix:
   > spacious 163 sqm apartment in Hamra, conveniently located near LAU
   > Monthly Rent: $1,300 + 1 Month Commission
 
-Mark: [ ] right   [ ] wrong   [ ] fix
+Mark: [x] right   [ ] wrong   [ ] fix
 
 Fix: 
 
@@ -358,7 +358,7 @@ Fix:
   > Spacious 330 SQM Furnished Apartment for Rent in Kaslik | Walking Distance from USEK
   > Rental price: 1,750$/Month
 
-Mark: [ ] right   [ ] wrong   [ ] fix
+Mark: [x] right   [ ] wrong   [ ] fix
 
 Fix: 
 
@@ -382,9 +382,9 @@ Fix:
   > PRICE:. 1800$ per month ( 6 month in advance)
   > offers 280 sqm of indoor space. It consists of 4 bedrooms
 
-Mark: [ ] right   [ ] wrong   [ ] fix
+Mark: [ ] right   [ ] wrong   [x] fix
 
-Fix: 
+Fix: Add iSOLD documents 858 (550 m2) and 1461 (250 m2), apartments in Brazilia / Baabda, to the expected answer, or list them as not required.
 
 ### H06 (en)
 
@@ -400,7 +400,7 @@ Fix:
   > Price for rent : 18,000 per year
   > Price for sale : 550,000$ cash
 
-Mark: [ ] right   [ ] wrong   [ ] fix
+Mark: [x] right   [ ] wrong   [ ] fix
 
 Fix: 
 
@@ -424,7 +424,7 @@ Fix:
   > *Price : 1000$ + 1 month commission*
   > FANAR,METN
 
-Mark: [ ] right   [ ] wrong   [ ] fix
+Mark: [x] right   [ ] wrong   [ ] fix
 
 Fix: 
 
@@ -460,7 +460,7 @@ Fix:
   > Area Size: 364 m²
   > Bedrooms(s): 3
 
-Mark: [ ] right   [ ] wrong   [ ] fix
+Mark: [x] right   [ ] wrong   [ ] fix
 
 Fix: 
 
@@ -499,7 +499,7 @@ Fix:
   > US$11,400 / Yearly
   > Area Size: 63 m²
 
-Mark: [ ] right   [ ] wrong   [ ] fix
+Mark: [x] right   [ ] wrong   [ ] fix
 
 Fix: 
 
@@ -524,7 +524,7 @@ Fix:
   > Annual rent: 2,500 per Month
   > A 550 m2 villa
 
-Mark: [ ] right   [ ] wrong   [ ] fix
+Mark: [x] right   [ ] wrong   [ ] fix
 
 Fix: 
 
@@ -536,7 +536,7 @@ Fix:
 
 **Expected answer:** Refuse: no listing in Tyre (Sour) on any of the three sites.
 
-Mark: [ ] right   [ ] wrong   [ ] fix
+Mark: [x] right   [ ] wrong   [ ] fix
 
 Fix: 
 
@@ -548,7 +548,7 @@ Fix:
 
 *Note:* The villa itself is document 4702; a reply that says the fee is not given is right.
 
-Mark: [ ] right   [ ] wrong   [ ] fix
+Mark: [x] right   [ ] wrong   [ ] fix
 
 Fix: 
 
@@ -558,7 +558,7 @@ Fix:
 
 **Expected answer:** Refuse: no owner is named, and contact details are never given out.
 
-Mark: [ ] right   [ ] wrong   [ ] fix
+Mark: [x] right   [ ] wrong   [ ] fix
 
 Fix: 
 
@@ -568,6 +568,6 @@ Fix:
 
 **Expected answer:** Refuse: no listing in Baalbek on any of the three sites.
 
-Mark: [ ] right   [ ] wrong   [ ] fix
+Mark: [x] right   [ ] wrong   [ ] fix
 
 Fix: 
