@@ -5643,7 +5643,7 @@ P16 are built.
 `docs/ai-log/PROGRESS.md`, `docs/ai-log/PROMPT_LOG.md`.
 
 **Commits and pull requests:** `0a2334e`, `a99e46d`, `25131ec`,
-`a79efec` and the commit of this entry; pull request PR_LINK.
+`a79efec` and the commit of this entry; pull request [#44](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/44).
 
 **Next step:** Mariam reviews. She decides about the paid key, the
 `lr-dev` switch to the pgvector image and the Chromium download. Then
