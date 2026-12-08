@@ -48,18 +48,24 @@ class OllamaEmbeddingModel:
         model: str = "bge-m3",
         dimensions: int = 1024,
         *,
+        num_gpu: int = -1,
         client: httpx.Client | None = None,
     ) -> None:
         self.name = f"ollama:{model}"
         self.model = model
         self.dimensions = dimensions
+        # -1: Ollama decides; 0: the CPU only (decision D-097).
+        self.num_gpu = num_gpu
         self._client = client or httpx.Client(base_url=base_url, timeout=EMBED_TIMEOUT)
 
     def embed(self, texts: list[str]) -> Embeddings:
         if not texts:
             return Embeddings(vectors=[])
         started = time.perf_counter()
-        payload = _post(self._client, "/api/embed", {"model": self.model, "input": texts})
+        body: dict[str, Any] = {"model": self.model, "input": texts}
+        if self.num_gpu >= 0:
+            body["options"] = {"num_gpu": self.num_gpu}
+        payload = _post(self._client, "/api/embed", body)
         vectors = payload.get("embeddings") or []
         if len(vectors) != len(texts):
             raise OllamaError(f"asked for {len(texts)} vectors, got {len(vectors)}")

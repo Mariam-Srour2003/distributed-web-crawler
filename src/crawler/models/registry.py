@@ -65,7 +65,10 @@ def embedding_model(settings: Settings) -> EmbeddingModel:
         return FakeEmbeddingModel(settings.embedding_dimensions, settings.fake_embed_seconds)
     if settings.embedding_provider == "ollama":
         return OllamaEmbeddingModel(
-            settings.ollama_base_url, settings.embedding_model, settings.embedding_dimensions
+            settings.ollama_base_url,
+            settings.embedding_model,
+            settings.embedding_dimensions,
+            num_gpu=settings.ollama_embed_num_gpu,
         )
     raise _missing("embedding", settings.embedding_provider)
 
