@@ -31,11 +31,20 @@ def build_app() -> Celery:
     settings = get_settings()
     queue_names = load_sites(settings.sites_file).queue_names + list(PIPELINE_QUEUES)
 
-    # One extraction is up to two slow model calls (P16).
-    soft_limit, hard_limit = (
-        (settings.extract_soft_time_limit_seconds, settings.extract_hard_time_limit_seconds)
-        if settings.worker_role == "extract"
-        else (settings.task_soft_time_limit_seconds, settings.task_hard_time_limit_seconds)
+    # One extraction or one answer is up to two slow model calls (P16).
+    by_role = {
+        "extract": (
+            settings.extract_soft_time_limit_seconds,
+            settings.extract_hard_time_limit_seconds,
+        ),
+        "answer": (
+            settings.answer_soft_time_limit_seconds,
+            settings.answer_hard_time_limit_seconds,
+        ),
+    }
+    soft_limit, hard_limit = by_role.get(
+        settings.worker_role,
+        (settings.task_soft_time_limit_seconds, settings.task_hard_time_limit_seconds),
     )
     app = Celery("crawler", broker=settings.broker_url)
     app.conf.update(

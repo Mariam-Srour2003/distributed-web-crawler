@@ -189,6 +189,12 @@ class Settings(BaseSettings):
     # a laptop GPU: the extract worker gets its own time limits.
     extract_soft_time_limit_seconds: int = Field(default=420, ge=1)
     extract_hard_time_limit_seconds: int = Field(default=480, ge=1)
+    # An answer is up to two model calls (the second when the first has a
+    # fault that is worth asking again for). On a laptop GPU a call with
+    # 4,400 tokens of sources took 78 s: with the common limit of 90 s
+    # the job was ended and started again three times (seen 2026-12-10).
+    answer_soft_time_limit_seconds: int = Field(default=240, ge=1)
+    answer_hard_time_limit_seconds: int = Field(default=270, ge=1)
 
     @property
     def user_agent(self) -> str:

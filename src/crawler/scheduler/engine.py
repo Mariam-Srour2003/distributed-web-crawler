@@ -118,11 +118,13 @@ def too_long(job: object, settings: Settings) -> timedelta:
     was thrown away as a lost lock, and the job started again, with no
     end (seen in the long run of P16, entry #79).
     """
-    limit = (
-        settings.extract_hard_time_limit_seconds
-        if getattr(job, "kind", None) == "extract"
-        else settings.task_hard_time_limit_seconds
-    )
+    limit = {
+        "extract": settings.extract_hard_time_limit_seconds,
+        # An answer is up to two model calls too (seen 2026-12-10, entry #81).
+        "answer": settings.answer_hard_time_limit_seconds,
+        # The answer worker also runs the judge jobs, under the same limit.
+        "judge": settings.answer_hard_time_limit_seconds,
+    }.get(getattr(job, "kind", None), settings.task_hard_time_limit_seconds)
     return timedelta(seconds=limit + 30)
 
 
