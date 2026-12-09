@@ -15,6 +15,7 @@ says now.
 """
 
 import time
+import uuid
 from collections import Counter
 
 import httpx
@@ -387,7 +388,11 @@ def test_a_changed_page_loses_the_edge_whose_only_evidence_is_gone(read, module_
         calls_before = session.scalar(select(func.coalesce(func.max(m.ModelCall.id), 0)))
     httpx.post(
         f"{TESTSITE}/__edit",
-        params={"item": 3, "around": "The building has a generator and a parking."},
+        # A reference no earlier run used, so the text is not in the cache.
+        params={
+            "item": 3,
+            "around": f"The building has a generator and a parking. Ref {uuid.uuid4().hex[:8]}.",
+        },
         timeout=10,
     ).raise_for_status()
     crawl_and_settle(module_system, "the changed page")

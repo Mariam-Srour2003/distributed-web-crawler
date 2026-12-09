@@ -262,6 +262,6 @@ def test_a_viewer_reads_only_their_own_questions(admin, viewer, indexed):
 
 def test_ask_checks_its_request(viewer):
     assert viewer.post("/ask", json={"question": "x?"}).status_code == 422
-    assert viewer.post("/ask", json={"question": "Any flat?", "mode": "graph"}).status_code == 422
+    assert viewer.post("/ask", json={"question": "Any flat?", "mode": "tree"}).status_code == 422
     assert viewer.post("/ask", json={"question": "Any flat?", "site": "nowhere"}).status_code == 404
     assert httpx.post(f"{API}/ask", json={"question": "Any flat?"}, timeout=10).status_code == 401
