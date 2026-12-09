@@ -103,7 +103,7 @@ Three real examples of each:
 | `IN_PROJECT` | PBM 1071 → `diya` ("DIYA's 36 units range between 130 and 250 sqm"); Confidence 13614 → `forty-four-tower` ("Office in the prestigious Forty Four Tower, dekwaneh"); Confidence 4982 → `malibu-bay` ("100 sqm chalet in Malibu Bay, Jounieh") |
 | `PROJECT_IN` | `diya` → Brazilia; `forty-four-tower` → Dekwaneh; `malibu-bay` → Kaslik |
 | `HAS_AMENITY` | PBM 1334 → `swimming pool` ("Swimming pool", in the page's list of services); Confidence 4702 → `generator` ("مولد كهربائي"); iSOLD 616 → `sea view` ("Open sea view") |
-| `SAME_PROPERTY_AS` | Candidates only, until the resolver is built (P16 point 5); each pair shares the locality, the area and the monthly price: iSOLD 1594 and PBM 1488 (Badaro, 130 m², $2,000: the office of the P12 spike); iSOLD 1401 and PBM 983 (Clemenceau, 220 m², $1,500); Confidence 13515, PBM 1359 and iSOLD 2146 (Dik El Mehdi, 250 m², $1,200). There are 39 such pairs |
+| `SAME_PROPERTY_AS` | PBM 983 ↔ iSOLD 1401 ("both of type office in Clemenceau, 220 m², 1500 a month"); iSOLD 539 ↔ Confidence 4585 ("both of type apartment in Achrafieh, 75 m², 1150 a month, 1 bedrooms"); iSOLD 191 ↔ Confidence 13171 ("both of type apartment in Jbeil Town, 60 m², 600 a month, 1 bedrooms"). The evidence is the rule's reason, stored with the merge. 16 such edges; see section 8 for the pairs the rule leaves alone |
 
 The examples of the three model edges are what the listings say and
 what the edge must look like; the edges that the model really produced
@@ -127,14 +127,25 @@ edges (3,389 `LISTED_BY`, 3,323 `LOCATED_IN`, 3,373 `OF_TYPE`, 317
 What the model adds is which listing is near which landmark, in which
 project, with which amenities: facts that are written in the free text
 of a listing and in no field. The model reads only the chunks that can
-hold such a fact (the prefilter, `crawler/graph/extract.py`): 1,093 of
-the 5,217 active `large` chunks.
+hold such a fact (the prefilter, `crawler/graph/extract.py`): 1,178 of
+the 5,217 active `large` chunks, of 895 listings. A chunk is read when
 
-A limit that follows: **`HAS_AMENITY` is incomplete.** A chunk that
-lists amenities but has no word of nearness, no project word and no
-seed name is not read by the model, so its amenities are not in the
-graph. A question such as "which listings have a generator" is better
-answered by the text search than by this edge.
+1. it names a landmark or project of the seed, or
+2. it has a word of nearness or a project word ("near", "walking
+   distance", "قرب", "tower", "resort", ...), or
+3. it names an amenity of the vocabulary **and** its listing names a
+   seed entry somewhere (85 chunks, added after stop 1: these are the
+   listings that NEAR and IN_PROJECT questions reach, so their
+   amenities are worth having).
+
+A limit that follows, and that the answers respect: **`HAS_AMENITY` is
+incomplete.** A chunk that lists amenities and passes none of the three
+tests is not read by the model, so its amenities are not in the graph:
+2,979 chunks, on 2,232 listing pages, name an amenity of the vocabulary
+and were not read. The edge says "this listing is known to
+have a generator"; its absence says nothing. Graph mode therefore never
+selects listings by an amenity: the edge only marks the listings that
+other edges or the text search found (D-115).
 
 ## 4. Validation of the model's output
 
@@ -214,3 +225,75 @@ Plain PostgreSQL tables (migration `0009`), traversed with
 `kg_edges` (type, source, target, properties, origin), `kg_evidence`,
 `kg_extractions` (the cache of model answers, by model, prompt version
 and chunk text), `kg_rejects`, `kg_merges`.
+
+## 8. Resolution: which nodes are one thing
+
+`crawler graph resolve` (no model, `crawler/graph/resolve.py`, D-111):
+
+| Rule | Joins | Effect | On `lr-dev` |
+|---|---|---|---|
+| `same_name` | two seed or place nodes of one type with the same normalized name (English or Arabic) under the same parent | the second node is folded into the first | 18 (two spellings of one locality: Gemmayze and Gemmayzeh, Aamchit and Amchit) |
+| `same_listing` | two pages of one site with the same reference | the page is folded into the English page | 106 |
+| `same_property` | two listings of different sites: same locality, property type, area, monthly price, and bedrooms when both give them | a `SAME_PROPERTY_AS` edge; nothing is folded | 16 |
+
+- A folded node is not deleted: it points to the kept node
+  (`merged_into`) and every reader takes the kept node. Each merge is a
+  row of `kg_merges` with its rule and its reason, and can be undone
+  (`crawler graph unmerge ID`); a merge undone by hand is not made
+  again.
+- **What `same_property` leaves alone.** 38 pairs of listings on
+  different sites share the locality, the area and the monthly price.
+  16 are joined. Of the other 22: 16 differ in property type, 5 in the
+  number of bedrooms, and 1 belongs to a group in which two listings of
+  one site both fit (ambiguous, skipped). Most of the 16 are an office,
+  shop or warehouse on one site and "commercial" on Confidence: the
+  Badaro office of the P12 spike (iSOLD 1594, PBM 1488) is one of
+  them. They are probably the same property, and the rule does not say
+  so: a known limit, kept because "commercial" also covers land and
+  whole buildings.
+- 20 merges, chosen by a hash order fixed beforehand, are in
+  `graph/check-merges.md` for Mariam's check.
+
+## 9. Names in two languages
+
+A node is found by its names (`kg_aliases`): the English and Arabic
+names of the seed, the places table and its aliases, and for 246
+localities an Arabic name from `config/place-names-ar.yaml` (written by
+hand, to be checked in `graph/check-place-names.md`, D-112). A property
+type is found by its English and Arabic words ("apartment", "شقة").
+Names are matched as whole words, the longest first, with the Arabic
+article and the attached particles ("بالكسليك").
+
+## 10. When a page changes or is removed
+
+An edge of origin `fields` or `model` lives only while it has
+evidence. The `index` job of a new version removes the evidence of the
+older versions, reads the new text (from the cache when the text is
+unchanged), and deletes the listing's edges that are left with no
+evidence. A page marked removed loses all its evidence, so all its
+edges (D-114).
+
+**A node with no edges left:** a `Listing` or `PropertyType` node is
+deleted. `Place`, `Landmark`, `Project`, `Amenity` and `Site` nodes
+stay: they come from checked files and are true with no listing
+attached ("no listing is near NDU" can only be said while NDU is in
+the graph).
+
+## 11. Limits
+
+- **`HAS_AMENITY` is incomplete** (section 3): amenities in chunks that
+  were not read are not in the graph.
+- **Whose amenity it is** is not checked: a public car park next door
+  can become `parking`.
+- **"Not included" next to an amenity** is left to the model.
+- **A mention is not nearness.** "Perfect for LAU students" names LAU
+  and does not say the listing is near it. Validation checks that the
+  evidence names the landmark, not what the sentence means. How often
+  this happens is measured in the reading
+  (`docs/evidence/graph-extraction.md`).
+- **Landmarks and projects outside the seed** make no edge. The names
+  the model gave and the seed lacks are in `graph/check-landmarks-2.md`
+  for Mariam's marks.
+- **Property types are the sites' own**, and coarse: 943 listings are
+  typed "commercial". Graph mode treats the type as a preference.
+- **`same_property` is strict** (section 8).
