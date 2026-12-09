@@ -87,6 +87,30 @@ def needs_model(chunk_text: str, matcher: seed.Matcher) -> bool:
     return bool(HINTS.search(chunk_text)) or bool(matcher.mentions(chunk_text))
 
 
+def select_chunks(chunks: list[Any], matcher: seed.Matcher) -> list[tuple[Any, bool]]:
+    """The chunks the model should read, each with "names a seed entry".
+
+    `chunks` have `id`, `document_id` and `text`. Three kinds are kept:
+
+    1. a chunk that names a seed entry;
+    2. a chunk with a word of nearness or of a project (`HINTS`);
+    3. a chunk that names an amenity of the vocabulary, when another
+       chunk of the same listing names a seed entry. A listing that the
+       graph can reach through a landmark then has its amenities read
+       too. The amenities of the other listings are not read: a limit
+       stated in `graph/ontology.md`, section 3.
+    """
+    named = {chunk.id for chunk in chunks if matcher.mentions(chunk.text)}
+    named_documents = {chunk.document_id for chunk in chunks if chunk.id in named}
+    out = []
+    for chunk in chunks:
+        if chunk.id in named or HINTS.search(chunk.text):
+            out.append((chunk, chunk.id in named))
+        elif chunk.document_id in named_documents and names_any_amenity(chunk.text):
+            out.append((chunk, False))
+    return out
+
+
 # --- 4. Validation ------------------------------------------------------------------
 
 _SPACE = re.compile(r"\s+")

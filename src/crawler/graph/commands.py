@@ -24,7 +24,7 @@ from crawler.core.contacts import remove_contacts
 from crawler.core.db import session_scope
 from crawler.core.settings import Settings, get_settings
 from crawler.core.sites import load_sites
-from crawler.graph import build, extract, resolve, seed, store
+from crawler.graph import build, extract, resolve, seed, store, update
 from crawler.pipeline.outbox import EXTRACT, is_indexed
 
 
@@ -50,13 +50,19 @@ def build_graph(site_key: str | None = None, settings: Settings | None = None) -
                 select(m.Document.id).where(m.Document.site_key.in_(keys)).order_by(m.Document.id)
             )
         )
-    done = 0
+    done = gone = 0
     for start in range(0, len(ids), 200):
         with session_scope() as session:
             for document_id in ids[start : start + 200]:
-                done += build.sync_listing(session, document_id) == "synced"
+                document = session.get(m.Document, document_id)
+                if not update.is_shown(session, document):
+                    # A page the site no longer shows has no node (point 8).
+                    gone += update.remove_listing(session, document_id)["listing"]
+                    continue
+                done += build.sync_listing(session, document_id, settings) == "synced"
     with session_scope() as session:
         counts["listings"] = done
+        counts["removed_listings_dropped"] = gone
         counts["edges_swept"] = store.sweep_edges(session)
     return counts
 
@@ -65,17 +71,10 @@ def build_graph(site_key: str | None = None, settings: Settings | None = None) -
 
 
 def prefiltered(session: Any, settings: Settings) -> list[tuple[m.Chunk, bool]]:
-    """The active chunks the model should read, with "names a seed entry".
+    """The active chunks the model should read (`extract.select_chunks`).
 
-    Three kinds of chunk, in the order of their content hash:
-
-    1. a chunk that names a seed entry;
-    2. a chunk with a word of nearness or of a project (`extract.HINTS`);
-    3. a chunk that names an amenity of the vocabulary, when another
-       chunk of the same listing names a seed entry. A listing that the
-       graph can reach through a landmark then has its amenities read
-       too. The amenities of the other listings are not read: a limit
-       stated in `graph/ontology.md`, section 6.
+    In the order of their content hash, which is fixed and has nothing
+    to do with what they say.
     """
     matcher = seed.Matcher(build.seed_entries(session))
     chunks = list(
@@ -89,15 +88,7 @@ def prefiltered(session: Any, settings: Settings) -> list[tuple[m.Chunk, bool]]:
             .order_by(m.Chunk.content_hash, m.Chunk.id)
         )
     )
-    named = {chunk.id for chunk in chunks if matcher.mentions(chunk.text)}
-    named_documents = {chunk.document_id for chunk in chunks if chunk.id in named}
-    out = []
-    for chunk in chunks:
-        if chunk.id in named or extract.HINTS.search(chunk.text):
-            out.append((chunk, chunk.id in named))
-        elif chunk.document_id in named_documents and extract.names_any_amenity(chunk.text):
-            out.append((chunk, False))
-    return out
+    return extract.select_chunks(chunks, matcher)
 
 
 def enqueue_extract(

@@ -19,6 +19,7 @@ from crawler.core.settings import Settings, get_settings
 from crawler.core.sites import load_sites
 from crawler.evaluation import judge
 from crawler.graph import extract
+from crawler.graph import update as graph_update
 from crawler.jobs.kinds import PIPELINE
 from crawler.jobs.lifecycle import Backoff, LostLock, claim, kill, locked, release, retry
 from crawler.models.registry import embedding_model
@@ -88,7 +89,14 @@ def run_index(job_id: int, token: str, settings: Settings, started: float) -> st
     with session_scope() as session:
         job = locked(session, PIPELINE, job_id, token)
         outcome, detail = index.index_version(session, job, sites)
-        finish(job, started, outcome=outcome, detail=detail)
+        if outcome == "indexed":
+            # The graph follows the document: new fields, old evidence out,
+            # chunks read again, bare edges deleted (P16 point 8). No model.
+            changed = graph_update.after_index(session, job, settings)
+            detail += "; graph " + ", ".join(
+                f"{name} {value}" for name, value in changed.items() if value not in (0, {}, "")
+            )
+        finish(job, started, outcome=outcome, detail=detail[:1000])
     return outcome
 
 

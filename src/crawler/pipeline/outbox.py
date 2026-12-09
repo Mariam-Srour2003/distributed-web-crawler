@@ -7,6 +7,7 @@ does for crawl tasks, and the sweeper republishes a job whose message
 was lost. No model is called here; the crawler stays LLM-free.
 """
 
+from sqlalchemy import text
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
@@ -28,6 +29,30 @@ def is_indexed(site: Site, settings: Settings | None = None) -> bool:
     if site.test:
         return (settings or get_settings()).index_test_sites
     return True
+
+
+def enqueue_reindex(session: Session, document_id: int) -> int | None:
+    """One more `index` job for a document's current version: its page was
+    marked removed, or came back.
+
+    The content did not change, so there is no new version; the job is
+    how the Phase 2 side (the graph) learns of the page's new state.
+    Only for a document that was indexed before. None if nothing was
+    added.
+    """
+    row = session.execute(
+        text(
+            "SELECT v.id, (SELECT max(j.generation) FROM pipeline_jobs j "
+            "              WHERE j.kind = 'index' AND j.version_id = v.id) "
+            "FROM documents d JOIN document_versions v "
+            "  ON v.document_id = d.id AND v.version = d.current_version "
+            "WHERE d.id = :document"
+        ),
+        {"document": document_id},
+    ).one_or_none()
+    if row is None or row[1] is None:
+        return None
+    return enqueue_index(session, document_id, row[0], generation=row[1] + 1)
 
 
 def enqueue_index(
