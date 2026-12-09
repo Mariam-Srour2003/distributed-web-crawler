@@ -168,6 +168,24 @@ def check_edge(edge_type: str, source_type: str, target_type: str) -> None:
         )
 
 
+# --- How a question names a property type ---------------------------------------------
+# normalized type (Phase 1) -> the words a question may use for it. Only
+# for finding the type in a question; a listing's type comes from its
+# fields.
+PROPERTY_TYPE_WORDS: dict[str, tuple[str, ...]] = {
+    "apartment": ("apartment", "apartments", "flat", "flats", "شقة", "شقق"),
+    "office": ("office", "offices", "مكتب", "مكاتب"),
+    "villa": ("villa", "villas", "فيلا", "فلل", "فيلات"),
+    "chalet": ("chalet", "chalets", "شاليه", "شاليهات"),
+    "shop": ("shop", "shops", "store", "stores", "retail shop", "محل", "محلات"),
+    "warehouse": ("warehouse", "warehouses", "depot", "مستودع", "مستودعات"),
+    "land": ("land", "plot", "أرض", "قطعة أرض"),
+    "building": ("building", "buildings", "مبنى", "بناية"),
+    "house": ("house", "houses", "منزل", "بيت"),
+    "factory": ("factory", "factories", "مصنع", "معمل", "مصانع"),
+    "commercial": ("commercial",),
+}
+
 # --- The amenity vocabulary --------------------------------------------------------
 # name -> the other ways listings write it (lower case; matched after
 # normalization, whole phrase). The model must answer with a name; a

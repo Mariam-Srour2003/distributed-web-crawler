@@ -486,14 +486,16 @@ The resolver joined nodes by three rules, with no model
 
 - `same_name`: two seed nodes of one type with the same name in the same
   place. The second is folded into the first.
-- `same_listing`: two pages of one site that are one listing in two
-  languages (Phase 1's variant group). Folded into the English page.
+- `same_listing`: two pages of one site that are one listing (Phase 1's
+  variant group): its English and Arabic pages, or one reference under
+  two addresses. Folded into the English page with the lowest id.
 - `same_property`: listings of different sites in the same locality with
   the same property type, area and monthly price. They stay two nodes,
   joined by a `SAME_PROPERTY_AS` edge.
 
-{total} merges are active: {by_rule}. {ambiguous} groups of `same_property`
-were left alone because one site had two listings with the same values.
+{total} merges are active: {by_rule}.
+Groups of `same_property` left alone because one site had two listings
+with the same values: {ambiguous}.
 
 Below are {shown} of them. They were not picked by hand: every merge has
 a hash of its rule and of the two nodes it joins, and these are the

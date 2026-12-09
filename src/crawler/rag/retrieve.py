@@ -43,8 +43,13 @@ MAX_WORDS = 32
 PROPERTY = "coalesce(d.variant_group, 'doc:' || d.id)"
 
 
-def keyword_terms(question: str) -> tuple[str, str]:
-    """(english, simple): the words of a question joined with OR, per configuration."""
+def keyword_terms(question: str, spellings: tuple[str, ...] = ()) -> tuple[str, str]:
+    """(english, simple): the words of a question joined with OR, per configuration.
+
+    `spellings` are other ways to write a place the question names
+    ("Dfouny" for "الدفوني"): each is added as one phrase, on the side
+    of its script.
+    """
     words = [word for word in WORD.findall(question) if word.lower() != "or"][:MAX_WORDS]
     english = [word for word in words if not ARABIC.search(word)]
     simple = [
@@ -53,6 +58,11 @@ def keyword_terms(question: str) -> tuple[str, str]:
         if (ARABIC.search(word) and len(word) > 2 and word not in ARABIC_STOP)
         or any(char.isdigit() for char in word)
     ]
+    for spelling in spellings:
+        phrase = " ".join(WORD.findall(spelling))
+        if not phrase or phrase.lower() == "or":
+            continue
+        (simple if ARABIC.search(phrase) else english).append(f'"{phrase}"')
     return " or ".join(english), " or ".join(simple)
 
 
@@ -74,9 +84,16 @@ class VectorHit:
 
 
 def keyword_ranking(
-    session: Session, question: str, *, sites: list[str], limit: int
+    session: Session,
+    question: str,
+    *,
+    sites: list[str],
+    limit: int,
+    spellings: tuple[str, ...] = (),
+    documents: list[int] | None = None,
 ) -> list[KeywordHit]:
-    english, simple = keyword_terms(question)
+    """`documents`: only these (the graph mode ranks the listings it reached)."""
+    english, simple = keyword_terms(question, spellings)
     if not english and not simple:
         return []
     rows = session.execute(
@@ -96,6 +113,7 @@ def keyword_ranking(
               CROSS JOIN q
               WHERE (v.search_en @@ q.en OR v.search_simple @@ q.simple)
                 AND d.site_key = ANY(:sites) AND pg.state <> 'removed'
+                AND (CAST(:documents AS bigint[]) IS NULL OR d.id = ANY(:documents))
             ),
             best AS (
               SELECT DISTINCT ON (property) * FROM hits
@@ -105,13 +123,25 @@ def keyword_ranking(
             ORDER BY rank DESC, document_id LIMIT :limit
             """
         ),
-        {"en": english, "simple": simple, "sites": sites, "limit": limit},
+        {
+            "en": english,
+            "simple": simple,
+            "sites": sites,
+            "limit": limit,
+            "documents": documents,
+        },
     ).all()
     return [KeywordHit(row[0], row[1], row[2], float(row[3])) for row in rows]
 
 
 def vector_ranking(
-    session: Session, vector: list[float], *, model_name: str, setting: str, sites: list[str]
+    session: Session,
+    vector: list[float],
+    *,
+    model_name: str,
+    setting: str,
+    sites: list[str],
+    documents: list[int] | None = None,
 ) -> list[VectorHit]:
     """Every property's closest chunk, closest first (all of them, not a top N)."""
     rows = session.execute(
@@ -127,6 +157,7 @@ def vector_ranking(
               JOIN pages pg ON pg.id = d.page_id
               WHERE c.active AND c.setting = :setting
                 AND d.site_key = ANY(:sites) AND pg.state <> 'removed'
+                AND (CAST(:documents AS bigint[]) IS NULL OR c.document_id = ANY(:documents))
               ORDER BY {PROPERTY}, distance, c.id
             )
             SELECT property, document_id, site_key, chunk_id, distance FROM best
@@ -138,6 +169,7 @@ def vector_ranking(
             "model": model_name,
             "setting": setting,
             "sites": sites,
+            "documents": documents,
         },
     ).all()
     return [VectorHit(row[0], row[1], row[2], row[3], float(row[4])) for row in rows]
@@ -166,6 +198,8 @@ class Retrieval:
     keyword_hits: int
     # The smallest distance over every chunk searched; None without a vector.
     best_distance: float | None
+    # The other spellings of places that the keyword side also searched.
+    spellings: tuple[str, ...] = ()
 
 
 def vector_candidates(
@@ -249,10 +283,31 @@ def hybrid(
     k: int,
     per_site: int = 0,
     max_distance: float | None = None,
+    place_names: bool = False,
+    documents: list[int] | None = None,
 ) -> Retrieval:
-    keywords = keyword_ranking(session, question, sites=sites, limit=candidates)
+    """`place_names`: also search the other spellings of the localities named.
+
+    `documents`: rank only these documents (the graph mode).
+    """
+    spellings = place_spellings(session, question) if place_names else ()
+    keywords = keyword_ranking(
+        session,
+        question,
+        sites=sites,
+        limit=candidates,
+        spellings=spellings,
+        documents=documents,
+    )
     vectors = (
-        vector_ranking(session, vector, model_name=model_name, setting=setting, sites=sites)
+        vector_ranking(
+            session,
+            vector,
+            model_name=model_name,
+            setting=setting,
+            sites=sites,
+            documents=documents,
+        )
         if vector is not None
         else []
     )
@@ -267,7 +322,15 @@ def hybrid(
         ),
         keyword_hits=len(keywords),
         best_distance=vectors[0].distance if vectors else None,
+        spellings=spellings,
     )
+
+
+def place_spellings(session: Session, question: str) -> tuple[str, ...]:
+    """The other spellings of the localities a question names (no model)."""
+    from crawler.graph import names
+
+    return tuple(names.load(session, ("Place",)).other_spellings(question))
 
 
 def chunk_details(session: Session, chunk_ids: list[int]) -> dict[int, dict[str, Any]]:

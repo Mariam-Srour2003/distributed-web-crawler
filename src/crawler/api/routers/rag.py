@@ -55,6 +55,7 @@ def hybrid_search(
             k=settings.rrf_k,
             per_site=settings.rag_site_floor,
             max_distance=settings.rag_max_distance,
+            place_names=settings.rag_place_names,
         )
         page = found.hits[:limit]
         documents = retrieve.document_details(session, [hit.document_id for hit in page])

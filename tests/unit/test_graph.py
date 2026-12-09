@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from crawler.graph import extract, ontology, seed
+from crawler.graph import extract, names, ontology, resolve, seed
 from crawler.models.providers.fake import FakeLanguageModel, scripted_answer
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -562,3 +562,218 @@ def test_writing_the_check_file_again_keeps_the_marks(tmp_path):
 def test_an_amenity_chunk_is_recognised_without_a_model():
     assert extract.names_any_amenity("Parking: 2, مولد كهربائي")
     assert not extract.names_any_amenity("Spacious and bright, call today")
+
+
+# --- The resolver's rules (point 5) ------------------------------------------------------
+
+
+def listing(node, site, **values):
+    defaults = {
+        "document_id": node,
+        "lang": "en",
+        "variant_group": None,
+        "place_id": 7,
+        "place_level": "locality",
+        "place_name": "Badaro",
+        "property_type": "office",
+        "area_m2": 130.0,
+        "price_monthly": 2000.0,
+        "bedrooms": None,
+    }
+    return resolve.ListingRow(node=node, site_key=site, **{**defaults, **values})
+
+
+def test_two_pages_of_one_listing_are_folded_into_the_english_one():
+    rows = [
+        listing(2, "pbm", lang="ar", variant_group="pbm:1"),
+        listing(5, "pbm", lang="en", variant_group="pbm:1"),
+        listing(6, "pbm", lang="en", variant_group="pbm:2"),
+    ]
+    (merge,) = resolve.same_listing(rows)
+    assert (merge.kept, merge.merged, merge.rule, merge.kind) == (5, 2, "same_listing", "merge")
+    assert "pbm:1" in merge.reason
+
+
+def test_a_variant_group_never_joins_two_sites():
+    rows = [
+        listing(1, "pbm", variant_group="x"),
+        listing(2, "isold", variant_group="x"),
+    ]
+    assert resolve.same_listing(rows) == []
+
+
+def test_one_property_on_two_sites_gets_an_edge_not_a_merge():
+    found, ambiguous = resolve.same_property([listing(1, "isold"), listing(2, "pbm")])
+    assert ambiguous == 0
+    assert [(c.kept, c.merged, c.rule, c.kind) for c in found] == [(1, 2, "same_property", "edge")]
+    assert "Badaro" in found[0].reason and "130 m²" in found[0].reason
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"place_id": 8},
+        {"property_type": "shop"},
+        {"area_m2": 131.0},
+        {"price_monthly": 2100.0},
+        {"price_monthly": None},
+        {"area_m2": None},
+        {"place_level": "district"},
+        {"property_type": None},
+    ],
+)
+def test_one_different_or_missing_value_is_not_the_same_property(change):
+    found, _ = resolve.same_property([listing(1, "isold"), listing(2, "pbm", **change)])
+    assert found == []
+
+
+def test_bedrooms_must_agree_only_when_both_sites_give_them():
+    differ = [listing(1, "isold", bedrooms=2), listing(2, "pbm", bedrooms=3)]
+    one_side = [listing(1, "isold", bedrooms=2), listing(2, "pbm")]
+    assert resolve.same_property(differ)[0] == []
+    assert len(resolve.same_property(one_side)[0]) == 1
+
+
+def test_two_listings_of_one_site_with_the_same_values_are_left_alone():
+    rows = [listing(1, "isold"), listing(2, "pbm"), listing(3, "pbm")]
+    assert resolve.same_property(rows) == ([], 1)
+
+
+def test_the_same_site_is_never_its_own_other_site():
+    assert resolve.same_property([listing(1, "pbm"), listing(2, "pbm")]) == ([], 0)
+
+
+def test_a_folded_page_is_not_paired_a_second_time():
+    rows = [
+        listing(1, "pbm", lang="en", variant_group="pbm:1"),
+        listing(2, "pbm", lang="ar", variant_group="pbm:1"),
+        listing(3, "isold"),
+    ]
+    merges, counts = resolve.candidates([], rows)
+    assert [(c.rule, c.kept, c.merged) for c in merges] == [
+        ("same_listing", 1, 2),
+        ("same_property", 1, 3),
+    ]
+    assert counts["same_property_ambiguous_groups"] == 0
+
+
+def test_the_same_name_in_the_same_place_is_one_node_and_elsewhere_two():
+    nodes = [
+        resolve.NamedNode(1, "Place", "Zouk Mosbeh", "ذوق مصبح", "40"),
+        resolve.NamedNode(2, "Place", "Zouk-Mosbeh", None, "40"),
+        resolve.NamedNode(3, "Place", "Zouk Mosbeh", None, "41"),
+        resolve.NamedNode(4, "Landmark", "LAU", None, "Blat, Jbeil"),
+        resolve.NamedNode(5, "Landmark", "LAU", None, "Koraytem, Beirut"),
+    ]
+    assert [(c.kept, c.merged) for c in resolve.same_name(nodes)] == [(1, 2)]
+
+
+def test_the_check_order_is_fixed_and_not_the_order_of_the_ids():
+    keys = [("same_listing", f"Listing:{n}", f"Listing:{n + 1}") for n in range(1, 30)]
+    ordered = sorted(keys, key=lambda key: resolve.check_order(*key))
+    assert ordered == sorted(keys, key=lambda key: resolve.check_order(*key))
+    assert ordered != keys
+
+
+# --- Names in a text (points 6 and 9) -------------------------------------------------------
+
+
+@pytest.fixture(scope="module")
+def graph_names():
+    nodes = [
+        names.Node(1, "Place", "187", "Dfouny", "الدفوني", "locality"),
+        names.Node(2, "Place", "2", "Beirut", "بيروت", "district"),
+        names.Node(3, "Place", "125", "Zouk Mosbeh", "ذوق مصبح", "locality"),
+        names.Node(4, "Place", "131", "Kaslik", "الكسليك", "locality"),
+        names.Node(5, "Landmark", "lau-beirut", "LAU Beirut campus", None),
+        names.Node(6, "Landmark", "lau-byblos", "LAU Byblos campus", None),
+        names.Node(7, "Amenity", "water well", "water well", None),
+        names.Node(8, "PropertyType", "apartment", "apartment", None),
+        names.Node(9, "Place", "8", "Jbeil", "جبيل", "district"),
+        names.Node(10, "Place", "112", "Jbeil Town", "جبيل", "locality"),
+    ]
+    aliases = [
+        (1, "Dfouny"),
+        (1, "الدفوني"),
+        (2, "Beirut"),
+        (2, "بيروت"),
+        (3, "Zouk Mosbeh"),
+        (3, "Zouk-Mosbeh"),
+        (3, "ذوق مصبح"),
+        (4, "Kaslik"),
+        (4, "الكسليك"),
+        (5, "LAU"),
+        (6, "LAU"),
+        (7, "well"),
+        (7, "water well"),
+        (8, "apartments"),
+        (8, "شقق"),
+        (9, "Jbeil"),
+        (9, "جبيل"),
+        (10, "Jbeil Town"),
+        (10, "جبيل"),
+    ]
+    return names.Names.build(nodes, aliases)
+
+
+def keys(found):
+    return [(item.node.type, item.node.key) for item in found]
+
+
+def test_an_arabic_place_name_is_found_with_its_particle_and_article(graph_names):
+    assert keys(graph_names.find("مكتب في الدفوني")) == [("Place", "187")]
+    assert keys(graph_names.find("شقق بالكسليك")) == [
+        ("PropertyType", "apartment"),
+        ("Place", "131"),
+    ]
+    assert keys(graph_names.find("والكسليك")) == [("Place", "131")]
+
+
+def test_names_are_whole_words_and_the_longest_wins(graph_names):
+    assert keys(graph_names.find("offices in Zouk-Mosbeh, Keserwan")) == [("Place", "125")]
+    assert graph_names.find("the Kaslikian coast") == []
+    assert keys(graph_names.find("Jbeil Town")) == [("Place", "112")]
+
+
+def test_a_name_two_nodes_share_gives_both(graph_names):
+    assert keys(graph_names.find("near LAU")) == [
+        ("Landmark", "lau-beirut"),
+        ("Landmark", "lau-byblos"),
+    ]
+
+
+def test_a_common_word_is_not_a_node(graph_names):
+    assert graph_names.find("as well as parking") == []
+    assert keys(graph_names.find("a water well")) == [("Amenity", "water well")]
+
+
+def test_only_a_locality_named_in_arabic_gets_its_latin_spellings(graph_names):
+    assert graph_names.other_spellings("مكتب في الدفوني في بيروت") == ["Dfouny"]
+    assert graph_names.other_spellings("office in Dfouny, Beirut") == []
+    # A district is in too many listings; a name two places share is not decided.
+    assert graph_names.other_spellings("شقق في بيروت") == []
+    assert graph_names.other_spellings("شقة في جبيل") == []
+    assert graph_names.other_spellings("شقق في ذوق مصبح") == ["Zouk Mosbeh"]
+
+
+def test_spellings_join_the_keyword_search_as_phrases_on_the_side_of_their_script():
+    from crawler.rag import retrieve
+
+    english, simple = retrieve.keyword_terms(
+        "مكتب في الدفوني", ("Dfouny", "Sin El Fil", "سن الفيل")
+    )
+    assert english == '"Dfouny" or "Sin El Fil"'
+    assert simple == 'مكتب or الدفوني or "سن الفيل"'
+    assert retrieve.keyword_terms("office in Dfouny") == ("office or in or Dfouny", "")
+
+
+def test_the_arabic_place_names_file_loads_and_is_arabic():
+    from crawler.graph import build
+
+    found = build.arabic_place_names(str(ROOT / "config" / "place-names-ar.yaml"))
+    assert found[("beirut", "dfouny")] == ("الدفوني",)
+    assert found[("keserwan", "zouk mosbeh")][0] == "ذوق مصبح"
+    assert len(found) > 200
+    for arabic in found.values():
+        assert all(re.search("[؀-ۿ]", name) for name in arabic)
+    assert build.arabic_place_names(str(ROOT / "config" / "no-such-file.yaml")) == {}

@@ -11,11 +11,16 @@
 Both are safe to repeat and call no model.
 """
 
+from functools import lru_cache
+from pathlib import Path
+
+import yaml
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from crawler.core import models as m
-from crawler.core.settings import Settings
+from crawler.core.places import normalize_alias
+from crawler.core.settings import Settings, get_settings
 from crawler.core.sites import SitesConfig
 from crawler.graph import ontology, seed, store
 from crawler.pipeline.outbox import is_indexed
@@ -51,20 +56,95 @@ def find_place(session: Session, parts: tuple[str, ...]) -> int | None:
     )
 
 
-def sync_places(session: Session) -> dict[int, int]:
-    """Every place as a node, with its aliases and `PART_OF`. Returns place id -> node id."""
+@lru_cache
+def arabic_place_names(path: str) -> dict[tuple[str, str], tuple[str, ...]]:
+    """(district, locality) in normalized form -> its Arabic names, the first one first.
+
+    From `config/place-names-ar.yaml`, a hand-written file: the sites
+    write most localities in Latin letters only.
+    """
+    file = Path(path)
+    if not file.exists():
+        return {}
+    data = yaml.safe_load(file.read_text(encoding="utf-8")) or {}
+    names: dict[tuple[str, str], tuple[str, ...]] = {}
+    for district, localities in (data.get("names") or {}).items():
+        for locality, arabic in (localities or {}).items():
+            spellings = arabic if isinstance(arabic, list) else [arabic]
+            names[(normalize_alias(district), normalize_alias(locality))] = tuple(
+                str(name) for name in spellings if name
+            )
+    return names
+
+
+def _lang(name: str) -> str:
+    return "ar" if any("؀" <= char <= "ۿ" for char in name) else "en"
+
+
+def sync_place(session: Session, place: m.Place, parent: m.Place | None, settings: Settings) -> int:
+    """One place as a node, with every name it is found under. Returns the node id.
+
+    The names: the two names of the places table, its aliases (the
+    spellings the sites use), and the Arabic names of the hand-written
+    file. The same names serve retrieval (`rag.places`).
+    """
+    arabic: tuple[str, ...] = ()
+    if parent is not None and place.level == "locality":
+        arabic = arabic_place_names(settings.place_names_file).get(
+            (normalize_alias(parent.name_en), normalize_alias(place.name_en)), ()
+        )
+    node = store.upsert_node(
+        session,
+        ontology.PLACE,
+        str(place.id),
+        place.name_en,
+        name_ar=place.name_ar or (arabic[0] if arabic else None),
+        origin=ontology.SEED,
+        properties={"level": place.level},
+    )
+    for name in (place.name_en, place.name_ar):
+        if name:
+            store.add_alias(session, node, name, source="places", lang=_lang(name))
+    for alias in session.scalars(
+        select(m.PlaceAlias.alias).where(m.PlaceAlias.place_id == place.id)
+    ):
+        store.add_alias(session, node, alias, source="places", lang=_lang(alias))
+    for name in arabic:
+        store.add_alias(session, node, name, source="place-names-ar", lang="ar")
+    return node
+
+
+def ensure_place(session: Session, place_id: int, settings: Settings) -> int | None:
+    """The node of one place and of the places above it, with `PART_OF`.
+
+    A locality is learned while a site is crawled, after `graph seed`
+    ran: its node is made when the first listing in it is synced.
+    """
+    place = session.get(m.Place, place_id)
+    if place is None:
+        return None
+    parent = session.get(m.Place, place.parent_id) if place.parent_id is not None else None
+    node = sync_place(session, place, parent, settings)
+    if parent is not None:
+        above = ensure_place(session, parent.id, settings)
+        if above is not None:
+            store.upsert_edge(
+                session,
+                ontology.PART_OF,
+                (node, ontology.PLACE),
+                (above, ontology.PLACE),
+                origin=ontology.SEED,
+            )
+    return node
+
+
+def sync_places(session: Session, settings: Settings) -> dict[int, int]:
+    """Every place as a node, with its names and `PART_OF`. Returns place id -> node id."""
     places = list(session.scalars(select(m.Place).order_by(m.Place.id)))
+    by_id = {place.id: place for place in places}
     nodes: dict[int, int] = {}
     for place in places:
-        nodes[place.id] = store.upsert_node(
-            session,
-            ontology.PLACE,
-            str(place.id),
-            place.name_en,
-            name_ar=place.name_ar,
-            origin=ontology.SEED,
-            properties={"level": place.level},
-        )
+        nodes[place.id] = sync_place(session, place, by_id.get(place.parent_id), settings)
     for place in places:
         if place.parent_id is not None:
             store.upsert_edge(
@@ -74,10 +154,18 @@ def sync_places(session: Session) -> dict[int, int]:
                 (nodes[place.parent_id], ontology.PLACE),
                 origin=ontology.SEED,
             )
-    for alias in session.scalars(select(m.PlaceAlias)):
-        if alias.place_id in nodes:
-            lang = "ar" if any("؀" <= char <= "ۿ" for char in alias.alias) else "en"
-            store.add_alias(session, nodes[alias.place_id], alias.alias, source="places", lang=lang)
+    # An Arabic name that left the file leaves the node.
+    wanted = {
+        (nodes[place.id], normalize_alias(name))
+        for place in places
+        if place.parent_id in by_id and place.level == "locality"
+        for name in arabic_place_names(settings.place_names_file).get(
+            (normalize_alias(by_id[place.parent_id].name_en), normalize_alias(place.name_en)), ()
+        )
+    }
+    for alias in session.scalars(select(m.KgAlias).where(m.KgAlias.source == "place-names-ar")):
+        if (alias.node_id, alias.alias_normalized) not in wanted:
+            session.delete(alias)
     # A place that left the table (two spellings joined) leaves the graph.
     session.execute(
         delete(m.KgNode).where(
@@ -90,7 +178,7 @@ def sync_places(session: Session) -> dict[int, int]:
 
 def sync_seed(session: Session, settings: Settings, sites: SitesConfig) -> dict[str, int]:
     """Bring every node and edge that comes from a hand-checked file up to date."""
-    place_nodes = sync_places(session)
+    place_nodes = sync_places(session, settings)
     counts = {
         "places": len(place_nodes),
         "sites": 0,
@@ -222,7 +310,7 @@ LISTING_PROPERTIES = (
 )
 
 
-def sync_listing(session: Session, document_id: int) -> str:
+def sync_listing(session: Session, document_id: int, settings: Settings | None = None) -> str:
     """The listing's node and field edges, from its current version. Returns what was done.
 
     The evidence of field edges is replaced (the fields may have
@@ -277,6 +365,8 @@ def sync_listing(session: Session, document_id: int) -> str:
         field_edge(ontology.LISTED_BY, site, ontology.SITE, "site", document.url)
     if listing.place_id is not None:
         place = store.node_id(session, ontology.PLACE, str(listing.place_id))
+        if place is None:
+            place = ensure_place(session, listing.place_id, settings or get_settings())
         if place is not None:
             field_edge(
                 ontology.LOCATED_IN,
@@ -293,6 +383,8 @@ def sync_listing(session: Session, document_id: int) -> str:
             listing.property_type,
             origin=ontology.FIELDS,
         )
+        for word in ontology.PROPERTY_TYPE_WORDS.get(listing.property_type, ()):
+            store.add_alias(session, kind, word, source="vocabulary", lang=_lang(word))
         field_edge(
             ontology.OF_TYPE, kind, ontology.PROPERTY_TYPE, "property_type", listing.property_type
         )

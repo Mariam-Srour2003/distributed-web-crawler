@@ -37,6 +37,9 @@ class Settings(BaseSettings):
     places_file: str = "config/places.yaml"
     # The landmarks and projects the graph may use (P16), checked by hand.
     landmarks_file: str = "graph/landmarks.yaml"
+    # Arabic names of the localities the sites write in Latin letters only;
+    # aliases of the graph's Place nodes and of retrieval (P16 point 6).
+    place_names_file: str = "config/place-names-ar.yaml"
 
     # Shown to every website in the User-Agent. The repository is public.
     crawler_contact: str = REPOSITORY_URL
@@ -168,6 +171,9 @@ class Settings(BaseSettings):
     # Refusal before any model call: no keyword hit and no chunk closer
     # than this cosine distance (calibrated on lr-dev, D-092).
     rag_max_distance: float = Field(default=0.38, gt=0, le=2)
+    # The keyword side also searches the other spellings of a locality the
+    # question names (Arabic and Latin), from the graph's names (P16 point 6).
+    rag_place_names: bool = True
     # How long a search waits for its query vector before it falls back
     # to keywords only (D-091).
     query_wait_seconds: float = Field(default=20.0, gt=0)

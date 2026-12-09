@@ -12,9 +12,10 @@ order:
    of one name; a landmark entered twice). The second is folded into
    the first. A name shared by two *different* places is not a
    duplicate: "LAU" is two campuses, and they stay two.
-2. `same_listing`: two listings of one site that Phase 1 gave one
-   variant group (the English and the Arabic page of one listing). The
-   others are folded into the English page, or the lowest id.
+2. `same_listing`: two pages of one site that Phase 1 gave one
+   variant group: the English and the Arabic page of one listing, or
+   one reference published under two addresses. The others are folded
+   into the English page with the lowest id.
 3. `same_property`: listings of *different* sites in the same locality
    of the places table, with the same property type, the same area and
    the same monthly price (and the same number of bedrooms when both
@@ -146,7 +147,7 @@ def same_listing(rows: list[ListingRow]) -> list[Candidate]:
                     other.node,
                     SAME_LISTING,
                     MERGE,
-                    f"one listing of {site} in two languages: documents {kept.document_id} "
+                    f"one listing of {site} on two pages: documents {kept.document_id} "
                     f"({kept.lang}) and {other.document_id} ({other.lang}) share the "
                     f"variant group {group_key!r}",
                 )
@@ -210,7 +211,7 @@ def same_property(
                         SAME_PROPERTY,
                         EDGE,
                         f"{first.site_key} {first.document_id} and {second.site_key} "
-                        f"{second.document_id}: both a {first.property_type} in "
+                        f"{second.document_id}: both of type {first.property_type} in "
                         f"{first.place_name}, {round(first.area_m2 or 0)} m², "
                         f"{round(first.price_monthly or 0)} a month{rooms}",
                     )

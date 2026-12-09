@@ -141,6 +141,7 @@ def answer(settings: Settings, job_id: int, token: str, payload: dict[str, Any])
             k=settings.rrf_k,
             per_site=settings.rag_site_floor,
             max_distance=settings.rag_max_distance,
+            place_names=settings.rag_place_names,
         )
         usable = [hit for hit in found.hits if hit.chunk_id is not None]
         picked = pick_balanced(
@@ -169,6 +170,7 @@ def answer(settings: Settings, job_id: int, token: str, payload: dict[str, Any])
                 round(found.best_distance, 4) if found.best_distance is not None else None
             ),
             "max_distance": settings.rag_max_distance,
+            "place_spellings": list(found.spellings),
             "sources_per_site": _per_site(sources),
             # The fused order before the sources are balanced across
             # sites: what Recall@5 is measured on (P15).
