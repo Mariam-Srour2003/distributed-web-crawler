@@ -58,7 +58,7 @@ changes in its section 10. Each work phase has one issue.
 | P13 | Pipeline and RAG index: `pipeline_jobs`, outbox, chunker, boilerplate rules, embeddings with cache, re-index; `lr-dev` on pgvector; Chromium headless shell | A1–A3 | 1.5 days | done (merged 2026-12-08, `ff3f440`) | [#45](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/45) | [#46](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/46) |
 | P14 | Hybrid search, cited answers, Ask page; the dispatch cap for pipeline jobs | A4–A6, API, UI | 1.5 days | done (merged 2026-12-08, `926c7ca`) | [#47](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/47) | [#48](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/48) |
 | P15 | Evaluation: 30 questions (Mariam checks), runner, metrics, two chunking settings; first the three answer fixes of entry #76 | B | 1 day + Mariam | done (merged 2026-12-08, `35b3050`); hand check done and reported in entry #78 | [#49](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/49) | [#50](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/50) |
-| P16 | Graph: ontology, extraction, resolution (20 merges, Mariam checks), traversal, updates, graph view | C1–C6 | 2.5 days | in progress: stop 1 reached (entry #78), the long run waits for Mariam's go | [#51](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/51) | — |
+| P16 | Graph: ontology, extraction, resolution (20 merges, Mariam checks), traversal, updates, graph view | C1–C6 | 2.5 days | in progress: stop 2 reached (entries #79 and #80), pull request open for review | [#51](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/51) | — |
 | P17 | Bonuses: re-ranker, link-table edges, both measured | A+, C+ | 0.5–1 day | planned | — | — |
 | P18 | Comparison, report, video, deliverables | C7, Report, Video | 1 day | planned | — | — |
 
@@ -70,39 +70,60 @@ pull request first.
 
 ## Current phase
 
-**P16, the knowledge graph: stop 1 is reached (entry #78).** Points 1
-to 4 are built and the 50-chunk trial is read; the long extraction run
-has not been started and waits for Mariam's go. P15 is merged
-(`35b3050`). Branch `feat/knowledge-graph`, issue #51, started
-2026-12-08 (the three-day limit of entry #78 ends on 2026-12-11).
+**P16, the knowledge graph: stop 2 is reached (entries #79, #80).**
+All eleven points are built, the long extraction run is done and read,
+and the pull request is open for review. Branch `feat/knowledge-graph`,
+issue #51, started 2026-12-08 (the three-day limit ends on 2026-12-11;
+stop 2 came on the second day).
 
-- **Hand check of P15** (entry #78): 5 correct, 4 partly, 1 wrong; 18
-  of 21 citations hold (86%); no wrong period; the judge agrees on 6 of
-  the 8 graded answers and is the stricter one on M01 and M02
-  (`docs/evidence/evaluation.md`). Mariam keeps `large` (D-104) and the
-  limit of 0.38 as a named limit (D-105).
-- **Ontology** (D-106): `graph/ontology.md`, 7 node types and 10 edge
-  types; the model creates no node and proposes three edge types.
-- **Tables** (migration 0009): nodes, aliases, edges, evidence,
-  extractions, rejects, merges. Every edge is checked against the
-  ontology when it is written.
-- **Seed** (D-107): `graph/landmarks.yaml`, 59 entries. **For Mariam:**
-  `graph/check-landmarks.md`, about 40 minutes.
-- **Edges with no model**, on `lr-dev`: 3,389 listings, 10,461 edges
-  from fields and seed, 10,085 pieces of evidence.
-- **Extraction** (D-108): `extract` jobs, one per prefiltered chunk
-  (1,093 of 5,217), on `worker-extract`; prompt `prompts/extract.v1.md`.
-- **Trial** (`docs/evidence/graph-extraction.md`): 50 of 50 answers
-  valid; 41 of 44 edges right when read (93%); 12.0 s per chunk. Two
-  rules added after the reading (D-109): 42 of 43 on the same chunks,
-  19 of 20 on twelve others. Stop, start and kill of the worker tried.
-  The full run: 1,031 chunks, 3.4 to 3.9 hours.
-- **Tests:** 581 unit tests; 96 scenarios (5 new) on a throwaway
-  project with the fake models.
+- **Seed check** (D-110, Mariam): 52 right, 7 fixed. Measured on the
+  stored answers, the seven fixes changed one edge.
+- **The long run** (`docs/evidence/graph-extraction.md`, sections 8 to
+  12): 1,178 chunks of 895 listings, all done, none failed or
+  dead-lettered, 4 h 34 min on the local model, 13.7 s per chunk. One
+  answer was not valid. Model edges: 634 `HAS_AMENITY`, 124 `NEAR`, 2
+  `IN_PROJECT`; 1,715 items refused, 1,054 of them names the seed does
+  not hold. During the run the database container was recreated by my
+  own rebuild (no data lost) and the sweeper took back a slow job three
+  times (fixed, `c393edf`).
+- **Fresh reading** (D-116; the reader was Claude): `NEAR` 20 of 20
+  right, `HAS_AMENITY` 19 of 20, `IN_PROJECT` 2 of 2 (all there are).
+  No rule written from them (D-117).
+- **Faults named, not fixed** (D-117): a `NEAR` made from "NDU
+  highway" (listing 13689); projects of the seed called landmarks by
+  the model, so ten listings lack an `IN_PROJECT` edge; "installation"
+  of heating read as heating; and the two from the trial.
+- **Resolution** (D-111): 140 merges (106 same listing, 18 same name,
+  16 same property), each stored with its reason and reversible.
+  **For Mariam:** `graph/check-merges.md`, 20 merges chosen by a hash.
+- **For Mariam:** `graph/check-landmarks-2.md`, 139 refused names to
+  mark (527 in all; 189 places, 186 general words and 13 already in
+  the seed are left out by rule), and `graph/check-place-names.md`.
+- **Arabic place names** (D-112), **traversal and its API** (D-113),
+  **updates** (D-114), **graph mode of `/ask`** (D-115), **graph view**
+  in both languages: built; `docs/architecture/graph.md`.
+- **Graph mode evaluated** on the 30 questions
+  (`docs/evidence/evaluation.md`):
 
-Next: Mariam checks the seed and says go for the long run; meanwhile
-points 6 to 8 (Arabic place names, traversal and its API, updates) on
-the edges that need no model. Then points 5 and 9 to 11 and stop 2.
+  | | RAG `large` | Graph |
+  |---|---|---|
+  | Recall@5 | 82% | 95% |
+  | Judge's score, all | 58% | 65% |
+  | Multi-hop, judge's score | 31% | 44% |
+  | Multi-hop, judged correct | 1 of 8 | 0 of 8 |
+  | Multi-hop, cited listings that are expected | 9 of 25 | 17 of 21 |
+  | Wrongly refused | 4 of 26 | 0 of 26 |
+  | Unanswerable refused | 4 of 4 | 3 of 4 |
+
+  H01, H02 and H04 (the NEAR questions) cite only expected listings.
+  Graph mode is worse on H06 and M06 (the computed monthly rent set
+  against a yearly one) and answers U02, which has no answer.
+- **Tests:** 640 unit tests; 101 scenarios on a throwaway project with
+  the fake models: 100 passed and 1 error (a deadlock in a fixture's
+  cleanup, not fixed; the file passes alone); UI checks pass.
+
+Next: Mariam reviews the pull request, marks the two check files and
+answers the questions of stop 2. Then P17 (bonuses).
 
 **Earlier: P15, evaluation: the full runs and the pull request (entry
 #77).** Branch `feat/rag-evaluation`, issue #49.
@@ -535,6 +556,10 @@ Next:
   changed without Mariam's decision.
 - **Multi-hop answers are weak in RAG** (31% by the judge on `large`):
   expected, and the baseline for the graph mode in P18.
+- **Graph mode is not yet better where it counts** (P16): no
+  multi-hop answer is judged fully correct (RAG: one), the judge's
+  verdicts of the graph run are not hand-checked, and two answers got
+  worse through the fields line. `IN_PROJECT` has two edges.
 - **The judge is the answering model**; until the hand check is done,
   "correct" is its opinion only.
 - **Time.** Three phases remain after P6 (API and UI, failure

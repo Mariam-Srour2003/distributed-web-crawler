@@ -1,4 +1,4 @@
-# Evaluation of the RAG mode (P15, brief Part B)
+# Evaluation of the RAG mode (P15, brief Part B) and of the graph mode (P16)
 
 The questions, the runner and the measures are described in
 `eval/README.md` and decisions D-099 to D-104. This page holds the
@@ -260,6 +260,96 @@ ten.
 **Period.** The figure check does not see "per month" turned into "per
 year" (`docs/architecture/answers.md`, section 8). Counted by hand:
 none of the eight answers that state a period has it wrong.
+
+## Graph mode next to the `large` RAG run (P16)
+
+Run on 2026-12-09 on `lr-dev`, after the extraction run: the same 30
+questions, the same runner, the same judge (`judge.v1`, `qwen3:8b`),
+`POST /ask` with `mode: "graph"`. Results:
+`eval/results/graph-large-d937523658/`. The RAG run is the one above
+(`large-b5ec7f7997`, 2026-12-08), not run again. The judge's verdicts
+have not been checked by hand for the graph run; its `hand-check.md`
+is written and empty.
+
+| Category | n | RAG: Recall@5 | RAG: judge score | RAG: verdicts | Graph: Recall@5 | Graph: judge score | Graph: verdicts |
+|---|---|---|---|---|---|---|---|
+| Single fact | 10 | 90% | 80% | 7 correct, 2 partly, 1 refused | 100% | 95% | 9 correct, 1 partly |
+| Multi-source | 6 | 81% | 25% | 3 partly, 2 wrong, 1 refused | 100% | 42% | 5 partly, 1 wrong |
+| Multi-hop | 8 | 68% | 31% | 1 correct, 3 partly, 2 wrong, 2 refused | 83% | 44% | 0 correct, 7 partly, 1 wrong |
+| Listing | 2 | 100% | 75% | 1 correct, 1 partly | 100% | 50% | 2 partly |
+| Unanswerable | 4 | – | 100% | 4 refused | – | 75% | 3 refused, 1 answered |
+| **All** | 30 | 82% | 58% | 4 of 26 wrongly refused | 95% | 65% | 0 of 26 wrongly refused |
+
+Seconds per answer, mean / median: RAG 22.4 / 18.9, graph 40.3 / 25.7.
+
+**The multi-hop questions, which graph mode is judged on first.**
+
+| Question | RAG: judge | RAG: cited listings that are expected | Graph: judge | Graph: cited listings that are expected | How graph mode found its sources |
+|---|---|---|---|---|---|
+| H01 (near NDU) | refused | – | partly | 2 of 2 | `NEAR` edges |
+| H02 (near AUB) | partly | 2 of 3 | partly | 2 of 2 | `NEAR` edges |
+| H03 | partly | 1 of 2 | partly | 2 of 2 | `NEAR` edges |
+| H04 (near USEK) | partly | 2 of 3 | partly | 2 of 2 | `NEAR` edges |
+| H05 | wrong | 1 of 7 | partly | 3 of 5 | `PROJECT_IN`, then the place |
+| H06 | correct | 2 of 2 | **wrong** | 2 of 2 | the place (Clemenceau) |
+| H07 | wrong | 1 of 8 | partly | 2 of 4 | the district (Metn) |
+| H08 | refused | – | partly | 2 of 2 | `NEAR` edges |
+| **All eight** | 1 correct | 9 of 25 (36%) | **0 correct** | 17 of 21 (81%) | |
+
+What this says, and what it does not:
+
+- **By the judge's "correct", graph mode did not beat the baseline:
+  0 of 8 against 1 of 8.** Its score is higher (44% against 31%)
+  because nothing is refused or wrong where RAG refused twice and was
+  wrong twice, and seven answers are "partly correct".
+- **The three NEAR questions (H01, H02, H04) cite only the expected
+  listings: 6 of 6.** In the RAG run H01 was refused and H02 and H04
+  each cited one listing in the wrong place (the Aamchit flat for AUB,
+  the Kaslik flat that does not mention USEK). Those wrong citations
+  are gone. The judge still says "partly" for the three, each time for
+  a detail left out (the number of bedrooms, the payment terms, "dorm"
+  written as "apartment"), not for a wrong listing or a wrong rent.
+- The wrong edge of the extraction report (`NEAR ndu` from "NDU
+  highway", listing 13689) was among H01's sources. The model did not
+  cite it (it is an office and the question asks for apartments), but
+  it was offered.
+- H08 names two of the five expected listings: the three others have
+  no `NEAR hotel-dieu` edge (one says "5 min to Hotel Dieu" in a chunk
+  the model read as a list of travel times; two are PBM listings that give "Hotel Dieu" as
+  their location, a field, with no sentence of nearness).
+
+**What graph mode made worse.**
+
+- **H06 and M06: the yearly rent against the monthly figure.** Both
+  ask whether two sites ask the same rent for one office. The sources
+  of graph mode carry a "Fields" line with the monthly rent the crawler
+  computed (18,000 a year -> 1,500 a month; 6,000 a year -> 500), and
+  the model set that figure against the other site's yearly one and
+  said the rents differ. RAG, which has only the text, was right on
+  H06. This is a fault of how graph mode presents the fields, not of
+  the graph. Not fixed: a fix now would be tuned on these two
+  questions. Question 4 of Stop 2.
+- **U02 answered though it has no answer.** "How much is the monthly
+  generator subscription for the villa in Laqlouq?" Graph mode
+  answered "$1,000", the villa's rent. The figure check passed because
+  1,000 is in the source. RAG refused this one in the model step.
+  Three of the four unanswerable questions are refused (two by the
+  graph itself, with no model call).
+- L02 went from correct to partly (sizes left out), and answers take
+  about twice as long, because the sources are longer.
+
+**Amenities.** No question was answered from `HAS_AMENITY` alone: the
+edge is incomplete (2,979 chunks that name an amenity were not read),
+so an amenity in a question only marks sources and never selects them
+(D-115). The answer path says for each source what found it.
+
+**Arabic place names (D-112).** The expansion of an Arabic place name
+to its Latin spellings was tuned on these questions, so its effect is
+not a clean measurement. On retrieval alone (no model), with and
+without it on the `large` index: S09 Recall@5 0 -> 1, M02 0.33 ->
+0.67, H04 1.0 -> 0.5; the other 27 unchanged. The RAG run above was
+made without it (`RAG_PLACE_NAMES=false` reproduces its key); a RAG
+run with it was not made.
 
 ## Contact details
 

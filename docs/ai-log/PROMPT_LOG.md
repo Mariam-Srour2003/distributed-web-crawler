@@ -6414,3 +6414,210 @@ No pull request yet: it is opened at stop 2.
 **Next step:** Mariam checks `graph/check-landmarks.md` and answers the
 three questions; meanwhile points 6 to 8 on the edges that need no
 model.
+
+## Entry #79
+- **Date and time:** 2026-12-09 13:36 (UTC+02:00)
+- **Phase:** P16 — the knowledge graph: the long run, points 5 to 11, up to stop 2
+- **Git branch:** `feat/knowledge-graph`
+- **Sent by:** Mariam
+- **Model:** session on Fable 5.2 (`claude-fable-5-2`). No sub-agent. The extraction run, the graph-mode answers and the judge used the local `qwen3:8b`, and the index the local `bge-m3`, through the model interface, inside pipeline jobs.
+
+**Message:** (pasted as one block, with no other words; the table of
+the seven fixes is as it arrived)
+```text
+Stop 1 is reviewed on feat/knowledge-graph at b037bb8: the 581 unit tests pass on my side, lint and the contact scan are clean. The ontology is accepted as it is (D-106): seven node types, ten edge types, the model creates no node. The trial report says what it does not know, which is what I wanted.
+
+Go, start the run. Answers to your three questions:
+
+Start the long run now: yes. The answers are cached, so the seed fixes below are applied afterwards without a model call.
+Add the 84 chunks: yes. State the rest (amenities in chunks that were not read) as a limit in the ontology and in the report, as you already do.
+Names the seed lacks: yes. After the run, add the full list of rejected landmark and project names, ranked by the number of listings, to a second check file. Leave general words and plain place names out of it, with the rule you used to leave them out. Nothing from that list enters the seed before I mark it.
+The seed check is done. The marked file is graph/check-landmarks.md in the working folder, not committed. Each entry was compared with its listings and with what is known of the place, with a helper, and I went through the marks. Record it that way, with today's date, and commit the file as marked. The result: 52 right, 7 to fix.
+
+Entry	Fix
+boulevard-heights	The place is wrong: the three listings put it on the Mirna Chalouhi highway in Baouchriye / Jdeideh / Sin El Fil, not in Tripoli. Place: Baouchriye, Metn.
+le-mall-sin-el-fil	"Only in Metn" is too wide, because Le Mall Dbayeh is also in Metn. Only for listings in Sin El Fil and Horsh Tabet.
+grand-lycee	"Lycée Français" is written of other French schools too. Only for listings in Beirut.
+saint-george-hospital	There is another Saint George Hospital in Hadath. Only for listings in Beirut.
+eastwood-college	It has a second campus in Kafarshima. Only for listings in Metn.
+aqua-marina	Add the names "AquaMarina" and "Aqua Marina 2".
+raouche-rock	Add the names "Raouche Rocks" and "Rouche rocks".
+Apply the seven fixes, regenerate the check file so that it shows them, and say how many edges each fix changed once the run is over.
+
+After the run, before anything is built on the model edges:
+
+A fresh reading. Read 60 model edges chosen by a rule fixed before you look (not from the 62 trial chunks): 20 NEAR, 20 HAS_AMENITY and 20 IN_PROJECT, or all of them if there are fewer than 20. Report the share that is right per edge type. IN_PROJECT has not been seen on the real model yet, so this is its first number.
+A mention is not nearness. Confidence 4965 says "perfect for LAU students" and Confidence 13689 says "NDU highway". Tell me what the model did with these two, and count such cases in the reading.
+Write no new rule on the 60. If the reading shows a fault worth a rule, say so and keep the 60 as the measure; a rule is then judged on other chunks.
+The two known faults (a public car park counted as the listing's parking, "not included" next to an amenity) stay as named limits unless a simple rule with no model call removes them without losing true edges.
+Report the run itself: chunks done, failed and dead-lettered, hours, and rejects by reason.
+Alongside the run, build points 5 to 11 of the plan in the same order as before (resolution with the 20 merges file, Arabic place names, traversal and its API, updates, graph mode of /ask, graph view, graph-mode evaluation). Two things to keep in mind:
+
+Graph mode will be judged first on the 8 multi-hop questions, where plain RAG got 1 of 8. H01 (near NDU), H02 (near AUB) and H04 (near USEK) are exactly the NEAR questions: the three wrong citations of the hand check were listings in the wrong place, which a NEAR edge with evidence should not allow.
+A question about amenities must not be answered from HAS_AMENITY alone, because that edge is incomplete. Say in the answer path which mode found what.
+Stop 2 as planned: the pull request open, the 20 merges file and the second seed check file ready for me, and the graph-mode table next to the large RAG run.
+
+Rules as before: decisions in DECISIONS.md, the prompt log, real numbers only, say what went wrong, nothing paid, no download without asking, never docker compose down -v, no contact details stored. If P16 goes past three days from its start, stop and tell me what you would cut.
+```
+
+**Why I asked this:** To start the long run with the checked seed, and
+to have the graph built, read and measured up to stop 2.
+
+**What Claude did:**
+- **Seed check recorded** (D-110): the marked file committed as it
+  was, with the date and the way it was made; the seven fixes applied
+  to `graph/landmarks.yaml`; the check file regenerated.
+- **The long run** started at 13:41 and ended at 18:15: 1,178 chunks,
+  all done, none failed or dead-lettered, 4 h 34 min, one answer not
+  valid. Rejects by reason, edges by type and what went wrong are in
+  `docs/evidence/graph-extraction.md`, section 8.
+- **Alongside the run, points 5 to 11** in the order given: the
+  resolver and the 20 merges file (D-111); Arabic place names for the
+  graph and for retrieval, with their own check file (D-112);
+  traversal in SQL and `GET /graph/nodes/{id}/neighbors` (D-113);
+  updates through the index job (D-114); graph mode of `/ask` with the
+  answer path (D-115); the Graph page and the graph mode of the Ask
+  page in both languages; `eval run --mode graph`.
+- **The rule of the fresh reading** fixed and committed before the run
+  ended (D-116), then the reading: `NEAR` 20 of 20 right,
+  `HAS_AMENITY` 19 of 20, `IN_PROJECT` 2 of 2 (only two exist). The
+  reader was Claude. No rule written from them (D-117).
+- **The two named listings:** 4965 has a right `NEAR lau-byblos` from
+  "5 minutes from LAU"; 13689 has a wrong `NEAR ndu` from "NDU
+  highway". Mentions in the 20 read: none.
+- **The seven fixes** measured on the stored answers: one edge added
+  (Raouche), nothing else changed.
+- **Second seed check file:** 139 names listed of 527, with the rule
+  that leaves the others out.
+- **Graph mode evaluated** on the 30 questions and set next to the
+  `large` RAG run (`docs/evidence/evaluation.md`).
+- Documents: `docs/architecture/graph.md`, the ontology's sections on
+  resolution, names, updates and limits, the README, four screenshots.
+
+**What went wrong:**
+- **Graph mode did not beat the baseline by the judge's "correct":**
+  0 of 8 multi-hop answers against 1 of 8. Its score is higher (44%
+  against 31%) and the NEAR questions cite only expected listings, but
+  seven of eight are "partly correct".
+- **Graph mode made three answers worse:** H06 and M06 (the monthly
+  rent computed by the crawler, shown in the fields line, set against
+  the other site's yearly rent) and U02 (answered though it has no
+  answer). Not fixed: a fix now would be tuned on these questions.
+- **Projects called landmarks:** the model gives most projects of the
+  seed as landmarks, the validation refuses them for their type, and
+  ten listings lack an `IN_PROJECT` edge. Found while listing the
+  refused names. Not fixed (D-117).
+- **I recreated the database container during the run** by rebuilding
+  an image with `docker compose up -d --build`. Clean shutdown, no
+  data lost, the run went on. No `down -v` was run.
+- **A sweeper bug** sent one slow job round three times (about 11
+  minutes lost); fixed during the run with a unit test (`c393edf`).
+- The reading command failed on its first real use (a column that
+  does not exist in its display query); fixed, the choosing rule
+  untouched.
+- The first graph evaluation run stopped at its first question: I had
+  started the scenario project's build at the same time and the API
+  timed out. Run again alone; then the judging failed from the host
+  (the database is not reachable there) and was run inside the API
+  container.
+- The first full scenario run, made under that same load, had 7
+  failures and 2 errors: one stale test (it still expected `mode:
+  "graph"` to be refused) and the others deadlocks and their
+  followers. Run again alone with two crawl workers: 99 passed and 2 failed,
+  both faults of the tests (one counted the graph's read of a changed
+  page as an embedding call, one reused a text already in the cache).
+  After fixing them: 100 passed, 1 error, a deadlock in a fixture's
+  cleanup (it deletes a test site's pages while a pipeline job of
+  those pages is being written); that test file passes when run
+  alone. The deadlock is not fixed. My second run had failed because
+  I started it with one crawl worker.
+- My word list of "general words" for the second check file needed a
+  second pass after the full run; it is dated in the code.
+
+**Questions and answers:** asked at stop 2, not yet answered:
+1. `same_property`: count "commercial" as the same type as office,
+   shop or warehouse? Recommended: no, keep it strict and named as a
+   limit (16 of the 22 pairs not joined differ by type).
+2. Projects called landmarks: add a rule with no model call that
+   makes `IN_PROJECT` when the name is a project of the seed and the
+   evidence says in/at? Recommended: yes, judged on a later crawl's
+   chunks, since I have seen the eleven cases.
+3. "NDU highway": add a rule that refuses a `NEAR` whose landmark is
+   only part of a road's name? Recommended: no, one edge of 124;
+   remove this one edge by hand instead, if you agree.
+4. The fields line of graph mode: show the price as the site gives it
+   (per year) with the computed monthly figure marked as computed?
+   Recommended: yes, and measured on new questions, not on H06 and
+   M06.
+5. Hand check of the graph run (`hand-check.md` is ready, empty): do
+   you want to mark it as for the RAG run? Recommended: yes, the ten
+   multi-hop and listing answers at least; the judge's "partly" on
+   H01, H02 and H04 is for left-out details only.
+
+**Outcome:** stop 2 reached. The pull request is open; the 20 merges
+file and the second seed check file are ready; the graph-mode table is
+next to the `large` RAG run.
+
+**Files changed:**
+- `graph/{landmarks.yaml,ontology.md,check-landmarks.md,check-merges.md,check-landmarks-2.md,check-place-names.md,reading-edges.md}`;
+- `config/place-names-ar.yaml`, `prompts/answer_graph.v1.md`,
+  `prompts/README.md`;
+- `src/crawler/graph/` (`resolve`, `names`, `traverse`, `update`,
+  `reading`, `lacking` and the earlier modules),
+  `src/crawler/rag/{answer,graph_answer,retrieve}.py`,
+  `src/crawler/core/documents.py`, `src/crawler/worker/crawl/store.py`,
+  `src/crawler/pipeline/outbox.py`,
+  `src/crawler/pipeline/run.py`, `src/crawler/scheduler/engine.py`,
+  `src/crawler/api/` (graph router, schemas, the Ask request),
+  `src/crawler/evaluation/{runner,commands,report}.py`,
+  `src/crawler/cli.py`, `scripts/seed_fix_effect.py`;
+- `ui/src/views/{Graph.tsx,graphParts.ts,Ask.tsx,askParts.ts}`,
+  `ui/src/api/{types,endpoints}.ts`, `ui/src/App.tsx`,
+  `ui/src/i18n/locales/{en,ar}.json`, `ui/scripts/ask.test.mjs`;
+- `tests/unit/test_graph.py`, `test_scheduler_and_testsite.py`,
+  `tests/scenarios/test_graph.py`, `test_rag.py`, `test_pipeline.py`;
+- `eval/results/graph-large-d937523658/`;
+- `docs/architecture/graph.md`, `docs/evidence/{graph-extraction,evaluation}.md`,
+  `docs/screenshots/17` to `20`, `README.md`;
+- `docs/ai-log/{DECISIONS,PROGRESS,PROMPT_LOG}.md`.
+
+**Commits and pull requests:** from `7fd3e80` to the commit of this
+entry on `feat/knowledge-graph` (among them `cb24580`, `5c0f99b`,
+`2ddc190`, `b3add68`, `d557827`, `6d3a361`, `a3824e5`, `1bcf937`,
+`c393edf`, `b7604cd`, `2d5190e`, `58a8c94`). Issue
+[#51](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/51).
+The pull request is opened right after this commit; its link is
+filled in afterwards.
+
+**Next step:** Mariam reviews the pull request, marks the two check
+files and answers the five questions.
+
+## Entry #80
+- **Date and time:** 2026-12-09 15:45 (UTC+02:00)
+- **Phase:** P16 — the knowledge graph, during the long run
+- **Git branch:** `feat/knowledge-graph`
+- **Sent by:** Mariam
+- **Model:** session on Fable 5.2 (`claude-fable-5-2`). No sub-agent.
+
+**Message:**
+```text
+Thanks. Carry on as planned; I'll wait for Stop 2.
+```
+
+**Why I asked this:** To let the work go on to stop 2 without further
+questions.
+
+**What Claude did:** Checked the run (454 of 1,178 chunks at that
+moment, no dead letters) and carried on; everything done after it is
+in entry #79.
+
+**Questions and answers:** none.
+
+**Outcome:** stop 2 reached the same evening (entry #79).
+
+**Files changed:** none of its own.
+
+**Commits and pull requests:** logged with entry #79, in the same
+commit.
+
+**Next step:** as in entry #79.

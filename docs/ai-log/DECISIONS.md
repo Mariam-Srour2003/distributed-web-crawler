@@ -2810,3 +2810,27 @@ two answers where the judge differs are in
   chooser; a hash order depends on nothing an edge says.
 - **Who decided:** Mariam asked for both; Claude wrote the rules.
 - **Prompt log entry:** #79.
+
+## D-117 — After the run: faults named, no new extraction rule
+
+- **Date:** 2026-12-09
+- **Question:** the run and the reading showed three faults (a `NEAR`
+  made from "NDU highway"; projects of the seed called landmarks by the
+  model, so that ten listings lack an `IN_PROJECT` edge; "installation"
+  of heating read as heating). Is a rule written for any of them now?
+- **Options considered:** write the rules at once and apply them to
+  the stored answers (no model call); name the faults and leave the
+  rules to Mariam.
+- **Choice:** no rule is written. The three faults are reported with
+  their counts in `docs/evidence/graph-extraction.md` (sections 10 and
+  11) and put to Mariam as questions at Stop 2. The two faults known
+  since the trial (public car park, "not included") stay named limits.
+  The second seed check leaves out one more group with no judgement:
+  names the seed already holds under the other type (13), listed apart;
+  and its list of general words got a second, dated pass before any
+  name was marked.
+- **Reason:** Mariam's condition for the reading: no new rule on the
+  edges read, and a rule is judged on other chunks. The project fault
+  was seen on the very cases a rule would be judged on.
+- **Who decided:** Claude, following Mariam's condition of entry #79.
+- **Prompt log entry:** #79.
