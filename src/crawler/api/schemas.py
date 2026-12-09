@@ -346,3 +346,64 @@ class AskJob(BaseModel):
     result: dict[str, Any] | None = Field(
         description="status answered or refused; the answer, its citations and sources."
     )
+
+
+# --- The knowledge graph (P16) --------------------------------------------------------------
+
+
+class GraphNode(BaseModel):
+    id: int
+    type: str = Field(description="Listing, Site, Place, PropertyType, Landmark, Project, Amenity.")
+    key: str
+    name: str
+    name_ar: str | None
+    properties: dict[str, Any]
+    origin: str = Field(description="fields, seed, model or rule.")
+    folded: list[int] = Field(description="Nodes the resolver folded into this one.")
+
+
+class GraphNodePage(BaseModel):
+    query: str
+    type: str | None
+    items: list[GraphNode]
+
+
+class GraphWalkNode(GraphNode):
+    depth: int = Field(description="Steps from the start node.")
+    degree: int = Field(description="How many edges the node has.")
+    hub: bool = Field(description="True: reached, but the walk did not go on through it.")
+
+
+class GraphEvidence(BaseModel):
+    document_id: int
+    version_id: int
+    chunk_id: int | None = Field(description="Empty for an edge that comes from a field.")
+    field: str | None
+    passage: str
+    url: str
+    site_key: str
+
+
+class GraphEdge(BaseModel):
+    id: int
+    type: str
+    source: int
+    target: int
+    depth: int = Field(description="The step of the walk on which the edge is followed.")
+    origin: str
+    properties: dict[str, Any]
+    evidence_count: int
+    evidence: list[GraphEvidence] = Field(description="The first pieces of evidence.")
+    why: str = Field(description="For an edge with no stored evidence: why it exists.")
+
+
+class GraphNeighbors(BaseModel):
+    start: int
+    asked: int
+    depth: int
+    hub_degree: int
+    types: list[str]
+    reached: int = Field(description="Nodes within the depth, the start included.")
+    truncated: bool = Field(description="True: there were more edges than the limit.")
+    nodes: list[GraphWalkNode]
+    edges: list[GraphEdge]

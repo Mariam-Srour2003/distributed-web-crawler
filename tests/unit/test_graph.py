@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from crawler.graph import extract, names, ontology, resolve, seed
+from crawler.graph import extract, names, ontology, resolve, seed, traverse
 from crawler.models.providers.fake import FakeLanguageModel, scripted_answer
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -777,3 +777,56 @@ def test_the_arabic_place_names_file_loads_and_is_arabic():
     for arabic in found.values():
         assert all(re.search("[؀-ۿ]", name) for name in arabic)
     assert build.arabic_place_names(str(ROOT / "config" / "no-such-file.yaml")) == {}
+
+
+# --- The walk (point 7): depth, cycles, hubs -------------------------------------------------
+
+# 1 -a- 2 -b- 3 -c- 4, and 3 -d- 1 closes a triangle.
+TRIANGLE = [(10, 1, 2), (11, 2, 3), (12, 3, 4), (13, 3, 1)]
+
+
+def test_the_walk_stops_at_the_depth_asked():
+    assert traverse.walk(TRIANGLE, 1, 1) == ({1: 0, 2: 1, 3: 1}, {10, 13})
+    reached, used = traverse.walk(TRIANGLE, 1, 2)
+    assert reached == {1: 0, 2: 1, 3: 1, 4: 2}
+    assert used == {10, 11, 12, 13}
+
+
+def test_the_walk_goes_both_ways_along_an_edge():
+    reached, _ = traverse.walk(TRIANGLE, 4, 1)
+    assert reached == {4: 0, 3: 1}
+
+
+def test_a_cycle_does_not_make_the_walk_longer_or_count_a_node_twice():
+    reached, used = traverse.walk(TRIANGLE, 1, 3)
+    # Round the triangle and back at 1: still step 0, and nothing new.
+    assert reached == {1: 0, 2: 1, 3: 1, 4: 2}
+    assert used == {10, 11, 12, 13}
+    ring = [(1, 1, 2), (2, 2, 3), (3, 3, 1)]
+    assert traverse.walk(ring, 1, 3) == ({1: 0, 2: 1, 3: 1}, {1, 2, 3})
+
+
+def test_the_depth_is_never_more_than_the_limit():
+    chain = [(n, n, n + 1) for n in range(1, 10)]
+    reached, _ = traverse.walk(chain, 1, 99)
+    assert max(reached.values()) == traverse.MAX_DEPTH
+    assert traverse.clamp_depth(0) == 1 and traverse.clamp_depth(99) == traverse.MAX_DEPTH
+
+
+def test_a_hub_is_reached_but_not_crossed_and_the_start_is_always_expanded():
+    # 1 - 2 (hub: 4 edges) - 3, 4, 5
+    star = [(1, 1, 2), (2, 2, 3), (3, 2, 4), (4, 2, 5)]
+    reached, used = traverse.walk(star, 1, 2, hub=3)
+    assert reached == {1: 0, 2: 1} and used == {1}
+    assert traverse.walk(star, 1, 2, hub=4)[0] == {1: 0, 2: 1, 3: 2, 4: 2, 5: 2}
+    assert traverse.walk(star, 2, 1, hub=3)[0] == {2: 0, 1: 1, 3: 1, 4: 1, 5: 1}
+
+
+def test_an_edge_from_a_node_to_itself_is_not_walked():
+    assert traverse.walk([(1, 1, 1), (2, 1, 2)], 1, 2) == ({1: 0, 2: 1}, {2})
+
+
+def test_the_sql_walk_has_a_depth_limit_and_a_cycle_guard():
+    assert "WITH RECURSIVE" in traverse._WALK
+    assert "w.depth < :depth" in traverse._WALK
+    assert "= ANY(w.path)" in traverse._WALK
