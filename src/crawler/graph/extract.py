@@ -18,6 +18,20 @@ One job is one chunk. The steps:
 5. **Store**: accepted facts become edges from the listing's node, each
    with its evidence: the chunk, the document version and the passage.
 
+Two rules of `validate` correct what the model is known to get wrong
+(D-119, D-120). Both read the model's own evidence; neither calls it:
+
+- **A road is not a landmark** (`only_in_a_road_name`): a `NEAR` is
+  refused (`road_name`) when the landmark's name stands in the
+  evidence only as part of a road's name: "NDU highway", "Mall
+  street", "طريق المطار".
+- **A project given as a landmark** (`said_to_be_in`): the model
+  labels most seed projects as landmarks, and the ontology has no
+  `NEAR` to a project. When the name is a project of the seed and the
+  evidence says the listing is in or at it ("for rent in Samaya"),
+  the fact is read as `IN_PROJECT`; the edge carries `rule:
+  project_in`.
+
 `validate` and `needs_model` are pure: no model, no database.
 """
 
@@ -158,6 +172,58 @@ def names_any_amenity(chunk_text: str) -> bool:
     return any(names_amenity(chunk_text, name) for name in ontology.AMENITIES)
 
 
+# --- Two rules on the evidence (no model) -------------------------------------------
+
+# A road named after what it leads to. In English the word follows the
+# name ("NDU highway"); in Arabic it stands before it ("طريق المطار").
+_ROAD_AFTER = re.compile(
+    r"^[\s\W]{0,3}(?:highway|hwy|autostrade?|road|street|"
+    r"اوتوستراد|الاوتوستراد|طريق|الطريق|شارع|الشارع)(?!\w)"
+)
+_ROAD_BEFORE = re.compile(r"(?<!\w)(?:اوتوستراد|طريق|شارع)[\s\W]{0,3}(?:ال)?$")
+
+
+def only_in_a_road_name(evidence: str, entry: seed.SeedEntry, matcher: seed.Matcher) -> bool:
+    """Whether every place the evidence names the entry is the name of a road."""
+    folded = seed.fold(evidence)
+    spans = [(mn.start, mn.end) for mn in matcher.mentions(evidence) if mn.entry.key == entry.key]
+    if not spans:
+        return False
+    return all(
+        _ROAD_AFTER.match(folded[end:]) or _ROAD_BEFORE.search(folded[:start])
+        for start, end in spans
+    )
+
+
+# "In" or "at" the thing, and the words that make it nearness instead.
+_IN = re.compile(r"(?<!\w)(?:in|at|inside|within)(?!\w)|(?<!\w)(?:في|ضمن|داخل)(?!\w)")
+_NOT_IN = re.compile(
+    r"(?<!\w)(?:near|nearby|next|close|closeby|minutes?|mins?|away|from|walk|walking|steps|"
+    r"opposite|facing|behind|across|adjacent|proximity|beside|view|views|overlooking|towards?)"
+    r"(?!\w)|قرب|بالقرب|بجانب|مقابل|خلف|دقائق|دقيقه|مسافه|مطل|(?<!\w)من(?!\w)"
+)
+
+
+def said_to_be_in(evidence: str, entries: list[seed.SeedEntry], matcher: seed.Matcher) -> bool:
+    """Whether the evidence says the listing is in or at one of the entries.
+
+    A word of being in ("in", "at", "inside", "within", "في", "ضمن")
+    stands before the name, with no word of nearness between the two:
+    "for rent in Samaya", "in Down town/Damac Tower"; not "in Kaslik,
+    5 minutes from Samaya".
+    """
+    keys = {entry.key for entry in entries}
+    folded = seed.fold(evidence)
+    for mention in matcher.mentions(evidence):
+        if mention.entry.key not in keys:
+            continue
+        before = folded[: mention.start]
+        words = list(_IN.finditer(before))
+        if words and not _NOT_IN.search(before[words[-1].end() :]):
+            return True
+    return False
+
+
 @dataclass(frozen=True)
 class Fact:
     edge: str
@@ -167,6 +233,7 @@ class Fact:
     passage: str
     distance: str = ""
     resolved: str = ""
+    rule: str = ""  # the rule that corrected the model's fact, if one did
 
 
 @dataclass(frozen=True)
@@ -225,6 +292,21 @@ def validate(
         if edge not in ontology.MODEL_EDGES:
             reject("unknown_edge_type", f"{edge!r} is not an edge the model may propose", item)
             continue
+        # A project of the seed given as a landmark, or with NEAR: read as
+        # IN_PROJECT when the evidence says the listing is in it.
+        by_rule = ""
+        if target_type != ontology.AMENITY and (edge, target_type) != (
+            ontology.IN_PROJECT,
+            ontology.PROJECT,
+        ):
+            known = matcher.by_name(name) or [mn.entry for mn in matcher.mentions(name)]
+            projects = [entry for entry in known if entry.node_type == ontology.PROJECT]
+            if (
+                projects
+                and len(projects) == len(known)
+                and said_to_be_in(evidence, projects, matcher)
+            ):
+                edge, target_type, by_rule = ontology.IN_PROJECT, ontology.PROJECT, "project_in"
         try:
             ontology.check_edge(edge, ontology.LISTING, target_type)
         except ontology.OntologyError as error:
@@ -270,6 +352,13 @@ def validate(
                     item,
                 )
                 continue
+            if edge == ontology.NEAR and only_in_a_road_name(evidence, entry, matcher):
+                reject(
+                    "road_name",
+                    f"the evidence names {entry.en!r} only as part of a road's name",
+                    item,
+                )
+                continue
             key, target_name = entry.key, entry.en
         if (edge, key) in seen:
             reject("duplicate", f"{edge} to {target_name!r} was already given", item)
@@ -289,6 +378,7 @@ def validate(
                 passage=evidence,
                 distance=distance.strip(),
                 resolved=resolved,
+                rule=by_rule,
             )
         )
     return out
@@ -426,6 +516,8 @@ def apply(
                 )
                 continue
             properties = {"distance": fact.distance} if fact.distance else {}
+            if fact.rule:
+                properties["rule"] = fact.rule
             edge = store.upsert_edge(
                 session,
                 fact.edge,
