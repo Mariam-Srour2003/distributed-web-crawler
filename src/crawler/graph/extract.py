@@ -2,10 +2,10 @@
 
 One job is one chunk. The steps:
 
-1. **Prefilter** (`needs_model`), when jobs are added: only chunks that
-   name a seed entry or use a word of nearness or of a project reach
-   the model (P12 spike: 706 of 4,733 chunks; the others cannot hold a
-   fact that only the model supplies).
+1. **Prefilter** (`commands.prefiltered`), when jobs are added: only
+   chunks that name a seed entry or use a word of nearness or of a
+   project reach the model, and the amenity chunks of the listings
+   that name a seed entry. The other chunks are not read.
 2. **Cache**: the model's answer is kept per (model, prompt version,
    chunk text). The same text is never sent twice, for any document.
 3. **Model call** through the model interface, with the JSON schema.
@@ -127,6 +127,11 @@ def names_amenity(evidence: str, amenity: str) -> bool:
             if tuple(bare[start : start + size]) == alias:
                 return True
     return False
+
+
+def names_any_amenity(chunk_text: str) -> bool:
+    """Whether the text says at least one amenity of the vocabulary."""
+    return any(names_amenity(chunk_text, name) for name in ontology.AMENITIES)
 
 
 @dataclass(frozen=True)

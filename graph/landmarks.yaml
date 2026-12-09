@@ -3,9 +3,15 @@
 # Written by hand for this project (P16, prompt log entry #78). Every
 # entry was found in the text of the crawled listings first, then given
 # its names and its place from general knowledge of Lebanon. It was not
-# copied from a dataset. Mariam checks it with `graph/check-landmarks.md`,
+# copied from a dataset. It is checked with `graph/check-landmarks.md`,
 # which `crawler graph seed-check` writes from this file and from the
-# listings that mention each entry.
+# listings that mention each entry; the marks already in that file are
+# kept when it is written again.
+#
+# Checked on 2026-12-09 (prompt log entry #79): each entry was compared
+# with its listings and with what is known of the place, with a helper,
+# and Mariam went through the marks. 52 right, 7 to fix; the seven fixes
+# are in this file, each with a `fixed` line.
 #
 # The `extract` job may only create a NEAR or IN_PROJECT edge to an entry
 # of this file: a name that is not here is rejected and counted, so
@@ -21,10 +27,12 @@
 #             punctuation, and needs the whole name.
 #   place     the locality (or district) of the places table it stands in,
 #             as "Locality, District" or "District"
-#   only_in   optional: districts in which a mention may be read as this
-#             entry. For a name that two places share (LAU, ABC): a
-#             mention in a listing outside these districts is not this
-#             entry.
+#   only_in   optional: places (districts or localities) in which a
+#             mention may be read as this entry. For a name that two
+#             places share (LAU, ABC, Le Mall): a mention in a listing
+#             outside these places is not this entry.
+#   fixed     optional: what a check changed in the entry, with its date;
+#             the check file shows it
 #   note      optional, for the reader
 
 landmarks:
@@ -113,6 +121,8 @@ landmarks:
     ar: مستشفى القديس جاورجيوس (مستشفى الروم)
     aliases: [Saint George Hospital, Saint Georges Hospital, St George Hospital, Roum Hospital, مستشفى الروم, مستشفى القديس جورج, مستشفى القديس جاورجيوس, مستشفى سانت جورج]
     place: Rmeil, Beirut
+    only_in: [Beirut]
+    fixed: "2026-12-09: read only for listings in Beirut; there is another Saint George Hospital in Hadath (Baabda)"
   - key: hotel-dieu
     kind: hospital
     en: Hôtel-Dieu de France hospital
@@ -174,7 +184,8 @@ landmarks:
     ar: لو مول سن الفيل
     aliases: [Le Mall]
     place: Sin El Fil, Metn
-    only_in: [Metn]
+    only_in: [Sin El Fil, Horsh Tabet]
+    fixed: "2026-12-09: read only for listings in Sin El Fil and Horsh Tabet, not in all of Metn; Le Mall Dbayeh is also in Metn"
   - key: city-centre-beirut
     kind: mall
     en: City Centre Beirut mall
@@ -217,6 +228,8 @@ landmarks:
     ar: الليسيه الفرنسية اللبنانية الكبرى
     aliases: [Grand Lycée franco-Libanais, Grand Lycee Franco-Libanais, Lycée Français, LYCEE FRANCAIS, مدرسة ليسيه فرانسيه]
     place: Lycee, Beirut
+    only_in: [Beirut]
+    fixed: "2026-12-09: read only for listings in Beirut; 'Lycée Français' is written of other French schools too"
     note: PBM uses "Lycee" as the name of the neighbourhood; that is the place.
   - key: acs-beirut
     kind: school
@@ -245,6 +258,8 @@ landmarks:
     ar: مدرسة إيست وود
     aliases: [East Wood College, Eastwood College, إيست وود]
     place: Mansourieh, Metn
+    only_in: [Metn]
+    fixed: "2026-12-09: read only for listings in Metn; Eastwood College has a second campus in Kafarshima (Baabda)"
 
   # --- Hotels ------------------------------------------------------------------------
   - key: hilton-habtoor
@@ -334,7 +349,8 @@ landmarks:
     kind: sight
     en: Raouche Rock (Pigeon Rocks)
     ar: صخرة الروشة
-    aliases: [Raouche Rock, Pigeon Rocks]
+    aliases: [Raouche Rock, Raouche Rocks, Rouche rocks, Pigeon Rocks]
+    fixed: "2026-12-09: names 'Raouche Rocks' and 'Rouche rocks' added"
     place: Rawche, Beirut
 
   # --- Projects (named buildings, resorts and developments) --------------------------------
@@ -373,7 +389,8 @@ landmarks:
     en: Boulevard Heights
     ar: بوليفارد هايتس
     aliases: [Boulevard Heights]
-    place: Tripoli
+    place: Baouchriye, Metn
+    fixed: "2026-12-09: place changed from Tripoli to Baouchriye, Metn; the listings put it on the Mirna Chalouhi highway"
   - key: malibu-bay
     kind: project
     en: Malibu Bay resort
@@ -390,7 +407,8 @@ landmarks:
     kind: project
     en: Aqua Marina resort
     ar: أكوا مارينا
-    aliases: [Aqua Marina]
+    aliases: [Aqua Marina, AquaMarina, Aqua Marina 2]
+    fixed: "2026-12-09: names 'AquaMarina' and 'Aqua Marina 2' added"
     place: Tabarja, Keserwan
   - key: st-remon
     kind: project

@@ -495,3 +495,70 @@ def test_the_images_carry_the_seed_and_the_start_loads_it():
     assert dockerfile.count("COPY graph ./graph") == 2
     compose = (ROOT / "docker-compose.yml").read_text(encoding="utf-8")
     assert "python -m crawler.cli graph seed" in compose
+
+
+# --- The fixes of the seed check (2026-12-09) -------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("name", "chain", "key", "reason"),
+    [
+        ("Le Mall", ["Sin El Fil", "Metn", "Mount Lebanon"], "le-mall-sin-el-fil", "seed"),
+        ("Le Mall", ["Horsh Tabet", "Metn", "Mount Lebanon"], "le-mall-sin-el-fil", "seed"),
+        ("Le Mall", ["Dbayeh", "Metn", "Mount Lebanon"], None, "wrong_place"),
+        ("Lycée Français", ["Verdun", "Beirut", "Beirut"], "grand-lycee", "seed"),
+        ("Lycée Français", ["Nahr Ibrahim", "Jbeil", "Mount Lebanon"], None, "wrong_place"),
+        (
+            "Saint George Hospital",
+            ["Achrafieh", "Beirut", "Beirut"],
+            "saint-george-hospital",
+            "seed",
+        ),
+        ("Saint George Hospital", ["Hadath", "Baabda", "Mount Lebanon"], None, "wrong_place"),
+        ("Eastwood College", ["Mansourieh", "Metn", "Mount Lebanon"], "eastwood-college", "seed"),
+        ("Eastwood College", ["Kafarshima", "Baabda", "Mount Lebanon"], None, "wrong_place"),
+    ],
+)
+def test_a_shared_name_is_read_only_where_the_check_allows(matcher, name, chain, key, reason):
+    entry, why = seed.resolve(matcher.by_name(name), chain)
+    assert (entry.key if entry else None, why) == (key, reason)
+
+
+@pytest.mark.parametrize(
+    ("name", "key"),
+    [
+        ("Aqua Marina 2", "aqua-marina"),
+        ("AquaMarina", "aqua-marina"),
+        ("Rouche rocks", "raouche-rock"),
+        ("Raouche Rocks", "raouche-rock"),
+    ],
+)
+def test_the_names_the_check_added_are_names_of_the_entry(matcher, name, key):
+    assert [entry.key for entry in matcher.by_name(name)] == [key]
+
+
+def test_boulevard_heights_stands_in_baouchriye(entries):
+    entry = next(entry for entry in entries if entry.key == "boulevard-heights")
+    assert entry.place == ("Baouchriye", "Metn")
+    assert entry.fixed.startswith("2026-12-09")
+
+
+def test_writing_the_check_file_again_keeps_the_marks(tmp_path):
+    from crawler.graph import commands
+
+    path = tmp_path / "check.md"
+    path.write_text(
+        "### aub (university)\n\nCheck: [x] right   [ ] fix   Note:\n\n"
+        "### ndu (university)\n\nCheck: [ ] right   [x] fix   Note: the place\n",
+        encoding="utf-8",
+    )
+    assert commands.marks_of(path) == {
+        "aub": "Check: [x] right   [ ] fix   Note:",
+        "ndu": "Check: [ ] right   [x] fix   Note: the place",
+    }
+    assert commands.marks_of(tmp_path / "none.md") == {}
+
+
+def test_an_amenity_chunk_is_recognised_without_a_model():
+    assert extract.names_any_amenity("Parking: 2, مولد كهربائي")
+    assert not extract.names_any_amenity("Spacious and bright, call today")

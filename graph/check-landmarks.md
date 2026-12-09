@@ -18,7 +18,11 @@ Mark **fix** and write what is wrong after "Note:" when any of the four
 is not right. An entry with no listing can stay or go; say which.
 
 59 entries, 59 of them named by at least one listing,
-164 listing mentions in all. It should take about 40 minutes.
+168 listing mentions in all. It should take about 40 minutes.
+
+Marks so far: 52 right, 7 to fix, 0 not marked. Writing
+this file again keeps the marks and the notes. An entry that was changed
+after its check shows the change under "Fixed after the check".
 
 ### lau-byblos (university)
 
@@ -232,6 +236,7 @@ Check: [x] right   [ ] fix   Note:
 - **Arabic:** مستشفى القديس جاورجيوس (مستشفى الروم)
 - **Other names:** Saint George Hospital; Saint Georges Hospital; St George Hospital; Roum Hospital; مستشفى الروم; مستشفى القديس جورج; مستشفى القديس جاورجيوس; مستشفى سانت جورج
 - **Place:** Rmeil, Beirut (in the places table)
+- **Read as this entry only for listings in:** Beirut
 - **Listings that mention it:** 6
   - confidence 4235 (Achrafieh, Beirut) <https://confidencerealestate.com/property/51655>
     > …month commission. For more information contact us on: [removed] HJ142741 محلات للإيجار – الأشرفية، بالقرب من مستشفى القديس جاورجيوس (مستشفى الروم) | 200 متر مربع | 1,500$ شهرياً
@@ -247,6 +252,8 @@ Check: [x] right   [ ] fix   Note:
     > …for Rent in Achrafieh – Rmeil for 3500 $ / month. A unique traditional-style building located in Rmeil, near Saint George Hospital , schools, and universities, offering excellent accessibility and strong commercial potential. The property c…
 
 Check: [ ] right   [x] fix   Note: Entry is right, but there is another Saint George Hospital in Hadath (Baabda). Read it as this entry only for listings in Beirut.
+
+Fixed after the check: 2026-12-09: read only for listings in Beirut; there is another Saint George Hospital in Hadath (Baabda)
 
 ### hotel-dieu (hospital)
 
@@ -373,12 +380,14 @@ Check: [x] right   [ ] fix   Note:
 - **Arabic:** لو مول سن الفيل
 - **Other names:** Le Mall
 - **Place:** Sin El Fil, Metn (in the places table)
-- **Read as this entry only for listings in:** Metn
+- **Read as this entry only for listings in:** Sin El Fil, Horsh Tabet
 - **Listings that mention it:** 1
   - isold 281 (Horsh Tabet, Metn) <https://www.isoldrealestate.com/real-estate/property/5566-apartment-for-rent-horsh-tabet>
     > …in Horsh Tabet Located in the most luxurious area in Horsh Tabet, minutes away from Hilton Habtoor hotel and Le Mall (sin el fil), in a very prestigious building with only one apartment per floor, this fully decorated and equipped apartme…
 
 Check: [ ] right   [x] fix   Note: Entry is right, but "only in Metn" is too wide: Le Mall Dbayeh is also in Metn. Read "Le Mall" as this entry only for listings in Sin El Fil and Horsh Tabet.
+
+Fixed after the check: 2026-12-09: read only for listings in Sin El Fil and Horsh Tabet, not in all of Metn; Le Mall Dbayeh is also in Metn
 
 ### city-centre-beirut (mall)
 
@@ -482,6 +491,7 @@ Check: [x] right   [ ] fix   Note:
 - **Arabic:** الليسيه الفرنسية اللبنانية الكبرى
 - **Other names:** Grand Lycee Franco-Libanais; Lycée Français; LYCEE FRANCAIS; مدرسة ليسيه فرانسيه
 - **Place:** Lycee, Beirut (in the places table)
+- **Read as this entry only for listings in:** Beirut
 - **Note in the seed:** PBM uses "Lycee" as the name of the neighbourhood; that is the place.
 - **Listings that mention it:** 3
   - isold 697 (Badaro, Beirut) <https://www.isoldrealestate.com/real-estate/property/28852-apartment-for-rent-badaro>
@@ -492,6 +502,8 @@ Check: [x] right   [ ] fix   Note:
     > PRIME LOCATION NEAR LYCEE FRANCAIS & HOTEL-DIEU/QUIET STREET/ACHRAFIEH,BEIRUT/الأشرفية/REF#EP143265 Rooms and area: bedrooms icon: 3 bathroom i…
 
 Check: [ ] right   [x] fix   Note: Entry is right, but "Lycée Français" is written of other French schools too (Verdun, Nahr Ibrahim). Read it as this entry only for listings in Beirut.
+
+Fixed after the check: 2026-12-09: read only for listings in Beirut; 'Lycée Français' is written of other French schools too
 
 ### acs-beirut (school)
 
@@ -542,11 +554,14 @@ Check: [x] right   [ ] fix   Note:
 - **Arabic:** مدرسة إيست وود
 - **Other names:** East Wood College; Eastwood College; إيست وود
 - **Place:** Mansourieh, Metn (in the places table)
+- **Read as this entry only for listings in:** Metn
 - **Listings that mention it:** 1
   - confidence 4401 (Mansourieh, Metn) <https://confidencerealestate.com/property/52335>
     > …M Apartment for Rent in Mansourieh! Brand new, never lived in, in a calm area, seconds from the main road and East Wood College. This Property Concists Of: • Salon • Dining • Kitchen • 2 Bedrooms • 2 Bathrooms • 2 Balconies More Features…
 
 Check: [ ] right   [x] fix   Note: Entry is right, but Eastwood College has a second campus in Kafarshima (Baabda). Read it as this entry only for listings in Metn.
+
+Fixed after the check: 2026-12-09: read only for listings in Metn; Eastwood College has a second campus in Kafarshima (Baabda)
 
 ### hilton-habtoor (hotel)
 
@@ -765,13 +780,17 @@ Check: [x] right   [ ] fix   Note:
 
 - **English:** Raouche Rock (Pigeon Rocks)
 - **Arabic:** صخرة الروشة
-- **Other names:** Raouche Rock; Pigeon Rocks
+- **Other names:** Raouche Rock; Raouche Rocks; Rouche rocks; Pigeon Rocks
 - **Place:** Rawche, Beirut (in the places table)
-- **Listings that mention it:** 1
+- **Listings that mention it:** 2
+  - confidence 4583 (Caracas, Beirut) <https://confidencerealestate.com/property/51284>
+    > …partment in a new building located in a very calm area. Residential street where LAU is just minutes away and Rouche rocks too. Apartment layout 3 master bedrooms Living area Dining area Kitchen 5 bathrooms Maid's room More features…
   - confidence 13641 (Rawche, Beirut) <https://confidencerealestate.com/property/34968>
     > …eptional 700 SQM duplex for rent in raouche ,featuring breathtaking panoramic views of the sea and the iconic raouche Rock. Situated on a high floor, this residence offers an unparalleled living experience with full luxury decoratio…
 
 Check: [ ] right   [x] fix   Note: Entry is right. Add the other names "Raouche Rocks" and "Rouche rocks" (Confidence 4583 writes the second).
+
+Fixed after the check: 2026-12-09: names 'Raouche Rocks' and 'Rouche rocks' added
 
 ### diya (project)
 
@@ -844,7 +863,7 @@ Check: [x] right   [ ] fix   Note:
 - **English:** Boulevard Heights
 - **Arabic:** بوليفارد هايتس
 - **Other names:** none
-- **Place:** Tripoli (in the places table)
+- **Place:** Baouchriye, Metn (in the places table)
 - **Listings that mention it:** 3
   - confidence 4705 (Baouchriye, Metn) <https://confidencerealestate.com/property/50384>
     > …for Rent/Core And Shell/commercial centres/BAOUCHRIEH-METN/بوشريه/REF#GN141677 Description Office for Rent | Boulevard Heights – Baouchrieh / Jdeideh Located in one of the area’s finest commercial centres, Boulevard Heights, this 65 sqm…
@@ -854,6 +873,8 @@ Check: [x] right   [ ] fix   Note:
     > Boulevard tower, Mirna chalouhi highway / ميرنا الشالوحي REF#EE133295 Description Office for Rent – Boulevard Heights | Mirna Chalouhi Highway Located in Boulevard Heights, one of the most famous and sought-after buildings on M…
 
 Check: [ ] right   [x] fix   Note: The place is wrong. The three listings put it on the Mirna Chalouhi highway, in Baouchriye / Jdeideh / Sin El Fil (Metn), not in Tripoli. Place: Baouchriye, Metn.
+
+Fixed after the check: 2026-12-09: place changed from Tripoli to Baouchriye, Metn; the listings put it on the Mirna Chalouhi highway
 
 ### malibu-bay (project)
 
@@ -893,15 +914,23 @@ Check: [x] right   [ ] fix   Note:
 
 - **English:** Aqua Marina resort
 - **Arabic:** أكوا مارينا
-- **Other names:** Aqua Marina
+- **Other names:** Aqua Marina; AquaMarina; Aqua Marina 2
 - **Place:** Tabarja, Keserwan (in the places table)
-- **Listings that mention it:** 2
+- **Listings that mention it:** 5
+  - isold 639 (Tabarja, Keserwan) <https://www.isoldrealestate.com/real-estate/property/33632-chalet-for-rent-tabarja>
+    > …hrooms: 2 Floor: 2 Parking: 1 Type: Chalet About this chalet A Furnished 70 m2 chalet with a view for rent in Aquamarina 2 / Tabarja Level: 2 2 bedrooms 2 bathrooms 1 balcony 1 covered parking spot Price: 2,000$ / month + commissi…
+  - confidence 4661 (Tabarja, Keserwan) <https://confidencerealestate.com/property/50700>
+    > COZY CHALET FOR RENT/PANORAMIC SEA AND MOUNTAIN VIEW/Aquamarina 1,Tabarja--KESEROUAN/أكوامارينا -طبرجا/REF#YH141959 ! Rooms and area: bedrooms icon: 1 bathroom icon: 1 area…
   - confidence 13242 (Tabarja, Keserwan) <https://confidencerealestate.com/property/44594>
-    > Great Deal, Fully Furnished Duplex with garden, AquaMarina, أكوا مارينا, REF#RY137847 Rooms and area: bedrooms icon: 2 bathroom icon: 2 area icon: 100 Great Deal, Fully Furnished D…
+    > Great Deal, Fully Furnished Duplex with garden, AquaMarina, أكوا مارينا, REF#RY137847 Rooms and area: bedrooms icon: 2 bathroom icon: 2 area icon: 100 Great Deal, Full…
   - confidence 13365 (Tabarja, Keserwan) <https://confidencerealestate.com/property/42280>
-    > panoramic view, tabarja, Aqua marina 2/أكوا مارينا 2 REF#RS135652 Rooms and area: bedrooms icon: 1 bathroom icon: 2 area icon: 100 panoramic view…
+    > panoramic view, tabarja, Aqua marina 2/أكوا مارينا 2 REF#RS135652 Rooms and area: bedrooms icon: 1 bathroom icon: 2 area icon: 100 panoramic view,…
+  - confidence 13679 (Tabarja, Keserwan) <https://confidencerealestate.com/property/31914>
+    > Aquamarina 1 – Luxury Beach Resort Living- Tabarja REF#RS126205 Rooms and area: bedrooms icon: 1 bathroom icon: 1 area…
 
 Check: [ ] right   [x] fix   Note: Entry is right. Add the other names "AquaMarina" and "Aqua Marina 2" (both are in the listings; the trial rejected the second).
+
+Fixed after the check: 2026-12-09: names 'AquaMarina' and 'Aqua Marina 2' added
 
 ### st-remon (project)
 

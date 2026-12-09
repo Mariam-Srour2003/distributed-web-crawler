@@ -56,6 +56,7 @@ class SeedEntry:
     place: tuple[str, ...]
     only_in: tuple[str, ...] = ()
     note: str = ""
+    fixed: str = ""
 
     @property
     def node_type(self) -> str:
@@ -98,6 +99,7 @@ def load(path: str | Path) -> list[SeedEntry]:
                 place=place,
                 only_in=tuple(raw.get("only_in") or ()),
                 note=raw.get("note", ""),
+                fixed=raw.get("fixed", ""),
             )
         )
     return entries

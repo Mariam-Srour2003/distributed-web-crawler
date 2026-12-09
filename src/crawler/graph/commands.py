@@ -8,6 +8,7 @@ graph stats                   nodes, edges, extractions, rejects, jobs, model ti
 graph read [--out FILE]       the model's edges with their evidence, for reading
 """
 
+import re
 from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any
@@ -61,22 +62,38 @@ def build_graph(site_key: str | None = None, settings: Settings | None = None) -
 
 
 def prefiltered(session: Any, settings: Settings) -> list[tuple[m.Chunk, bool]]:
-    """The active chunks the model should read, with "names a seed entry"."""
+    """The active chunks the model should read, with "names a seed entry".
+
+    Three kinds of chunk, in the order of their content hash:
+
+    1. a chunk that names a seed entry;
+    2. a chunk with a word of nearness or of a project (`extract.HINTS`);
+    3. a chunk that names an amenity of the vocabulary, when another
+       chunk of the same listing names a seed entry. A listing that the
+       graph can reach through a landmark then has its amenities read
+       too. The amenities of the other listings are not read: a limit
+       stated in `graph/ontology.md`, section 6.
+    """
     matcher = seed.Matcher(build.seed_entries(session))
-    chunks = session.scalars(
-        select(m.Chunk)
-        .where(
-            m.Chunk.active.is_(True),
-            m.Chunk.setting == settings.graph_setting,
-            m.Chunk.site_key.in_(indexed_sites(settings)),
+    chunks = list(
+        session.scalars(
+            select(m.Chunk)
+            .where(
+                m.Chunk.active.is_(True),
+                m.Chunk.setting == settings.graph_setting,
+                m.Chunk.site_key.in_(indexed_sites(settings)),
+            )
+            .order_by(m.Chunk.content_hash, m.Chunk.id)
         )
-        .order_by(m.Chunk.content_hash, m.Chunk.id)
     )
+    named = {chunk.id for chunk in chunks if matcher.mentions(chunk.text)}
+    named_documents = {chunk.document_id for chunk in chunks if chunk.id in named}
     out = []
     for chunk in chunks:
-        named = bool(matcher.mentions(chunk.text))
-        if named or extract.HINTS.search(chunk.text):
-            out.append((chunk, named))
+        if chunk.id in named or extract.HINTS.search(chunk.text):
+            out.append((chunk, chunk.id in named))
+        elif chunk.document_id in named_documents and extract.names_any_amenity(chunk.text):
+            out.append((chunk, False))
     return out
 
 
@@ -278,7 +295,27 @@ is not right. An entry with no listing can stay or go; say which.
 
 {count} entries, {with_listings} of them named by at least one listing,
 {pairs} listing mentions in all. It should take about {minutes} minutes.
+
+Marks so far: {right} right, {fix} to fix, {unmarked} not marked. Writing
+this file again keeps the marks and the notes. An entry that was changed
+after its check shows the change under "Fixed after the check".
 """
+
+_CHECK_LINE = re.compile(r"^Check: \[([ x])\] right   \[([ x])\] fix   Note:.*$")
+
+
+def marks_of(path: Path) -> dict[str, str]:
+    """key -> the "Check:" line a person left in an earlier check file."""
+    if not path.exists():
+        return {}
+    marks: dict[str, str] = {}
+    key = None
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.startswith("### "):
+            key = line[4:].split(" (")[0]
+        elif key and _CHECK_LINE.match(line):
+            marks[key] = line
+    return marks
 
 
 def seed_check(out: Path, settings: Settings | None = None) -> dict[str, Any]:
@@ -297,12 +334,20 @@ def seed_check(out: Path, settings: Settings | None = None) -> dict[str, Any]:
             )
     pairs = sum(len(found) for found in mentions.values())
     with_listings = sum(1 for entry in entries if mentions.get(entry.key))
+    marks = marks_of(out)
+    blank = "Check: [ ] right   [ ] fix   Note:"
+    checks = {entry.key: marks.get(entry.key, blank) for entry in entries}
+    right = sum(1 for line in checks.values() if _CHECK_LINE.match(line).group(1) == "x")
+    fix = sum(1 for line in checks.values() if _CHECK_LINE.match(line).group(2) == "x")
     lines = [
         CHECK_HEAD.format(
             count=len(entries),
             with_listings=with_listings,
             pairs=pairs,
             minutes=max(10, round((len(entries) * 25 + pairs * 6) / 60 / 5) * 5),
+            right=right,
+            fix=fix,
+            unmarked=len(entries) - right - fix,
         )
     ]
     for entry in entries:
@@ -328,7 +373,9 @@ def seed_check(out: Path, settings: Settings | None = None) -> dict[str, Any]:
             lines.append(f"    > {row['passage']}")
         if len(found) > 12:
             lines.append(f"  - and {len(found) - 12} more")
-        lines += ["", "Check: [ ] right   [ ] fix   Note:", ""]
+        lines += ["", checks[entry.key], ""]
+        if entry.fixed:
+            lines += [f"Fixed after the check: {entry.fixed}", ""]
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("\n".join(lines), encoding="utf-8", newline="\n")
     return {
@@ -336,6 +383,8 @@ def seed_check(out: Path, settings: Settings | None = None) -> dict[str, Any]:
         "entries": len(entries),
         "with_listings": with_listings,
         "listing_mentions": pairs,
+        "marked_right": right,
+        "marked_fix": fix,
         "without_listings": [entry.key for entry in entries if not mentions.get(entry.key)],
     }
 
