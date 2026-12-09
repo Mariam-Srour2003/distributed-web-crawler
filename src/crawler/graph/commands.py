@@ -6,6 +6,9 @@ graph seed-check [--out FILE] write the check file of the landmark seed
 graph extract [--limit N]     add `extract` jobs for the prefiltered chunks
 graph stats                   nodes, edges, extractions, rejects, jobs, model time
 graph read [--out FILE]       the model's edges with their evidence, for reading
+graph resolve                 apply the resolver's rules: merges, with their reasons
+graph merges-check [--out F]  write the check file of 20 merges
+graph unmerge ID [--redo]     undo one merge by hand (or make it again)
 """
 
 import re
@@ -21,7 +24,7 @@ from crawler.core.contacts import remove_contacts
 from crawler.core.db import session_scope
 from crawler.core.settings import Settings, get_settings
 from crawler.core.sites import load_sites
-from crawler.graph import build, extract, seed, store
+from crawler.graph import build, extract, resolve, seed, store
 from crawler.pipeline.outbox import EXTRACT, is_indexed
 
 
@@ -442,3 +445,176 @@ def read_file(out: Path) -> dict[str, Any]:
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     return {"file": str(out), "evidence": len(rows), "rejects": len(rejects), **by_type}
+
+
+# --- Entity resolution (point 5) -----------------------------------------------------------
+
+
+def resolve_graph() -> dict[str, Any]:
+    """Apply the three resolver rules to the whole graph (no model)."""
+    with session_scope() as session:
+        result = resolve.resolve_all(session)
+        result["active_merges"] = dict(
+            session.execute(
+                select(m.KgMerge.rule, func.count())
+                .where(m.KgMerge.active.is_(True))
+                .group_by(m.KgMerge.rule)
+            ).all()
+        )
+        return result
+
+
+def unmerge(merge_id: int, *, redo: bool = False) -> dict[str, Any]:
+    with session_scope() as session:
+        merge = resolve.redo(session, merge_id) if redo else resolve.undo(session, merge_id)
+        if merge is None:
+            return {"merge": merge_id, "found": False}
+        return {
+            "merge": merge.id,
+            "found": True,
+            "rule": merge.rule,
+            "kind": merge.kind,
+            "active": merge.active,
+            "undone_by": merge.undone_by,
+        }
+
+
+MERGES_HEAD = """# Check of the resolver's merges
+
+The resolver joined nodes by three rules, with no model
+(`crawler/graph/resolve.py`, decision D-110):
+
+- `same_name`: two seed nodes of one type with the same name in the same
+  place. The second is folded into the first.
+- `same_listing`: two pages of one site that are one listing in two
+  languages (Phase 1's variant group). Folded into the English page.
+- `same_property`: listings of different sites in the same locality with
+  the same property type, area and monthly price. They stay two nodes,
+  joined by a `SAME_PROPERTY_AS` edge.
+
+{total} merges are active: {by_rule}. {ambiguous} groups of `same_property`
+were left alone because one site had two listings with the same values.
+
+Below are {shown} of them. They were not picked by hand: every merge has
+a hash of its rule and of the two nodes it joins, and these are the
+first {shown} in the order of that hash. The rule was written down before
+any merge was looked at.
+
+For each, open the two links and put an `x` in one box: **right** if the
+two are one thing, **wrong** if they are two. A merge marked wrong is
+undone with `crawler graph unmerge <number>` and is never made again.
+
+Marks so far: {right} right, {wrong} wrong, {unmarked} not marked.
+"""
+
+_MERGE_LINE = re.compile(r"^Check: \[([ x])\] right   \[([ x])\] wrong   Note:.*$")
+
+
+def _merge_marks(path: Path) -> dict[str, str]:
+    if not path.exists():
+        return {}
+    marks: dict[str, str] = {}
+    key = None
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.startswith("### "):
+            key = line[4:].strip()
+        elif key and _MERGE_LINE.match(line):
+            marks[key] = line
+    return marks
+
+
+def _describe_node(node: m.KgNode) -> list[str]:
+    properties = node.properties or {}
+    if node.type != "Listing":
+        arabic = f" / {node.name_ar}" if node.name_ar else ""
+        return [f"{node.type} `{node.key}`: {node.name}{arabic}"]
+    price = ""
+    if properties.get("price_amount") is not None:
+        price = (
+            f"{properties['price_amount']:g} {properties.get('price_currency') or ''} "
+            f"per {properties.get('price_period') or '?'}"
+        )
+        if properties.get("price_monthly") is not None:
+            price += f" ({properties['price_monthly']:g} a month)"
+    facts = [
+        properties.get("property_type") or "no type",
+        f"{properties['area_m2']:g} m²" if properties.get("area_m2") is not None else "no area",
+        f"{properties['bedrooms']} bedrooms" if properties.get("bedrooms") is not None else "",
+        price or "no price",
+        f"reference {properties['reference']}" if properties.get("reference") else "",
+    ]
+    return [
+        f"{properties.get('site')} {node.key} ({properties.get('lang')}): "
+        f"{remove_contacts(node.name)[0]}",
+        "; ".join(fact for fact in facts if fact),
+        f"<{properties.get('url')}>",
+    ]
+
+
+def merges_check(out: Path, count: int = 20) -> dict[str, Any]:
+    """Write the check file: the first `count` active merges in hash order."""
+    with session_scope() as session:
+        merges = list(session.scalars(select(m.KgMerge).where(m.KgMerge.active.is_(True))))
+        ids = [merge.kept_id for merge in merges] + [merge.merged_id for merge in merges]
+        nodes = {
+            node.id: node for node in session.scalars(select(m.KgNode).where(m.KgNode.id.in_(ids)))
+        }
+        places = dict(
+            session.execute(
+                text(
+                    "SELECT l.document_id::text, concat_ws(', ', p.name_en, d.name_en) "
+                    "FROM listings l JOIN places p ON p.id = l.place_id "
+                    "LEFT JOIN places d ON d.id = p.parent_id"
+                )
+            ).all()
+        )
+        _, found = resolve.candidates(resolve.named_nodes(session), resolve.listing_rows(session))
+        ordered = sorted(
+            merges,
+            key=lambda merge: resolve.check_order(
+                merge.rule,
+                f"{nodes[merge.kept_id].type}:{nodes[merge.kept_id].key}",
+                f"{nodes[merge.merged_id].type}:{nodes[merge.merged_id].key}",
+            ),
+        )
+        chosen = ordered[:count]
+        by_rule = Counter(merge.rule for merge in merges)
+        marks = _merge_marks(out)
+        blank = "Check: [ ] right   [ ] wrong   Note:"
+        body: list[str] = []
+        right = wrong = 0
+        for number, merge in enumerate(chosen, start=1):
+            title = f"merge {merge.id}: {merge.rule}"
+            line = marks.get(title, blank)
+            match = _MERGE_LINE.match(line)
+            right += bool(match and match.group(1) == "x")
+            wrong += bool(match and match.group(2) == "x")
+            body += [f"### {title}", "", f"{number} of {len(chosen)}. {merge.reason}", ""]
+            for label, node_id in (("Kept", merge.kept_id), ("Joined to it", merge.merged_id)):
+                node = nodes[node_id]
+                lines = _describe_node(node)
+                where = ""
+                if node.type == "Listing" and node.key in places:
+                    where = f" in {places[node.key]}"
+                body.append(f"- **{label}:** {lines[0]}{where}")
+                body += [f"  {extra}" for extra in lines[1:]]
+            body += ["", line, ""]
+        head = MERGES_HEAD.format(
+            total=len(merges),
+            by_rule=", ".join(f"{rule} {by_rule.get(rule, 0)}" for rule in resolve.RULES),
+            ambiguous=found["same_property_ambiguous_groups"],
+            shown=len(chosen),
+            right=right,
+            wrong=wrong,
+            unmarked=len(chosen) - right - wrong,
+        )
+        shown_by_rule = dict(Counter(merge.rule for merge in chosen))
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(head + "\n" + "\n".join(body), encoding="utf-8", newline="\n")
+    return {
+        "file": str(out),
+        "active_merges": len(merges),
+        "by_rule": dict(by_rule),
+        "shown": len(chosen),
+        "shown_by_rule": shown_by_rule,
+    }

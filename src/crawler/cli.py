@@ -22,6 +22,7 @@
     graph seed-check [--out FILE]
     graph extract [--limit N] [--generation N]
     graph read [--out FILE]
+    graph resolve | merges-check [--out FILE] [--count N] | unmerge ID [--redo]
 
 The API endpoints for the same actions come with the API phase.
 """
@@ -157,6 +158,13 @@ def build_parser() -> argparse.ArgumentParser:
         "read", help="write the model's edges with their evidence, for reading"
     )
     graph_read.add_argument("--out", type=Path, default=Path("graph/read-edges.md"))
+    graph_group.add_parser("resolve", help="apply the resolver's rules (no model)")
+    merges_check = graph_group.add_parser("merges-check", help="write the check file of merges")
+    merges_check.add_argument("--out", type=Path, default=Path("graph/check-merges.md"))
+    merges_check.add_argument("--count", type=int, default=20)
+    graph_unmerge = graph_group.add_parser("unmerge", help="undo one merge by hand")
+    graph_unmerge.add_argument("merge_id", type=int)
+    graph_unmerge.add_argument("--redo", action="store_true", help="make it again")
     return parser
 
 
@@ -237,6 +245,12 @@ def main(argv: list[str] | None = None) -> int:
             _print(graph.enqueue_extract(limit=args.limit, generation=args.generation))
         elif args.group == "graph" and action == "read":
             _print(graph.read_file(args.out))
+        elif args.group == "graph" and action == "resolve":
+            _print(graph.resolve_graph())
+        elif args.group == "graph" and action == "merges-check":
+            _print(graph.merges_check(args.out, args.count))
+        elif args.group == "graph" and action == "unmerge":
+            _print(graph.unmerge(args.merge_id, redo=args.redo))
     except (CrawlError, ExportError, ValueError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 2

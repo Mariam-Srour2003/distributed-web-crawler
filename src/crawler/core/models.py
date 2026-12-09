@@ -646,6 +646,12 @@ class KgMerge(Base):
     merged_id: Mapped[int] = mapped_column(ForeignKey("kg_nodes.id", ondelete="CASCADE"))
     rule: Mapped[str] = mapped_column(String(48))
     reason: Mapped[str] = mapped_column(Text)
+    # merge: `merged_id` is folded into `kept_id`; edge: a SAME_PROPERTY_AS edge.
+    kind: Mapped[str] = mapped_column(String(8), default="merge")
     active: Mapped[bool] = mapped_column(Boolean, default=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     undone_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # hand: never made again; rule: made again when the rule holds again.
+    undone_by: Mapped[str | None] = mapped_column(String(8))
+
+    __table_args__ = (UniqueConstraint("kept_id", "merged_id", "rule", name="uq_kg_merges_once"),)
