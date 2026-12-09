@@ -370,3 +370,138 @@ names of entries the seed has only in Latin letters ("فندق كومودور",
 "نادي زعرور", "ايه بي سي", "بيروت سوكس"). The last group shows that
 the seed needs Arabic names, which is not done here. Nothing from the
 list enters the seed before it is marked.
+
+## 13. After Mariam's checks (2026-12-10): the seed, two rules, no model call
+
+Mariam marked the four check files (prompt log entry #81). Each was
+compared with the listings and with what is known of the places, with
+a helper, and she went through the marks. The files are committed as
+marked (739f3a7).
+
+| File | Result |
+|---|---|
+| `graph/check-merges.md` | 18 right, 2 wrong (merges 108 and 109, both `same_property`) of 20 |
+| `graph/check-place-names.md` | 246 names right; a second spelling for Assia; 31 names written in for localities that had none (Dbayeh 83 listings, Zalka 74, Jal El Dib 66, ...); the "Other in ..." rows and four she does not know stay empty |
+| `graph/check-landmarks-2.md` | 31 to add to the seed, 108 to leave out |
+| `eval/results/graph-large-d937523658/hand-check.md` | 8 correct, 2 partly correct, none wrong (`evaluation.md`) |
+
+**What entered the seed.** By the notes of the file, the 31 are 19 new
+entries, 8 other names of entries the seed had, and 4 second spellings
+of new entries (D-122). The seed has 78 entries now: 61 landmarks and
+17 projects. `config/place-names-ar.yaml` has 277 localities with an
+Arabic name (246 + 31).
+
+**Applied to the cached answers** with `crawler graph reapply`: every
+one of the 1,178 answers the model gave in the long run is validated
+again with the new seed and the two new rules, and what it gives is
+stored. No model was called.
+
+| Model edges | Before | After | Change |
+|---|---|---|---|
+| `NEAR` | 124 | 147 | 24 added by the new names; 1 removed by the road rule |
+| `IN_PROJECT` | 2 | 15 | 3 added by the new names; 10 by the project rule |
+| `HAS_AMENITY` | 634 | 634 | – |
+
+So the new names add **27 edges** by themselves (24 `NEAR`, 3
+`IN_PROJECT`), and 3 of the project rule's 10 edges exist only because
+their project is new in the seed (Holiday Beach twice, Siwar).
+
+Rejects after it, 1,670 (1,715 before): `landmark_not_in_seed` 1,005,
+`amenity_not_in_vocabulary` 249, `name_not_in_evidence` 166,
+`evidence_not_in_chunk` 101, `wrong_endpoint` 51,
+`project_not_in_seed` 45, `duplicate` 32, `is_the_place` 14,
+`road_name` 2, `bad_item` 2, `wrong_place` 2, `invalid_output` 1.
+
+**Not read.** 41 chunks now pass the prefilter because they name one
+of the new entries, and the model has never read them. They are
+counted by `graph reapply` and left: reading them is a model run
+(about ten minutes at 13.7 s a chunk) that was not asked for.
+
+## 14. The road rule (D-119)
+
+A `NEAR` is refused (`road_name`) when the landmark's name stands in
+the evidence only as part of a road's name: followed directly by
+highway, hwy, autostrade, road or street, or by their Arabic words; in
+Arabic also when the word stands before the name.
+
+It refused 2 facts and removed 1 edge. Both were read:
+
+| Listing | Evidence | Before | Reading |
+|---|---|---|---|
+| Confidence 13689 | "Located in Zouk Mosbeh, NDU highway this office is 60sqm ..." | a `NEAR` edge to NDU | right to remove: the known fault of section 10 |
+| Confidence 4465 | "Just seconds from the Port of Beirut highway" | no edge (the port was not in the seed) | right to refuse; the listing keeps a `NEAR` to the port from "directly facing Port of Beirut" |
+
+The Arabic "word before the name" part removed nothing.
+
+## 15. The project rule (D-120)
+
+A fact whose name is a project of the seed, given by the model with
+`NEAR` or as a `Landmark`, becomes `IN_PROJECT` when the evidence says
+the listing is in the project: a word of being in before the name, no
+word of nearness between them. The edge carries `rule: project_in`.
+
+10 edges, on 10 listings. Every one was read, from its evidence:
+
+| Listing | Project | Evidence | Right |
+|---|---|---|---|
+| iSOLD 1130 | Damac Tower | "for rent in Down town/Damac Tower" | yes |
+| Confidence 13143 | Malibu Bay | "located in Malibu Bay Resort" | yes |
+| Confidence 13242 | Aqua Marina | "located in Aqua Marina, Tabarja" | yes |
+| iSOLD 639 | Aqua Marina | "for rent in Aquamarina 2 / Tabarja" | yes |
+| Confidence 13261 | Holiday Beach | "Furnished Chalet For Rent In holiday beach zouk mosbeh" | yes |
+| Confidence 4588 | Holiday Beach | "في منتجع هوليداي بيتش زوق مصبح" | yes |
+| Confidence 13727 | Samaya | "Furnished Chalet For Rent In Samaya kaslik" | yes |
+| Confidence 13729 | Siwar | "Chalet FOR RENT in siwar resort zouk mosbeh" | yes |
+| iSOLD 1394 | Qubic Center | "office for rent in Horech Tabet /Qubic square center" | yes |
+| Confidence 4705 | Boulevard Heights | "located in one of the area's finest commercial centres, Boulevard Heights" | yes |
+
+**10 of 10 right, and that is not a fair measure.** Claude had seen
+all ten before writing the rule: seven in the list of refused facts of
+section 11, three in the examples of the second seed check. The reader
+was Claude, and read the evidence, not the pages. A fair measure needs
+chunks from a later crawl.
+
+What the rule does not reach, of the cases of section 11: Confidence
+4714 ("Samaya Beach Resort,kaslik,keserouan": no word of being in),
+Confidence 13744 ("less then 1 minute walking from Zaarour club Ski
+Station": nearness to a project, which the ontology does not have),
+iSOLD 272 (the evidence is the word "Location"). On `lr-dev`, "Which
+chalets are for rent in Samaya in Kaslik?" is now answered with the one
+chalet that has the edge (Confidence 13727), not with seven chalets of
+Kaslik; the chalets whose page names Samaya without "in" are missed.
+
+## 16. `same_property` after reading all 16 (D-118)
+
+The sample of 20 merges had 7 `same_property`, 2 of them wrong, so
+Mariam read all 16:
+
+| Her reading | Merges |
+|---|---|
+| One property | 107, 115, 116, 118, 119, 120, 121 (7) |
+| Two properties | 108, 109, 114 (3) |
+| The texts do not tell | 110, 111, 112, 113, 117, 122 (6) |
+
+**The rule's precision as it was: 7 right, 3 wrong, 6 undecided of
+16.** The three wrong ones are undone by hand and are never made
+again.
+
+The rule then got one more condition: no stated field may disagree
+(bedrooms, bathrooms, furnished, floor) when both pages give it.
+
+| | Merges |
+|---|---|
+| Kept by the new condition | 11 of 16: 107, 109, 110, 111, 112, 113, 115, 116, 117, 118, 119 |
+| Of the three wrong, caught | 108 (4 bathrooms against 5), 114 (3 against 4) |
+| Of the three wrong, not caught | 109: both pages say 1 bedroom and 1 bathroom; the studio near LAU and the flat with the sea-view balcony differ only in their texts |
+| Ended although read as one property | 120, 121: Confidence 13515 says 3 bathrooms, the PBM and iSOLD pages say 4 |
+| Ended, undecided | 122 |
+
+Active now: 10 (the 11 less 109). The condition was written after all
+16 were read, so its result on them is not a fair measure of it. It
+also shows what a rule on fields costs: two pairs Mariam read as one
+property are no longer joined, because one site counts a bathroom
+less. An answer never states such a pair as a fact: "probably the same
+property (same place, type, area and rent)".
+
+Merges after the resolver ran again: `same_listing` 106, `same_name`
+18, `same_property` 10.

@@ -2834,3 +2834,181 @@ two answers where the judge differs are in
   was seen on the very cases a rule would be judged on.
 - **Who decided:** Claude, following Mariam's condition of entry #79.
 - **Prompt log entry:** #79.
+
+## D-118 — `same_property`: no stated field may disagree; three merges undone by hand
+
+- **Date:** 2026-12-10
+- **Question:** the hand check found 2 wrong `same_property` merges of
+  the 7 in the sample; Mariam then read all 16: 7 one property (107,
+  115, 116, 118, 119, 120, 121), 3 two properties (108, 109, 114), 6
+  not decidable from the texts (110, 111, 112, 113, 117, 122). How is
+  the rule tightened, and how is a pair worded in an answer?
+- **Options considered:** leave the rule and undo wrong merges by hand
+  as they are found; add stated fields to the rule; drop the rule.
+- **Choice:**
+  - Merges 108, 109 and 114 are undone by hand (`graph unmerge`): the
+    resolver never makes them again.
+  - The rule gets one more condition: no stated field may disagree
+    when both pages give it: bedrooms (as before), bathrooms,
+    furnished, floor (`resolve.disagreement`).
+  - "Commercial" is not read as office, shop or warehouse: the type
+    must be equal. Named as a limit (16 of the 22 pairs the rule does
+    not join differ only by that).
+  - An answer never gives a pair as a fact: the source line reads
+    `PROBABLY_SAME_PROPERTY`, the prompt asks for "probably the same
+    property (same place, type, area and rent)", an answer that cites
+    both without a word of doubt is asked again, and if it still does,
+    the job adds the sentence itself (D-121).
+- **Measured, as it is:** of the 16 pairs of the first rule: 7 right,
+  3 wrong, 6 undecided. The new condition keeps 11 of the 16. It
+  catches 108 and 114 (bathrooms 4 against 5, 3 against 4) and not 109
+  (both pages say 1 bathroom; the difference is only in the texts). It
+  also ends 120 and 121, which Mariam read as one property (Confidence
+  13515 gives 3 bathrooms, the other two pages 4), and 122, undecided.
+  Active now: 10 (the 11 less 109, undone by hand): 5 read as right
+  (107, 115, 116, 118, 119) and 5 undecided (110, 111, 112, 113, 117).
+  The condition was written after reading all 16, so "5 right, 0 wrong,
+  5 undecided of 10" is not a fair measure of it; the fair one needs
+  pairs from a later crawl.
+- **Reason:** a field the two pages both state and do not share is the
+  cheapest sign of two flats in one building. It costs two right pairs
+  here, which is the price of a rule on fields alone.
+- **Who decided:** Mariam (the rule, the wording, the three undone
+  merges); Claude wrote it.
+- **Prompt log entry:** #81.
+
+## D-119 — A landmark that is only part of a road's name is not `NEAR`
+
+- **Date:** 2026-12-10
+- **Question:** "Located in Zouk Mosbeh, NDU highway" made a `NEAR`
+  edge to NDU (Confidence 13689). Delete the edge, or write a rule?
+- **Options considered:** delete that one edge by hand (Claude's
+  recommendation at Stop 2); a rule in the validator.
+- **Choice:** a rule (`extract.only_in_a_road_name`). A `NEAR` is
+  refused with the reason `road_name` when, at every place the evidence
+  names the landmark, the name is followed directly by highway, hwy,
+  autostrade, road or street, or by اوتوستراد, طريق or شارع. In Arabic
+  the word of the road stands before the name ("طريق المطار"), so
+  those three words are also read before it; that part is Claude's
+  addition to what Mariam asked, and it removed no edge. A landmark
+  named once as a road and once on its own in the same evidence is
+  still near.
+- **Measured:** applied to the 1,178 cached answers with no model call
+  (`graph reapply`): 2 facts refused, 1 edge removed. Both read: the
+  edge removed is Confidence 13689 to NDU, the known fault; the other
+  is "Just seconds from the Port of Beirut highway" (Confidence 4465),
+  which was no edge before and whose listing keeps its `NEAR` to the
+  port from "directly facing Port of Beirut".
+- **Reason:** Mariam's: an edge deleted by hand comes back with the
+  next run; a rule does not.
+- **Who decided:** Mariam; Claude wrote it.
+- **Prompt log entry:** #81.
+
+## D-120 — A seed project the model calls a landmark becomes `IN_PROJECT` by rule
+
+- **Date:** 2026-12-10
+- **Question:** the model labels most seed projects as landmarks, the
+  ontology has no `NEAR` to a project, and so ten listings lacked their
+  `IN_PROJECT` edge; "chalets in Samaya" was then answered with the
+  chalets of Kaslik. A rule with no model call?
+- **Options considered:** no rule (D-117); a rule for "in"/"at"
+  directly before the name; the same with other words allowed between.
+- **Choice:** in `extract.validate`, a fact whose name is a project of
+  the seed (and of no landmark), given with `NEAR` or as a `Landmark`,
+  is read as `IN_PROJECT` to that project when the evidence says the
+  listing is in it (`extract.said_to_be_in`): a word of being in (in,
+  at, inside, within, في, ضمن, داخل) stands before the project's name
+  with no word of nearness between the two (near, minutes, from, view,
+  قرب, من and others). "for rent in Down town/Damac Tower" is in;
+  "in Kaslik, 5 minutes from Samaya" is not. The edge keeps the
+  model's evidence and carries `rule: project_in`.
+- **Measured:** 10 edges made by the rule, on 10 listings. Claude read
+  the evidence of each: 10 of 10 say the listing is in the project
+  (1130 Damac Tower, 13143 Malibu Bay, 13242 and 639 Aqua Marina,
+  13261 and 4588 Holiday Beach, 13727 Samaya, 13729 Siwar, 1394 Qubic,
+  4705 Boulevard Heights). **This is not a fair measure**: Claude had
+  seen every one of these cases before writing the rule (seven in the
+  list of refused facts at Stop 2, three in the second seed check), and
+  the reader was Claude, from the evidence, not from the pages. Not
+  reached by the rule: "Samaya Beach Resort,kaslik" (no word of being
+  in), "walking from Zaarour club Ski Station" (nearness), and titles
+  that only list the name.
+- **Reason:** the edge's own evidence decides, the model is not called
+  again, and a later crawl gives chunks nobody has seen to judge it on.
+- **Who decided:** Mariam (yes to a rule); Claude chose the words and
+  the "nothing of nearness between" condition.
+- **Prompt log entry:** #81.
+
+## D-121 — Graph answers: the type asked for, a said fallback, one source per listing, the price as stated
+
+- **Date:** 2026-12-10
+- **Question:** four faults Mariam saw with new questions on `lr-dev`
+  (none an evaluation question): shops introduced as the offices asked
+  for; chalets of Kaslik presented as in Samaya after a silent fallback
+  to the place; one listing cited twice (its English and Arabic page);
+  "7,000 USD per month" for a 28 m² chalet. Fix the causes.
+- **Choice** (`rag/graph_answer.py`, prompt `answer_graph.v2`):
+  - **The type the question names is kept.** Only listings of that
+    type are sources (`fits_type`). If none of the listings reached is
+    of the type, the job answers itself, with no model call: it says
+    that none is, counts what was reached by type, and shows those
+    listings as sources. A listing typed "commercial" counts as an
+    office, a shop or a warehouse only when its title says so:
+    Confidence types 677 listings "commercial", and 174 of their
+    titles say "office". That title rule is Claude's choice; without it
+    a question about offices would lose those 174.
+  - **A fallback is said by the job.** When no listing has an edge to
+    the project or landmark and the walk goes on to its place, the
+    first sentence of the answer is the job's own: "No listing is
+    recorded as in Samaya; the listings below are in Kaslik, ...". The
+    model is told the same in the notes of the walk.
+  - **One listing, one source.** The pages folded by `same_listing`
+    are deduplicated before the sources are chosen.
+  - **The price as the site states it.** The `Fields` line gives the
+    site's amount and period; a monthly rent the crawler calculated is
+    marked "computed by the crawler"; a price the price rules hold out
+    says so with the reason; a price with no period says "no period
+    stated". The prompt allows the computed figure only to compare
+    rents given for different periods.
+  - **"Probably the same property"** (D-118), with a check and a retry.
+- **What it does not fix:** a listing whose project is named only in a
+  title without "in" still has no edge (D-120); the type is the site's
+  field, so a flat the site files under another type is left out.
+- **Reason:** each is a fact of the walk or of the stored fields, so
+  the job states it; leaving it to the model is what failed.
+- **Who decided:** Mariam named the faults and the wording; Claude the
+  mechanics.
+- **Prompt log entry:** #81.
+
+## D-122 — The second seed check: 19 new entries, 12 more names, applied with no model call
+
+- **Date:** 2026-12-10
+- **Question:** Mariam marked `graph/check-landmarks-2.md`: 31 to add,
+  108 to leave out. How do they enter the seed and the graph?
+- **Choice:**
+  - By the notes of the file the 31 are 19 new entries, 8 other names
+    of entries the seed had (44 Tower, Mariott, and six Arabic names)
+    and 4 second spellings of new entries (airport, Fakra Club, siwar
+    resort, الأمن العام). Mariam's message counts nine other names;
+    the notes give eight.
+  - Three kinds are added for what the old list did not fit: `park`,
+    `transport` (the port, the airport), `office` (EDL, General
+    Security). Faqra Club, the Mzaar ski resort and Zaitunay Bay are
+    `sight`. A kind is only a label.
+  - "the airport" is a name of the airport entry; the model writes
+    "airport", so a leading "the" is ignored when a name is looked up.
+    The evidence must still say the seed's own name.
+  - `crawler graph reapply` validates every cached model answer again
+    with the seed and the rules of the day and stores the result. No
+    model call.
+- **Measured:** 1,178 cached answers applied. `NEAR` 124 to 147 (24
+  added by the new names, 1 removed by D-119). `IN_PROJECT` 2 to 15: 3
+  by the new names alone, 10 by the rule of D-120 (3 of those to new
+  entries). So the new names add 27 edges by themselves, and 30 with
+  the three the rule needs them for. 41 more chunks now pass the
+  prefilter because they name a new entry and have never been read by
+  the model: they are counted and not read, since reading them is a
+  model run Mariam has not asked for.
+- **Who decided:** Mariam (the marks); Claude (the kinds, the lookup
+  without "the", the command).
+- **Prompt log entry:** #81.

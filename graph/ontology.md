@@ -55,7 +55,7 @@ Where the seeds are:
 | Node type | File | Checked by |
 |---|---|---|
 | `Place` | `config/places.yaml` (governorates, districts, some localities), and the localities learned from the sites' location texts in Phase 1 | Phase 1 |
-| `Landmark`, `Project` | `graph/landmarks.yaml` (59 entries: 46 landmarks, 13 projects) | Mariam, with `graph/check-landmarks.md` |
+| `Landmark`, `Project` | `graph/landmarks.yaml` (78 entries: 61 landmarks, 17 projects; 59 before the second check of 2026-12-10) | Mariam, with `graph/check-landmarks.md` and `graph/check-landmarks-2.md` |
 | `Amenity` | the vocabulary of 22 names with their synonyms, `AMENITIES` in `ontology.py` (section 5) | this document |
 
 Three real examples of each:
@@ -170,6 +170,16 @@ this order; the first that fails rejects it:
 | 9 | **Vocabulary:** an amenity is a name of the vocabulary, or one of its synonyms. | `amenity_not_in_vocabulary` |
 | 10 | The evidence itself says the amenity, by its name or a synonym, as whole words (in the P16 trial, five amenities came with the one sentence "New building with all amenities around"). | `name_not_in_evidence` |
 | 11 | The same edge was not already given in this answer. | `duplicate` |
+| 12 | **A road is not a landmark** (added 2026-12-10, D-119): a `NEAR` whose landmark stands in the evidence only as part of a road's name ("NDU highway", "طريق المطار") is refused. | `road_name` |
+
+A second thing is corrected, not rejected (added 2026-12-10, D-120):
+the model labels most projects of the seed as landmarks, and the
+ontology has no `NEAR` to a project. A fact whose name is a project of
+the seed, given with `NEAR` or as a `Landmark`, is read as
+`IN_PROJECT` when its evidence says the listing is in the project: a
+word of being in (in, at, inside, within, في, ضمن) before the name,
+with no word of nearness between the two. The edge carries `rule:
+project_in`. 10 edges on `lr-dev`.
 
 One thing is corrected, not rejected: the `distance` of a `NEAR` edge is
 kept only if the chunk says those words. In the P16 trial 4 of 20
@@ -234,14 +244,22 @@ and chunk text), `kg_rejects`, `kg_merges`.
 |---|---|---|---|
 | `same_name` | two seed or place nodes of one type with the same normalized name (English or Arabic) under the same parent | the second node is folded into the first | 18 (two spellings of one locality: Gemmayze and Gemmayzeh, Aamchit and Amchit) |
 | `same_listing` | two pages of one site with the same reference | the page is folded into the English page | 106 |
-| `same_property` | two listings of different sites: same locality, property type, area, monthly price, and bedrooms when both give them | a `SAME_PROPERTY_AS` edge; nothing is folded | 16 |
+| `same_property` | two listings of different sites: same locality, property type, area and monthly price, and no stated field that disagrees (bedrooms, bathrooms, furnished, floor) when both give it | a `SAME_PROPERTY_AS` edge; nothing is folded. The edge means "probably": an answer never gives it as a fact | 10 (16 before 2026-12-10) |
 
 - A folded node is not deleted: it points to the kept node
   (`merged_into`) and every reader takes the kept node. Each merge is a
   row of `kg_merges` with its rule and its reason, and can be undone
   (`crawler graph unmerge ID`); a merge undone by hand is not made
   again.
-- **What `same_property` leaves alone.** 38 pairs of listings on
+- **How good `same_property` is** (D-118). All 16 pairs of the first
+  rule (bedrooms only) were read by hand on 2026-12-10: 7 one
+  property, 3 two properties, 6 the texts do not tell. The three wrong
+  ones were undone by hand; bathrooms, furnished and floor were then
+  added to the rule, which keeps 11 of the 16, catches two of the
+  three wrong ones and ends two pairs read as right. That condition
+  was written after the reading, so the 16 are not a fair measure of
+  it (`docs/evidence/graph-extraction.md`, section 16).
+- **What `same_property` leaves alone** (counted before 2026-12-10). 38 pairs of listings on
   different sites share the locality, the area and the monthly price.
   16 are joined. Of the other 22: 16 differ in property type, 5 in the
   number of bedrooms, and 1 belongs to a group in which two listings of
@@ -295,5 +313,8 @@ the graph).
   the model gave and the seed lacks are in `graph/check-landmarks-2.md`
   for Mariam's marks.
 - **Property types are the sites' own**, and coarse: 943 listings are
-  typed "commercial". Graph mode treats the type as a preference.
+  typed "commercial". Since 2026-12-10 graph mode keeps the type a
+  question names (D-121): only listings of that type are sources, and
+  a "commercial" listing counts as an office, a shop or a warehouse
+  only when its title says so.
 - **`same_property` is strict** (section 8).
