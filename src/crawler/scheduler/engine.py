@@ -108,6 +108,24 @@ def release_due_retries(publish: Publisher) -> int:
     return len(rows)
 
 
+def too_long(job: object, settings: Settings) -> timedelta:
+    """How long a running job may hold its lock before the sweeper takes it back.
+
+    The time limit of the worker that runs it, plus a margin. An
+    `extract` job has its own, longer limit (up to two slow model
+    calls): with the common limit the sweeper took back a chunk that
+    needed 220 s while its worker was still on it, the worker's result
+    was thrown away as a lost lock, and the job started again, with no
+    end (seen in the long run of P16, entry #79).
+    """
+    limit = (
+        settings.extract_hard_time_limit_seconds
+        if getattr(job, "kind", None) == "extract"
+        else settings.task_hard_time_limit_seconds
+    )
+    return timedelta(seconds=limit + 30)
+
+
 def _sweep_jobs(
     model, route: str, settings: Settings, coordinator: Coordinator
 ) -> tuple[list[tuple[int, str]], list[tuple[int, str]]]:
@@ -118,7 +136,6 @@ def _sweep_jobs(
 
     with session_scope() as session:
         # 1. A worker took the job and never came back.
-        too_long = timedelta(seconds=settings.task_hard_time_limit_seconds + 30)
         in_progress = session.execute(
             select(model).where(model.state == m.IN_PROGRESS).with_for_update(skip_locked=True)
         ).scalars()
@@ -127,7 +144,7 @@ def _sweep_jobs(
             worker = job.locked_by or ""
             if worker not in alive:
                 alive[worker] = coordinator.is_alive(worker)
-            if alive[worker] and now - job.state_changed_at < too_long:
+            if alive[worker] and now - job.state_changed_at < too_long(job, settings):
                 continue
             reason = "its worker stopped" if not alive[worker] else "it ran too long"
             job.state = m.QUEUED
