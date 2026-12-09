@@ -5,14 +5,16 @@ The resolver joined nodes by three rules, with no model
 
 - `same_name`: two seed nodes of one type with the same name in the same
   place. The second is folded into the first.
-- `same_listing`: two pages of one site that are one listing in two
-  languages (Phase 1's variant group). Folded into the English page.
+- `same_listing`: two pages of one site that are one listing (Phase 1's
+  variant group): its English and Arabic pages, or one reference under
+  two addresses. Folded into the English page with the lowest id.
 - `same_property`: listings of different sites in the same locality with
   the same property type, area and monthly price. They stay two nodes,
   joined by a `SAME_PROPERTY_AS` edge.
 
-122 merges are active: same_name 0, same_listing 106, same_property 16. 1 groups of `same_property`
-were left alone because one site had two listings with the same values.
+140 merges are active: same_name 18, same_listing 106, same_property 16.
+Groups of `same_property` left alone because one site had two listings
+with the same values: 1.
 
 Below are 20 of them. They were not picked by hand: every merge has
 a hash of its rule and of the two nodes it joins, and these are the
@@ -27,7 +29,7 @@ Marks so far: 0 right, 0 wrong, 20 not marked.
 
 ### merge 4: same_listing
 
-1 of 20. one listing of confidence in two languages: documents 13525 (en) and 13529 (en) share the variant group 'confidence:#OJ132577'
+1 of 20. one listing of confidence on two pages: documents 13525 (en) and 13529 (en) share the variant group 'confidence:#OJ132577'
 
 - **Kept:** confidence 13525 (en): Ground floor office/ZALKA/زلقا/Prime location ! REF#OJ132577 ! in Zalka, Metn
   commercial; 90 m²; 800 USD per month (800 a month); reference #OJ132577
@@ -40,7 +42,7 @@ Check: [ ] right   [ ] wrong   Note:
 
 ### merge 115: same_property
 
-2 of 20. isold 526 and pbm 1263: both a office in Mansourieh, 60 m², 500 a month
+2 of 20. isold 526 and pbm 1263: both of type office in Mansourieh, 60 m², 500 a month
 
 - **Kept:** isold 526 (en): Office with a mountain view for rent in Mansourieh, Metn in Mansourieh, Metn
   office; 60 m²; 500 USD per month (500 a month); reference SK26.O.8
@@ -53,7 +55,7 @@ Check: [ ] right   [ ] wrong   Note:
 
 ### merge 61: same_listing
 
-3 of 20. one listing of pbm in two languages: documents 275 (en) and 633 (ar) share the variant group 'pbm:11030824'
+3 of 20. one listing of pbm on two pages: documents 275 (en) and 633 (ar) share the variant group 'pbm:11030824'
 
 - **Kept:** pbm 275 (en): Apartment for rent in Beirut , Gemmayze in Gemmayze, Beirut
   apartment; 155 m²; 24000 USD per year (2000 a month); reference 11030824
@@ -66,7 +68,7 @@ Check: [ ] right   [ ] wrong   Note:
 
 ### merge 3: same_listing
 
-4 of 20. one listing of confidence in two languages: documents 13525 (en) and 13527 (en) share the variant group 'confidence:#OJ132577'
+4 of 20. one listing of confidence on two pages: documents 13525 (en) and 13527 (en) share the variant group 'confidence:#OJ132577'
 
 - **Kept:** confidence 13525 (en): Ground floor office/ZALKA/زلقا/Prime location ! REF#OJ132577 ! in Zalka, Metn
   commercial; 90 m²; 800 USD per month (800 a month); reference #OJ132577
@@ -79,7 +81,7 @@ Check: [ ] right   [ ] wrong   Note:
 
 ### merge 7: same_listing
 
-5 of 20. one listing of pbm in two languages: documents 238 (en) and 538 (ar) share the variant group 'pbm:11000472'
+5 of 20. one listing of pbm on two pages: documents 238 (en) and 538 (ar) share the variant group 'pbm:11000472'
 
 - **Kept:** pbm 238 (en): Business for rent in Hazmieh in Hazmieh, Baabda
   commercial; 160 m²; 14400 USD per year (1200 a month); reference 11000472
@@ -92,7 +94,7 @@ Check: [ ] right   [ ] wrong   Note:
 
 ### merge 1: same_listing
 
-6 of 20. one listing of confidence in two languages: documents 4966 (en) and 4970 (en) share the variant group 'confidence:#AU140303'
+6 of 20. one listing of confidence on two pages: documents 4966 (en) and 4970 (en) share the variant group 'confidence:#AU140303'
 
 - **Kept:** confidence 4966 (en): RENT/24/7 ELECTRICITY AND WATER/PRIME LOCATION/Corniche Mazraa,BEIRUT/ كورنيش المزرعة/ REF#AU140303 ! in Mazraa, Beirut
   apartment; 110 m²; 1 bedrooms; 1000 USD per month (1000 a month); reference #AU140303
@@ -105,7 +107,7 @@ Check: [ ] right   [ ] wrong   Note:
 
 ### merge 100: same_listing
 
-7 of 20. one listing of pbm in two languages: documents 198 (en) and 224 (ar) share the variant group 'pbm:11031199'
+7 of 20. one listing of pbm on two pages: documents 198 (en) and 224 (ar) share the variant group 'pbm:11031199'
 
 - **Kept:** pbm 198 (en): Business for rent in Beirut , Down Town in Down Town, Beirut
   commercial; 225 m²; 50000 USD per year (4166.67 a month); reference 11031199
@@ -118,7 +120,7 @@ Check: [ ] right   [ ] wrong   Note:
 
 ### merge 120: same_property
 
-8 of 20. pbm 1359 and confidence 13515: both a apartment in Dik El Mehdi, 250 m², 1200 a month, 3 bedrooms
+8 of 20. pbm 1359 and confidence 13515: both of type apartment in Dik El Mehdi, 250 m², 1200 a month, 3 bedrooms
 
 - **Kept:** pbm 1359 (en): Apartment for rent in Dik El Mehdi in Dik El Mehdi, Metn
   apartment; 250 m²; 3 bedrooms; 14400 USD per year (1200 a month); reference 11023357
@@ -129,9 +131,27 @@ Check: [ ] right   [ ] wrong   Note:
 
 Check: [ ] right   [ ] wrong   Note:
 
+### merge 137: same_name
+
+9 of 20. two Place nodes with the name 'بياضه' in the same place: 'Bayada' and 'Biyada'
+
+- **Kept:** Place `155`: Bayada / البياضة
+- **Joined to it:** Place `354`: Biyada / البياضة
+
+Check: [ ] right   [ ] wrong   Note:
+
+### merge 127: same_name
+
+10 of 20. two Place nodes with the name 'زهره الاحسان' in the same place: 'Zahrat al Ihsan' and 'Zahret el ihsan'
+
+- **Kept:** Place `185`: Zahrat al Ihsan / زهرة الإحسان
+- **Joined to it:** Place `256`: Zahret el ihsan / زهرة الإحسان
+
+Check: [ ] right   [ ] wrong   Note:
+
 ### merge 108: same_property
 
-9 of 20. isold 1557 and confidence 4938: both a apartment in Achrafieh, 300 m², 2000 a month, 3 bedrooms
+11 of 20. isold 1557 and confidence 4938: both of type apartment in Achrafieh, 300 m², 2000 a month, 3 bedrooms
 
 - **Kept:** isold 1557 (en): Furnished apartment for rent in Achrafieh, Beirut in Achrafieh, Beirut
   apartment; 300 m²; 3 bedrooms; 2000 USD per month (2000 a month); reference SB22.A.1005
@@ -144,7 +164,7 @@ Check: [ ] right   [ ] wrong   Note:
 
 ### merge 37: same_listing
 
-10 of 20. one listing of pbm in two languages: documents 599 (en) and 812 (ar) share the variant group 'pbm:11006682'
+12 of 20. one listing of pbm on two pages: documents 599 (en) and 812 (ar) share the variant group 'pbm:11006682'
 
 - **Kept:** pbm 599 (en): Office for rent in Beirut , Hamra in Hamra, Beirut
   office; 130 m²; 24000 USD per year (2000 a month); reference 11006682
@@ -157,7 +177,7 @@ Check: [ ] right   [ ] wrong   Note:
 
 ### merge 109: same_property
 
-11 of 20. isold 191 and confidence 13171: both a apartment in Jbeil Town, 60 m², 600 a month, 1 bedrooms
+13 of 20. isold 191 and confidence 13171: both of type apartment in Jbeil Town, 60 m², 600 a month, 1 bedrooms
 
 - **Kept:** isold 191 (en): Apartment with a pool for rent in Jbeil Town, Jbeil in Jbeil Town, Jbeil
   apartment; 60 m²; 1 bedrooms; 600 USD per month (600 a month); reference EK53.A.6
@@ -170,7 +190,7 @@ Check: [ ] right   [ ] wrong   Note:
 
 ### merge 95: same_listing
 
-12 of 20. one listing of pbm in two languages: documents 516 (en) and 731 (ar) share the variant group 'pbm:11031173'
+14 of 20. one listing of pbm on two pages: documents 516 (en) and 731 (ar) share the variant group 'pbm:11031173'
 
 - **Kept:** pbm 516 (en): Warehouse for rent in Antelias in Antelias, Metn
   warehouse; 1300 m²; 117000 USD per year (9750 a month); reference 11031173
@@ -183,7 +203,7 @@ Check: [ ] right   [ ] wrong   Note:
 
 ### merge 118: same_property
 
-13 of 20. pbm 983 and isold 1401: both a office in Clemenceau, 220 m², 1500 a month
+15 of 20. pbm 983 and isold 1401: both of type office in Clemenceau, 220 m², 1500 a month
 
 - **Kept:** pbm 983 (en): Office for rent in Beirut , Clemenceau in Clemenceau, Beirut
   office; 220 m²; 18000 USD per year (1500 a month); reference 11011744
@@ -196,7 +216,7 @@ Check: [ ] right   [ ] wrong   Note:
 
 ### merge 116: same_property
 
-14 of 20. isold 533 and confidence 13566: both a apartment in Jnah, 250 m², 1800 a month, 3 bedrooms
+16 of 20. isold 533 and confidence 13566: both of type apartment in Jnah, 250 m², 1800 a month, 3 bedrooms
 
 - **Kept:** isold 533 (en): Apartment for sale in Jnah, Beirut in Jnah, Beirut
   apartment; 250 m²; 3 bedrooms; 1800 USD per month (1800 a month); reference HF51.A.3
@@ -209,7 +229,7 @@ Check: [ ] right   [ ] wrong   Note:
 
 ### merge 76: same_listing
 
-15 of 20. one listing of pbm in two languages: documents 251 (en) and 696 (ar) share the variant group 'pbm:11031042'
+17 of 20. one listing of pbm on two pages: documents 251 (en) and 696 (ar) share the variant group 'pbm:11031042'
 
 - **Kept:** pbm 251 (en): Apartment for rent in Beirut , Marfaa in Marfaa, Beirut
   apartment; 500 m²; 4 bedrooms; 3.2e+06 USD per unknown; reference 11031042
@@ -222,7 +242,7 @@ Check: [ ] right   [ ] wrong   Note:
 
 ### merge 52: same_listing
 
-16 of 20. one listing of pbm in two languages: documents 661 (en) and 895 (ar) share the variant group 'pbm:11030511'
+18 of 20. one listing of pbm on two pages: documents 661 (en) and 895 (ar) share the variant group 'pbm:11030511'
 
 - **Kept:** pbm 661 (en): Apartment for rent in Beirut , Abdel Wahab in Abdel Wahab, Beirut
   apartment; 300 m²; 5 bedrooms; 30000 USD per year (2500 a month); reference 11030511
@@ -235,7 +255,7 @@ Check: [ ] right   [ ] wrong   Note:
 
 ### merge 48: same_listing
 
-17 of 20. one listing of pbm in two languages: documents 617 (en) and 868 (ar) share the variant group 'pbm:11007962'
+19 of 20. one listing of pbm on two pages: documents 617 (en) and 868 (ar) share the variant group 'pbm:11007962'
 
 - **Kept:** pbm 617 (en): Office for rent in Beirut , Bechara el Khoury in Bechara el Khoury, Beirut
   office; 60 m²; 7500 USD per year (625 a month); reference 11007962
@@ -248,7 +268,7 @@ Check: [ ] right   [ ] wrong   Note:
 
 ### merge 119: same_property
 
-18 of 20. pbm 1359 and isold 2146: both a apartment in Dik El Mehdi, 250 m², 1200 a month, 3 bedrooms
+20 of 20. pbm 1359 and isold 2146: both of type apartment in Dik El Mehdi, 250 m², 1200 a month, 3 bedrooms
 
 - **Kept:** pbm 1359 (en): Apartment for rent in Dik El Mehdi in Dik El Mehdi, Metn
   apartment; 250 m²; 3 bedrooms; 14400 USD per year (1200 a month); reference 11023357
@@ -256,31 +276,5 @@ Check: [ ] right   [ ] wrong   Note:
 - **Joined to it:** isold 2146 (en): Apartment with a terrace for rent in Dik El Mehdi, Metn in Dik El Mehdi, Metn
   apartment; 250 m²; 3 bedrooms; 1200 USD per month (1200 a month); reference NE15.A.507
   <https://www.isoldrealestate.com/real-estate/property/47050-apartment-for-rent-dik-el-mehdi>
-
-Check: [ ] right   [ ] wrong   Note:
-
-### merge 106: same_listing
-
-19 of 20. one listing of pbm in two languages: documents 205 (en) and 228 (ar) share the variant group 'pbm:11031564'
-
-- **Kept:** pbm 205 (en): Apartment for rent in Beit Mery in Beit Mery, Metn
-  apartment; 180 m²; 3 bedrooms; 12000 USD per year (1000 a month); reference 11031564
-  <https://pbm-leb.com/en/property/87602739>
-- **Joined to it:** pbm 228 (ar): شقَة for rent إفي بيت مري
-  apartment; 180 m²; 3 bedrooms; 12000 USD per year (1000 a month); reference 11031564
-  <https://pbm-leb.com/ar/property/87602739>
-
-Check: [ ] right   [ ] wrong   Note:
-
-### merge 15: same_listing
-
-20 of 20. one listing of pbm in two languages: documents 540 (en) and 737 (ar) share the variant group 'pbm:11003976'
-
-- **Kept:** pbm 540 (en): Apartment for rent in Sin el Fil in Sin El Fil, Metn
-  apartment; 400 m²; 36000 USD per year (3000 a month); reference 11003976
-  <https://pbm-leb.com/en/property/5068367>
-- **Joined to it:** pbm 737 (ar): شقَة for rent إفي سن الفيل
-  apartment; 400 m²; 36000 USD per year (3000 a month); reference 11003976
-  <https://pbm-leb.com/ar/property/5068367>
 
 Check: [ ] right   [ ] wrong   Note:

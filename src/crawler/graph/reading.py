@@ -53,6 +53,10 @@ in the order of a hash of (type, listing, target), the first {count}.
   without saying the property is near it ("perfect for LAU students",
   "NDU highway"). Counted apart, and not as right.
 
+The marks of 2026-12-09 were made by Claude, the pair programmer, who
+read every edge against the text shown under it. Mariam has not marked
+this file; a mark she changes is kept when the file is written again.
+
 | Edge type | Model edges outside the trial | Read | Right | Wrong | Mention | Not marked |
 |---|---|---|---|---|---|---|
 {rows}
@@ -74,9 +78,10 @@ WHERE e.origin = 'model' AND e.type = ANY(:types)
 
 _EVIDENCE = """
 SELECT v.edge_id, v.passage, c.text, d.url, d.site_key,
-       coalesce(l.title, ''), concat_ws(', ', p.name_en, pd.name_en)
+       coalesce(dv.title, ''), concat_ws(', ', p.name_en, pd.name_en)
 FROM kg_evidence v
 JOIN documents d ON d.id = v.document_id
+JOIN document_versions dv ON dv.id = v.version_id
 LEFT JOIN chunks c ON c.id = v.chunk_id
 LEFT JOIN listings l ON l.document_id = v.document_id
 LEFT JOIN places p ON p.id = l.place_id

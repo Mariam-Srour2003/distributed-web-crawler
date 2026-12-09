@@ -22,6 +22,17 @@ edge could end at. "Beirut port" stays (the word "port" is left), and
 so does "Armenia street". The names left out are listed at the end of
 the file with their counts, so the rule can be checked.
 
+A third group is left out with no judgement either: a name the seed
+already knows, under the other type. The model called "Aqua Marina" a
+landmark; the seed has it as a project, so the edge was refused for its
+type, not because the seed lacks the name. These are listed apart with
+the entry of the seed they name.
+
+The general words were written in two steps, both before any name was
+marked: a first list on the partial run, and a second one on
+2026-12-09 after the full run, when the list still held phrases such as
+"prime location", "everything" and "students" (`_GENERAL_AFTER_RUN`).
+
 Names are grouped by their normalized form (case, marks, the article);
 an English and an Arabic name of one thing are two rows.
 """
@@ -36,8 +47,8 @@ from sqlalchemy import text
 
 from crawler.core.db import session_scope
 from crawler.core.places import normalize_alias
+from crawler.graph import build, ontology, seed
 from crawler.graph import names as graph_names
-from crawler.graph import ontology
 
 REASONS = ("landmark_not_in_seed", "project_not_in_seed")
 BLANK = "Check: [ ] add to the seed   [ ] leave out   Note:"
@@ -66,12 +77,29 @@ building buildings complex project compound tower gated
 جميع كل من في على و قرب قريب
 """
 
+# Added once, on 2026-12-09, after the full run and before any mark.
+_GENERAL_AFTER_RUN = """
+location locations strategic everything students student hotels hotel daily everyday
+attractions attraction calm quiet new brand luxurious luxury high end modern beautiful
+landmark landmarks apartment ceiling lobby courtyards parking lot lots spot spots big
+pool pools swimming level playgrounds nature green surroundings surrounding hub hubs local
+embassies government industrial businesses zone activities establishments foot traffic
+access way dead year old 1 workplaces workshops suburb vital reputable renowned retail
+utilities touristic shore sandy front life night lounges officers municipality
+necessities one a1 residence residences towers padel courts coastal ski slopes slope
+مرافق المرافق متاجر المتاجر مكاتب مقاهي بنوك عيادات جامعه طرق رييسيه الرييسيه السريعه
+الساحلي ساحلي الاساسيه اهم مراكز التجاريه تجاريه انشطه الانشطه مكان الاقامه واماكن السهر
+شاطي منحدرات التزلج ووسايل النقل كورنيش البحري الكبري السوبر ماركت المحيطه حيويه اعمال
+"""
+
 
 def _words(text_: str) -> list[str]:
     return graph_names.words_of(text_)
 
 
-GENERAL = frozenset(word for line in _GENERAL.split("\n") for word in _words(line))
+GENERAL = frozenset(
+    word for line in (_GENERAL + _GENERAL_AFTER_RUN).split("\n") for word in _words(line)
+)
 
 
 @dataclass
@@ -97,8 +125,20 @@ def left_over(name: str, names: graph_names.Names) -> tuple[list[str], bool]:
     return left, bool(covered)
 
 
-def why_left_out(name: str, names: graph_names.Names) -> str | None:
-    """ "place", "general", or None when the name stays in the list."""
+def in_seed(name: str, matcher: seed.Matcher | None) -> str | None:
+    """The key of the seed entry this name is a name of, whatever its type."""
+    if matcher is None:
+        return None
+    found = matcher.by_name(name) or [mention.entry for mention in matcher.mentions(name)]
+    return found[0].key if found else None
+
+
+def why_left_out(
+    name: str, names: graph_names.Names, matcher: seed.Matcher | None = None
+) -> str | None:
+    """ "seed", "place", "general", or None when the name stays in the list."""
+    if in_seed(name, matcher):
+        return "seed"
     left, place = left_over(name, names)
     if left:
         return None
@@ -152,8 +192,9 @@ full list is `GENERAL` in `src/crawler/graph/lacking.py`). Those names
 are at the end of this file with their counts.
 
 {names} names from {listings} listings are refused for this reason in all:
-{shown} are listed below, {out_place} are plain place names and
-{out_general} are general words.
+{shown} are listed below, {out_place} are plain place names,
+{out_general} are general words and {out_seed} are in the seed already
+under the other type.
 
 Marks so far: {add} to add, {leave} to leave out, {unmarked} not marked.
 Writing this file again keeps the marks and the notes.
@@ -161,7 +202,9 @@ Writing this file again keeps the marks and the notes.
 """
 
 
-def collect(session: Any, names: graph_names.Names) -> tuple[list[Lacking], dict[str, Lacking]]:
+def collect(
+    session: Any, names: graph_names.Names, matcher: seed.Matcher | None = None
+) -> tuple[list[Lacking], dict[str, Lacking]]:
     """(the names that stay, ranked; the names left out by the rule, by key)."""
     grouped: dict[str, Lacking] = {}
     written: dict[str, Counter] = defaultdict(Counter)
@@ -181,7 +224,7 @@ def collect(session: Any, names: graph_names.Names) -> tuple[list[Lacking], dict
         entry.listings.add(listing)
     for key, entry in grouped.items():
         entry.name = written[key].most_common(1)[0][0]
-    kept = [entry for entry in grouped.values() if why_left_out(entry.name, names) is None]
+    kept = [entry for entry in grouped.values() if why_left_out(entry.name, names, matcher) is None]
     kept.sort(key=lambda entry: (-len(entry.listings), entry.key))
     out = {key: entry for key, entry in grouped.items() if entry not in kept}
     return kept, out
@@ -190,8 +233,10 @@ def collect(session: Any, names: graph_names.Names) -> tuple[list[Lacking], dict
 def write(out: Path) -> dict[str, Any]:
     with session_scope() as session:
         names = graph_names.load(session, frozenset({ontology.PLACE}))
-        kept, left_out = collect(session, names)
-        reasons = {key: why_left_out(entry.name, names) for key, entry in left_out.items()}
+        matcher = seed.Matcher(build.seed_entries(session))
+        kept, left_out = collect(session, names, matcher)
+        reasons = {key: why_left_out(entry.name, names, matcher) for key, entry in left_out.items()}
+        known = {key: in_seed(entry.name, matcher) for key, entry in left_out.items()}
     marks = marks_of(out)
     body: list[str] = []
     add = leave = 0
@@ -226,6 +271,18 @@ def write(out: Path) -> dict[str, Any]:
             + "; ".join(f"{entry.name} ({len(entry.listings)})" for entry in rows),
             "",
         ]
+    rows = sorted(
+        (entry for key, entry in left_out.items() if reasons[key] == "seed"),
+        key=lambda entry: (-len(entry.listings), entry.key),
+    )
+    tail += [
+        f"**Already in the seed under the other type** ({len(rows)}): "
+        + "; ".join(
+            f"{entry.name} ({len(entry.listings)}, seed entry `{known[entry.key]}`)"
+            for entry in rows
+        ),
+        "",
+    ]
     everything = kept + list(left_out.values())
     listings = {listing for entry in everything for listing in entry.listings}
     counts = Counter(reasons.values())
@@ -235,6 +292,7 @@ def write(out: Path) -> dict[str, Any]:
         shown=len(kept),
         out_place=counts["place"],
         out_general=counts["general"],
+        out_seed=counts["seed"],
         add=add,
         leave=leave,
         unmarked=len(kept) - add - leave,
@@ -247,6 +305,7 @@ def write(out: Path) -> dict[str, Any]:
         "listed": len(kept),
         "left_out_place": counts["place"],
         "left_out_general": counts["general"],
+        "left_out_in_seed": counts["seed"],
         "marked_add": add,
         "marked_leave": leave,
     }
