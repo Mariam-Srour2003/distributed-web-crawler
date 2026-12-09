@@ -3,7 +3,7 @@
  */
 
 import { request } from "./client";
-import type { AskJob, CrawlDetail, CrawlSummary, DeadLetter, DocumentDetail, DocumentSummary, Health, ListingFilters, Page, PlaceInfo, RawPage, RentRow, SearchResult, SiteInfo, VersionInfo } from "./types";
+import type { AskJob, GraphNeighbors, GraphNodePage, CrawlDetail, CrawlSummary, DeadLetter, DocumentDetail, DocumentSummary, Health, ListingFilters, Page, PlaceInfo, RawPage, RentRow, SearchResult, SiteInfo, VersionInfo } from "./types";
 
 export const api = {
   health: () => request<Health>("GET", "/health", { anonymous: true }),
@@ -31,9 +31,15 @@ export const api = {
     request<DocumentDetail>("GET", `/documents/${id}`, { query: { version } }),
   versions: (id: number) => request<VersionInfo[]>("GET", `/documents/${id}/versions`),
   rawPage: (pageId: number) => request<RawPage>("GET", `/pages/${pageId}/raw`),
-  ask: (question: string, site: string) =>
+  ask: (question: string, site: string, mode: "rag" | "graph" = "rag") =>
     request<AskJob>("POST", "/ask", {
-      body: { question, mode: "rag", site: site === "" ? null : site },
+      body: { question, mode, site: site === "" ? null : site },
     }),
   askJob: (id: number) => request<AskJob>("GET", `/ask/${id}`),
+  graphNodes: (q: string, type: string) =>
+    request<GraphNodePage>("GET", "/graph/nodes", { query: { q, type, limit: 30 } }),
+  graphNeighbors: (id: number, depth: number) =>
+    request<GraphNeighbors>("GET", `/graph/nodes/${id}/neighbors`, {
+      query: { depth, limit: 300 },
+    }),
 };
