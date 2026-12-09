@@ -929,3 +929,34 @@ def test_a_source_shows_fields_graph_and_text():
     assert "not said to be near it" in text
     assert text.endswith("Text: A flat.")
     assert graph_answer.source_text("none", [], "x") == "Fields: none\nGraph: none\nText: x"
+
+
+# --- The fresh reading: a sample fixed before it is seen -----------------------
+
+
+def test_the_reading_takes_the_first_edges_in_hash_order_per_type():
+    from crawler.graph import reading
+
+    edges = [(n, "NEAR", str(100 + n), "aub", "AUB", {}, 1) for n in range(30)]
+    edges += [(900, "HAS_AMENITY", "7", "generator", "generator", {}, 1)]
+    chosen = reading.choose(edges, 20)
+    assert len(chosen["NEAR"]) == 20
+    assert chosen["HAS_AMENITY"] == [edges[-1]] and chosen["IN_PROJECT"] == []
+    hashes = [reading.order(e[1], e[2], e[3]) for e in chosen["NEAR"]]
+    assert hashes == sorted(hashes)
+    left_out = [e for e in edges[:30] if e not in chosen["NEAR"]]
+    assert min(reading.order(e[1], e[2], e[3]) for e in left_out) > hashes[-1]
+    # The order does not depend on the order the database gives.
+    assert reading.choose(list(reversed(edges)), 20) == chosen
+
+
+def test_a_reading_mark_counts_only_when_exactly_one_box_is_crossed():
+    from crawler.graph import reading
+
+    assert reading.verdict(reading.BLANK) is None
+    assert reading.verdict(reading.BLANK.replace("[ ] wrong", "[x] wrong")) == "wrong"
+    mention = reading.BLANK.replace("[ ] mention", "[x] mention") + " NDU highway"
+    assert reading.verdict(mention) == "mention"
+    both = reading.BLANK.replace("[ ] right", "[x] right").replace("[ ] wrong", "[x] wrong")
+    assert reading.verdict(both) is None
+    assert reading.around("a b c near AUB d e", "near aub", width=4) == "…b c near AUB d e"
