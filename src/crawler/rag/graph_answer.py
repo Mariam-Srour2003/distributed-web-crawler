@@ -1,4 +1,4 @@
-"""The `answer` job, mode `graph` (P16 point 9, decision D-112).
+"""The `answer` job, mode `graph` (P16 point 9, decision D-115).
 
 Same queued job as mode `rag`, same model step and the same checks
 (`answer.ask_model`: markers, figures, contact scan, one retry). What

@@ -1,4 +1,4 @@
-"""Entity resolution: which nodes are one thing (P16 point 5, decision D-110).
+"""Entity resolution: which nodes are one thing (P16 point 5, decision D-111).
 
 Rules only; no model is called. Names are resolved before a node is
 ever made: a landmark or a project by the seed's names and the
@@ -405,7 +405,7 @@ def redo(session: Session, merge_id: int) -> m.KgMerge | None:
 def check_order(rule: str, kept_key: str, merged_key: str) -> str:
     """The place of a merge in the check file: a hash of what it joins.
 
-    Fixed before any merge was looked at (D-110): the first 20 in this
+    Fixed before any merge was looked at (D-111): the first 20 in this
     order are checked, whatever they turn out to be.
     """
     return hashlib.sha256(f"{rule}|{kept_key}|{merged_key}".encode()).hexdigest()

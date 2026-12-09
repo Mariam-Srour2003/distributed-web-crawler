@@ -473,7 +473,7 @@ def unmerge(merge_id: int, *, redo: bool = False) -> dict[str, Any]:
 MERGES_HEAD = """# Check of the resolver's merges
 
 The resolver joined nodes by three rules, with no model
-(`crawler/graph/resolve.py`, decision D-110):
+(`crawler/graph/resolve.py`, decision D-111):
 
 - `same_name`: two seed nodes of one type with the same name in the same
   place. The second is folded into the first.
