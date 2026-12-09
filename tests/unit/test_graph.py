@@ -830,3 +830,102 @@ def test_the_sql_walk_has_a_depth_limit_and_a_cycle_guard():
     assert "WITH RECURSIVE" in traverse._WALK
     assert "w.depth < :depth" in traverse._WALK
     assert "= ANY(w.path)" in traverse._WALK
+
+
+# --- Graph mode of /ask: the plan (pure) -------------------------------------
+
+
+def plan_of(question, graph_names):
+    from crawler.rag import graph_answer
+
+    stands = {5: "Koraytem, Beirut", 6: "Blat, Jbeil"}
+    return graph_answer.plan(question, graph_names, stands)
+
+
+def roles(planned):
+    return {(entity.type, entity.key): entity.role for entity in planned.entities}
+
+
+def test_a_place_is_the_anchor_when_no_landmark_is_named(graph_names):
+    planned = plan_of("Which apartments are for rent in Kaslik?", graph_names)
+    assert planned.places == [[4]]
+    assert planned.landmarks == []
+    assert planned.property_types == ["apartment"]
+    assert roles(planned)[("Place", "131")] == "anchor"
+    assert roles(planned)[("PropertyType", "apartment")] == "preference"
+
+
+def test_a_place_next_to_a_landmark_only_tells_two_landmarks_apart(graph_names):
+    planned = plan_of("Which apartments near LAU in Beirut rent for less?", graph_names)
+    assert planned.landmarks == [[5]]
+    assert planned.places == []
+    assert roles(planned)[("Landmark", "lau-beirut")] == "anchor"
+    assert roles(planned)[("Landmark", "lau-byblos")] == "not used"
+    assert roles(planned)[("Place", "2")] == "tells apart"
+
+
+def test_a_name_of_two_landmarks_takes_both_and_says_so(graph_names):
+    planned = plan_of("Which apartments are near LAU?", graph_names)
+    assert sorted(planned.landmarks[0]) == [5, 6]
+    assert any("does not say which" in note for note in planned.notes)
+
+
+def test_an_amenity_marks_and_never_selects(graph_names):
+    planned = plan_of("Which apartments have a water well?", graph_names)
+    assert planned.amenities == [7]
+    assert not planned.anchored
+    assert roles(planned)[("Amenity", "water well")] == "mark"
+    assert any("incomplete" in note for note in planned.notes)
+
+
+def test_the_area_hop_needs_a_question_about_the_area_not_a_size(graph_names):
+    size = plan_of("What is the total area of the apartment in Kaslik?", graph_names)
+    assert (size.area_hop, size.district_hop) == (False, False)
+    asked = plan_of("In which district is Kaslik, and what is in that district?", graph_names)
+    assert (asked.area_hop, asked.district_hop) == (True, True)
+
+
+def test_bedrooms_and_furnished_are_preferences(graph_names):
+    from crawler.rag import graph_answer
+
+    planned = plan_of("3-bedroom furnished apartments in Kaslik", graph_names)
+    assert (planned.bedrooms, planned.furnished) == (3, True)
+    assert graph_answer.bedrooms_asked("شقة من غرفتي نوم") == 2
+    assert graph_answer.bedrooms_asked("an office") is None
+    fits = {"property_type": "apartment", "bedrooms": 3, "furnished": True}
+    assert graph_answer.fit(fits, planned) == 0
+    assert graph_answer.fit({"property_type": "office"}, planned) == 3
+
+
+def test_a_source_shows_fields_graph_and_text():
+    from crawler.rag import graph_answer
+
+    fields = graph_answer.fields_line(
+        {
+            "property_type": "apartment",
+            "price_amount": 800,
+            "price_currency": "USD",
+            "price_period": "month",
+            "area_m2": 120.0,
+            "bedrooms": 2,
+            "furnished": False,
+        },
+        "Kaslik, Keserwan",
+    )
+    assert fields == (
+        "type apartment; place Kaslik, Keserwan; price 800 USD per month; area 120 m²; "
+        "2 bedrooms; not furnished"
+    )
+    near = {"edge": "NEAR", "target": "USEK", "evidence": "next to USEK", "distance": "next"}
+    hop = {
+        "edge": "LOCATED_IN",
+        "target": "Kaslik",
+        "evidence": "Kaslik, Keserwan",
+        "via": "USEK LANDMARK_IN Kaslik; the listing is in the same place and is not said "
+        "to be near it",
+    }
+    text = graph_answer.source_text(fields, [near, hop], "A flat.")
+    assert 'NEAR USEK (next). The listing says: "next to USEK".' in text
+    assert "not said to be near it" in text
+    assert text.endswith("Text: A flat.")
+    assert graph_answer.source_text("none", [], "x") == "Fields: none\nGraph: none\nText: x"

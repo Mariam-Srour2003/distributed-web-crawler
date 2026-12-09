@@ -16,7 +16,8 @@
     pipeline dlq list [--status open|retried]
     pipeline dlq retry <dead-letter-id>
     eval prepare [--dir DIR] [--force]
-    eval run --setting large|small [--only S01,M02] [--api URL] [--commit SHA] [--no-judge]
+    eval run --setting large|small [--mode rag|graph] [--only S01,M02] [--api URL]
+             [--commit SHA] [--no-judge]
     eval report RUN_DIR [RUN_DIR ...] [--dir DIR]
     graph seed | build [--site SITE] | stats
     graph seed-check [--out FILE]
@@ -136,6 +137,7 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--api", default="http://localhost:8000")
     run.add_argument("--commit", default="unknown", help="the commit of the checkout")
     run.add_argument("--no-judge", action="store_true")
+    run.add_argument("--mode", choices=["rag", "graph"], default="rag")
     report = evaluation_group.add_parser("report", help="write the reports and compare runs")
     report.add_argument("runs", type=Path, nargs="+")
     report.add_argument("--dir", type=Path, default=Path("eval"))
@@ -228,6 +230,7 @@ def main(argv: list[str] | None = None) -> int:
                     api_url=args.api,
                     commit=args.commit,
                     judge=not args.no_judge,
+                    mode=args.mode,
                 )
             )
         elif args.group == "eval" and action == "report":

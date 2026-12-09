@@ -25,7 +25,7 @@ from crawler.jobs.lifecycle import Backoff, LostLock, claim, kill, locked, relea
 from crawler.models.registry import embedding_model
 from crawler.pipeline import embed, index
 from crawler.pipeline.outbox import ANSWER, EMBED, EXTRACT, INDEX, JUDGE, QUERY
-from crawler.rag import answer, query
+from crawler.rag import answer, graph_answer, query
 
 logger = logging.getLogger("crawler.pipeline")
 
@@ -153,7 +153,10 @@ def run_answer(job_id: int, token: str, settings: Settings, started: float) -> s
     """Answer a question with cited sources, or refuse (D-092, D-093)."""
     with session_scope() as session:
         payload = dict(locked(session, PIPELINE, job_id, token).payload or {})
-    result = answer.answer(settings, job_id, token, payload)
+    if payload.get("mode") == "graph":
+        result = graph_answer.answer_question(settings, job_id, token, payload)
+    else:
+        result = answer.answer(settings, job_id, token, payload)
     with session_scope() as session:
         job = locked(session, PIPELINE, job_id, token)
         outcome = answer.store(session, job, result)

@@ -37,16 +37,29 @@ from crawler.core.settings import Settings
 from crawler.evaluation import judge
 from crawler.evaluation.questions import Question
 from crawler.pipeline.outbox import JUDGE
-from crawler.rag import answer
+from crawler.rag import answer, graph_answer
 
 FINAL = ("done", "dead")
 ANSWERS = "answers.jsonl"
 RUN = "run.json"
 
 
-def run_config(settings: Settings, setting: str) -> dict[str, Any]:
-    """What decides the answers of a run; its hash is the run's key."""
+def run_config(settings: Settings, setting: str, mode: str = "rag") -> dict[str, Any]:
+    """What decides the answers of a run; its hash is the run's key.
+
+    Mode `rag` with the place names switched off adds nothing, so the
+    key of a run made before P16 can still be computed
+    (`RAG_PLACE_NAMES=false`); with them on, the key is a new one.
+    """
+    if mode == "graph":
+        return {
+            **run_config(settings, setting),
+            "mode": "graph",
+            "answer_prompt": graph_answer.PROMPT_VERSION,
+        }
+    names = {"rag_place_names": True} if settings.rag_place_names else {}
     return {
+        **names,
         "setting": setting,
         "llm_provider": settings.llm_provider,
         "llm_model": settings.llm_model,
@@ -83,7 +96,9 @@ class HttpApi:
         *,
         site: str | None = None,
         timeout: float = 30,
+        mode: str = "rag",
     ) -> None:
+        self.mode = mode
         # One site only for the scenario tests; the evaluation asks all real sites.
         self.site = site
         response = httpx.post(
@@ -101,6 +116,8 @@ class HttpApi:
         body = {"question": question, "setting": setting}
         if self.site:
             body["site"] = self.site
+        if self.mode != "rag":
+            body["mode"] = self.mode
         response = self.client.post("/ask", json=body)
         response.raise_for_status()
         return int(response.json()["id"])

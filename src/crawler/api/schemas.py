@@ -322,8 +322,13 @@ class HybridPage(BaseModel):
 
 class AskRequest(BaseModel):
     question: str = Field(min_length=3, max_length=500)
-    mode: Literal["rag"] = Field(
-        default="rag", description="rag: hybrid retrieval; graph comes in P15."
+    mode: Literal["rag", "graph"] = Field(
+        default="rag",
+        description=(
+            "rag: the sources come from hybrid retrieval. graph: they come from the "
+            "knowledge graph, walked from the landmark, project or place the question "
+            "names; the result shows the path."
+        ),
     )
     site: str | None = Field(default=None, description="Key of one site; all real sites if empty.")
     setting: Literal["large", "small"] | None = Field(
