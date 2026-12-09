@@ -634,6 +634,33 @@ def test_bedrooms_must_agree_only_when_both_sites_give_them():
     assert len(resolve.same_property(one_side)[0]) == 1
 
 
+@pytest.mark.parametrize(
+    ("one", "other", "field"),
+    [
+        ({"bathrooms": 3}, {"bathrooms": 4}, "bathrooms"),
+        ({"furnished": True}, {"furnished": False}, "furnished"),
+        ({"floor": "4"}, {"floor": "Ground"}, "floor"),
+    ],
+)
+def test_a_stated_field_that_disagrees_is_not_the_same_property(one, other, field):
+    # Merges 108 and 114 of the first run: same place, type, area and rent,
+    # and 4 bathrooms on one page against 5 (3 against 4) on the other.
+    first, second = listing(1, "isold", **one), listing(2, "pbm", **other)
+    assert resolve.disagreement(first, second) == field
+    assert resolve.same_property([first, second])[0] == []
+
+
+def test_a_field_only_one_page_states_does_not_stop_the_pair():
+    first = listing(1, "isold", bathrooms=4, floor="6", furnished=True)
+    second = listing(2, "pbm")
+    assert resolve.disagreement(first, second) is None
+    assert len(resolve.same_property([first, second])[0]) == 1
+    assert (
+        resolve.disagreement(listing(1, "isold", floor="4th"), listing(2, "pbm", floor="4TH"))
+        is None
+    )
+
+
 def test_two_listings_of_one_site_with_the_same_values_are_left_alone():
     rows = [listing(1, "isold"), listing(2, "pbm"), listing(3, "pbm")]
     assert resolve.same_property(rows) == ([], 1)
@@ -985,3 +1012,218 @@ def test_a_name_with_a_word_of_its_own_stays_in_the_second_check(graph_names):
     assert lacking.left_over("Beirut port", graph_names) == (["port"], True)
     line = lacking.BLANK.replace("[ ] add", "[x] add") + " a hospital in Jbeil"
     assert lacking.LINE.match(line).group(1) == "x"
+
+
+# --- The rules added after the first full run (entry #81) ---------------------------------
+
+
+def test_a_landmark_that_is_only_part_of_a_road_name_is_not_near(matcher):
+    # Confidence 13689: "NDU highway" made a NEAR to NDU in the first run.
+    chunk = "Located in Zouk Mosbeh, NDU highway this office is 60sqm. Parking next to NDU."
+    chain = ["Zouk Mosbeh", "Keserwan"]
+    road = check(
+        fact(name="NDU", evidence="Located in Zouk Mosbeh, NDU highway this office is 60sqm"),
+        chunk=chunk,
+        chain=chain,
+        matcher=matcher,
+    )
+    assert reasons(road) == ["road_name"] and road.facts == []
+    # The same name once as a road and once on its own is still near.
+    both = check(
+        fact(name="NDU", evidence="NDU highway this office is 60sqm. Parking next to NDU"),
+        chunk=chunk,
+        chain=chain,
+        matcher=matcher,
+    )
+    assert reasons(both) == [] and [f.target_key for f in both.facts] == ["ndu"]
+
+
+@pytest.mark.parametrize(
+    "evidence",
+    ["on NDU road", "NDU Street", "off the NDU Highway", "على طريق مطار بيروت", "شارع ABC"],
+)
+def test_the_words_of_a_road_in_both_languages(matcher, evidence):
+    entry = next(
+        e
+        for e in matcher.entries
+        if e.key in ("ndu", "beirut-airport", "abc-achrafieh")
+        and any(m.entry.key == e.key for m in matcher.mentions(evidence))
+    )
+    assert extract.only_in_a_road_name(evidence, entry, matcher)
+    assert not extract.only_in_a_road_name("5 minutes from NDU", entry, matcher)
+
+
+def test_a_seed_project_given_as_a_landmark_is_in_the_project_when_the_evidence_says_in(matcher):
+    chunk = (
+        "Furnished Chalet For Rent In Samaya kaslik. Pool and beach access. "
+        "Two minutes from Malibu Bay Resort."
+    )
+    chain = ["Kaslik", "Keserwan"]
+    result = check(
+        fact("NEAR", "Landmark", "Samaya kaslik", "Furnished Chalet For Rent In Samaya kaslik"),
+        fact("NEAR", "Landmark", "Malibu Bay Resort", "Two minutes from Malibu Bay Resort"),
+        chunk=chunk,
+        chain=chain,
+        matcher=matcher,
+    )
+    # "in Samaya" is IN_PROJECT by the rule; "two minutes from" a project
+    # stays refused: the ontology has no NEAR to a project.
+    assert [(f.edge, f.target_type, f.target_key, f.rule) for f in result.facts] == [
+        ("IN_PROJECT", "Project", "samaya", "project_in")
+    ]
+    assert reasons(result) == ["landmark_not_in_seed"]
+
+
+@pytest.mark.parametrize(
+    ("evidence", "said"),
+    [
+        ("located in Malibu Bay Resort", True),
+        ("for rent in Down town/Damac Tower", True),
+        ("في منتجع هوليداي بيتش زوق مصبح", True),
+        ("in Kaslik, 5 minutes from Malibu Bay Resort", False),
+        ("Malibu Bay Resort, Kaslik", False),
+        ("an apartment in Kaslik with a view of Malibu Bay Resort", False),
+    ],
+)
+def test_in_or_at_a_project_is_read_from_the_words_before_its_name(matcher, evidence, said):
+    projects = [entry for entry in matcher.entries if entry.node_type == "Project"]
+    assert extract.said_to_be_in(evidence, projects, matcher) is said
+
+
+def test_a_fact_the_model_gave_rightly_is_not_marked_as_the_rules(matcher):
+    chunk = "Office for rent in Forty Four Tower, Dekwaneh."
+    result = check(
+        fact("IN_PROJECT", "Project", "Forty Four Tower", "Office for rent in Forty Four Tower"),
+        chunk=chunk,
+        chain=["Dekwaneh", "Metn"],
+        matcher=matcher,
+    )
+    assert [(f.target_key, f.rule) for f in result.facts] == [("forty-four-tower", "")]
+
+
+def test_the_airport_is_found_when_the_model_drops_the_article(matcher):
+    chunk = "The flat is minutes away from the airport."
+    result = check(
+        fact(name="airport", evidence="minutes away from the airport"),
+        chunk=chunk,
+        chain=["Brazilia", "Baabda"],
+        matcher=matcher,
+    )
+    assert [f.target_key for f in result.facts] == ["beirut-airport"]
+
+
+def test_the_second_seed_check_added_its_names(entries, matcher):
+    assert len(entries) == 78
+    for name, key in [
+        ("44 Tower", "forty-four-tower"),
+        ("Mariott", "marriott-jnah"),
+        ("Fakra Club", "faqra-club"),
+        ("siwar resort", "siwar-beach-resort"),
+        ("الأمن العام", "general-security"),
+        ("بيروت سوكس", "beirut-souks"),
+    ]:
+        assert key in {entry.key for entry in matcher.by_name(name)}, name
+
+
+def test_the_price_is_shown_as_the_site_states_it_and_the_computed_rent_is_marked():
+    from crawler.rag import graph_answer
+
+    yearly = {
+        "price_amount": 18000,
+        "price_currency": "USD",
+        "price_period": "year",
+        "price_monthly": 1500,
+    }
+    assert graph_answer.price_part(yearly, "derived:from year") == (
+        "price 18,000 USD per year (computed by the crawler: 1,500 USD per month)"
+    )
+    monthly = {**yearly, "price_amount": 1500, "price_period": "month"}
+    assert graph_answer.price_part(monthly, "derived:from month") == "price 1,500 USD per month"
+    # iSOLD 600: "$7,000 / month" for 28 m2 in the price field, held out by the price rules.
+    held = {"price_amount": 7000, "price_currency": "USD", "price_period": "month"}
+    said = graph_answer.price_part(held, "none:stated, not plausible")
+    assert said.startswith("price 7,000 USD per month (as the site's price field states it;")
+    assert "stated, not plausible" in said
+    unknown = {"price_amount": 3200000, "price_currency": "USD", "price_period": "unknown"}
+    assert graph_answer.price_part(unknown).startswith("price 3,200,000 USD, no period stated")
+
+
+def test_the_type_the_question_names_is_kept():
+    from crawler.rag import graph_answer
+
+    assert graph_answer.fits_type({"property_type": "office"}, "", ["office"])
+    assert not graph_answer.fits_type({"property_type": "shop"}, "Shop for rent", ["office"])
+    # Confidence's coarse type: the title says which.
+    commercial = {"property_type": "commercial"}
+    assert graph_answer.fits_type(commercial, "Office for Rent/Prime Location", ["office"])
+    assert graph_answer.fits_type(commercial, "مكتب للإيجار في الأشرفية", ["office"])
+    assert not graph_answer.fits_type(commercial, "Shop for rent, Achrafieh", ["office"])
+    assert not graph_answer.fits_type({}, "Office for rent", ["office"])
+
+
+def test_the_job_says_a_fallback_itself():
+    from crawler.rag import graph_answer
+
+    english = graph_answer.said_first(False, [("IN_PROJECT", "Samaya", "Kaslik")])
+    assert english[0].startswith("No listing is recorded as in Samaya; the listings below are")
+    assert "in Kaslik" in english[0]
+    near = graph_answer.said_first(False, [("NEAR", "Hotel Dieu", "Achrafieh")])
+    assert near[0].startswith("No listing is recorded as near Hotel Dieu")
+    arabic = graph_answer.said_first(True, [("NEAR", "مستشفى الروم", "الأشرفية")])
+    assert "بالقرب من مستشفى الروم" in arabic[0] and "الأشرفية" in arabic[0]
+    assert graph_answer.said_first(False, []) == []
+
+
+def test_no_listing_of_the_type_asked_for_is_said_by_the_job_alone():
+    from crawler.rag import graph_answer
+
+    kinds = ["commercial", "apartment", "commercial", "", "building"]
+    english = graph_answer.none_of_the_type(False, ["offices"], kinds)
+    assert english.startswith("None of the listings reached is of the type asked for (offices).")
+    assert "1 apartment, 1 building, 2 commercial, 1 no type" in english
+    arabic = graph_answer.none_of_the_type(True, ["مكاتب"], kinds)
+    assert "(مكاتب)" in arabic and "2 commercial" in arabic
+
+
+def test_a_rules_match_given_as_a_fact_is_asked_again_and_then_said_by_the_job():
+    from crawler.rag import graph_answer
+
+    pairs = [(1, 4)]
+    fact = "The apartment is listed on more than one site [1][2][4]."
+    assert graph_answer.unsaid_pairs(fact, pairs) == [(1, 4)]
+    assert "probably the same property" in graph_answer.pair_problems(fact, pairs)[0]
+    assert graph_answer.said_last(False, fact, pairs)[0].startswith(
+        "Sources [1] and [4] are probably the same property"
+    )
+    assert "على الأرجح" in graph_answer.said_last(True, fact, pairs)[0]
+    doubt = "Sources [1] and [4] are probably the same property [1][4]."
+    assert graph_answer.pair_problems(doubt, pairs) == []
+    assert graph_answer.said_last(False, doubt, pairs) == []
+    # Only one of the two is cited: nothing is claimed about the pair.
+    assert graph_answer.pair_problems("A flat at 1,200 USD [1].", pairs) == []
+
+
+def test_a_probable_pair_is_never_worded_as_a_fact():
+    from crawler.rag import graph_answer
+
+    line = graph_answer.fact_line(
+        {"edge": "SAME_PROPERTY_AS", "target": "2", "evidence": "isold 1 and pbm 2: both ..."}
+    )
+    assert line.startswith("PROBABLY_SAME_PROPERTY as source [2]")
+    assert "not confirmed" in line
+
+
+def test_the_graph_prompt_carries_the_notes_and_the_new_rules():
+    from crawler.rag import graph_answer, prompts
+
+    prompt = prompts.load(str(ROOT / "prompts"), graph_answer.PROMPT_VERSION)
+    assert graph_answer.PROMPT_VERSION == "answer_graph.v2"
+    assert "{notes}" in prompt.user and "{question}" in prompt.user
+    for words in (
+        "computed",
+        "probably the same property",
+        "LOCATED_IN",
+        "a shop is not an",
+        "doubtful",
+    ):
+        assert words in prompt.system, words
