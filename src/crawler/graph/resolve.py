@@ -18,12 +18,21 @@ order:
    into the English page with the lowest id.
 3. `same_property`: listings of *different* sites in the same locality
    of the places table, with the same property type, the same area and
-   the same monthly price (and the same number of bedrooms when both
-   give one). They stay two nodes, as the ontology says (a listing is
-   what one site publishes), joined by a `SAME_PROPERTY_AS` edge. If a
-   site has two listings with the same values (two flats of one
-   building), nothing tells them apart: the group is left alone and
-   counted as ambiguous.
+   the same monthly price, and no stated field that disagrees: the
+   number of bedrooms, the number of bathrooms, furnished or not, and
+   the floor are compared when both pages give them (`disagreement`).
+   They stay two nodes, as the ontology says (a listing is what one
+   site publishes), joined by a `SAME_PROPERTY_AS` edge. If a site has
+   two listings with the same values (two flats of one building),
+   nothing tells them apart: the group is left alone and counted as
+   ambiguous.
+
+   The edge says "probably": the rule reads fields, not the texts. All
+   16 pairs of the first version (bedrooms only) were read by hand on
+   2026-12-10: 7 one property, 3 two properties, 6 not decidable from
+   the texts. Bathrooms, furnished and floor were added after that
+   reading (D-118), so the pairs it keeps are not a fair measure of
+   it. An answer words such a pair as "probably the same property".
 
 Every merge is a row of `kg_merges` with its rule and its reason, and
 is reversible: folding sets `merged_into` and moves nothing (traversal
@@ -97,6 +106,9 @@ class ListingRow:
     area_m2: float | None
     price_monthly: float | None
     bedrooms: int | None
+    bathrooms: int | None = None
+    furnished: bool | None = None
+    floor: str | None = None
 
 
 # --- Rule 1: the same name in the same place -------------------------------------------
@@ -171,6 +183,23 @@ def property_key(row: ListingRow) -> tuple[int, str, int, int] | None:
     return (row.place_id, row.property_type, round(row.area_m2), round(row.price_monthly))
 
 
+# The fields two pages of one property may not disagree on, when both give them.
+STATED = ("bedrooms", "bathrooms", "furnished", "floor")
+
+
+def disagreement(first: ListingRow, second: ListingRow) -> str | None:
+    """The first stated field on which the two listings disagree, or None."""
+    for name in STATED:
+        one, other = getattr(first, name), getattr(second, name)
+        if isinstance(one, str) and isinstance(other, str):
+            one, other = normalize_alias(one), normalize_alias(other)
+            if not one or not other:
+                continue
+        if one is not None and other is not None and one != other:
+            return name
+    return None
+
+
 def same_property(
     rows: list[ListingRow], folded: dict[int, int] | None = None
 ) -> tuple[list[Candidate], int]:
@@ -193,11 +222,7 @@ def same_property(
         ordered = sorted(group, key=lambda row: row.document_id)
         for index, first in enumerate(ordered):
             for second in ordered[index + 1 :]:
-                if (
-                    first.bedrooms is not None
-                    and second.bedrooms is not None
-                    and first.bedrooms != second.bedrooms
-                ):
+                if disagreement(first, second) is not None:
                     continue
                 rooms = (
                     f", {first.bedrooms} bedrooms"
@@ -213,7 +238,8 @@ def same_property(
                         f"{first.site_key} {first.document_id} and {second.site_key} "
                         f"{second.document_id}: both of type {first.property_type} in "
                         f"{first.place_name}, {round(first.area_m2 or 0)} m², "
-                        f"{round(first.price_monthly or 0)} a month{rooms}",
+                        f"{round(first.price_monthly or 0)} a month{rooms}; no stated "
+                        "field disagrees",
                     )
                 )
     return found, ambiguous
@@ -263,7 +289,8 @@ def listing_rows(session: Session, document_id: int | None = None) -> list[Listi
         text(
             """
             SELECT n.id, d.id, d.site_key, d.lang, d.variant_group, l.place_id, p.level,
-                   p.name_en, l.property_type, l.area_m2, l.price_monthly, l.bedrooms
+                   p.name_en, l.property_type, l.area_m2, l.price_monthly, l.bedrooms,
+                   l.bathrooms, l.furnished, l.floor
             FROM kg_nodes n
             JOIN documents d ON d.id::text = n.key
             JOIN listings l ON l.document_id = d.id
