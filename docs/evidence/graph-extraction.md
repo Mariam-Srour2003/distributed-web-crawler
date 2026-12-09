@@ -1,12 +1,13 @@
-# Graph extraction: the trial before the long run (P16)
+# Graph extraction: the trial, the long run and the reading (P16)
 
-Run on `lr-dev` on 2026-12-08, 23:04 to 23:14 (UTC+02:00), with
-`qwen3:8b` on the host's Ollama, through `extract` jobs on
-`worker-extract`. The ontology is `graph/ontology.md`; the prompt is
-`prompts/extract.v1.md`; the seed is `graph/landmarks.yaml` (59
-entries, not yet checked by Mariam).
-
-The long run has **not** been started.
+Sections 1 to 7 are the trial, run on `lr-dev` on 2026-12-08, 23:04
+to 23:14 (UTC+02:00), with `qwen3:8b` on the host's Ollama, through
+`extract` jobs on `worker-extract`. They are left as written that
+evening, when the seed (59 entries) was not yet checked and the long
+run not started. Sections 8 to 12 are the long run of 2026-12-09, with
+the seed as Mariam's check left it (52 right, 7 fixed, D-110). The
+ontology is `graph/ontology.md`; the prompt is `prompts/extract.v1.md`;
+the seed is `graph/landmarks.yaml`.
 
 ## 1. What was run
 
@@ -148,7 +149,7 @@ most one chunk of work per stop.
 - Rules can still be changed after the run without a model call, as in
   section 3. A new prompt would mean a new run.
 
-## 7. Limits
+## 7. Limits seen in the trial
 
 - **Amenities are read only where a chunk passed the prefilter.** The
   prefilter looks for words of place and distance, not for amenities.
@@ -163,3 +164,209 @@ most one chunk of work per stop.
   named a project of the seed. The scenarios cover the rule; the real
   model has not shown it yet.
 - The trial's judge of "right" is Claude, the author of the rules.
+
+## 8. The long run (2026-12-09)
+
+Started at 13:41 and ended at 18:15 (Asia/Beirut), on the local model
+`qwen3:8b`, one extract worker, nothing paid.
+
+| | |
+|---|---|
+| Chunks (one job each) | 1,178, of 895 listings: the 1,093 of the prefilter and the 84 amenity chunks of listings that name a seed entry make 1,177; the run had one more, which I did not trace |
+| Done | 1,178 |
+| Failed for good | 0 |
+| Dead-lettered | 0 |
+| Done with no usable answer | 1 (chunk 10873: the answer was not valid JSON twice, 227 s; counted as `invalid_output`, no fact) |
+| Wall time | 4 h 34 min |
+| Time inside the jobs | 4.48 h; 13.7 s per chunk on average, 227 s the longest |
+| Model calls logged | 1,112 (the 62 chunks of the trial were answered from the cache) |
+
+What went wrong during the run, in order:
+
+1. **Postgres was recreated at 15:01.** Not by the run: I rebuilt the
+   API image with `docker compose up -d --build` to try the graph mode,
+   and Compose recreated the database container with it. The shutdown
+   was clean, the volume was kept (3,403 listings before and after) and
+   the worker took the next job when the database was back. Since then
+   no image of `lr-dev` is rebuilt while a run is going.
+2. **One job went round three times** (chunk 13110, about 11 minutes
+   lost). The sweeper gave a job 150 s before it took it back, and this
+   chunk needs about 215 s, so the job was handed out again while the
+   worker was still on it, and each finished answer was thrown away
+   ("lock lost"). Fixed during the run: an extract job now has its own
+   limit in the sweeper (`extract_hard_time_limit_seconds` + 30 s,
+   commit `c393edf`, with a unit test). The job then ended in 205 s.
+3. **One more answer was thrown away** at 15:33 (job 31338, 77 s),
+   around the time the scheduler was restarted to load that fix. The
+   job was run again and ended `done`.
+
+**Edges made by the model**, after validation:
+
+| Edge | Edges | Listings | Targets |
+|---|---|---|---|
+| `HAS_AMENITY` | 634 | 211 | 22 amenities |
+| `NEAR` | 124 | 111 | 45 of the 46 landmarks |
+| `IN_PROJECT` | 2 | 2 | 2 of the 13 projects |
+
+**Items the validation refused**, by reason (1,715 in all):
+
+| Reason | Items | Listings |
+|---|---|---|
+| `landmark_not_in_seed` | 1,054 | 704 |
+| `amenity_not_in_vocabulary` | 249 | 129 |
+| `name_not_in_evidence` | 165 | 96 |
+| `evidence_not_in_chunk` | 101 | 42 |
+| `wrong_endpoint` | 53 | 35 |
+| `project_not_in_seed` | 48 | 45 |
+| `duplicate` | 31 | 22 |
+| `is_the_place` | 9 | 9 |
+| `bad_item` | 2 | 1 |
+| `wrong_place` | 2 | 2 |
+| `invalid_output` (a whole answer) | 1 | 1 |
+
+Most refusals are names the seed does not hold: streets, highways,
+general words ("all amenities"), plain places, and real landmarks the
+seed lacks. Section 12 sorts them.
+
+## 9. What the seven seed fixes changed
+
+Measured by `scripts/seed_fix_effect.py` on the stored answers, with
+no model call: every answer is validated with the seed as it is and
+with the seed in which one entry is put back to what it was at
+`b037bb8`. 760 model edges with the seed as it is.
+
+| Entry | Fix | Edges added | Edges removed |
+|---|---|---|---|
+| `boulevard-heights` | place Tripoli -> Baouchriye, Metn | 0 | 0 (its `PROJECT_IN` edge now ends at Baouchriye) |
+| `le-mall-sin-el-fil` | read only in Sin El Fil and Horsh Tabet | 0 | 0 |
+| `grand-lycee` | read only in Beirut | 0 | 0 |
+| `saint-george-hospital` | read only in Beirut | 0 | 0 |
+| `eastwood-college` | read only in Metn | 0 | 0 |
+| `aqua-marina` | names "AquaMarina", "Aqua Marina 2" | 0 | 0 |
+| `raouche-rock` | names "Raouche Rocks", "Rouche rocks" | 1 (listing 4583) | 0 |
+
+So the fixes changed one edge. The four "read only in" fixes removed
+nothing because no listing outside those places named the entry in
+this crawl: they guard against a case that did not occur. The Aqua
+Marina names added nothing for another reason, the fault of section
+11.
+
+## 10. The fresh reading
+
+The rule was fixed and committed (`d557827`) while the run was going,
+before any of these edges existed to be seen: per edge type, the model
+edges that have no evidence from the trial's 62 chunks, in the order of
+a hash of (type, listing, target), the first 20
+(`src/crawler/graph/reading.py`, decision D-116). The file is
+`graph/reading-edges.md`, with each edge's evidence and the text
+around it. **The reader was Claude**, not Mariam; her marks replace
+mine if she changes one.
+
+| Edge | Model edges outside the trial | Read | Right | Wrong | Mention, not nearness | Share right |
+|---|---|---|---|---|---|---|
+| `NEAR` | 96 | 20 | 20 | 0 | 0 | 100 % |
+| `HAS_AMENITY` | 599 | 20 | 19 | 1 | 0 | 95 % |
+| `IN_PROJECT` | 2 | 2 (all there are) | 2 | 0 | n/a | 2 of 2 |
+
+- The wrong `HAS_AMENITY`: listing 2258, "Heating systems
+  (Installation)". The text says the pipes are there, not the heating.
+  Read strictly, it is wrong.
+- Neither of the two known faults (a public car park counted as
+  parking; "not included" next to an amenity) is among the 20. They
+  stay named limits: I found no rule without a model call that removes
+  them and loses no true edge.
+- With 20 edges a share of 100 % says little more than "under about
+  14 % wrong" (the 95 % upper bound when 0 of 20 are wrong).
+- `IN_PROJECT`: two edges are all the model produced, so its first
+  number rests on two edges. Why there are so few is section 11.
+
+No rule was written from these edges.
+
+**A mention is not nearness: the two named listings.**
+
+- Confidence 4965 ("perfect for LAU students"): the model made
+  `NEAR lau-byblos` with distance "5 minutes", from another sentence
+  of the page: "Location: Jbeil, 5 minutes from LAU". The edge is
+  right, and it does not rest on the students sentence.
+- Confidence 13689 ("NDU highway"): the model made `NEAR ndu` with
+  distance "on the main road", from "Located in Zouk Mosbeh, NDU
+  highway". This is a mention, not nearness: the highway is named
+  after the university and is several kilometres long. **The edge is
+  wrong and is in the graph.**
+
+Neither is among the 20 (the rule did not choose them), so the count
+of mentions in the reading is 0 of 20. Outside the measure, I looked
+through the evidence of all 124 `NEAR` edges once for the same thing:
+13689 is the only one where the landmark is only part of a road's
+name. Seven more say the property is *in* the thing or in the area
+named after it ("located in Beirut Souks", "the Spinneys area of
+Jnah", "in the heart of Batroun souks"), which I count as right for a
+question about nearness. This look is not a measurement.
+
+**Is it worth a rule?** One edge of 124 is not, in my view. A rule
+such as "refuse a `NEAR` whose evidence has the landmark directly
+before highway/road/street" needs no model call, but it would be
+written from one case, and by your condition it would have to be
+judged on other chunks. It is question 3 of Stop 2.
+
+## 11. A fault found while listing the refused names: projects called landmarks
+
+Not from the 60. The model must say whether a named thing is a
+Landmark (then the edge is `NEAR`) or a Project (`IN_PROJECT`), and
+the validation takes an entry of the seed only under the type the
+model gave. For the projects of the seed the model mostly says
+Landmark:
+
+| Seed project | Listings refused for the type | Example |
+|---|---|---|
+| `aqua-marina` | 3 | "located in Aqua Marina, Tabarja" |
+| `samaya` | 3 | "Furnished Chalet For Rent In Samaya kaslik" |
+| `zaarour-club` | 2 | "less then 1 minute walking from Zaarour club Ski Station" |
+| `boulevard-heights` | 1 | "one of the area's finest commercial centres, Boulevard Heights" |
+| `malibu-bay` | 1 | "Pool & Beach Access/Malibu Bay Resort" |
+| `qubic-center` | 1 | "office for rent in Horech Tabet /Qubic square center" |
+
+Eleven listings had an item refused this way. One of them (13263,
+Zaarour Club) got its edge from another item of the same answer, so
+ten listings are without an edge they should have, against two
+`IN_PROJECT` edges made. The reverse happened twice (a landmark called a project), and
+both of those refusals were right ("Jounieh City Center" is not City
+Centre Beirut).
+
+A rule with no model call is possible: when the name is a project of
+the seed and the model said Landmark, make the edge `IN_PROJECT` if
+the evidence says in/at/of the project, and `NEAR`-like wording
+("1 minute walking from Zaarour club Ski Station") stays refused,
+because the ontology has no `NEAR` to a project. It was **not
+written**: it is a new rule, and it would be judged on these same
+eleven cases, which I have now seen. It is question 2 of Stop 2.
+
+## 12. The names the seed lacks (second check file)
+
+`graph/check-landmarks-2.md`, written by `crawler graph lacking`. 527
+different names were refused as not in the seed:
+
+| | Names |
+|---|---|
+| Listed for marking, ranked by the number of listings | 139 |
+| Left out: plain place names | 189 |
+| Left out: general words | 186 |
+| Left out: in the seed already, under the other type (section 11) | 13 |
+
+The rule that leaves a name out: nothing is left of it after taking
+away every place the graph knows (any spelling) and the general words
+of `GENERAL` in `src/crawler/graph/lacking.py`. The names left out are
+at the end of the file with their counts, so the rule can be checked.
+The word list was written twice, both times before any name was
+marked: once on the partial run, and once after the full run, when the
+list still held "prime location", "everything", "students" and the
+like. That second pass is my judgement of what a general word is; it
+is in the code under its own name with its date.
+
+What the list still holds that is not a landmark: spellings of places
+the graph does not know as such ("Adma", "Burj Hamoud", "Gemayze",
+"Ashrafieh"), streets and highways with a proper name, and Arabic
+names of entries the seed has only in Latin letters ("فندق كومودور",
+"نادي زعرور", "ايه بي سي", "بيروت سوكس"). The last group shows that
+the seed needs Arabic names, which is not done here. Nothing from the
+list enters the seed before it is marked.

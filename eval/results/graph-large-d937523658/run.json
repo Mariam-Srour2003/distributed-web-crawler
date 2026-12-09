@@ -1,0 +1,24 @@
+{
+  "key": "d937523658",
+  "config": {
+    "rag_place_names": true,
+    "setting": "large",
+    "llm_provider": "ollama",
+    "llm_model": "qwen3:8b",
+    "llm_context_tokens": 8192,
+    "embedding_provider": "ollama",
+    "embedding_model": "bge-m3",
+    "answer_prompt": "answer_graph.v1",
+    "judge_prompt": "judge.v1",
+    "rag_max_distance": 0.38,
+    "rag_context_chunks": 8,
+    "rag_candidates": 50,
+    "rrf_k": 60,
+    "mode": "graph"
+  },
+  "commit": "2d5190e",
+  "questions_file": "questions.json",
+  "questions_sha256": "fc3032fad96bf0c6",
+  "started_at": "2026-12-09T16:24:23+00:00",
+  "updated_at": "2026-12-09T16:24:23+00:00"
+}
