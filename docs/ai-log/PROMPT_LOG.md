@@ -6586,8 +6586,8 @@ entry on `feat/knowledge-graph` (among them `cb24580`, `5c0f99b`,
 `2ddc190`, `b3add68`, `d557827`, `6d3a361`, `a3824e5`, `1bcf937`,
 `c393edf`, `b7604cd`, `2d5190e`, `58a8c94`). Issue
 [#51](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/51).
-The pull request is opened right after this commit; its link is
-filled in afterwards.
+Last commits `256012c`, `5bbe5b3`. Pull request
+[#52](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/52).
 
 **Next step:** Mariam reviews the pull request, marks the two check
 files and answers the five questions.
