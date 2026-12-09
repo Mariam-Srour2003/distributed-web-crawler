@@ -25,6 +25,7 @@
     graph read [--out FILE]
     graph resolve | merges-check [--out FILE] [--count N] | unmerge ID [--redo]
     graph reading [--out FILE] [--count N]
+    graph lacking [--out FILE] | place-names-check [--out FILE]
 
 The API endpoints for the same actions come with the API phase.
 """
@@ -44,8 +45,10 @@ from crawler.core.crawls import (
     start_crawl,
 )
 from crawler.core.export import ExportError, write_export
+from crawler.core.settings import get_settings
 from crawler.evaluation import commands as evaluation
 from crawler.graph import commands as graph
+from crawler.graph import lacking as graph_lacking_file
 from crawler.graph import reading as graph_reading_file
 from crawler.pipeline import admin as pipeline_admin
 
@@ -171,6 +174,14 @@ def build_parser() -> argparse.ArgumentParser:
     )
     graph_reading.add_argument("--out", type=Path, default=Path("graph/reading-edges.md"))
     graph_reading.add_argument("--count", type=int, default=20)
+    graph_lacking = graph_group.add_parser(
+        "lacking", help="write the check file of names the seed lacks"
+    )
+    graph_lacking.add_argument("--out", type=Path, default=Path("graph/check-landmarks-2.md"))
+    graph_places = graph_group.add_parser(
+        "place-names-check", help="write the check file of the Arabic place names"
+    )
+    graph_places.add_argument("--out", type=Path, default=Path("graph/check-place-names.md"))
     graph_unmerge = graph_group.add_parser("unmerge", help="undo one merge by hand")
     graph_unmerge.add_argument("merge_id", type=int)
     graph_unmerge.add_argument("--redo", action="store_true", help="make it again")
@@ -261,6 +272,10 @@ def main(argv: list[str] | None = None) -> int:
             _print(graph.merges_check(args.out, args.count))
         elif args.group == "graph" and action == "reading":
             _print(graph_reading_file.write(args.out, args.count))
+        elif args.group == "graph" and action == "lacking":
+            _print(graph_lacking_file.write(args.out))
+        elif args.group == "graph" and action == "place-names-check":
+            _print(graph_lacking_file.write_place_names(args.out, get_settings().place_names_file))
         elif args.group == "graph" and action == "unmerge":
             _print(graph.unmerge(args.merge_id, redo=args.redo))
     except (CrawlError, ExportError, ValueError) as error:

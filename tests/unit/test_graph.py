@@ -960,3 +960,28 @@ def test_a_reading_mark_counts_only_when_exactly_one_box_is_crossed():
     both = reading.BLANK.replace("[ ] right", "[x] right").replace("[ ] wrong", "[x] wrong")
     assert reading.verdict(both) is None
     assert reading.around("a b c near AUB d e", "near aub", width=4) == "…b c near AUB d e"
+
+
+# --- Names the seed lacks: what the rule leaves out ----------------------------
+
+
+def test_plain_places_and_general_words_are_left_out_of_the_second_check(graph_names):
+    from crawler.graph import lacking
+
+    assert lacking.why_left_out("Kaslik", graph_names) == "place"
+    assert lacking.why_left_out("the highway", graph_names) == "general"
+    assert lacking.why_left_out("Beirut's top restaurants", graph_names) == "place"
+    assert lacking.why_left_out("Zouk Mosbeh main road", graph_names) == "place"
+    assert lacking.why_left_out("الطريق السريع", graph_names) == "general"
+    assert lacking.why_left_out("main roads and services", graph_names) == "general"
+
+
+def test_a_name_with_a_word_of_its_own_stays_in_the_second_check(graph_names):
+    from crawler.graph import lacking
+
+    assert lacking.why_left_out("Beirut port", graph_names) is None
+    assert lacking.why_left_out("Armenia street", graph_names) is None
+    assert lacking.why_left_out("Casino du Liban", graph_names) is None
+    assert lacking.left_over("Beirut port", graph_names) == (["port"], True)
+    line = lacking.BLANK.replace("[ ] add", "[x] add") + " a hospital in Jbeil"
+    assert lacking.LINE.match(line).group(1) == "x"
