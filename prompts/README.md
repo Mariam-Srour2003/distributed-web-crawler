@@ -20,3 +20,4 @@ nothing is written into the code.
 | `answer_rag.v2.md` | `answer` (mode `rag`): markers required in the text, a retry part (D-095, D-096) | P15 |
 | `judge.v1.md` | `judge`: grades an evaluation answer against the expected answer (`eval/`) | P15 |
 | `extract.v1.md` | `extract`: the facts of one chunk for the knowledge graph (near a landmark, in a project, has an amenity); a retry part; `{amenities}` is filled from the vocabulary (`graph/ontology.md`) | P16 |
+| `answer_graph.v1.md` | `answer` (mode `graph`): an answer from the listings the knowledge graph reached; each source shows its fields, the edges that led to it with their evidence, and a part of its text (D-115) | P16 |
