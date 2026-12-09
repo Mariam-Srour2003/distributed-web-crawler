@@ -115,19 +115,20 @@ jobs:
           docker compose logs autoscaler
           exit 1
 
-      # Two HTTP workers, the browser worker, and one pipeline, one embed
-      # and one answer worker.
-      - name: The health endpoint reports six workers
+      # Two HTTP workers, the browser worker, and one pipeline, one embed,
+      # one answer and one extract worker (the extract worker came with
+      # the knowledge graph, P16).
+      - name: The health endpoint reports seven workers
         run: |
           for attempt in 1 2 3 4 5 6; do
             body="$(curl -fsS http://localhost:8000/health || true)"
             echo "$body"
-            if echo "$body" | python3 -c 'import json,sys; d=json.load(sys.stdin); sys.exit(0 if d["status"]=="ok" and d["active_workers"]==6 else 1)'; then
+            if echo "$body" | python3 -c 'import json,sys; d=json.load(sys.stdin); sys.exit(0 if d["status"]=="ok" and d["active_workers"]==7 else 1)'; then
               exit 0
             fi
             sleep 5
           done
-          echo "The health endpoint did not report status ok with six workers."
+          echo "The health endpoint did not report status ok with seven workers."
           exit 1
 
       - name: The UI answers and reaches the API
