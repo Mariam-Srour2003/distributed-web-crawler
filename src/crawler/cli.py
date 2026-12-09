@@ -23,7 +23,7 @@
     graph seed-check [--out FILE]
     graph extract [--limit N] [--generation N]
     graph read [--out FILE]
-    graph resolve | merges-check [--out FILE] [--count N] | unmerge ID [--redo]
+    graph reapply | resolve | merges-check [--out FILE] [--count N] | unmerge ID [--redo]
     graph reading [--out FILE] [--count N]
     graph lacking [--out FILE] | place-names-check [--out FILE]
 
@@ -166,6 +166,9 @@ def build_parser() -> argparse.ArgumentParser:
     )
     graph_read.add_argument("--out", type=Path, default=Path("graph/read-edges.md"))
     graph_group.add_parser("resolve", help="apply the resolver's rules (no model)")
+    graph_group.add_parser(
+        "reapply", help="apply the cached model answers again, after a seed or rule change"
+    )
     merges_check = graph_group.add_parser("merges-check", help="write the check file of merges")
     merges_check.add_argument("--out", type=Path, default=Path("graph/check-merges.md"))
     merges_check.add_argument("--count", type=int, default=20)
@@ -266,6 +269,8 @@ def main(argv: list[str] | None = None) -> int:
             _print(graph.enqueue_extract(limit=args.limit, generation=args.generation))
         elif args.group == "graph" and action == "read":
             _print(graph.read_file(args.out))
+        elif args.group == "graph" and action == "reapply":
+            _print(graph.reapply())
         elif args.group == "graph" and action == "resolve":
             _print(graph.resolve_graph())
         elif args.group == "graph" and action == "merges-check":

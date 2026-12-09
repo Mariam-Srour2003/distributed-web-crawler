@@ -13,6 +13,15 @@
 # and Mariam went through the marks. 52 right, 7 to fix; the seven fixes
 # are in this file, each with a `fixed` line.
 #
+# Second check on 2026-12-10 (prompt log entry #81), of the names the
+# model gave in the full run that this file lacked
+# (`graph/check-landmarks-2.md`): each was compared with its listings
+# and with what is known of the place, with a helper, and Mariam went
+# through the marks. 31 to add, 108 to leave out. By the notes of the
+# file the 31 are 19 new entries (the last section below), 8 other
+# names of entries that were here already and 4 second spellings of new
+# entries; each changed entry has a `fixed` line.
+#
 # The `extract` job may only create a NEAR or IN_PROJECT edge to an entry
 # of this file: a name that is not here is rejected and counted, so
 # "schools", "shops" or "a well-known centre" never become nodes.
@@ -20,7 +29,8 @@
 # Fields:
 #   key       stable identity of the node; never reused for another thing
 #   kind      university | hospital | mall | school | hotel | embassy |
-#             museum | square | souk | sight | project
+#             museum | square | souk | sight | park | transport |
+#             office | project
 #             ("project" entries become Project nodes, the others Landmark)
 #   en, ar    the name; `aliases` are the other ways listings write it,
 #             in either language. Matching ignores case, accents and
@@ -86,8 +96,9 @@ landmarks:
     kind: university
     en: Beirut Arab University (BAU)
     ar: جامعة بيروت العربية
-    aliases: [BAU, Beirut Arab University]
+    aliases: [BAU, Beirut Arab University, الجامعة العربية]
     place: Tariq el Jdideh, Beirut
+    fixed: "added 2026-12-10: another name the listings use (second seed check)"
     only_in: [Beirut]
   - key: balamand
     kind: university
@@ -160,23 +171,26 @@ landmarks:
     kind: mall
     en: ABC Achrafieh mall
     ar: مجمع ABC الأشرفية
-    aliases: [ABC, ABC Mall, ABC Achrafieh, ABC shopping mall]
+    aliases: [ABC, ABC Mall, ABC Achrafieh, ABC shopping mall, إيه بي سي]
     place: Achrafieh, Beirut
+    fixed: "added 2026-12-10: another name the listings use (second seed check)"
     only_in: [Beirut]
     note: A mention in Verdun is ABC Verdun, the next entry; the two share the district, so the listing's locality decides.
   - key: abc-verdun
     kind: mall
     en: ABC Verdun mall
     ar: مجمع ABC فردان
-    aliases: [ABC, ABC Mall, ABC Verdun]
+    aliases: [ABC, ABC Mall, ABC Verdun, إيه بي سي]
     place: Verdun, Beirut
+    fixed: "added 2026-12-10: another name the listings use (second seed check)"
     only_in: [Verdun]
   - key: abc-dbayeh
     kind: mall
     en: ABC Dbayeh mall
     ar: مجمع ABC ضبية
-    aliases: [ABC, ABC Mall, ABC Dbayeh, ABC shopping mall]
+    aliases: [ABC, ABC Mall, ABC Dbayeh, ABC shopping mall, إيه بي سي]
     place: Dbayeh, Metn
+    fixed: "added 2026-12-10: another name the listings use (second seed check)"
     only_in: [Metn]
   - key: le-mall-sin-el-fil
     kind: mall
@@ -204,8 +218,9 @@ landmarks:
     kind: mall
     en: Beirut Souks
     ar: أسواق بيروت
-    aliases: [Beirut Souks, Beirut Souk]
+    aliases: [Beirut Souks, Beirut Souk, بيروت سوكس]
     place: Downtown, Beirut
+    fixed: "added 2026-12-10: another name the listings use (second seed check)"
   - key: spinneys-jnah
     kind: mall
     en: Spinneys supermarket, Jnah
@@ -272,8 +287,9 @@ landmarks:
     kind: hotel
     en: Commodore Hotel
     ar: فندق الكومودور
-    aliases: [Commodore Hotel]
+    aliases: [Commodore Hotel, فندق كومودور]
     place: Hamra, Beirut
+    fixed: "added 2026-12-10: another name the listings use (second seed check)"
   - key: phoenicia-hotel
     kind: hotel
     en: Phoenicia Hotel
@@ -284,9 +300,10 @@ landmarks:
     kind: hotel
     en: Beirut Marriott hotel, Jnah
     ar: فندق ماريوت الجناح
-    aliases: [Marriott, ماريوت]
+    aliases: [Marriott, Mariott, ماريوت]
     place: Jnah, Beirut
     only_in: [Beirut]
+    fixed: "added 2026-12-10: another name the listings use (second seed check)"
   - key: casino-du-liban
     kind: sight
     en: Casino du Liban
@@ -337,8 +354,9 @@ landmarks:
     kind: souk
     en: Jbeil old souk
     ar: سوق جبيل القديم
-    aliases: [Jbeil Souk, Jbeil Souks, Souk Jbeil, Jbeil Old Souk, Byblos Old Souks, سوق جبيل]
+    aliases: [Jbeil Souk, Jbeil Souks, Souk Jbeil, Jbeil Old Souk, Byblos Old Souks, سوق جبيل, أسواق جبيل القديمة]
     place: Jbeil Town, Jbeil
+    fixed: "added 2026-12-10: another name the listings use (second seed check)"
   - key: batroun-souks
     kind: souk
     en: Batroun old souks
@@ -382,8 +400,9 @@ landmarks:
     kind: project
     en: Forty Four Tower
     ar: برج فورتي فور
-    aliases: [Forty Four Tower]
+    aliases: [Forty Four Tower, 44 Tower]
     place: Dekwaneh, Metn
+    fixed: "added 2026-12-10: another name the listings use (second seed check)"
   - key: boulevard-heights
     kind: project
     en: Boulevard Heights
@@ -432,5 +451,130 @@ landmarks:
     kind: project
     en: Zaarour Club
     ar: نادي الزعرور
-    aliases: [Zaarour Club]
+    aliases: [Zaarour Club, نادي زعرور]
     place: Zaarour, Metn
+    fixed: "added 2026-12-10: another name the listings use (second seed check)"
+
+  # --- Added by the second seed check (2026-12-10) ---------------------------
+  - key: port-of-beirut
+    kind: transport
+    en: Port of Beirut
+    ar: مرفأ بيروت
+    aliases: [Port of Beirut, Beirut Port]
+    place: Beirut Port, Beirut
+    note: '"Beirut Port" is also a locality of the places table; a listing in it is in the place, not near it.'
+  - key: beirut-airport
+    kind: transport
+    en: Beirut Rafic Hariri International Airport
+    ar: مطار بيروت
+    aliases: [Beirut International Airport, Beirut Airport, the airport, مطار بيروت الدولي]
+    place: Baabda
+    note: South of Beirut. "the airport" alone is read as this entry.
+  - key: faqra-club
+    kind: sight
+    en: Faqra Club
+    ar: نادي فقرا
+    aliases: [Faqra Club, Fakra Club]
+    place: Faqra, Keserwan
+  - key: mzaar-ski-resort
+    kind: sight
+    en: Mzaar ski resort
+    ar: منتجع المزار للتزلج
+    aliases: [Mzaar, Faraya Mzar, Faraya Mzaar]
+    place: Kfardebian, Keserwan
+  - key: new-jdeideh-square
+    kind: square
+    en: New Jdeideh Square
+    ar: ساحة الجديدة الجديدة
+    aliases: [New Jdeideh Square]
+    place: Jdeideh, Metn
+  - key: nour-square
+    kind: square
+    en: Nour Square (Abdul Hamid Karami Square)
+    ar: ساحة النور
+    aliases: [Nour Square, Abdul Hamid Karami Square, ساحة عبد الحميد كرامي]
+    place: Tripoli
+  - key: place-de-l-etoile
+    kind: square
+    en: Place de l'Etoile (Nejmeh Square)
+    ar: ساحة النجمة
+    aliases: [Place de l'Etoile, Place d'Etoile, Nejmeh Square]
+    place: Downtown, Beirut
+  - key: champville
+    kind: school
+    en: College des Freres Champville
+    ar: مدرسة الشانفيل
+    aliases: [Champville, College Champville]
+    place: Dik El Mehdi, Metn
+  - key: cndl
+    kind: school
+    en: College Notre-Dame de Louaize (CNDL)
+    ar: مدرسة سيدة اللويزة
+    aliases: [CNDL, CNDL school, College Notre-Dame de Louaize]
+    place: Zouk Mosbeh, Keserwan
+  - key: edl-head-office
+    kind: office
+    en: Electricite du Liban head office (EDL)
+    ar: مؤسسة كهرباء لبنان
+    aliases: [EDL, Electricite du Liban]
+    place: Mar Mkhayel, Beirut
+    only_in: [Beirut]
+  - key: general-security
+    kind: office
+    en: General Security head office
+    ar: الأمن العام
+    aliases: [General Security]
+    place: Adlieh, Beirut
+    only_in: [Beirut]
+  - key: horsh-beirut
+    kind: park
+    en: Horsh Beirut
+    ar: حرش بيروت
+    aliases: [Horsh Beirut, Horsh garden]
+    place: Beirut
+    only_in: [Beirut]
+  - key: sanayeh-garden
+    kind: park
+    en: Sanayeh Garden
+    ar: حديقة الصنائع
+    aliases: [Sanayeh Garden]
+    place: Sanayeh, Beirut
+    note: '"Sanayeh" alone is the neighbourhood, not the garden.'
+  - key: spinneys-dbayeh
+    kind: mall
+    en: Spinneys Dbayeh
+    ar: سبينس ضبية
+    aliases: [Spinneys, "Spinney's", Spinneys Dbayeh]
+    place: Dbayeh, Metn
+    only_in: [Dbayeh]
+  - key: zaitunay-bay
+    kind: sight
+    en: Zaitunay Bay
+    ar: زيتونة باي
+    aliases: [Zaitunay Bay, Zaytuna Bay]
+    place: Zaytuna bay, Beirut
+    note: The places table has "Zaytuna bay" as a locality; a listing in it is in the place.
+  - key: holiday-beach
+    kind: project
+    en: Holiday Beach resort
+    ar: هوليداي بيتش
+    aliases: [Holiday Beach, منتجع هوليداي بيتش]
+    place: Zouk Mosbeh, Keserwan
+  - key: halat-sur-mer
+    kind: project
+    en: Halat sur Mer resort
+    ar: حالات سور مير
+    aliases: [Halat sur Mer]
+    place: Halat, Jbeil
+  - key: sawary-resort
+    kind: project
+    en: Sawary Resort
+    ar: منتجع صواري
+    aliases: [Sawary Resort, Sawary]
+    place: Batroun Town, Batroun
+  - key: siwar-beach-resort
+    kind: project
+    en: Siwar Beach Resort
+    ar: منتجع سيوار
+    aliases: [Siwar Beach Resort, Siwar resort, Siwar Beach]
+    place: Zouk Mosbeh, Keserwan

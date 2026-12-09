@@ -4,6 +4,7 @@ graph seed                    places, sites, amenities, landmarks -> nodes (no m
 graph build [--site SITE]     every listing's node and field edges (no model)
 graph seed-check [--out FILE] write the check file of the landmark seed
 graph extract [--limit N]     add `extract` jobs for the prefiltered chunks
+graph reapply                 apply the cached model answers again (no model call)
 graph stats                   nodes, edges, extractions, rejects, jobs, model time
 graph read [--out FILE]       the model's edges with their evidence, for reading
 graph resolve                 apply the resolver's rules: merges, with their reasons
@@ -142,6 +143,53 @@ def enqueue_extract(
             "jobs_added": added,
             "generation": generation,
         }
+
+
+def _model_edges(session: Any) -> dict[str, int]:
+    rows = session.execute(
+        text(
+            "SELECT e.type || CASE WHEN e.properties ? 'rule' "
+            "THEN ' (rule ' || (e.properties->>'rule') || ')' ELSE '' END, count(*) "
+            "FROM kg_edges e WHERE e.origin = 'model' GROUP BY 1 ORDER BY 1"
+        )
+    ).all()
+    return {name: count for name, count in rows}
+
+
+def reapply(settings: Settings | None = None) -> dict[str, Any]:
+    """Validate every cached model answer again and store what it gives now.
+
+    For a change of the seed or of a validation rule: the model's
+    answers are kept per chunk text (`kg_extractions`), so the new seed
+    and the new rules are applied to them with no model call. A
+    prefiltered chunk whose text the model has not read is counted and
+    left: it needs `graph extract`, which does call the model.
+    """
+    settings = settings or get_settings()
+    counts: dict[str, Any] = {"applied": 0, "not_read_by_the_model": 0, "facts": 0, "rejects": 0}
+    with session_scope() as session:
+        counts["model_edges_before"] = _model_edges(session)
+        model = extract.model_name(settings)
+        matcher = seed.Matcher(build.seed_entries(session))
+        for chunk, _named in prefiltered(session, settings):
+            cached = extract.cached(session, model, chunk.content_hash)
+            if cached is None:
+                counts["not_read_by_the_model"] += 1
+                continue
+            facts, rejects = extract.apply(session, chunk, cached, matcher)
+            counts["applied"] += 1
+            counts["facts"] += facts
+            counts["rejects"] += rejects
+        session.flush()
+        counts["model_edges_after"] = _model_edges(session)
+        counts["rejects_by_reason"] = dict(
+            session.execute(
+                select(m.KgReject.reason, func.count())
+                .group_by(m.KgReject.reason)
+                .order_by(func.count().desc())
+            ).all()
+        )
+    return counts
 
 
 def stats() -> dict[str, Any]:

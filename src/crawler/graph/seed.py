@@ -31,6 +31,9 @@ KINDS = frozenset(
         "square",
         "souk",
         "sight",
+        "park",
+        "transport",
+        "office",
         "project",
     }
 )
@@ -127,6 +130,10 @@ def _pattern(alias: str) -> re.Pattern[str]:
     return re.compile(rf"(?<!\w){body}(?!\w)")
 
 
+def _bare(name: str) -> str:
+    return name.removeprefix("the ")
+
+
 def _is_acronym(alias: str) -> bool:
     return alias.isascii() and alias.isupper() and len(alias) <= 5
 
@@ -178,12 +185,17 @@ class Matcher:
         return sorted(found, key=lambda mention: (mention.start, mention.entry.key))
 
     def by_name(self, name: str) -> list[SeedEntry]:
-        """The entries one of whose names is exactly this name."""
-        wanted = normalize_alias(name)
+        """The entries one of whose names is exactly this name.
+
+        A leading "the" does not count: the seed has "the airport", and
+        the model gives "airport". The evidence must still say the
+        seed's own name, which `validate` checks.
+        """
+        wanted = _bare(normalize_alias(name))
         return [
             entry
             for entry in self.entries
-            if any(normalize_alias(alias) == wanted for alias in entry.names)
+            if any(_bare(normalize_alias(alias)) == wanted for alias in entry.names)
         ]
 
 
