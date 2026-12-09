@@ -38,7 +38,7 @@ Marks so far: 0 right, 0 wrong, 20 not marked.
   commercial; 90 m²; 800 USD per month (800 a month); reference #OJ132577
   <https://confidencerealestate.com/property/39012>
 
-Check: [ ] right   [ ] wrong   Note:
+Check: [x] right   [ ] wrong   Note:
 
 ### merge 115: same_property
 
@@ -51,7 +51,7 @@ Check: [ ] right   [ ] wrong   Note:
   office; 60 m²; 6000 USD per year (500 a month); reference 11029372
   <https://pbm-leb.com/en/property/85612011>
 
-Check: [ ] right   [ ] wrong   Note:
+Check: [x] right   [ ] wrong   Note: Both say 60 m2, 2 rooms, kitchenette, bathroom, 6,000 a year.
 
 ### merge 61: same_listing
 
@@ -64,7 +64,7 @@ Check: [ ] right   [ ] wrong   Note:
   apartment; 155 m²; 24000 USD per year (2000 a month); reference 11030824
   <https://pbm-leb.com/ar/property/87016757>
 
-Check: [ ] right   [ ] wrong   Note:
+Check: [x] right   [ ] wrong   Note:
 
 ### merge 3: same_listing
 
@@ -77,7 +77,7 @@ Check: [ ] right   [ ] wrong   Note:
   commercial; 90 m²; 800 USD per month (800 a month); reference #OJ132577
   <https://confidencerealestate.com/property/39013>
 
-Check: [ ] right   [ ] wrong   Note:
+Check: [x] right   [ ] wrong   Note:
 
 ### merge 7: same_listing
 
@@ -90,7 +90,7 @@ Check: [ ] right   [ ] wrong   Note:
   commercial; 160 m²; 14400 USD per year (1200 a month); reference 11000472
   <https://pbm-leb.com/ar/property/5105795>
 
-Check: [ ] right   [ ] wrong   Note:
+Check: [x] right   [ ] wrong   Note:
 
 ### merge 1: same_listing
 
@@ -103,7 +103,7 @@ Check: [ ] right   [ ] wrong   Note:
   apartment; 110 m²; 1 bedrooms; 1000 USD per month (1000 a month); reference #AU140303
   <https://confidencerealestate.com/property/48734>
 
-Check: [ ] right   [ ] wrong   Note:
+Check: [x] right   [ ] wrong   Note:
 
 ### merge 100: same_listing
 
@@ -116,7 +116,7 @@ Check: [ ] right   [ ] wrong   Note:
   commercial; 225 m²; 50000 USD per year (4166.67 a month); reference 11031199
   <https://pbm-leb.com/ar/property/87272318>
 
-Check: [ ] right   [ ] wrong   Note:
+Check: [x] right   [ ] wrong   Note:
 
 ### merge 120: same_property
 
@@ -129,7 +129,7 @@ Check: [ ] right   [ ] wrong   Note:
   apartment; 250 m²; 3 bedrooms; 1200 USD per month (1200 a month); reference #KD132800
   <https://confidencerealestate.com/property/39241>
 
-Check: [ ] right   [ ] wrong   Note:
+Check: [x] right   [ ] wrong   Note:
 
 ### merge 137: same_name
 
@@ -138,7 +138,7 @@ Check: [ ] right   [ ] wrong   Note:
 - **Kept:** Place `155`: Bayada / البياضة
 - **Joined to it:** Place `354`: Biyada / البياضة
 
-Check: [ ] right   [ ] wrong   Note:
+Check: [x] right   [ ] wrong   Note:
 
 ### merge 127: same_name
 
@@ -147,7 +147,7 @@ Check: [ ] right   [ ] wrong   Note:
 - **Kept:** Place `185`: Zahrat al Ihsan / زهرة الإحسان
 - **Joined to it:** Place `256`: Zahret el ihsan / زهرة الإحسان
 
-Check: [ ] right   [ ] wrong   Note:
+Check: [x] right   [ ] wrong   Note:
 
 ### merge 108: same_property
 
@@ -160,7 +160,7 @@ Check: [ ] right   [ ] wrong   Note:
   apartment; 300 m²; 3 bedrooms; 2000 USD per month (2000 a month); reference #RE140515
   <https://confidencerealestate.com/property/48968>
 
-Check: [ ] right   [ ] wrong   Note:
+Check: [ ] right   [x] wrong   Note: Two flats. iSOLD: a traditional flat, 3 bedrooms (1 master), 4 bathrooms, furnished. Confidence: a duplex with 3 master bedrooms and 5 bathrooms.
 
 ### merge 37: same_listing
 
@@ -173,7 +173,7 @@ Check: [ ] right   [ ] wrong   Note:
   office; 130 m²; 24000 USD per year (2000 a month); reference 11006682
   <https://pbm-leb.com/ar/property/5106015>
 
-Check: [ ] right   [ ] wrong   Note:
+Check: [x] right   [ ] wrong   Note:
 
 ### merge 109: same_property
 
@@ -186,7 +186,7 @@ Check: [ ] right   [ ] wrong   Note:
   apartment; 60 m²; 1 bedrooms; 600 USD per month (600 a month); reference #MG138760
   <https://confidencerealestate.com/property/45896>
 
-Check: [ ] right   [ ] wrong   Note:
+Check: [ ] right   [x] wrong   Note: Two flats. iSOLD: a furnished studio in Blat near LAU with pool and gym. Confidence: a flat in Jbeil with a sea-view balcony, no pool, no LAU.
 
 ### merge 95: same_listing
 
@@ -199,7 +199,7 @@ Check: [ ] right   [ ] wrong   Note:
   warehouse; 1300 m²; 36000 USD per year (3000 a month); reference 11031173
   <https://pbm-leb.com/ar/property/87259463>
 
-Check: [ ] right   [ ] wrong   Note:
+Check: [x] right   [ ] wrong   Note: One listing, but its English page says US$117,000 a year and its Arabic page US$36,000: a data issue to list.
 
 ### merge 118: same_property
 
@@ -212,7 +212,7 @@ Check: [ ] right   [ ] wrong   Note:
   office; 220 m²; 1500 USD per month (1500 a month); reference MB60.O.1
   <https://www.isoldrealestate.com/real-estate/property/49533-office-for-sale-clemenceau>
 
-Check: [ ] right   [ ] wrong   Note:
+Check: [x] right   [ ] wrong   Note: Same size; iSOLD writes 18,000 per year, as PBM does.
 
 ### merge 116: same_property
 
@@ -225,7 +225,7 @@ Check: [ ] right   [ ] wrong   Note:
   apartment; 250 m²; 3 bedrooms; 1800 USD per month (1800 a month); reference #HU131561
   <https://confidencerealestate.com/property/37898>
 
-Check: [ ] right   [ ] wrong   Note:
+Check: [x] right   [ ] wrong   Note:
 
 ### merge 76: same_listing
 
@@ -238,7 +238,7 @@ Check: [ ] right   [ ] wrong   Note:
   apartment; 500 m²; 4 bedrooms; 3.2e+06 USD per unknown; reference 11031042
   <https://pbm-leb.com/ar/property/87174418>
 
-Check: [ ] right   [ ] wrong   Note:
+Check: [x] right   [ ] wrong   Note: One listing. The price 3.2e+06 USD with an unknown period is a sale price on a rental page: a data issue to list.
 
 ### merge 52: same_listing
 
@@ -251,7 +251,7 @@ Check: [ ] right   [ ] wrong   Note:
   apartment; 300 m²; 5 bedrooms; 30000 USD per year (2500 a month); reference 11030511
   <https://pbm-leb.com/ar/property/86732665>
 
-Check: [ ] right   [ ] wrong   Note:
+Check: [x] right   [ ] wrong   Note:
 
 ### merge 48: same_listing
 
@@ -264,7 +264,7 @@ Check: [ ] right   [ ] wrong   Note:
   office; 60 m²; 7500 USD per year (625 a month); reference 11007962
   <https://pbm-leb.com/ar/property/5105340>
 
-Check: [ ] right   [ ] wrong   Note:
+Check: [x] right   [ ] wrong   Note:
 
 ### merge 119: same_property
 
@@ -277,4 +277,4 @@ Check: [ ] right   [ ] wrong   Note:
   apartment; 250 m²; 3 bedrooms; 1200 USD per month (1200 a month); reference NE15.A.507
   <https://www.isoldrealestate.com/real-estate/property/47050-apartment-for-rent-dik-el-mehdi>
 
-Check: [ ] right   [ ] wrong   Note:
+Check: [x] right   [ ] wrong   Note:

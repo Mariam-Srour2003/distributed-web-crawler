@@ -33,7 +33,7 @@ Writing this file again keeps the marks and the notes.
 - “directly facing Port of Beirut” (confidence, Mar Mkhayel, Beirut) <https://confidencerealestate.com/property/51941>
 - “situated in a prime and strategic area close to the Port of Beirut and all essential commercial facilities” (confidence, Borj Hammoud, Metn) <https://confidencerealestate.com/property/41867>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [x] add to the seed   [ ] leave out   Note: New landmark (port), Beirut. Other names: Beirut Port, مرفأ بيروت. "Beirut Port" is also a locality of the places table: a listing in it is in the place, not near it.
 
 ### foch street
 
@@ -43,7 +43,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 - “Located in a prime location in Downtown Beirut near foch street and beirut souks” (confidence, Downtown, Beirut) <https://confidencerealestate.com/property/26005>
 - “Position your brand in Beirut’s most prestigious commercial hub. This versatile 135 SQM space on the iconic Foch Street is designed for entrepreneurs who settle for nothing but the best.” (confidence, Downtown, Beirut) <https://confidencerealestate.com/property/38912>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### port
 
@@ -53,7 +53,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 - “Minutes from Port” (confidence, Dora, Metn) <https://confidencerealestate.com/property/49066>
 - “close to the port and all main facilities” (confidence, Borj Hammoud, Metn) <https://confidencerealestate.com/property/40383>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: "Port" alone is too general.
 
 ### adma
 
@@ -62,7 +62,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 - “Rent now this 165 sqm warehouse in adma for 800$/month!” (confidence, Adma w Dafnah, Keserwan) <https://confidencerealestate.com/property/41125>
 - “located in a gated compound, and it has a wonderful view!” (confidence, Adma w Dafnah, Keserwan) <https://confidencerealestate.com/property/50843>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### armenia street
 
@@ -71,7 +71,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 - “5 min walking to Armenia street.” (isold, Geitawi, Beirut) <https://www.isoldrealestate.com/real-estate/property/47703-apartment-for-rent-geitawi>
 - “Commercial shop for rent in Bourj Hammoud, next to Armenia Street” (confidence, Borj Hammoud, Metn) <https://confidencerealestate.com/property/49283>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### faqra club
 
@@ -80,7 +80,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 - “1 min away from faqra club” (isold, Faqra, Keserwan) <https://www.isoldrealestate.com/real-estate/property/53225-chalet-for-rent-faqra>
 - “*1 min away from faqra club” (isold, Faqra, Keserwan) <https://www.isoldrealestate.com/real-estate/property/53670-chalet-for-rent-faqra>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [x] add to the seed   [ ] leave out   Note: New landmark: Faqra Club, in Faqra (Kfardebian), Keserwan. Other name: Fakra Club.
 
 ### holiday beach
 
@@ -89,7 +89,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 - “في منتجع هوليداي بيتش زوق مصبح” (confidence, Zouk Mosbeh, Keserwan) <https://confidencerealestate.com/property/51172>
 - “Furnished Chalet For Rent In holiday beach zouk mosbeh” (confidence, Zouk Mosbeh, Keserwan) <https://confidencerealestate.com/property/44002>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [x] add to the seed   [ ] leave out   Note: New project: Holiday Beach resort, Zouk Mosbeh, Keserwan. Other name: هوليداي بيتش.
 
 ### new jdeideh square
 
@@ -98,7 +98,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 - “Directly on NEW JDEIDEH SQUARE and Facing Municipality” (confidence, Jdeideh, Metn) <https://confidencerealestate.com/property/41398>
 - “Directly in NEW JDEIDEH Square” (confidence, Jdeideh, Metn) <https://confidencerealestate.com/property/41397>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [x] add to the seed   [ ] leave out   Note: New landmark (square): New Jdeideh Square, Jdeideh, Metn.
 
 ### خدمات والمرافق
 
@@ -107,7 +107,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 - “سهولة الوصول إلى مختلف الخدمات والمرافق القريبة” (confidence, Bikfaya, Metn) <https://confidencerealestate.com/property/44568>
 - “قربها من مختلف الخدمات والمرافق” (confidence, Achrafieh, Beirut) <https://confidencerealestate.com/property/48057>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### واجهه البحريه
 
@@ -116,7 +116,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 - “يبعد خطوات قليلة عن بيروت سوكس، وأفضل مطاعم الجميزة، والواجهة البحرية في زيتونة باي” (confidence, Saifi, Beirut) <https://confidencerealestate.com/property/40385>
 - “يبعد فقط *5 دقائق عن الواجهة البحرية*، ويتميز بسهولة الوصول لكافة الاحتياجات.” (confidence, Hamra, Beirut) <https://confidencerealestate.com/property/35028>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### وتوستراد
 
@@ -125,7 +125,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 - “تقع الشقة مباشرةً على الطريق الرئيسي، وعلى بُعد دقيقتين فقط من الأوتوستراد” (confidence, Hboub, Jbeil) <https://confidencerealestate.com/property/50723>
 - “يقع على بُعد دقيقة واحدة فقط من الأوتوستراد” (confidence, Antelias, Metn) <https://confidencerealestate.com/property/50125>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### 44 tower
 
@@ -133,7 +133,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “Office for rent in 44 Tower – Dekwaneh” (confidence, Dekwaneh, Metn) <https://confidencerealestate.com/property/39296>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [x] add to the seed   [ ] leave out   Note: Not new: another name of forty-four-tower.
 
 ### abd el wahab
 
@@ -141,7 +141,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “easy access to major roads, essential amenities, and surrounding destinations” (confidence, Achrafieh, Beirut) <https://confidencerealestate.com/property/51647>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### abdel nasser mosque
 
@@ -149,7 +149,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “near Abdel Nasser Mosque” (confidence, Metn, Mount Lebanon) <https://confidencerealestate.com/property/51845>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: One listing with no locality; cannot be placed.
 
 ### achrafieh sioufy
 
@@ -157,7 +157,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “Enjoy comfortable living in the heart of Achrafieh - Sioufy with this spacious 160sqm apartment for rent.” (confidence, Sioufi, Beirut) <https://confidencerealestate.com/property/49830>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### achrafieh syoufi
 
@@ -165,7 +165,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “located on the 2nd floor of a modern and very well-maintained building in achrafieh-Syoufi” (confidence, Achrafieh, Beirut) <https://confidencerealestate.com/property/44936>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### adma kesrouan
 
@@ -173,7 +173,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “نظراً لطبيعة المكان التي توفر الخصوصية بعيداً عن الواجهات العامة” (confidence, Adma w Dafnah, Keserwan) <https://confidencerealestate.com/property/51169>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### ain el mreisse
 
@@ -181,7 +181,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “Location: Ain El Mreisse - Quiet residential spot near all amenities” (confidence, Ain Al Mraiseh, Beirut) <https://confidencerealestate.com/property/49755>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### airport
 
@@ -189,7 +189,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “and is minutes away from the airport” (pbm, Brazilia, Baabda) <https://pbm-leb.com/en/property/5138177>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [x] add to the seed   [ ] leave out   Note: Another name of the airport entry below, only as "the airport".
 
 ### allenby str
 
@@ -197,7 +197,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “in a prime location right next to foch str,allenby str and place d'etoile” (confidence, Downtown, Beirut) <https://confidencerealestate.com/property/43864>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### arjess
 
@@ -205,7 +205,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “a newly constructed commercial center in arjess” (confidence, Other in Zgharta, Zgharta) <https://confidencerealestate.com/property/35808>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### armenian street
 
@@ -213,7 +213,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “Shop for rent in Bourj Hammoud – Armenian Street, prime commercial location with high visibility.” (confidence, Borj Hammoud, Metn) <https://confidencerealestate.com/property/39306>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### ashkout roundabout
 
@@ -221,7 +221,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “very close to Ashkout roundabout” (isold, Aachqout, Keserwan) <https://www.isoldrealestate.com/real-estate/property/46945-apartment-for-rent-aachqout>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### ashrafieh
 
@@ -229,7 +229,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “approximately 5 minutes from Mar Mikhael, Gemmayzeh, Ashrafieh, and Downtown Beirut” (confidence, Mar Mkhayel, Beirut) <https://confidencerealestate.com/property/51941>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### ashrafieh nazareth
 
@@ -237,7 +237,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “Experience prime living in Ashrafieh-Nazareth with this fully furnished 200sqm apartment for rent.” (confidence, Achrafieh, Beirut) <https://confidencerealestate.com/property/4399>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### baladie area
 
@@ -245,7 +245,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “located in the highly active Baladie area of Bourj Hammoud” (confidence, Borj Hammoud, Metn) <https://confidencerealestate.com/property/42122>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### beirut damascus hazmieh junction
 
@@ -253,7 +253,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “the project is a mere 400 meters away from the Beirut Damascus - Hazmieh junction” (pbm, Brazilia, Baabda) <https://pbm-leb.com/en/property/5138177>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### beirut international airport
 
@@ -261,7 +261,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “Approximately 7 minutes from Beirut International Airport” (isold, Achrafieh, Beirut) <https://www.isoldrealestate.com/real-estate/property/53089-clinic-for-sale-achrafieh>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [x] add to the seed   [ ] leave out   Note: New landmark: Beirut Rafic Hariri International Airport, south of Beirut. Other names: Beirut International Airport, Beirut Airport, the airport, مطار بيروت.
 
 ### beirut s main corniche
 
@@ -269,7 +269,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “Walking distance to Beirut’s main Corniche / seaside” (confidence, Manara, Beirut) <https://confidencerealestate.com/property/48416>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### bourj abi haidar
 
@@ -277,7 +277,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “luxurious furnished /sea view/New building/Bourj Abi Haidar,BEIRUT/برج أبي حيدر/REF#HB143033” (confidence, Burj Abi Haidar, Beirut) <https://confidencerealestate.com/property/51979>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### bourj hammoud highway waterfront
 
@@ -285,7 +285,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “Prime commercial office space of 350 SQM located directly on the Bourj Hammoud Highway Waterfront” (confidence, Borj Hammoud, Metn) <https://confidencerealestate.com/property/49510>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### bristol
 
@@ -293,7 +293,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “Prime location in Hamra (Bristol)” (confidence, Hamra, Beirut) <https://confidencerealestate.com/property/51030>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: An area of Hamra named after a hotel; a place here.
 
 ### bshara al khoury statue
 
@@ -301,7 +301,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “The project is located in the middle of al basta, few meters from Solidere and bshara al khoury statue.” (isold, Burj Abi Haidar, Beirut) <https://www.isoldrealestate.com/real-estate/property/38142-apartment-for-sale-burj-abi-haidar>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A statue; one listing.
 
 ### burj hamoud
 
@@ -309,7 +309,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “SHOP FOR RENT, TWO FACADES, BURJ HAMOUD-METN, برج حمود” (confidence, Borj Hammoud, Metn) <https://confidencerealestate.com/property/46665>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### carcas beirut
 
@@ -317,7 +317,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “Prime Location” (confidence, Caracas, Beirut) <https://confidencerealestate.com/property/51284>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### carré d or
 
@@ -325,7 +325,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “Apartment with a terrace in Carré D'or Ashrafieh/الأشرفية” (confidence, Achrafieh, Beirut) <https://confidencerealestate.com/property/3569>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A neighbourhood of Achrafieh, not one point.
 
 ### champville
 
@@ -333,7 +333,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “near champville” (isold, Dik El Mehdi, Metn) <https://www.isoldrealestate.com/real-estate/property/49406-apartment-for-rent-dik-el-mehdi>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [x] add to the seed   [ ] leave out   Note: New landmark (school): College des Freres Champville, Dik El Mehdi, Metn.
 
 ### cheka highway
 
@@ -341,7 +341,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “Shop for Rent on Cheka Highway” (confidence, Chekka, Batroun) <https://confidencerealestate.com/property/38938>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### chekka el koura highway
 
@@ -349,7 +349,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “on the Chekka El Koura Highway” (confidence, Chekka, Batroun) <https://confidencerealestate.com/property/52243>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### city s main roads restaurants shops and daily conveniences
 
@@ -357,7 +357,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “easy access to the city’s main roads, restaurants, shops, and daily conveniences” (confidence, Achrafieh, Beirut) <https://confidencerealestate.com/property/42648>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### club central
 
@@ -365,7 +365,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “next to Club Central in Jounieh” (confidence, Jounieh, Keserwan) <https://confidencerealestate.com/property/46514>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: Cannot be placed with certainty.
 
 ### cndl school
 
@@ -373,7 +373,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “Easy access location near CNDL school, zouk mosbeh.” (confidence, Zouk Mosbeh, Keserwan) <https://confidencerealestate.com/property/52572>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [x] add to the seed   [ ] leave out   Note: New landmark (school): College Notre-Dame de Louaize (CNDL), Zouk Mosbeh, Keserwan.
 
 ### corniche el mazraa
 
@@ -381,7 +381,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “Corniche El Mazraa” (confidence, Mazraa, Beirut) <https://confidencerealestate.com/property/49745>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### dawhet aramoun
 
@@ -389,7 +389,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “located in a convenient area of Dawhet Aramoun with easy access to main roads and nearby amenities” (confidence, Dawhet Aaramoun, Aley) <https://confidencerealestate.com/property/49531>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### dior
 
@@ -397,7 +397,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “having parallel proximity to Dior” (confidence, Downtown, Beirut) <https://confidencerealestate.com/property/48695>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A shop.
 
 ### dt
 
@@ -405,7 +405,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “and dt.” (confidence, Gemmayzeh, Beirut) <https://confidencerealestate.com/property/38932>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### edl
 
@@ -413,7 +413,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “Achrafieh near EDL” (isold, Achrafieh, Beirut) <https://www.isoldrealestate.com/real-estate/property/49395-office-for-rent-achrafieh>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [x] add to the seed   [ ] leave out   Note: New landmark: Electricite du Liban head office (EDL), Mar Mikhael, Beirut. Only for listings in Beirut.
 
 ### emile lahoud highway
 
@@ -421,7 +421,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “strategic position just off Emile Lahoud Highway ensures quick access to Beirut Downtown” (isold, Sin El Fil, Metn) <https://www.isoldrealestate.com/real-estate/property/47944-office-for-rent-sin-el-fil>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### fakra club
 
@@ -429,7 +429,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “Villa is 5 mins away from Fakra Club” (isold, Kfardebian, Keserwan) <https://www.isoldrealestate.com/real-estate/property/33779-villa-for-rent-kfardebian>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [x] add to the seed   [ ] leave out   Note: Same thing as "faqra club" above: one entry.
 
 ### faraya mzar
 
@@ -437,7 +437,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “Located just 2 min away from Faraya Mzar” (isold, Kfardebian, Keserwan) <https://www.isoldrealestate.com/real-estate/property/40038-chalet-for-rent-kfardebian>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [x] add to the seed   [ ] leave out   Note: New landmark: Mzaar ski resort, Kfardebian, Keserwan. Other names: Faraya Mzar, Mzaar.
 
 ### faytroun
 
@@ -445,7 +445,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “Chalet for rent in Faytroun” (confidence, Faitroun, Keserwan) <https://confidencerealestate.com/property/45709>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### foch str
 
@@ -453,7 +453,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “in a prime location right next to foch str,allenby str and place d'etoile” (confidence, Downtown, Beirut) <https://confidencerealestate.com/property/43864>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### gemayze
 
@@ -461,7 +461,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “walking distance from Gemayze and Mar Mikhael” (confidence, Saifi, Beirut) <https://confidencerealestate.com/property/39931>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### gemmeyzeh
 
@@ -469,7 +469,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “a charming neighborhood at a 5-min walking distance from key areas like Gemmeyzeh, Monot & Downtown.” (isold, Achrafieh, Beirut) <https://www.isoldrealestate.com/real-estate/property/51711-apartment-for-rent-achrafieh>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### general security
 
@@ -477,7 +477,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “Located in Adlieh, near General Security” (confidence, Adlieh, Beirut) <https://confidencerealestate.com/property/50682>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [x] add to the seed   [ ] leave out   Note: New landmark: General Security head office, Adlieh, Beirut. Other name: الأمن العام. Only for listings in Beirut.
 
 ### grand chalet
 
@@ -485,7 +485,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “-New luxurious building near the lake facing the ski pistil, one walking min to the grand chalet,” (isold, Zaarour, Metn) <https://www.isoldrealestate.com/real-estate/property/44505-chalet-for-rent-zaarour>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: One listing; cannot be identified.
 
 ### halat sur mer
 
@@ -493,7 +493,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “located in Halat Sur Mer” (confidence, Halat, Jbeil) <https://confidencerealestate.com/property/51036>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [x] add to the seed   [ ] leave out   Note: New project: Halat sur Mer resort, Halat, Jbeil.
 
 ### horsh garden
 
@@ -501,7 +501,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “It’s minutes away from the main road and Horsh garden.” (confidence, Beirut, Beirut) <https://confidencerealestate.com/property/51764>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [x] add to the seed   [ ] leave out   Note: New landmark (park): Horsh Beirut. Other names: Horsh garden, حرش بيروت. Only for listings in Beirut.
 
 ### ichkhanian bakery
 
@@ -509,7 +509,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “Ideally located facing Ichkhanian Bakery” (confidence, Zalka, Metn) <https://confidencerealestate.com/property/52473>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A shop.
 
 ### joshua farm
 
@@ -517,7 +517,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “easy access to Joshua Farm” (confidence, Mazraat Yachouh, Metn) <https://confidencerealestate.com/property/50889>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A translation of the locality Mazraat Yachouh.
 
 ### jounieh bay
 
@@ -525,7 +525,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “Jounieh Bay” (confidence, Tabarja, Keserwan) <https://confidencerealestate.com/property/50700>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A bay, not a point.
 
 ### kfarhbab
 
@@ -533,7 +533,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “تقع في منطقة متنامية ذات تدفق مستمر” (confidence, Kfar Hbab, Keserwan) <https://confidencerealestate.com/property/42180>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### los reyes
 
@@ -541,7 +541,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “*3 Minutes away from Los Reyes and The Ridge” (isold, Laqlouq, Jbeil) <https://www.isoldrealestate.com/real-estate/property/52857-castle-for-rent-laqlouq>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: One listing; a venue I cannot place with certainty.
 
 ### maarad
 
@@ -549,7 +549,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “Prime location in Tripoli – Maarad” (confidence, Other in Tripoli, Tripoli) <https://confidencerealestate.com/property/51669>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: An area of Tripoli (the fair grounds), a place.
 
 ### macdonald
 
@@ -557,7 +557,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “في موقع رئيسي بالقرب من ماكدونالد” (confidence, Kaslik, Keserwan) <https://confidencerealestate.com/property/48755>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A shop.
 
 ### mar mechael
 
@@ -565,7 +565,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “A furnished 80 m2 apartment for rent in Rmeil close to mar mechael area” (isold, Rmeil, Beirut) <https://www.isoldrealestate.com/real-estate/property/49438-apartment-for-rent-rmeil>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### mar takla square
 
@@ -573,7 +573,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “Located in the heart of Hazmieh, just 1 minute from Mar Takla Square” (confidence, Hazmieh, Baabda) <https://confidencerealestate.com/property/50479>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: Mar Takla is the locality.
 
 ### mariott
 
@@ -581,7 +581,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “jnah, mariott/الجناح REF#HU131416” (confidence, Jnah, Beirut) <https://confidencerealestate.com/property/37737>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [x] add to the seed   [ ] leave out   Note: Not new: another spelling of marriott-jnah.
 
 ### martakla hazmiyeh
 
@@ -589,7 +589,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “Prime Location” (isold, Mar Takla, Baabda) <https://www.isoldrealestate.com/real-estate/property/49125-apartment-for-rent-mar-takla>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### mejdlaya
 
@@ -597,7 +597,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “located in a strategic and popular area” (confidence, Majdalaya, Zgharta) <https://confidencerealestate.com/property/33123>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### metn express highway
 
@@ -605,7 +605,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “Its quick access via the Metn express highway” (isold, Beit Misk, Metn) <https://www.isoldrealestate.com/real-estate/property/33571-apartment-for-rent-beit-misk>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### minet hosn
 
@@ -613,7 +613,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “Minet hosn, Beirut/مينت حسن” (confidence, Other in Beirut, Beirut) <https://confidencerealestate.com/property/43065>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### naccach metn
 
@@ -621,7 +621,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “Prime location” (confidence, Naccache, Metn) <https://confidencerealestate.com/property/49940>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### naher el mot
 
@@ -629,7 +629,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “A 100 m2 store for rent in Jdaideh -Naher El Mot-Super Prime Location” (isold, Jdeideh, Metn) <https://www.isoldrealestate.com/real-estate/property/48287-store-for-rent-jdaide>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### nahr el mot highway
 
@@ -637,7 +637,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “Very close to Nahr el Mot Highway” (isold, Zalka, Metn) <https://www.isoldrealestate.com/real-estate/property/41671-store-for-rent-zalka>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### new sehaile
 
@@ -645,7 +645,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “Situated in a prestigious, private yet highly accessible district of New Sehaile” (confidence, Sehayleh, Keserwan) <https://confidencerealestate.com/property/43744>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### new sehayle
 
@@ -653,7 +653,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “prime location” (confidence, Sehayleh, Keserwan) <https://confidencerealestate.com/property/35513>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### nour square
 
@@ -661,7 +661,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “Looking for a professional office in Tripoli Nour square” (confidence, Other in Tripoli, Tripoli) <https://confidencerealestate.com/property/50436>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [x] add to the seed   [ ] leave out   Note: New landmark (square): Nour Square (Abdul Hamid Karami Square), Tripoli.
 
 ### ouyoun el simane
 
@@ -669,7 +669,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “Located within a prestigious project in Ouyoun El Simane, Kfardebian” (pbm, Kfardebian, Keserwan) <https://pbm-leb.com/en/property/87089568>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place (Ouyoun El Simane).
 
 ### palace of justice
 
@@ -677,7 +677,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “The office is conveniently located near the Real Estate Registry, government offices, and the Palace of Justice.” (confidence, Jounieh, Keserwan) <https://confidencerealestate.com/property/49433>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: Jounieh has one and Beirut has one; one listing.
 
 ### patek philippe
 
@@ -685,7 +685,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “sharing immediate frontage with high-end brands like Patek Philippe” (confidence, Downtown, Beirut) <https://confidencerealestate.com/property/48695>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A shop.
 
 ### place d etoile
 
@@ -693,7 +693,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “in a prime location right next to foch str,allenby str and place d'etoile” (confidence, Downtown, Beirut) <https://confidencerealestate.com/property/43864>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [x] add to the seed   [ ] leave out   Note: New landmark (square): Place de l'Etoile (Nejmeh Square), Downtown, Beirut. Other names: Place d'Etoile, ساحة النجمة.
 
 ### port of beirut highway
 
@@ -701,7 +701,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “Just seconds from the Port of Beirut highway” (confidence, Mar Mkhayel, Beirut) <https://confidencerealestate.com/property/51941>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### ramleh al baydah
 
@@ -709,7 +709,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “254 SQM sea view commercial space for rent in Ramleh Al Baydah.” (confidence, Ramlet el Bayda, Beirut) <https://confidencerealestate.com/property/33886>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### real estate registry
 
@@ -717,7 +717,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “The office is conveniently located near the Real Estate Registry, government offices, and the Palace of Justice.” (confidence, Jounieh, Keserwan) <https://confidencerealestate.com/property/49433>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: An office, one listing.
 
 ### redrock
 
@@ -725,7 +725,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “The well-known "Redrock" is located few meters away” (isold, Bqaatouta, Keserwan) <https://www.isoldrealestate.com/real-estate/property/45614-land-for-rent-bqaatouta>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: One listing; cannot be identified.
 
 ### reifoun square
 
@@ -733,7 +733,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “just seconds away from the famous Reifoun square” (confidence, Klayaat, Keserwan) <https://confidencerealestate.com/property/43450>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: One listing; the village centre, a place.
 
 ### riad al solh
 
@@ -741,7 +741,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “Location: Riad Al Solh, Beirut Downtown.” (confidence, Downtown, Beirut) <https://confidencerealestate.com/property/37949>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### rouche main street
 
@@ -749,7 +749,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “One min away from Rouche Main Street, Hamra and Verdun.” (confidence, Sakiet al janzeer, Beirut) <https://confidencerealestate.com/property/51790>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### saint sauveur
 
@@ -757,7 +757,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “Very close to the National Museum, the French Embassy, and close to schools (Grand Lycée franco-Libanais and Saint Sauveur).” (isold, Badaro, Beirut) <https://www.isoldrealestate.com/real-estate/property/28852-apartment-for-rent-badaro>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A school named in one listing; cannot be placed with certainty.
 
 ### sami el solh highway
 
@@ -765,7 +765,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “A great commercial investment opportunity in Badaro, near Sami El Solh Highway.” (confidence, Badaro, Beirut) <https://confidencerealestate.com/property/51713>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### sanayeh garden
 
@@ -773,7 +773,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “located near Sanayeh Garden” (confidence, Sanayeh, Beirut) <https://confidencerealestate.com/property/48480>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [x] add to the seed   [ ] leave out   Note: New landmark (park): Sanayeh Garden, Sanayeh, Beirut. "Sanayeh" alone is the neighbourhood.
 
 ### sawary resort
 
@@ -781,7 +781,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “Chalet located inside the premium Sawary resort Direct pool and beach access” (confidence, Batroun Town, Batroun) <https://confidencerealestate.com/property/43253>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [x] add to the seed   [ ] leave out   Note: New project: Sawary Resort, Batroun.
 
 ### siwar beach resort
 
@@ -789,7 +789,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “Experience the ultimate summer getaway at siwar beach Resort .” (confidence, Zouk Mosbeh, Keserwan) <https://confidencerealestate.com/property/7386>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [x] add to the seed   [ ] leave out   Note: New project: Siwar Beach Resort, Zouk Mosbeh, Keserwan. Other name: siwar resort.
 
 ### siwar resort
 
@@ -797,7 +797,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “Chalet FOR RENT in siwar resort zouk mosbeh/ذوق مصبح REF#MZ106951” (confidence, Zouk Mosbeh, Keserwan) <https://confidencerealestate.com/property/7386>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [x] add to the seed   [ ] leave out   Note: Same thing as "siwar beach Resort" above: one entry.
 
 ### spinney s
 
@@ -805,7 +805,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “ABC shopping mall and Spinney’s on opposite side of Main Street of Waterfront City,” (isold, Dbayeh, Metn) <https://www.isoldrealestate.com/real-estate/property/25668-apartment-for-rent-dbaye>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [x] add to the seed   [ ] leave out   Note: New landmark (mall kind): Spinneys Dbayeh, in Dbayeh, Metn. Only for listings in Dbayeh.
 
 ### stories starbucks
 
@@ -813,7 +813,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “Near Stories & Starbucks” (isold, Zalka, Metn) <https://www.isoldrealestate.com/real-estate/property/52809-office-for-rent-zalka>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: Shops.
 
 ### stories zalka
 
@@ -821,7 +821,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “just steps away from Stories Zalka and only 1 minute from the highway” (confidence, Zalka, Metn) <https://confidencerealestate.com/property/42740>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A shop.
 
 ### swiss butter
 
@@ -829,7 +829,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “مقابل مطعم Swiss Butter المعروف” (confidence, Mar Mkhayel, Beirut) <https://confidencerealestate.com/property/50311>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A restaurant.
 
 ### syoufi achrafieh
 
@@ -837,7 +837,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “Prime Location” (isold, Sioufi, Beirut) <https://www.isoldrealestate.com/real-estate/property/44932-apartment-for-rent-sioufi>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### the ridge
 
@@ -845,7 +845,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “*3 Minutes away from Los Reyes and The Ridge” (isold, Laqlouq, Jbeil) <https://www.isoldrealestate.com/real-estate/property/52857-castle-for-rent-laqlouq>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: One listing; a venue I cannot place with certainty.
 
 ### vendôme stairs
 
@@ -853,7 +853,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “Located in a prime location in Rmeil, directly above Vendôme Stairs” (confidence, Achrafieh, Beirut) <https://confidencerealestate.com/property/51878>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### zaitunay bay
 
@@ -861,7 +861,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “Just steps away from Beirut Souks, Gemmayzeh’s finest dining, and the waterfront at Zaitunay Bay” (confidence, Saifi, Beirut) <https://confidencerealestate.com/property/40385>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [x] add to the seed   [ ] leave out   Note: New landmark: Zaitunay Bay, Beirut waterfront. Other name: زيتونة باي. The places table has "Zaytuna bay" as a locality: a listing in it is in the place.
 
 ### zone c1
 
@@ -869,7 +869,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “situated within Zone C1” (pbm, Ballouneh, Keserwan) <https://pbm-leb.com/en/property/87133292>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A zoning class, not a project.
 
 ### ابراج السكنيه الفاخره
 
@@ -877,7 +877,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “يقع هذا المحل على مسافة قريبة سيرًا على الأقدام من الأبراج السكنية الفاخرة” (confidence, Downtown, Beirut) <https://confidencerealestate.com/property/39709>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### ابي نصر السوق العتيق
 
@@ -885,7 +885,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “ملاحظة: العقار ليس موجوداً على شارع أبي نصر السوق العتيق، لكنه يبعد خطوات قليلة جداً عن الشارع.” (confidence, Jounieh, Keserwan) <https://confidencerealestate.com/property/47218>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### احد ارقي القصور في بيروت
 
@@ -893,7 +893,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “إطلالة على أحد أرقى القصور في بيروت” (confidence, Achrafieh, Beirut) <https://confidencerealestate.com/property/45624>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### اسواق جبيل القديمه
 
@@ -901,7 +901,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “من السوبر ماركت والصيدليات الكبرى إلى سحر أسواق جبيل القديمة” (confidence, Jbeil Town, Jbeil) <https://confidencerealestate.com/property/41546>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [x] add to the seed   [ ] leave out   Note: Not new: another name of jbeil-old-souk.
 
 ### امن العام
 
@@ -909,7 +909,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “يقع في منطقة العدلية بالقرب من الأمن العام” (confidence, Adlieh, Beirut) <https://confidencerealestate.com/property/50682>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [x] add to the seed   [ ] leave out   Note: Same thing as "General Security" above: one entry.
 
 ### اهم المرافق والخدمات
 
@@ -917,7 +917,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “على مسافة قصيرة بالسيارة من أهم المرافق والخدمات” (confidence, Mtayleb, Metn) <https://confidencerealestate.com/property/48506>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### ايه بي سي
 
@@ -925,7 +925,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “العنوان: بيروت - فردان (بالقرب من "إيه بي سي" فردان)” (confidence, Verdun, Beirut) <https://confidencerealestate.com/property/51886>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [x] add to the seed   [ ] leave out   Note: Not new: another name of ABC, for the three ABC entries with their limits.
 
 ### بلات جبيل
 
@@ -933,7 +933,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “الموقع: بلاط، جبيل (مجمع آمن/Gated Community)” (confidence, Blat, Jbeil) <https://confidencerealestate.com/property/45989>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### بلوزا اهدن
 
@@ -941,7 +941,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “إحدى أجمل الوجهات الجبلية في شمال لبنان، حيث الطبيعة الساحرة والهدوء والإطلالات الخلابة.” (confidence, Ehden, Zgharta) <https://confidencerealestate.com/property/42139>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### بيروت النابضه
 
@@ -949,7 +949,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “في أسواق بيروت” (confidence, Downtown, Beirut) <https://confidencerealestate.com/property/38308>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### بيروت سوكس
 
@@ -957,7 +957,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “يبعد خطوات قليلة عن بيروت سوكس، وأفضل مطاعم الجميزة، والواجهة البحرية في زيتونة باي” (confidence, Saifi, Beirut) <https://confidencerealestate.com/property/40385>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [x] add to the seed   [ ] leave out   Note: Not new: another name of beirut-souks.
 
 ### جامعه العربيه
 
@@ -965,7 +965,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “موقع مميز – على مسافة قريبة سيرًا من الجامعة العربية” (confidence, Tariq el Jdideh, Beirut) <https://confidencerealestate.com/property/47842>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [x] add to the seed   [ ] leave out   Note: Not new: another name of bau-beirut.
 
 ### جميزيه
 
@@ -973,7 +973,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “موقع لا يهزم: على بعد ثوان فقط من طريق ميناء بيروت السريع وحوالي 5 دقائق من مار ميخائيل وجميزيه والأشرفية ووسط مدينة بيروت.” (confidence, Mar Mkhayel, Beirut) <https://confidencerealestate.com/property/51941>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### خدمات والمرافق في فردان
 
@@ -981,7 +981,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “موقع استراتيجي بجوار كافة الخدمات والمرافق في فردان.” (confidence, Verdun, Beirut) <https://confidencerealestate.com/property/50349>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### سد
 
@@ -989,7 +989,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “قرب” (pbm, Jdeideh, Metn) <https://pbm-leb.com/ar/property/87219587>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### شارع الكزدوره
 
@@ -997,7 +997,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “في منطقة طرابلس الميناء المعروف بالقرب من شارع الكزدورة” (confidence, Other in Tripoli, Tripoli) <https://confidencerealestate.com/property/39124>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### شارع هادي غير نافذ
 
@@ -1005,7 +1005,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “ضمن شارع هادئ غير نافذ” (confidence, Fatqa, Keserwan) <https://confidencerealestate.com/property/52340>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### شويفات العمروسيه
 
@@ -1013,7 +1013,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “موقع حيوية وممتاز في الشويفات العمروسية” (confidence, Choueifat, Aley) <https://confidencerealestate.com/property/50502>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### صرба
 
@@ -1021,7 +1021,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “قرب” (pbm, no place) <https://pbm-leb.com/ar/property/87072005>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### صيفي فيلج
 
@@ -1029,7 +1029,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “والمعروف بهدوئه وأناقة محيطه وسهولة التنقّل مشياً على الأقدام” (confidence, Saifi, Beirut) <https://confidencerealestate.com/property/39931>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### طريق الساحلي
 
@@ -1037,7 +1037,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “يقع هذا المبنى التجاري الفاخر على بُعد دقيقة واحدة فقط من الطريق الساحلي” (confidence, Halat, Jbeil) <https://confidencerealestate.com/property/45510>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### طريق جونيه الساحلي السريع
 
@@ -1045,7 +1045,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “يقع مباشرة على طريق جونيه الساحلي السريع” (confidence, Jounieh, Keserwan) <https://confidencerealestate.com/property/43871>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### طريق عام عمشيت
 
@@ -1053,7 +1053,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “تقع هذه الأرض المتميزة، التي تبلغ مساحتها 2,945 متراً مربعاً، مباشرةً على طريق عام عمشيت” (confidence, Aamchit, Jbeil) <https://confidencerealestate.com/property/51817>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### فندق كومودور
 
@@ -1061,7 +1061,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “بالقرب من فندق كومودور، الحمرا، بيروت” (confidence, Hamra, Beirut) <https://confidencerealestate.com/property/50785>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [x] add to the seed   [ ] leave out   Note: Not new: another name of commodore-hotel.
 
 ### فوش النبي
 
@@ -1069,7 +1069,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “يُعرف الشارع باحتضانه لعلامات تجارية فاخرة وعالمية، على غرار شوارع التسوق الراقية في المدن العالمية. وقد شهد ممر فوش – ألنبي التجاري وجود العديد من العلامات الفاخرة التي تستقطب زبائن من ذوي القدرة الشرائية العالية.” (confidence, Downtown, Beirut) <https://confidencerealestate.com/property/40227>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### قريه الصيفي
 
@@ -1077,7 +1077,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “تقع بالقرب من: قرية الصيفي – راقية، هادئة، وقابلة للمشي” (confidence, Downtown, Beirut) <https://confidencerealestate.com/property/38923>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### مار ميخاييل
 
@@ -1085,7 +1085,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “موقع لا يهزم: على بعد ثوان فقط من طريق ميناء بيروت السريع وحوالي 5 دقائق من مار ميخائيل وجميزيه والأشرفية ووسط مدينة بيروت.” (confidence, Mar Mkhayel, Beirut) <https://confidencerealestate.com/property/51941>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### مدارس والجامعات
 
@@ -1093,7 +1093,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “موقع استراتيجي بنصف بيروت، قريبة من المدارس والجامعات!” (confidence, Batrakieh, Beirut) <https://confidencerealestate.com/property/49905>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### مرافق والخدمات
 
@@ -1101,7 +1101,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “مع سهولة الوصول إلى المرافق والخدمات القريبة” (confidence, Mar Takla, Baabda) <https://confidencerealestate.com/property/52202>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### مرافق والخدمات الاساسيه
 
@@ -1109,7 +1109,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “البقاء بالقرب من المرافق والخدمات الأساسية” (confidence, Other in Zgharta, Zgharta) <https://confidencerealestate.com/property/41797>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### مركز المدينه
 
@@ -1117,7 +1117,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “موقع مثالي مع وصول سهل من جميع المناطق وإلى مركز المدينة والمناطق المحيطة” (confidence, Other in Beirut, Beirut) <https://confidencerealestate.com/property/43065>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### منتجعات الشاطييه
 
@@ -1125,7 +1125,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “المنتجعات الشاطئية القريبة” (confidence, Jbeil Town, Jbeil) <https://confidencerealestate.com/property/41546>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### منطقه التجاريه المركزيه في بيروت
 
@@ -1133,7 +1133,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “تتميز بقربها من المنطقة التجارية المركزية في بيروت، والمتاجر، والمصارف، والمؤسسات القانونية والمالية.” (confidence, Downtown, Beirut) <https://confidencerealestate.com/property/44179>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ### نادي زعرور
 
@@ -1141,7 +1141,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “أقل من دقيقة واحدة سيرا على الأقدام من محطة التزلج نادي زعرور.” (confidence, Zaarour, Metn) <https://confidencerealestate.com/property/5320>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [x] add to the seed   [ ] leave out   Note: Not new: another name of zaarour-club.
 
 ### وتوستراد الساحلي
 
@@ -1149,7 +1149,7 @@ Check: [ ] add to the seed   [ ] leave out   Note:
 
 - “على بُعد دقيقتين فقط من الأوتوستراد الساحلي” (confidence, Bouar, Keserwan) <https://confidencerealestate.com/property/47006>
 
-Check: [ ] add to the seed   [ ] leave out   Note:
+Check: [ ] add to the seed   [x] leave out   Note: A place, a street or road, or a general phrase.
 
 ## Left out by the rule
 

@@ -57,7 +57,7 @@ Writing this file again keeps what the last column holds.
 | Batroun Town | البترون | 21 |  |
 | Chekka | شكا | 17 |  |
 | Kfar Abida | كفرعبيدا | 4 |  |
-| Assia | آسيا | 1 |  |
+| Assia | آسيا | 1 | آسيا (أصيا): add the second spelling |
 | Basbina | بسبينا | 1 |  |
 
 ## Beirut
@@ -338,48 +338,48 @@ Writing this file again keeps what the last column holds.
 
 | Locality | Arabic name (other spellings) | Listings | Wrong? Write the right name |
 |---|---|---|---|
-| Dbayeh (Metn) |  | 83 |  |
-| Zalka (Metn) |  | 74 |  |
-| Jal El Dib (Metn) |  | 66 |  |
-| Mansourieh (Metn) |  | 59 |  |
-| Hazmieh (Baabda) |  | 58 |  |
-| Jdeideh (Metn) |  | 57 |  |
-| Antelias (Metn) |  | 49 |  |
-| Sahel Alma (Keserwan) |  | 45 |  |
-| Haret Sakher (Keserwan) |  | 38 |  |
-| Halat (Jbeil) |  | 36 |  |
-| Mtayleb (Metn) |  | 29 |  |
-| Broummana (Metn) |  | 27 |  |
-| Borj Hammoud (Metn) |  | 26 |  |
-| Tabarja (Keserwan) |  | 24 |  |
-| Rabieh (Metn) |  | 22 |  |
-| Horsh Tabet (Metn) |  | 19 |  |
-| Dora (Metn) |  | 18 |  |
-| Mkalles (Metn) |  | 17 |  |
+| Dbayeh (Metn) |  | 83 | ضبية (الضبية) |
+| Zalka (Metn) |  | 74 | الزلقا |
+| Jal El Dib (Metn) |  | 66 | جل الديب |
+| Mansourieh (Metn) |  | 59 | المنصورية |
+| Hazmieh (Baabda) |  | 58 | الحازمية |
+| Jdeideh (Metn) |  | 57 | الجديدة (جديدة المتن) |
+| Antelias (Metn) |  | 49 | أنطلياس (انطلياس) |
+| Sahel Alma (Keserwan) |  | 45 | ساحل علما |
+| Haret Sakher (Keserwan) |  | 38 | حارة صخر |
+| Halat (Jbeil) |  | 36 | حالات |
+| Mtayleb (Metn) |  | 29 | المطيلب |
+| Broummana (Metn) |  | 27 | برمانا |
+| Borj Hammoud (Metn) |  | 26 | برج حمود |
+| Tabarja (Keserwan) |  | 24 | طبرجا |
+| Rabieh (Metn) |  | 22 | الرابية |
+| Horsh Tabet (Metn) |  | 19 | حرش تابت |
+| Dora (Metn) |  | 18 | الدورة |
+| Mkalles (Metn) |  | 17 | المكلس |
 | Soho (Beirut) |  | 16 |  |
 | Other in Zgharta (Zgharta) |  | 14 |  |
-| Beit El Chaar (Metn) |  | 13 |  |
-| Yarzeh (Baabda) |  | 12 |  |
-| Saifi Village (Beirut) |  | 11 |  |
+| Beit El Chaar (Metn) |  | 13 | بيت الشعار |
+| Yarzeh (Baabda) |  | 12 | اليرزة |
+| Saifi Village (Beirut) |  | 11 | الصيفي فيلدج (قرية الصيفي، صيفي فيلج) |
 | Other in Jbeil (Jbeil) |  | 11 |  |
-| Kfardebian (Keserwan) |  | 11 |  |
+| Kfardebian (Keserwan) |  | 11 | كفرذبيان |
 | Other in Tripoli (Tripoli) |  | 9 |  |
 | Other in Batroun (Batroun) |  | 8 |  |
 | Other in Beirut (Beirut) |  | 8 |  |
-| Bikfaya (Metn) |  | 7 |  |
-| Jamhour (Baabda) |  | 6 |  |
-| Brazilia (Baabda) |  | 5 |  |
+| Bikfaya (Metn) |  | 7 | بكفيا |
+| Jamhour (Baabda) |  | 6 | الجمهور |
+| Brazilia (Baabda) |  | 5 | برازيليا |
 | Other in Metn (Metn) |  | 5 |  |
 | Other in Koura (Koura) |  | 4 |  |
-| Choueir (Metn) |  | 4 |  |
-| Qornet El Hamra (Metn) |  | 4 |  |
+| Choueir (Metn) |  | 4 | الشوير |
+| Qornet El Hamra (Metn) |  | 4 | قرنة الحمرا |
 | Alroum (Beirut) |  | 3 |  |
-| Bauchriyeh (Beirut) |  | 2 |  |
-| Hotel Alexandre (Beirut) |  | 2 |  |
-| Saloumi (Beirut) |  | 2 |  |
+| Bauchriyeh (Beirut) |  | 2 | البوشرية |
+| Hotel Alexandre (Beirut) |  | 2 | أوتيل ألكسندر |
+| Saloumi (Beirut) |  | 2 | السلومي |
 | Other in Chouf (Chouf) |  | 2 |  |
 | Other in Akkar (Akkar) |  | 1 |  |
 | Other in Aley (Aley) |  | 1 |  |
 | Chahroury (Beirut) |  | 1 |  |
-| Chnaniir (Keserwan) |  | 1 |  |
+| Chnaniir (Keserwan) |  | 1 | شننعير |
 | Other in Saida (Sidon) |  | 1 |  |
