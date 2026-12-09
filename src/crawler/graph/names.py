@@ -32,7 +32,7 @@ from sqlalchemy.orm import Session
 
 from crawler.core.places import normalize_alias
 
-_ARABIC = re.compile(r"[؀-ۿ]")
+ARABIC = re.compile(r"[؀-ۿ]")
 # Names too common as plain words to be read as a node in a question.
 NOT_A_NAME = frozenset({"well", "other", "nahr", "نهر", "سيده", "rent", "sale", "street"})
 MAX_WORDS = 6
@@ -62,7 +62,7 @@ def words_of(text_: str) -> list[str]:
 
 def _variants(word: str) -> list[str]:
     """The word, and the word without an Arabic particle and article."""
-    if not _ARABIC.search(word):
+    if not ARABIC.search(word):
         return [word]
     out = [word]
     for pattern in (r"^ال", r"^[وفبلك]ال", r"^لل", r"^[وفبلك]"):
@@ -154,9 +154,9 @@ class Names:
             localities = [found for found in group if found.node.level == "locality"]
             if len(localities) != 1 or len(group) != len(localities):
                 continue
-            if not _ARABIC.search(localities[0].alias):
+            if not ARABIC.search(localities[0].alias):
                 continue
-            latin = [s for s in self.spellings(localities[0].node.id) if not _ARABIC.search(s)]
+            latin = [s for s in self.spellings(localities[0].node.id) if not ARABIC.search(s)]
             out += [spelling for spelling in latin[:limit] if spelling not in out]
         return out
 

@@ -28,6 +28,7 @@ other pipeline job.
 """
 
 import time
+from collections.abc import Callable
 from typing import Any
 
 from crawler.core import models as m
@@ -199,12 +200,18 @@ def ask_model(
     texts: dict[int, str],
     timings: dict[str, float],
     headings: dict[int, str] | None = None,
+    extra: dict[str, str] | None = None,
+    more_problems: Callable[[str], list[str]] | None = None,
 ) -> dict[str, Any]:
     """Ask the model, review its answer, ask once more if needed (both modes).
 
     `texts` is what the model is shown of each source and what the
     figures are checked against. Returns the part of the result that
     comes from the model: status, answer, citations, warnings, usage.
+    `extra` fills further placeholders of the prompt's user part (the
+    notes of the graph walk). `more_problems` names further faults of an
+    answer text that are worth asking again for (graph mode: a rule's
+    match given as a fact).
     """
     clock = time.monotonic()
     llm = language_model(settings)
@@ -213,7 +220,7 @@ def ask_model(
     for source in sources:
         heading = (headings or {}).get(source["n"]) or source_heading(source)
         blocks.append(f"[{source['n']}] {heading}\n{texts[source['n']]}")
-    filled = prompt.fill(question=question, sources="\n\n".join(blocks))
+    filled = prompt.fill(question=question, sources="\n\n".join(blocks), **(extra or {}))
     completion = llm.complete(
         prompt.system, filled, schema=SCHEMA, max_tokens=settings.answer_max_tokens
     )
@@ -221,15 +228,16 @@ def ask_model(
     model_found, raw, _listed = parse_answer(completion.data)
     review = review_answer(raw, texts)
     retry: dict[str, Any] | None = None
-    if model_found and review.problems and prompt.retry:
-        retry = {"problems": review.problems, "first_answer": review.text}
+    problems = review.problems + (more_problems(review.text) if more_problems else [])
+    if model_found and problems and prompt.retry:
+        retry = {"problems": problems, "first_answer": review.text}
         clock_retry = time.monotonic()
         completion = llm.complete(
             prompt.system,
             filled
             + "\n\n"
             + prompt.fill_retry(
-                previous=review.text, problems="\n".join(f"- {p}" for p in review.problems)
+                previous=review.text, problems="\n".join(f"- {p}" for p in problems)
             ),
             schema=SCHEMA,
             max_tokens=settings.answer_max_tokens,
