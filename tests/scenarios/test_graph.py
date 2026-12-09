@@ -7,6 +7,11 @@ the model is the fake one: it gives a NEAR fact for a capitalized name
 after "near", and words in the text make it break (see
 `fake_extraction`). What is checked is what the validator let into the
 graph, and that every refusal is stored with its reason.
+
+Then the graph is used and kept true: a question is answered through
+it (`mode: "graph"` of `/ask`), and a listing is changed, removed and
+restored on the site, after which the graph must say what the site
+says now.
 """
 
 import time
@@ -26,6 +31,7 @@ from crawler.pipeline.outbox import EXTRACT
 
 SITE = "testsite_edit"
 TESTSITE = "http://testsite:8000"
+API = "http://api:8000"
 
 AROUND = {
     # A landmark of the seed and an amenity of the vocabulary: both kept.
@@ -258,3 +264,193 @@ def test_reading_the_same_chunks_again_calls_no_model(read):
         assert session.scalar(select(func.coalesce(func.max(m.ModelCall.id), 0))) == calls_before
         assert session.scalar(select(func.count()).select_from(m.KgEdge)) == edges_before
         assert session.scalar(select(func.count()).select_from(m.KgReject)) == rejects_before
+
+
+# --- Graph mode of /ask ------------------------------------------------------
+
+
+@pytest.fixture(scope="module")
+def viewer() -> httpx.Client:
+    settings = get_settings()
+    response = httpx.post(
+        f"{API}/auth/login",
+        json={"username": settings.viewer_username, "password": settings.viewer_password},
+        timeout=10,
+    )
+    assert response.status_code == 200, response.text
+    token = response.json()["access_token"]
+    return httpx.Client(base_url=API, headers={"Authorization": f"Bearer {token}"}, timeout=60)
+
+
+def ask_graph(client: httpx.Client, question: str, timeout: float = 120) -> dict:
+    """Ask through the API in graph mode and wait for the job."""
+    response = client.post("/ask", json={"question": question, "site": SITE, "mode": "graph"})
+    assert response.status_code == 202, response.text
+    job_id = response.json()["id"]
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        job = client.get(f"/ask/{job_id}").json()
+        if job["state"] in ("done", "dead"):
+            return job
+        time.sleep(0.3)
+    raise AssertionError(f"question {job_id} not finished after {timeout} s")
+
+
+def test_a_question_about_a_landmark_is_answered_through_its_near_edges(read, viewer):
+    done = ask_graph(viewer, "Which apartments are near AUB, and what is the rent?")
+    assert done["state"] == "done", done["last_error"]
+    result = done["result"]
+    assert (result["mode"], result["status"]) == ("graph", "answered"), result
+    path = result["graph"]
+    assert path["sources_from"] == "graph"
+    assert [(e["type"], e["key"], e["role"]) for e in path["entities"] if e["type"] == "Landmark"]
+    assert ("Landmark", "aub", "anchor") in [
+        (e["type"], e["key"], e["role"]) for e in path["entities"]
+    ]
+    assert path["steps"][0]["edge"] == ontology.NEAR and path["steps"][0]["listings"] >= 2
+    # Every source is a listing with a NEAR edge to AUB, and shows the
+    # words of the listing that the edge was taken from.
+    wanted = {document_id(3), document_id(4)}
+    assert {source["document_id"] for source in result["sources"]} == wanted
+    for source in result["sources"]:
+        assert source["found_by"] == ["graph"]
+        near = [fact for fact in source["graph"] if fact["edge"] == ontology.NEAR]
+        assert near and "near AUB" in near[0]["evidence"]
+    # The same checks as in mode rag: the citations are sources.
+    assert result["citations"] and set(result["citations"]) <= {s["n"] for s in result["sources"]}
+    assert not find_contacts(result["answer"])
+
+
+def test_an_amenity_alone_never_selects_listings(read, viewer):
+    """HAS_AMENITY is incomplete: the text search finds, the edge only marks."""
+    done = ask_graph(viewer, "Which apartment has a generator in the building?")
+    result = done["result"]
+    path = result["graph"]
+    assert path["sources_from"] == "text" and path["steps"] == []
+    assert any(e["type"] == "Amenity" and e["role"] == "mark" for e in path["entities"])
+    assert any("incomplete" in note for note in path["notes"])
+    assert all("text" in source["found_by"] for source in result["sources"])
+    marked = [
+        source["document_id"]
+        for source in result["sources"]
+        if any(fact["edge"] == ontology.HAS_AMENITY for fact in source["graph"])
+    ]
+    assert marked == [document_id(3)] or document_id(3) not in {
+        source["document_id"] for source in result["sources"]
+    }
+
+
+def test_a_place_the_graph_knows_with_no_listing_is_refused_without_the_model(read, viewer):
+    done = ask_graph(viewer, "What is the rent of an apartment in Tyre?")
+    result = done["result"]
+    assert (result["status"], result["refusal"]) == ("refused", "graph"), result
+    assert result["model"] is None and result["sources"] == []
+    assert result["graph"]["sources_from"] == "none"
+
+
+# --- The graph follows the site ----------------------------------------------
+
+
+def index_jobs(item: int) -> list[m.PipelineJob]:
+    with session_scope() as session:
+        return list(
+            session.scalars(
+                select(m.PipelineJob)
+                .where(
+                    m.PipelineJob.document_id == document_id(item), m.PipelineJob.kind == "index"
+                )
+                .order_by(m.PipelineJob.id)
+            )
+        )
+
+
+def crawl_and_settle(system, what: str) -> None:
+    system.crawl(SITE)
+    # The index job is added by the outbox a moment after the crawl ends.
+    time.sleep(3)
+    wait_until_idle(what)
+
+
+def listing_node(item: int) -> int | None:
+    with session_scope() as session:
+        return session.scalar(
+            select(m.KgNode.id).where(
+                m.KgNode.type == ontology.LISTING, m.KgNode.key == str(document_id(item))
+            )
+        )
+
+
+def test_a_changed_page_loses_the_edge_whose_only_evidence_is_gone(read, module_system):
+    """Item 3 said "near AUB" and "generator". The site drops the first."""
+    assert (ontology.NEAR, "aub", {"distance": "near"}) in model_edges(3)
+    with session_scope() as session:
+        calls_before = session.scalar(select(func.coalesce(func.max(m.ModelCall.id), 0)))
+    httpx.post(
+        f"{TESTSITE}/__edit",
+        params={"item": 3, "around": "The building has a generator and a parking."},
+        timeout=10,
+    ).raise_for_status()
+    crawl_and_settle(module_system, "the changed page")
+
+    edges = model_edges(3)
+    assert [edge for edge in edges if edge[0] == ontology.NEAR] == [], edges
+    assert (ontology.HAS_AMENITY, "generator", {}) in edges
+    assert (ontology.HAS_AMENITY, "parking", {}) in edges
+    with session_scope() as session:
+        # What is left stands on the new version only.
+        current = session.scalar(
+            select(m.DocumentVersion.id)
+            .join(m.Document, m.Document.id == m.DocumentVersion.document_id)
+            .where(
+                m.Document.id == document_id(3),
+                m.DocumentVersion.version == m.Document.current_version,
+            )
+        )
+        versions = set(
+            session.scalars(
+                select(m.KgEvidence.version_id).where(m.KgEvidence.document_id == document_id(3))
+            )
+        )
+        assert versions == {current}
+        # The landmark itself comes from the checked seed and stays.
+        assert session.scalar(
+            select(m.KgNode.id).where(m.KgNode.type == ontology.LANDMARK, m.KgNode.key == "aub")
+        )
+        # The new text was read by the model: it had not been seen before.
+        assert session.scalar(select(func.coalesce(func.max(m.ModelCall.id), 0))) > calls_before
+    assert "graph" in (index_jobs(3)[-1].detail or "")
+    # Item 4 was not touched and keeps its edge.
+    assert (ontology.NEAR, "aub", {"distance": "near"}) in model_edges(4)
+
+
+def test_a_removed_listing_leaves_the_graph_and_comes_back_from_the_cache(read, module_system):
+    assert listing_node(4) is not None
+    httpx.post(f"{TESTSITE}/__remove", params={"item": 4}, timeout=10).raise_for_status()
+    for _ in range(get_settings().removal_missing_crawls):
+        module_system.crawl(SITE)
+    time.sleep(3)
+    wait_until_idle("the removed page")
+    with session_scope() as session:
+        page = session.scalars(
+            select(m.Page)
+            .join(m.Document, m.Document.page_id == m.Page.id)
+            .where(m.Document.id == document_id(4))
+        ).one()
+        assert page.state == "removed"
+        # No edge and no evidence of the listing is left, and its node is gone.
+        assert not session.scalar(
+            select(func.count())
+            .select_from(m.KgEvidence)
+            .where(m.KgEvidence.document_id == document_id(4))
+        )
+    assert listing_node(4) is None
+
+    with session_scope() as session:
+        calls_before = session.scalar(select(func.coalesce(func.max(m.ModelCall.id), 0)))
+    httpx.post(f"{TESTSITE}/__restore", params={"item": 4}, timeout=10).raise_for_status()
+    crawl_and_settle(module_system, "the page that came back")
+    assert listing_node(4) is not None
+    assert (ontology.NEAR, "aub", {"distance": "near"}) in model_edges(4)
+    with session_scope() as session:
+        # Same text as before: the stored answer of the model was used.
+        assert session.scalar(select(func.coalesce(func.max(m.ModelCall.id), 0))) == calls_before
