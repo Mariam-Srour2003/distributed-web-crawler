@@ -47,7 +47,7 @@ is not right. An entry with no listing can stay or go; say which.
   - isold 10364 (Blat, Jbeil) <https://www.isoldrealestate.com/real-estate/property/53689-apartment-for-rent-blat>
     > …Bathrooms: 1 Parking: 1 Type: Apartment About this apartment Fully Furnished & Decorated Studio for Rent Near LAU -City: Blat -Floor: GF -Surface area : 61 sqm -Price: 500$/month (cash) - Bedrooms: 1 - Bathrooms: 1 - Living…
 
-Check: [ ] right   [ ] fix   Note:
+Check: [x] right   [ ] fix   Note: Confidence 4965 says "perfect for LAU students", which is not a statement of nearness: for the edge check, not the seed.
 
 ### lau-beirut (university)
 
@@ -74,7 +74,7 @@ Check: [ ] right   [ ] fix   Note:
   - confidence 13073 (Koraytem, Beirut) <https://confidencerealestate.com/property/48063>
     > …arking Spot - Maid's room - spacious balconies Key features: - Panoramic view - 3 minutes walking distance to LAU - janitor - Cameras - one apartment per floor For more info: do not hesitate to contact us [removed] SH139806…
 
-Check: [ ] right   [ ] fix   Note:
+Check: [x] right   [ ] fix   Note:
 
 ### aub (university)
 
@@ -94,7 +94,7 @@ Check: [ ] right   [ ] fix   Note:
   - confidence 13669 (Hamra, Beirut) <https://confidencerealestate.com/property/32248>
     > …A 125 SQM apartment for rent in Hamra/bliss. A decorated and modern luxurious new apartment for rent next to AUB/IC ready to move on. The apartment is completely furnished from smallest kitchen utensils to wardrobes. You j…
 
-Check: [ ] right   [ ] fix   Note:
+Check: [x] right   [ ] fix   Note:
 
 ### usek (university)
 
@@ -116,7 +116,7 @@ Check: [ ] right   [ ] fix   Note:
   - confidence 13674 (Kaslik, Keserwan) <https://confidencerealestate.com/property/31626>
     > …936 Amenities Description ‎Land for Rent – Prime Location in Kaslik! ‎ ‎ Location: Kaslik, Just 1 minute from USEK ‎ Size: 1,200 sqm (Flat & Road Accessible) Rent: 50,000$ per year + 1 month Commission fees ‎ ‎Perfect for: ‎…
 
-Check: [ ] right   [ ] fix   Note:
+Check: [x] right   [ ] fix   Note:
 
 ### ndu (university)
 
@@ -132,7 +132,7 @@ Check: [ ] right   [ ] fix   Note:
   - confidence 13689 (Zouk Mosbeh, Keserwan) <https://confidencerealestate.com/property/30745>
     > …sh Reference: #BM125129 Amenities Description PRIME LOCATION!! Offices for rent!!! ‎ ‎Located in Zouk Mosbeh, NDU highway this office is 60sqm can be modified to meet each clients need. ‎ ‎It has several parking spaces, in…
 
-Check: [ ] right   [ ] fix   Note:
+Check: [x] right   [ ] fix   Note: Confidence 13689 says "NDU highway": a road name, still next to the campus.
 
 ### liu-beirut (university)
 
@@ -147,7 +147,7 @@ Check: [ ] right   [ ] fix   Note:
   - confidence 4940 (Msaytbeh, Beirut) <https://confidencerealestate.com/property/48931>
     > Fully Furnished/Walking distance from LIU/MSAYTBEH-BEIRUT/مصيطبه/REF#HL140475 Rooms and area: bedrooms icon: 2 bathroom icon: 1 area icon: 120 Fully F…
 
-Check: [ ] right   [ ] fix   Note:
+Check: [x] right   [ ] fix   Note:
 
 ### aust (university)
 
@@ -159,7 +159,7 @@ Check: [ ] right   [ ] fix   Note:
   - isold 1944 (Achrafieh, Beirut) <https://www.isoldrealestate.com/real-estate/property/48977-apartment-for-rent-achrafieh>
     > …spot 🌐 Amenities: • High-speed WiFi • Cable TV 📍 Central Location: • 5 minutes from ABC Mall • 1 minute from AUST • 2 minutes from Hotel Dieu Rental Price: 1,800$ Monthly
 
-Check: [ ] right   [ ] fix   Note:
+Check: [x] right   [ ] fix   Note:
 
 ### bau-beirut (university)
 
@@ -172,7 +172,7 @@ Check: [ ] right   [ ] fix   Note:
   - confidence 13079 (Tariq el Jdideh, Beirut) <https://confidencerealestate.com/property/47842>
     > …Spacious 225 SQM fully furnished apartment located in a very well-maintained building, just a short walk from BAU. The apartment features 3 bedrooms, including 1 master bedroom, a spacious salon, dining room, and family liv…
 
-Check: [ ] right   [ ] fix   Note:
+Check: [x] right   [ ] fix   Note:
 
 ### balamand (university)
 
@@ -184,7 +184,7 @@ Check: [ ] right   [ ] fix   Note:
   - confidence 4854 (Koura, North) <https://confidencerealestate.com/property/49374>
     > …eatures: Spacious with a private garden Connectivity: Free Wi-Fi included Location: Conveniently located near Balamand University and local schools Ideal For: Families or students seeking a comfortable living environment *Bedrooms:3 *Bathr…
 
-Check: [ ] right   [ ] fix   Note:
+Check: [x] right   [ ] fix   Note:
 
 ### lu-fine-arts (university)
 
@@ -196,7 +196,7 @@ Check: [ ] right   [ ] fix   Note:
   - confidence 13222 (Furn El Chebbak, Baabda) <https://confidencerealestate.com/property/44706>
     > …troducing a prime 1,000 sqm land plot available for rent in a strategic location in Furn El Chebbak, near the Lebanese University – Faculty of Fine Arts. Benefiting from easy access and excellent connectivity to surrounding residential and commercial areas, this…
 
-Check: [ ] right   [ ] fix   Note:
+Check: [x] right   [ ] fix   Note:
 
 ### aubmc (hospital)
 
@@ -212,7 +212,7 @@ Check: [ ] right   [ ] fix   Note:
   - confidence 4353 (Hamra, Beirut) <https://confidencerealestate.com/property/52549>
     > …ليس /REF#TD143539 Description Ideally located in the heart of Beirut – Bliss, just minutes away from AUB and AUB Medical Center, this fully furnished 50 sqm dorm offers comfortable and convenient living. The property consists of 1 bedroo…
 
-Check: [ ] right   [ ] fix   Note:
+Check: [x] right   [ ] fix   Note:
 
 ### rizk-hospital (hospital)
 
@@ -224,7 +224,7 @@ Check: [ ] right   [ ] fix   Note:
   - isold 610 (Achrafieh, Beirut) <https://www.isoldrealestate.com/real-estate/property/52918-apartment-for-rent-achrafieh>
     > …throoms: 2 Type: Apartment About this apartment Cozy 2-Bedroom 90 m2 Apartment for Rent – Prime Location Near Hospital Rizk & LAU Medical Center, Achrafieh ! HOT DEAL ! Looking for a comfortable, quiet, and fully equipped apartment j…
 
-Check: [ ] right   [ ] fix   Note:
+Check: [x] right   [ ] fix   Note:
 
 ### saint-george-hospital (hospital)
 
@@ -246,7 +246,7 @@ Check: [ ] right   [ ] fix   Note:
   - confidence 4777 (Rmeil, Beirut) <https://confidencerealestate.com/property/49901>
     > …for Rent in Achrafieh – Rmeil for 3500 $ / month. A unique traditional-style building located in Rmeil, near Saint George Hospital , schools, and universities, offering excellent accessibility and strong commercial potential. The property c…
 
-Check: [ ] right   [ ] fix   Note:
+Check: [ ] right   [x] fix   Note: Entry is right, but there is another Saint George Hospital in Hadath (Baabda). Read it as this entry only for listings in Beirut.
 
 ### hotel-dieu (hospital)
 
@@ -265,7 +265,7 @@ Check: [ ] right   [ ] fix   Note:
   - confidence 4412 (Achrafieh, Beirut) <https://confidencerealestate.com/property/52240>
     > PRIME LOCATION NEAR LYCEE FRANCAIS & HOTEL-DIEU/QUIET STREET/ACHRAFIEH,BEIRUT/الأشرفية/REF#EP143265 Rooms and area: bedrooms icon: 3 bathroom icon: 2 area i…
 
-Check: [ ] right   [ ] fix   Note:
+Check: [x] right   [ ] fix   Note: "فندق ديو" is a poor translation but Confidence 4412 really writes it, so it stays.
 
 ### serhal-hospital (hospital)
 
@@ -279,7 +279,7 @@ Check: [ ] right   [ ] fix   Note:
   - confidence 4378 (Rabweh, Metn) <https://confidencerealestate.com/property/52475>
     > …dition: Ready Payment Type: Cash Reference: #WZ143472 Amenities Description ?? Prime location in Rabweh, near Serhal Hospital. A commercial space located in a luxurious, high-standard building. Property Details: 75 sqm 2 dedicated park…
 
-Check: [ ] right   [ ] fix   Note:
+Check: [x] right   [ ] fix   Note:
 
 ### mount-lebanon-hospital (hospital)
 
@@ -291,7 +291,7 @@ Check: [ ] right   [ ] fix   Note:
   - isold 670 (Hazmieh, Baabda) <https://www.isoldrealestate.com/real-estate/property/33637-apartment-for-rent-hazmieh>
     > …rtment with a terrace and a view for rent in Hazmieh Strategic location ! walking distance to City Center and Mount Lebanon Hospital, 10 min to the airport and 5 min to Achrafieh, Baabda and Hotel Dieu. Level: 8 3 bedrooms (1 master) 5 bathro…
 
-Check: [ ] right   [ ] fix   Note:
+Check: [x] right   [ ] fix   Note:
 
 ### notre-dame-des-secours (hospital)
 
@@ -303,7 +303,7 @@ Check: [ ] right   [ ] fix   Note:
   - confidence 13080 (Jbeil Town, Jbeil) <https://confidencerealestate.com/property/47954>
     > …scription Apartment for Rent – Jbeil Town Spacious 200 sqm apartment in a prime location, just 1 minute from Hôpital Notre-Dame de Secours. Deluxe stone-clad building with a 24/7 elevator. Very large, comfortable, and ideal for a family, with beaut…
 
-Check: [ ] right   [ ] fix   Note:
+Check: [x] right   [ ] fix   Note:
 
 ### meih (hospital)
 
@@ -315,7 +315,7 @@ Check: [ ] right   [ ] fix   Note:
   - confidence 4314 (Bsalim, Metn) <https://confidencerealestate.com/property/43413>
     > …ion Price : 1750 $ Per month + 1 month commission 250 sqm apartment for rent in Bsalim, ideally located near MEIH in a calm and prime neighborhood. This elegant home features a breathtaking panoramic sea view, 30 sqm terrac…
 
-Check: [ ] right   [ ] fix   Note:
+Check: [x] right   [ ] fix   Note:
 
 ### abc-achrafieh (mall)
 
@@ -337,7 +337,7 @@ Check: [ ] right   [ ] fix   Note:
   - confidence 4616 (Achrafieh, Beirut) <https://confidencerealestate.com/property/51037>
     > …master bedroom 2 regular bedrooms 4 bathrooms Balcony Added value: Sassine area 3 minutes walking distance to ABC Elevator janitor Fully renovated For more information do not hesitate to contact us [removed] EP142227 شقة لل…
 
-Check: [ ] right   [ ] fix   Note:
+Check: [x] right   [ ] fix   Note:
 
 ### abc-verdun (mall)
 
@@ -352,7 +352,7 @@ Check: [ ] right   [ ] fix   Note:
   - confidence 4710 (Verdun, Beirut) <https://confidencerealestate.com/property/50349>
     > …or apartment with partial sea view. It is a prime location next to all verdun amenities. It’s 5 min away from ABC. Apartment layout 1 master bedroom 3 bedrooms 2 living areas 1 dining area Kitchen + balcony Balcony with sea…
 
-Check: [ ] right   [ ] fix   Note:
+Check: [x] right   [ ] fix   Note:
 
 ### abc-dbayeh (mall)
 
@@ -365,7 +365,7 @@ Check: [ ] right   [ ] fix   Note:
   - isold 699 (Dbayeh, Metn) <https://www.isoldrealestate.com/real-estate/property/25668-apartment-for-rent-dbaye>
     > …ng distance. Shopping mall with leading retailers and Carrefour within walking distance (under construction), ABC shopping mall and Spinney’s on opposite side of Main Street of Waterfront City,
 
-Check: [ ] right   [ ] fix   Note:
+Check: [x] right   [ ] fix   Note:
 
 ### le-mall-sin-el-fil (mall)
 
@@ -378,7 +378,7 @@ Check: [ ] right   [ ] fix   Note:
   - isold 281 (Horsh Tabet, Metn) <https://www.isoldrealestate.com/real-estate/property/5566-apartment-for-rent-horsh-tabet>
     > …in Horsh Tabet Located in the most luxurious area in Horsh Tabet, minutes away from Hilton Habtoor hotel and Le Mall (sin el fil), in a very prestigious building with only one apartment per floor, this fully decorated and equipped apartme…
 
-Check: [ ] right   [ ] fix   Note:
+Check: [ ] right   [x] fix   Note: Entry is right, but "only in Metn" is too wide: Le Mall Dbayeh is also in Metn. Read "Le Mall" as this entry only for listings in Sin El Fil and Horsh Tabet.
 
 ### city-centre-beirut (mall)
 
@@ -394,7 +394,7 @@ Check: [ ] right   [ ] fix   Note:
   - confidence 4821 (Hazmieh, Baabda) <https://confidencerealestate.com/property/49564>
     > …l-located commercial shop in Hazmieh, situated in a prime and easily accessible area just 3 minutes away from City Centre. The property offers a practical two-floor layout, making it suitable for a variety of businesses. Property D…
 
-Check: [ ] right   [ ] fix   Note:
+Check: [x] right   [ ] fix   Note:
 
 ### galaxy-mall (mall)
 
@@ -406,7 +406,7 @@ Check: [ ] right   [ ] fix   Note:
   - isold 2059 (Ain El Remmaneh, Baabda) <https://www.isoldrealestate.com/real-estate/property/48715-apartment-for-rent-ain-el-remmaneh>
     > …bout this apartment A decorated furnished 250 m2 apartment with a terrace for rent in Ain el Remaneh / Behind Galaxy Mall Level: 8 3 bedrooms (1 master) 5 bathrooms 1 dining room 1 living room 1 sitting room 2 parking spots Feature…
 
-Check: [ ] right   [ ] fix   Note:
+Check: [x] right   [ ] fix   Note:
 
 ### beirut-souks (mall)
 
@@ -432,7 +432,7 @@ Check: [ ] right   [ ] fix   Note:
   - confidence 13698 (Downtown, Beirut) <https://confidencerealestate.com/property/26005>
     > …autiful 100 SQM Shop IN DOWNTOWN BEIRUT!! Located in a prime location in Downtown Beirut near foch street and beirut souks an exceptional 100 sqm two floors is listed for rent, perfect for your business this showroom consists of : _…
 
-Check: [ ] right   [ ] fix   Note:
+Check: [x] right   [ ] fix   Note:
 
 ### spinneys-jnah (mall)
 
@@ -457,7 +457,7 @@ Check: [ ] right   [ ] fix   Note:
   - confidence 13596 (Jnah, Beirut) <https://confidencerealestate.com/property/36970>
     > Electricity 24/7 - prime location IN JNAH ! REF#HU130721 ! Description For Rent | 270 SQM Apartment – Jnah Spinneys | Prestige Area Spacious 270 SQM apartment available for rent in the prestigious Jnah Spinneys area. Located…
 
-Check: [ ] right   [ ] fix   Note:
+Check: [x] right   [ ] fix   Note:
 
 ### bhv-jnah (mall)
 
@@ -474,7 +474,7 @@ Check: [ ] right   [ ] fix   Note:
   - confidence 13566 (Jnah, Beirut) <https://confidencerealestate.com/property/37898>
     > …U131561 للإيجار | شقة فاخرة250 م² – الجناح (bhv) شقة واسعة بمساحة 250 متر مربع تقع في مبنى جديد وفخم في منطقة bhv – الجناح.تتمتع بـ هدوء تام وإطلالة جميلة ومفتوحة على الجبال. مثالية للسكن الراقي في واحدة من أفضل مناطق بيروت. تتألف ا…
 
-Check: [ ] right   [ ] fix   Note:
+Check: [x] right   [ ] fix   Note:
 
 ### grand-lycee (school)
 
@@ -491,7 +491,7 @@ Check: [ ] right   [ ] fix   Note:
   - confidence 4412 (Achrafieh, Beirut) <https://confidencerealestate.com/property/52240>
     > PRIME LOCATION NEAR LYCEE FRANCAIS & HOTEL-DIEU/QUIET STREET/ACHRAFIEH,BEIRUT/الأشرفية/REF#EP143265 Rooms and area: bedrooms icon: 3 bathroom i…
 
-Check: [ ] right   [ ] fix   Note:
+Check: [ ] right   [x] fix   Note: Entry is right, but "Lycée Français" is written of other French schools too (Verdun, Nahr Ibrahim). Read it as this entry only for listings in Beirut.
 
 ### acs-beirut (school)
 
@@ -504,7 +504,7 @@ Check: [ ] right   [ ] fix   Note:
   - confidence 5004 (Manara, Beirut) <https://confidencerealestate.com/property/48416>
     > …en - Maid’s Room - Small Balcony - Partial Sea View - 1 Parking Spot Prime Location - Close to AUB - Close to ACS — American Community School - Walking distance to Beirut’s main Corniche / seaside - Excellent access to near…
 
-Check: [ ] right   [ ] fix   Note:
+Check: [x] right   [ ] fix   Note:
 
 ### lwis-adma (school)
 
@@ -519,7 +519,7 @@ Check: [ ] right   [ ] fix   Note:
   - confidence 4586 (Fatqa, Keserwan) <https://confidencerealestate.com/property/51272>
     > …A142425 Description Rental Price: $500 + 1 month commission Located in a super-prime area of Fatqa, close to LWIS and all essential amenities, this fully decorated, unfurnished apartment offers a comfortable and practical l…
 
-Check: [ ] right   [ ] fix   Note:
+Check: [x] right   [ ] fix   Note: Place taken from the two Fatqa listings ("steps from LWIS"); Fatqa and Adma touch.
 
 ### sabis-adma (school)
 
@@ -534,7 +534,7 @@ Check: [ ] right   [ ] fix   Note:
   - confidence 13611 (Adma w Dafnah, Keserwan) <https://confidencerealestate.com/property/35896>
     > …ated in a super prime location, and it is only 3 minutes far away from the highway, and a walking distance to Sabis school! It consists of: - 1 master bedroom - 2 regular bedrooms - 3 bathrooms - 1 salon - 1 dining area - 1 kitchen…
 
-Check: [ ] right   [ ] fix   Note:
+Check: [x] right   [ ] fix   Note:
 
 ### eastwood-college (school)
 
@@ -546,7 +546,7 @@ Check: [ ] right   [ ] fix   Note:
   - confidence 4401 (Mansourieh, Metn) <https://confidencerealestate.com/property/52335>
     > …M Apartment for Rent in Mansourieh! Brand new, never lived in, in a calm area, seconds from the main road and East Wood College. This Property Concists Of: • Salon • Dining • Kitchen • 2 Bedrooms • 2 Bathrooms • 2 Balconies More Features…
 
-Check: [ ] right   [ ] fix   Note:
+Check: [ ] right   [x] fix   Note: Entry is right, but Eastwood College has a second campus in Kafarshima (Baabda). Read it as this entry only for listings in Metn.
 
 ### hilton-habtoor (hotel)
 
@@ -558,7 +558,7 @@ Check: [ ] right   [ ] fix   Note:
   - isold 281 (Horsh Tabet, Metn) <https://www.isoldrealestate.com/real-estate/property/5566-apartment-for-rent-horsh-tabet>
     > …uipped apartment for rent in Horsh Tabet Located in the most luxurious area in Horsh Tabet, minutes away from Hilton Habtoor hotel and Le Mall (sin el fil), in a very prestigious building with only one apartment per floor, this fully decora…
 
-Check: [ ] right   [ ] fix   Note:
+Check: [x] right   [ ] fix   Note:
 
 ### commodore-hotel (hotel)
 
@@ -570,7 +570,7 @@ Check: [ ] right   [ ] fix   Note:
   - confidence 4657 (Hamra, Beirut) <https://confidencerealestate.com/property/50785>
     > …hed neighborhood/REF#OS142040 ! Description COMMERCIAL SHOP FOR RENT – HAMRA, BEIRUT Central Location | Near Commodore Hotel, Hamra An excellent opportunity to rent a 140 sqm commercial shop in the heart of Hamra, near the renowned Co…
 
-Check: [ ] right   [ ] fix   Note:
+Check: [x] right   [ ] fix   Note:
 
 ### phoenicia-hotel (hotel)
 
@@ -582,7 +582,7 @@ Check: [ ] right   [ ] fix   Note:
   - confidence 13608 (Other in Beirut, Beirut) <https://confidencerealestate.com/property/36437>
     > …espected commercial hubs, known for corporate offices, consulates, and international companies. Right next to Phoenicia Hotel — a symbol of luxury and global recognition — which enhances corporate image and prestige yet offers a Profes…
 
-Check: [ ] right   [ ] fix   Note:
+Check: [x] right   [ ] fix   Note:
 
 ### marriott-jnah (hotel)
 
@@ -599,7 +599,7 @@ Check: [ ] right   [ ] fix   Note:
   - confidence 13601 (Jnah, Beirut) <https://confidencerealestate.com/property/36767>
     > Prime location, great deal, Jnah, Marriott/لجناح , ماريوت REF#HU130558 Rooms and area: bedrooms icon: 4 bathroom icon: 4 area icon: 300 Prime location,…
 
-Check: [ ] right   [ ] fix   Note:
+Check: [x] right   [ ] fix   Note:
 
 ### casino-du-liban (sight)
 
@@ -611,7 +611,7 @@ Check: [ ] right   [ ] fix   Note:
   - confidence 13753 (Ghazir, Keserwan) <https://confidencerealestate.com/property/3933>
     > …ly semi-furnished apartment, located in the sought-after Ghazir neighborhood, is merely a minute's drive from Casino du Liban and 30 seconds from the highway. It offers an ideal living space for a sizable family. This remarkable rental…
 
-Check: [ ] right   [ ] fix   Note:
+Check: [x] right   [ ] fix   Note:
 
 ### us-embassy (embassy)
 
@@ -629,7 +629,7 @@ Check: [ ] right   [ ] fix   Note:
   - confidence 13720 (Awkar, Metn) <https://confidencerealestate.com/property/8167>
     > …qm Building located in Awkar for rent /عوكر Description يقع هذا المبنى المميز والهام في منطقة عوكر بالقرب من السفارة الأمريكية ويصنف تجاري من الدرجة الأولى. بمساحة كاملة 2500 متر مربع. يتكون من 7 طوابق: الطابق الأرضي بمساحة 600 متر مربع…
 
-Check: [ ] right   [ ] fix   Note:
+Check: [x] right   [ ] fix   Note:
 
 ### russian-embassy (embassy)
 
@@ -645,7 +645,7 @@ Check: [ ] right   [ ] fix   Note:
   - confidence 4937 (Msaytbeh, Beirut) <https://confidencerealestate.com/property/48926>
     > …AU140474 ! Description *تفاصيل الإيجار:* - *الإيجار*: 1,300$ شهرياً - *العمولة*: 2.5% *للإيجار: مستودع - قرب السفارة الروسية | 300م²* مستودع منفوض بالكامل بموقع مميز وآمن. جاهز للاستخدام الفوري. *مواصفات المستودع:* - *المساحة*: 300 مت…
 
-Check: [ ] right   [ ] fix   Note:
+Check: [x] right   [ ] fix   Note:
 
 ### french-embassy (embassy)
 
@@ -659,7 +659,7 @@ Check: [ ] right   [ ] fix   Note:
   - isold 1596 (Badaro, Beirut) <https://www.isoldrealestate.com/real-estate/property/44909-apartment-for-sale-badaro>
     > …d kitchen Office area Balconies Heating, AC Generator 2 parking spots *Very close to the National Museum, the French Embassy, ​​and close to schools -Rent price 26,000k $ per year / 2200$ per month -Selling price 850.000$ -negotiable
 
-Check: [ ] right   [ ] fix   Note:
+Check: [x] right   [ ] fix   Note:
 
 ### national-museum (museum)
 
@@ -673,7 +673,7 @@ Check: [ ] right   [ ] fix   Note:
   - isold 1596 (Badaro, Beirut) <https://www.isoldrealestate.com/real-estate/property/44909-apartment-for-sale-badaro>
     > …m 1 living room Fitted kitchen Office area Balconies Heating, AC Generator 2 parking spots *Very close to the National Museum, the French Embassy, ​​and close to schools -Rent price 26,000k $ per year / 2200$ per month -Selling price 8…
 
-Check: [ ] right   [ ] fix   Note:
+Check: [x] right   [ ] fix   Note:
 
 ### sursock-museum (museum)
 
@@ -686,7 +686,7 @@ Check: [ ] right   [ ] fix   Note:
   - confidence 13071 (Sursock, Beirut) <https://confidencerealestate.com/property/48002>
     > …rsock offers an outstanding combination of space, elegance, and privacy. Located in a prime location near the Sursock Museum, the property enjoys an amazing view and features a large balcony with a terrace. With generous living and en…
 
-Check: [ ] right   [ ] fix   Note:
+Check: [x] right   [ ] fix   Note:
 
 ### sassine-square (square)
 
@@ -705,7 +705,7 @@ Check: [ ] right   [ ] fix   Note:
   - confidence 4938 (Achrafieh, Beirut) <https://confidencerealestate.com/property/48968>
     > RENTAL/Prime location/Duplex apartment/1 min from Sassine Square/ACHRAFIEH-BEIRUT/اشرفيه/REF#RE140515 Rooms and area: bedrooms icon: 3 bathroom icon: 5 area icon: 300 RENTAL…
 
-Check: [ ] right   [ ] fix   Note:
+Check: [x] right   [ ] fix   Note:
 
 ### jbeil-old-souk (souk)
 
@@ -733,7 +733,7 @@ Check: [ ] right   [ ] fix   Note:
   - confidence 13700 (Other in Jbeil, Jbeil) <https://confidencerealestate.com/property/18289>
     > …tion: Ready Payment Type: Cash Ownership: Private Reference: #RS114883 Amenities Description Shop for Rent in Jbeil Old Souk – Prime Location Situated in the heart of the historic Old Souk in Jbeil, this prime location is ideal for a…
 
-Check: [ ] right   [ ] fix   Note:
+Check: [x] right   [ ] fix   Note:
 
 ### batroun-souks (souk)
 
@@ -759,7 +759,7 @@ Check: [ ] right   [ ] fix   Note:
   - confidence 13463 (Other in Batroun, Batroun) <https://confidencerealestate.com/property/40159>
     > Shop for rent , main road in Batroun souks / البترون REF#RI133673 Rooms and area: area icon: 50 Shop for rent , main road in Batroun souks / البترون RE…
 
-Check: [ ] right   [ ] fix   Note:
+Check: [x] right   [ ] fix   Note:
 
 ### raouche-rock (sight)
 
@@ -771,7 +771,7 @@ Check: [ ] right   [ ] fix   Note:
   - confidence 13641 (Rawche, Beirut) <https://confidencerealestate.com/property/34968>
     > …eptional 700 SQM duplex for rent in raouche ,featuring breathtaking panoramic views of the sea and the iconic raouche Rock. Situated on a high floor, this residence offers an unparalleled living experience with full luxury decoratio…
 
-Check: [ ] right   [ ] fix   Note:
+Check: [ ] right   [x] fix   Note: Entry is right. Add the other names "Raouche Rocks" and "Rouche rocks" (Confidence 4583 writes the second).
 
 ### diya (project)
 
@@ -783,7 +783,7 @@ Check: [ ] right   [ ] fix   Note:
   - pbm 1071 (Brazilia, Baabda) <https://pbm-leb.com/en/property/5138177>
     > …buildings; each two interconnected by green vertical terraces that contribute to a dynamic, timeless facade. DIYA’s 36 units range between 130 and 250 sqm, and are all efficiently designed based on a complete division betwe…
 
-Check: [ ] right   [ ] fix   Note:
+Check: [x] right   [ ] fix   Note:
 
 ### waterfront-city (project)
 
@@ -797,7 +797,7 @@ Check: [ ] right   [ ] fix   Note:
   - isold 1408 (Dbayeh, Metn) <https://www.isoldrealestate.com/real-estate/property/49363-apartment-for-rent-dbaye>
     > …Size: 80 m² Bedrooms: 1 Bathrooms: 1 Parking: 1 Type: Apartment About this apartment 🏡 Fully furnished apt in waterfront city ( Dbaye ) for rent - size : 80 sqm - ⁠1 bedroom - ⁠1 bathroom - ⁠kitchen - ⁠1 wc - ⁠living room - ⁠2 balcony…
 
-Check: [ ] right   [ ] fix   Note:
+Check: [x] right   [ ] fix   Note:
 
 ### damac-tower (project)
 
@@ -809,7 +809,7 @@ Check: [ ] right   [ ] fix   Note:
   - isold 1130 (Down Town, Beirut) <https://www.isoldrealestate.com/real-estate/property/49598-apartment-for-rent-down-town>
     > …pe: Apartment About this apartment A furnished 235 m2 apartment having an open sea view for rent in Down town/Damac Tower 3 bedrooms 3 bathrooms 1 dining room 1 living room 2 parkings spots Price:4,166$ Cash Payment Features - Furn…
 
-Check: [ ] right   [ ] fix   Note:
+Check: [x] right   [ ] fix   Note:
 
 ### qubic-center (project)
 
@@ -823,7 +823,7 @@ Check: [ ] right   [ ] fix   Note:
   - isold 2262 (Sin El Fil, Metn) <https://www.isoldrealestate.com/real-estate/property/47944-office-for-rent-sin-el-fil>
     > …cation, designed with bright interiors and ideally located within the prestigious new commercial development, Qubic Center, is now available for rent. Located on the 6th Floor and spanning 100 SQM, the premises feature a spacious re…
 
-Check: [ ] right   [ ] fix   Note:
+Check: [x] right   [ ] fix   Note:
 
 ### forty-four-tower (project)
 
@@ -837,7 +837,7 @@ Check: [ ] right   [ ] fix   Note:
   - confidence 13614 (Dekwaneh, Metn) <https://confidencerealestate.com/property/35764>
     > Office in the prestigious Forty Four Tower, dekwaneh REF#EE129644 Rooms and area: area icon: 65 Office in the prestigious Forty Four Tower, dekwaneh RE…
 
-Check: [ ] right   [ ] fix   Note:
+Check: [x] right   [ ] fix   Note:
 
 ### boulevard-heights (project)
 
@@ -853,7 +853,7 @@ Check: [ ] right   [ ] fix   Note:
   - confidence 13487 (Sin El Fil, Metn) <https://confidencerealestate.com/property/39766>
     > Boulevard tower, Mirna chalouhi highway / ميرنا الشالوحي REF#EE133295 Description Office for Rent – Boulevard Heights | Mirna Chalouhi Highway Located in Boulevard Heights, one of the most famous and sought-after buildings on M…
 
-Check: [ ] right   [ ] fix   Note:
+Check: [ ] right   [x] fix   Note: The place is wrong. The three listings put it on the Mirna Chalouhi highway, in Baouchriye / Jdeideh / Sin El Fil (Metn), not in Tripoli. Place: Baouchriye, Metn.
 
 ### malibu-bay (project)
 
@@ -867,7 +867,7 @@ Check: [ ] right   [ ] fix   Note:
   - confidence 13143 (Kaslik, Keserwan) <https://confidencerealestate.com/property/46600>
     > Panoramic Sea View/Prime Location/Pool & Beach Access/Malibu Bay Resort/JOUNIEH,KASLIK,KESEROUAN/كسليك/ REF#RY139082 ! Rooms and area: bedrooms icon: 1 bathroom icon: 1 area icon:…
 
-Check: [ ] right   [ ] fix   Note:
+Check: [x] right   [ ] fix   Note:
 
 ### samaya (project)
 
@@ -887,7 +887,7 @@ Check: [ ] right   [ ] fix   Note:
   - confidence 13727 (Kaslik, Keserwan) <https://confidencerealestate.com/property/5924>
     > Furnished Chalet For Rent In Samaya kaslik Rooms and area: bedrooms icon: 1 bathroom icon: 1 area icon: 35 Furnished Chalet For Rent In Samaya k…
 
-Check: [ ] right   [ ] fix   Note:
+Check: [x] right   [ ] fix   Note:
 
 ### aqua-marina (project)
 
@@ -901,7 +901,7 @@ Check: [ ] right   [ ] fix   Note:
   - confidence 13365 (Tabarja, Keserwan) <https://confidencerealestate.com/property/42280>
     > panoramic view, tabarja, Aqua marina 2/أكوا مارينا 2 REF#RS135652 Rooms and area: bedrooms icon: 1 bathroom icon: 2 area icon: 100 panoramic view…
 
-Check: [ ] right   [ ] fix   Note:
+Check: [ ] right   [x] fix   Note: Entry is right. Add the other names "AquaMarina" and "Aqua Marina 2" (both are in the listings; the trial rejected the second).
 
 ### st-remon (project)
 
@@ -913,7 +913,7 @@ Check: [ ] right   [ ] fix   Note:
   - confidence 4427 (Bouar, Keserwan) <https://confidencerealestate.com/property/52179>
     > …View/BOUAR-KESEROUAN/بوار/REF#YH143200 Description Beautiful, fully furnished and equipped chalet located in St Remon Resort, Bouar, offering a comfortable stay in a secure, family-friendly environment. Ideal for couples and small fam…
 
-Check: [ ] right   [ ] fix   Note:
+Check: [x] right   [ ] fix   Note:
 
 ### heri-bolieu (project)
 
@@ -925,7 +925,7 @@ Check: [ ] right   [ ] fix   Note:
   - confidence 4985 (Other in Batroun, Batroun) <https://confidencerealestate.com/property/48595>
     > RENTAL CHALET at HERI Bolieu Resort,BATROUN/الهري بولييو/SEA VIEW/REF#BR140187 ! Rooms and area: bedrooms icon: 1 bathroom icon: 1 area icon: 18…
 
-Check: [ ] right   [ ] fix   Note:
+Check: [x] right   [ ] fix   Note:
 
 ### satellity (project)
 
@@ -939,7 +939,7 @@ Check: [ ] right   [ ] fix   Note:
   - isold 929 (Faitroun, Keserwan) <https://www.isoldrealestate.com/real-estate/property/49999-chalet-for-rent-faitroun>
     > …ooms: 2 Parking: 1 Type: Chalet About this chalet A 115 m2 chalet having an open mountain view for rent in in Satellity resort -Faytroun -City: Feytroun -Surface area : 115 sqm - Bedrooms: 3 - Bathrooms: 2 - Cozy Living rooms: 1 - Kitch…
 
-Check: [ ] right   [ ] fix   Note:
+Check: [x] right   [ ] fix   Note:
 
 ### zaarour-club (project)
 
@@ -957,4 +957,4 @@ Check: [ ] right   [ ] fix   Note:
   - confidence 13744 (Zaarour, Metn) <https://confidencerealestate.com/property/5320>
     > …double glazed glass, full exterior cladding and concierge services/security. less then 1 minute walking from Zaarour club Ski Station. Access for 2 outdoor heated swimming pools, gym. The Chalet Consists: - 3 bedrooms - 2 bathrooms…
 
-Check: [ ] right   [ ] fix   Note:
+Check: [x] right   [ ] fix   Note:
