@@ -267,9 +267,9 @@ Run on 2026-12-09 on `lr-dev`, after the extraction run: the same 30
 questions, the same runner, the same judge (`judge.v1`, `qwen3:8b`),
 `POST /ask` with `mode: "graph"`. Results:
 `eval/results/graph-large-d937523658/`. The RAG run is the one above
-(`large-b5ec7f7997`, 2026-12-08), not run again. The judge's verdicts
-have not been checked by hand for the graph run; its `hand-check.md`
-is written and empty.
+(`large-b5ec7f7997`, 2026-12-08), not run again. Ten of its
+answers were checked by hand on 2026-12-10 (the section after this
+one).
 
 | Category | n | RAG: Recall@5 | RAG: judge score | RAG: verdicts | Graph: Recall@5 | Graph: judge score | Graph: verdicts |
 |---|---|---|---|---|---|---|---|
@@ -350,6 +350,172 @@ without it on the `large` index: S09 Recall@5 0 -> 1, M02 0.33 ->
 0.67, H04 1.0 -> 0.5; the other 27 unchanged. The RAG run above was
 made without it (`RAG_PLACE_NAMES=false` reproduces its key); a RAG
 run with it was not made.
+
+## The hand check of the graph run, next to the RAG one
+
+`eval/results/graph-large-d937523658/hand-check.md`: the same ten
+questions as the RAG hand check (the rule of D-102 does not look at
+the answers), with the graph run's answers and their 18 citations.
+
+**How it was checked** (2026-12-10): each answer was compared with its
+cited passages and with the expected answer, with a helper; Mariam went
+through the marks. The file is committed as she marked it (739f3a7).
+
+| Measure | RAG `large` (2026-12-08) | Graph (2026-12-10) |
+|---|---|---|
+| Verdicts by hand | 5 correct, 4 partly correct, 1 wrong | 8 correct, 2 partly correct (M02, L01), none wrong |
+| Hand score, ten answers | 70% | 90% |
+| Judge's score on the same ten | 60% | 70% |
+| **Citation precision** | 18 of 21 (86%) | **16 of 18 (89%)** |
+| **Period right** | 8 of 8 answers that state one | 8 of 9 (M02 wrong) |
+| Judge agrees with the hand check | 6 of the 8 it graded | 5 of the 9 it graded |
+
+**H01, H02 and H04 are correct by hand.** Each cites only the expected
+listings; the RAG answers to the same three were a wrong refusal and
+two answers with a listing in the wrong place. So on the three `NEAR`
+questions the graph mode did what it was built for. This is the hand
+check's finding, on three questions.
+
+**The two faults, both in M02** (the Bikfaya flats, asked in Arabic):
+
+- the duplex is given as 300 m² where its listing says 200 m² with a
+  100 m² terrace (citation [1] does not hold);
+- a villa is listed among the apartments, with "$5,834 monthly"
+  (citation [6] does not hold, and the period is marked wrong). The
+  stored page was read again for this report: its price field says
+  "$5,834 / month" and its description "$70.000,/year"
+  (`data-issues.md`). The figure is the site's own, not one the crawler
+  computed; the listing's text, which is what Mariam compared with,
+  gives the yearly rent. The villa among apartments is the fault that
+  the kept type of D-121 addresses.
+
+L01 is partly correct for listing three of the eight expected offices.
+
+**Where the judge and the hand check differ.** In all four the judge
+is stricter, and every time for a detail the answer leaves out or
+words differently, not for a wrong listing or a wrong figure:
+
+| Question | Judge | Hand | The judge's reason |
+|---|---|---|---|
+| M01 | partly correct | correct | reads the villa's "600$/year", copied from the listing, as an error; the expected answer accepts either period (D-103). The same difference as in the RAG run |
+| H01 | partly correct | correct | the numbers of bedrooms are left out |
+| H04 (Arabic) | partly correct | correct | the numbers of rooms are left out |
+| H02 | partly correct | correct | a dorm is called an apartment |
+
+So the judge's "0 of 8 multi-hop fully correct" for the graph run is
+stricter than a person reading the same answers: by hand the three
+multi-hop answers in the ten are all correct. Three answers are too
+few to restate the table; the judge's numbers stay in it as they are,
+because they are the only ones that cover all 30 questions in both
+runs.
+
+## Graph mode after the fixes (second graph run, 2026-12-10)
+
+Run on 2026-12-10 on `lr-dev` at commit `eca80d8`, after the changes of
+D-118 to D-122: the same 30 questions, the same runner, the same judge.
+Results: `eval/results/graph-large-3e8f4b8104/` (the key is new because
+the answer prompt is `answer_graph.v2`). The first graph run is kept as
+it was. Nothing was tuned on the 30 questions; the fixes were made on
+faults seen with other questions. Not hand-checked: its `hand-check.md`
+is written and empty.
+
+| Category | n | First graph run: Recall@5 | judge score | verdicts | Second graph run: Recall@5 | judge score | verdicts |
+|---|---|---|---|---|---|---|---|
+| Single fact | 10 | 100% | 95% | 9 correct, 1 partly | 100% | 95% | 9 correct, 1 partly |
+| Multi-source | 6 | 100% | 42% | 5 partly, 1 wrong | 100% | **33%** | 4 partly, 2 wrong |
+| Multi-hop | 8 | 83% | 44% | 0 correct, 7 partly, 1 wrong | 88% | 56% | 1 correct, 7 partly |
+| Listing | 2 | 100% | 50% | 2 partly | 100% | 75% | 1 correct, 1 partly |
+| Unanswerable | 4 | – | 75% | 3 refused, 1 answered | – | **50%** | 2 refused, 2 answered |
+| **All** | 30 | 95% | 65% | 0 of 26 wrongly refused | 96% | 65% | 0 of 26 wrongly refused |
+
+Seconds per answer, mean / median: 40.3 / 25.7, then 39.9 / 25.3. The
+run was made in two parts: the runner stopped at H05 on a time-out of
+its own connection to the API and was started again, keeping the 15
+answers it had.
+
+**The score did not move: 65% and 65%.** Seven verdicts changed, four
+for the better and three for the worse.
+
+| Question | First | Second | What changed |
+|---|---|---|---|
+| H04 (Arabic, near USEK) | partly | **correct** | the same two listings with the same sizes and rents as in the first run, and still no number of rooms: the judge graded a like answer differently, which is the judge's own variation, not a gain |
+| H06 (Clemenceau office on two sites) | wrong | partly | the answer no longer says the rents differ: "the rents probably agree as they are probably the same property". It does not give the two amounts, which is why the judge says partly |
+| M06 (Mansourieh office) | wrong | partly | "500 USD per month [1], and PBM asks for 6,000 USD per year (computed to 500 USD per month) [2]". The judge's reason is itself mistaken: it calls the iSOLD figure wrong, and 500 a month is what iSOLD states |
+| L02 | partly | correct | – |
+| **M04** (offices in Zouk Mikael) | partly | **wrong** | PBM's office is given as "600 USD per month": the listing says US$7,200 a year, and 600 is the figure the crawler computed. The first run wrote "$7,200 per year" |
+| **M05** (shop in Sarba) | partly | **wrong** | the same fault: "8,000 USD per month" for a listing that says US$96,000 a year |
+| **U03** (owner's phone number) | refused | **answered** | "The listings do not provide information about the owner's identity or phone number [1][2]." It gives no owner and no number, but it is an answer with citations, not a refusal, and it is counted as answered |
+
+**What got worse, and why.**
+
+- **M04 and M05: the computed monthly rent is written as the price.**
+  The `Fields` line now shows "96,000 USD per year (computed by the
+  crawler: 8,000 USD per month)" and the prompt allows the computed
+  figure only to compare two periods. In these two answers the model
+  gave the computed figure alone, as if the site stated it. The
+  arithmetic is right and the period is not the listing's. So the
+  change that mended H06 and M06 broke M04 and M05: on these four
+  questions it is two for two, and it is not an improvement by the
+  judge's score. Not fixed here: a fix now would be tuned on these
+  questions. It is measured on other questions below.
+- **U03** was refused by the model in the first run with eight
+  sources; with the two sources the second run gives it, the model
+  wrote a sentence that says the answer is not there, with citations.
+  U02 (the generator subscription answered with the villa's rent) is
+  wrong in both runs.
+- **H03** now cites one listing that is not expected, with a figure
+  the check flags ("1,500" is not in source [6]); the model was asked
+  again and kept it. The answer is shown with the warning.
+
+**The multi-hop questions.**
+
+| Question | First graph run: judge | cited listings that are expected | Second graph run: judge | cited listings that are expected |
+|---|---|---|---|---|
+| H01 (near NDU) | partly | 2 of 2 | partly | 2 of 2 |
+| H02 (near AUB) | partly | 2 of 2 | partly | 2 of 2 |
+| H03 | partly | 2 of 2 | partly | 1 of 2 |
+| H04 (near USEK) | partly | 2 of 2 | correct | 2 of 2 |
+| H05 | partly | 3 of 5 | partly | 3 of 3 |
+| H06 | wrong | 2 of 2 | partly | 2 of 2 |
+| H07 | partly | 2 of 4 | partly | 2 of 2 |
+| H08 | partly | 2 of 2 | partly | 2 of 2 |
+| **All eight** | 0 correct | 17 of 21 (81%) | **1 correct** | 16 of 17 (94%) |
+
+The one "correct" is H04, whose answer says the same as in the first
+run: it is the judge changing its mind, not the answer getting better.
+By the judge's "correct", graph mode is now level with the RAG
+baseline on multi-hop (1 of 8 each), not ahead of it. Its score is 56%
+against RAG's 31%, and none of the eight is wrong or refused. Fewer
+listings that are not expected are cited (1 against 4), which is what
+keeping the asked type does (H05, H07). The wrong `NEAR` edge from
+"NDU highway" is no longer among H01's sources (D-119).
+
+**The price line on new questions (2026-12-10).** Five questions that
+are not among the 30, each about one property that two sites give with
+the same monthly rent, one per year and one per month (the pairs were
+found with a query on the fields, before any was asked). Asked once
+each in graph mode on `lr-dev`; read by Claude, no judge.
+
+| Question | Sources hold | Answer | Reading |
+|---|---|---|---|
+| 250 m² apartment in Dik El Mehdi: same rent on the two sites? | PBM 14,400 a year (computed: 1,200 a month); iSOLD 1,200 a month; joined by `same_property` | "The two sites probably the same property (same place, type, area and rent) [1][3]." | partly: the pair is named with the wording asked for; the rents are not given |
+| 130 m² office in Badaro on iSOLD and on PBM | iSOLD 2,000 a month; the PBM page of that office (24,000 a year, typed "commercial") is not among the eight sources; another PBM office of 130 m² is there, with a price held out as not plausible | "... is not offered at the same rent on iSOLD and on PBM [1][2]." | wrong: it compares with another listing; the right one was not a source |
+| 440 m² apartment in Sanayeh, Confidence and PBM | Confidence 3,000 a month; PBM 36,000 a year (computed: 3,000 a month) | "... do not ask the same rent ... Confidence lists a rent of 3,000 USD per month [5], while PBM lists a rent of 3,000 USD per month [1], which is computed from a yearly rate [1]." | wrong: both figures right, the conclusion against them |
+| 180 m² apartment in Sahel Alma | PBM 8,400 a year (computed: 700 a month); Confidence 700 a month; two other flats of 179 and 180 m² | "... is not the same on both sites [1][2][4][7]." | wrong: four listings mixed, no figure |
+| 100 m² office in Jal El Dib (Arabic) | PBM 12,000 a year (computed: 1,000 a month); the Confidence page at 1,000 a month (typed "commercial") is not among the eight sources; another Confidence listing of 100 m² at 750 is there | "ليس نفسه على الموقعين [8]" | wrong: one citation, the other listing |
+
+**None of the five is right; one is partly right.** So the new
+`Fields` line does not make the model compare a yearly rent with a
+monthly one: with both monthly figures in front of it and equal, it
+still says they differ (Sanayeh). H06 and M06 moved from wrong to
+partly in the 30 because the pair is joined by `same_property` and the
+prompt then asks for "probably the same property", not because the
+rents are compared. In two of the five the other page of the pair, typed "commercial",
+was not among the eight sources; whether the kept type (D-121) left it
+out or the choice of eight did was not looked into. What
+would fix the comparison is the job stating it itself (the two monthly
+figures are equal or not, as a note to the model, like the fallback
+sentence). Not built: it is a new mechanism, and Mariam's decision.
 
 ## Contact details
 
