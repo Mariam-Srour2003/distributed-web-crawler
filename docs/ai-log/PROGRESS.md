@@ -58,7 +58,7 @@ changes in its section 10. Each work phase has one issue.
 | P13 | Pipeline and RAG index: `pipeline_jobs`, outbox, chunker, boilerplate rules, embeddings with cache, re-index; `lr-dev` on pgvector; Chromium headless shell | A1–A3 | 1.5 days | done (merged 2026-12-08, `ff3f440`) | [#45](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/45) | [#46](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/46) |
 | P14 | Hybrid search, cited answers, Ask page; the dispatch cap for pipeline jobs | A4–A6, API, UI | 1.5 days | done (merged 2026-12-08, `926c7ca`) | [#47](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/47) | [#48](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/48) |
 | P15 | Evaluation: 30 questions (Mariam checks), runner, metrics, two chunking settings; first the three answer fixes of entry #76 | B | 1 day + Mariam | done (merged 2026-12-08, `35b3050`); hand check done and reported in entry #78 | [#49](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/49) | [#50](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/50) |
-| P16 | Graph: ontology, extraction, resolution (20 merges, Mariam checks), traversal, updates, graph view | C1–C6 | 2.5 days | in progress: stop 2 reached (entries #79 and #80), pull request open for review | [#51](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/51) | [#52](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/52) |
+| P16 | Graph: ontology, extraction, resolution (20 merges, Mariam checks), traversal, updates, graph view | C1–C6 | 2.5 days | in progress: review fixes done (entry #81), pull request open for review | [#51](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/51) | [#52](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/52) |
 | P17 | Bonuses: re-ranker, link-table edges, both measured | A+, C+ | 0.5–1 day | planned | — | — |
 | P18 | Comparison, report, video, deliverables | C7, Report, Video | 1 day | planned | — | — |
 
@@ -70,7 +70,17 @@ pull request first.
 
 ## Current phase
 
-**P16, the knowledge graph: stop 2 is reached (entries #79, #80).**
+**P16, the knowledge graph: the review of pull request #52 is answered
+(entry #81, 2026-12-10).** The four checks are recorded, the seed has
+78 entries, two rules were added (road names, projects), three wrong
+merges are undone and `same_property` is tightened (10 active), graph
+answers keep the asked type and say a fallback, and the graph run was
+measured again: 65% by the judge, as before (multi-hop 44% to 56%,
+multi-source 42% to 33%). Open with Mariam: five questions of entry
+#81, among them the comparison of a yearly with a monthly rent, which
+is still wrong on new questions. What follows is the state at stop 2.
+
+**Stop 2 (entries #79, #80).**
 All eleven points are built, the long extraction run is done and read,
 and the pull request is open for review. Branch `feat/knowledge-graph`,
 issue #51, started 2026-12-08 (the three-day limit ends on 2026-12-11;
@@ -556,10 +566,12 @@ Next:
   changed without Mariam's decision.
 - **Multi-hop answers are weak in RAG** (31% by the judge on `large`):
   expected, and the baseline for the graph mode in P18.
-- **Graph mode is not yet better where it counts** (P16): no
-  multi-hop answer is judged fully correct (RAG: one), the judge's
-  verdicts of the graph run are not hand-checked, and two answers got
-  worse through the fields line. `IN_PROJECT` has two edges.
+- **Graph mode is ahead on citations, not on "correct"** (P16): by
+  hand the first graph run has 8 of 10 correct (RAG 5) and H01, H02,
+  H04 correct; by the judge one multi-hop answer of eight is correct,
+  as in RAG. A yearly rent set against a monthly one is still
+  answered wrongly (0 of 5 new questions), and M04 and M05 got worse
+  in the second run. The second run is not hand-checked.
 - **The judge is the answering model**; until the hand check is done,
   "correct" is its opinion only.
 - **Time.** Three phases remain after P6 (API and UI, failure

@@ -6621,3 +6621,172 @@ in entry #79.
 commit.
 
 **Next step:** as in entry #79.
+
+## Entry #81
+- **Date and time:** 2026-12-10 00:09 (UTC+02:00)
+- **Phase:** P16 — the knowledge graph: the review of pull request #52
+- **Git branch:** `feat/knowledge-graph`
+- **Sent by:** Mariam
+- **Model:** session on Fable 5.2 (`claude-fable-5-2`). No sub-agent. The graph-mode answers and the judge used the local `qwen3:8b`, and the index the local `bge-m3`, through the model interface, inside pipeline jobs. The scenario runs used the fake models.
+
+**Message:** (pasted as one block, with no other words)
+```text
+Pull request #52 is reviewed at `6da9612`. The 640 unit tests pass on my side, lint and the contact scan are clean, and graph mode answers on `lr-dev`. I am not merging it yet: one CI check is red and there are faults below to fix first. The report is honest about what did not work, including "0 of 8 fully correct" on multi-hop; keep it that way.
+Why CI is red. The "Containers" job waits for `active_workers == 6` on the health endpoint; with `worker-extract` there are 7, so it never passes. Fix the workflow, and fix the deadlock in the scenario fixture's cleanup instead of leaving it: I want one full scenario run with no error before the merge.
+The four checks are done. The marked files are in the working folder, not committed. Each was compared with the listings and with what is known of the places, with a helper, and I went through the marks. Record it that way, with today's date, and commit the files as marked.
+
+* graph/check-merges.md: 18 right, 2 wrong (merges 108 and 109, both `same_property`). Undo them.
+* graph/check-place-names.md: the 246 names are right; one second spelling to add (Assia). The 45 localities without a name include the largest ones (Dbayeh 83 listings, Zalka 74, Jal El Dib 66, Mansourieh, Hazmieh, Jdeideh, Antelias): 31 names are written in the last column. The "Other in …" rows and four I do not know stay empty.
+* graph/check-landmarks-2.md: 31 to add, 108 to leave out. Of the 31, nine are other names of entries the seed already has, and four are a second spelling of a new entry; the notes say which. Add them to the seed, apply them to the cached answers without a model call, and report how many edges they add.
+* eval/results/graph-large-d937523658/hand-check.md: 8 correct, 2 partly correct (M02, L01), none wrong; 16 of the 18 citations hold; one wrong period. Both faults are in M02: the duplex is given as 300 m² when the listing says 200 m² with a 100 m² terrace, and a villa is listed among the apartments with "$5,834 monthly" where its listing says $70,000 a year. H01, H02 and H04 are correct: they cite only the expected listings. Put the hand check next to the RAG one in `evaluation.md` (RAG: 5 correct, 4 partly, 1 wrong, 18 of 21), and say where the judge differs.
+
+`same_property` is too loose. The sample has 7 of them, 2 wrong, so I read all 16. My reading: 7 are one property (107, 115, 116, 118, 119, 120, 121), 3 are two properties (108, 109, and 114, where one page has 3 bathrooms and a garden and the other 4 bathrooms in a gated community), and for 6 the texts do not let me tell (110, 111, 112, 113, 117, 122). Undo 114 too. Then:
+
+* Add to the rule: no stated field may disagree (bathrooms, furnished, floor) when both pages give it. Say how many of the 16 it keeps and which of my three "wrong" it catches.
+* An answer must not say two listings are the same property as a fact. Word it as "probably the same property (same place, type, area and rent)".
+* Report the rule's precision as it is: 7 right, 3 wrong, 6 undecided of 16, and say the rule was tightened after reading all of them, so the new number is not a fair measure.
+
+Answers to your questions
+
+1. "Commercial" as the same type as office, shop or warehouse: no. Keep it strict and name the limit.
+2. A model-free rule for `IN_PROJECT` when the name is a seed project and the evidence says in/at: yes. On `lr-dev` I asked "Which chalets are for rent in Samaya in Kaslik?" and got seven chalets presented as in Samaya, one of them in Solemar and two with no mention of Samaya, because the edges are missing and the walk fell back to the locality. Read every edge the rule makes and report the count that is right; say that you had seen the cases.
+3. A `NEAR` whose landmark is only part of a road's name: a rule, not a deletion by hand. A hand-deleted edge comes back on the next run. Refuse a `NEAR` when the name in the evidence is followed directly by highway, road, street or their Arabic words. Report how many edges it removes and read each one.
+4. The fields line showing the price as the site gives it, with the monthly figure marked as computed: yes. The M02 villa above is the same fault. Measure it on new questions, not on H06 and M06.
+5. The hand check of the graph run: done, above.
+
+Faults I saw on `lr-dev` with new questions. Fix the cause, not the question; none of these is an evaluation question.
+
+* The property type asked for is not kept. "ما هي المكاتب المعروضة للإيجار قرب مستشفى الروم في الأشرفية؟" asks for offices and was answered with three shops, introduced as offices. If the question names a type, the listings walked must be of that type, in both languages; if none is, say so.
+* A fallback to the locality must be said. When no edge to the named project or landmark exists and the walk falls back to the place, the answer must say "in Kaslik", not "in Samaya".
+* One listing cited twice. "…near the US Embassy with a terrace, and is it listed on more than one site?" cited PBM's English and Arabic page of the same listing as [5] and [6]. A listing folded by `same_listing` is one source.
+* A doubtful figure. In the Samaya answer a 28 m² chalet is given at 7,000 USD per month. Check that listing's period; if the crawler's period is wrong, list it in `data-issues.md`.
+* The Jbeil answer near LAU was good: seven listings, each with a `NEAR` edge and its evidence.
+
+Data issues to list: PBM reference 11031173 says US$117,000 a year on its English page and US$36,000 on its Arabic page; PBM reference 11031042 carries a sale price of 3.2 million on a rental page, with an unknown period.
+Then, in this order: one full scenario run with no error, the graph-mode evaluation run again after the fixes (same 30 questions, same runner, new results folder, the old one kept), the table updated, CI green, and tell me. Do not tune anything on the 30 questions; if a number goes down, report it as it is.
+Rules as before: decisions in `DECISIONS.md`, the prompt log, real numbers only, say what went wrong, nothing paid, no download without asking, never `docker compose down -v`, no contact details stored, no image rebuild that recreates the database container.
+```
+
+**Why I asked this:** To have the faults of the review fixed at their
+cause, the four checks recorded, and the graph run measured again
+before the merge.
+
+**What Claude did:**
+- **The four marked files** committed as marked (`739f3a7`) and
+  recorded with the date and the way they were made
+  (`graph-extraction.md` section 13, `evaluation.md`).
+- **CI and the cleanup deadlock** (`9854b25`): the workflow waits for
+  seven workers; the scenario fixture now waits until no pipeline job
+  of the site is running before it deletes, and tries again on a
+  deadlock.
+- **Merges 108, 109 and 114 undone by hand; `same_property`
+  tightened** (D-118): no stated field may disagree (bedrooms,
+  bathrooms, furnished, floor). It keeps 11 of the 16; it catches 108
+  and 114 and **not 109**; it also ends 120 and 121, which Mariam read
+  as one property, and 122. Precision reported as it was: 7 right, 3
+  wrong, 6 undecided of 16.
+- **The seed** (D-122): 19 new entries and 12 more names (78 entries);
+  31 Arabic place names and a second spelling for Assia. `graph
+  reapply` applies the 1,178 cached answers with no model call: `NEAR`
+  124 to 147, `IN_PROJECT` 2 to 15. The new names add 27 edges by
+  themselves. 41 chunks that now pass the prefilter were never read by
+  the model and are left unread.
+- **Road rule** (D-119): 2 facts refused, 1 edge removed (13689 to
+  NDU); both read.
+- **Project rule** (D-120): 10 edges, all read by Claude from their
+  evidence, 10 right; Claude had seen all ten cases before, so it is
+  not a fair measure.
+- **Graph answers** (D-121, prompt `answer_graph.v2`): the asked type
+  is kept, and when no listing is of it the job says so itself; a
+  fallback to the place is said by the job; one source per listing;
+  "probably the same property", checked and asked again; the price as
+  the site states it, the computed monthly figure marked.
+- **Answer jobs got their own time limit** (`a7de705`): a long answer
+  hit the common 90 s limit three times in a row during the tests.
+- **Data issues** listed: PBM 11031173 and 11031042, and iSOLD
+  NE15.C.37 (the 28 m² chalet: the price field of the site says
+  "$7,000 / month", its text "Yearly rent : 7500$"; the period the
+  crawler holds is the one of the field) and iSOLD MT12.V.2 (the villa
+  of M02).
+- **Hand check of the graph run** put next to the RAG one in
+  `evaluation.md`, with the four answers where the judge differs (it
+  is stricter in all four).
+- **Scenario run:** 101 passed, 2 deselected, no error, in 11 min 22 s
+  on the throwaway stack with rebuilt images.
+- **Graph evaluation run again:**
+  `eval/results/graph-large-3e8f4b8104/`, the old folder kept. Table
+  in `evaluation.md`.
+- **The price line measured on five new questions**, not on H06 and
+  M06.
+
+**What went wrong:**
+- Windows Update restarted the laptop at 01:40 in the middle of a
+  scenario run. Docker and the stacks came back; `lr-dev` kept its
+  3,403 listings and the same database container. Ollama had to be
+  started again.
+- The first scenario run of the night passed, but its test image had
+  failed to build (`uv sync` in the build), so it ran with the old
+  fixture and does not count. In the run the restart cut off, one
+  test had failed
+  (`test_a_throttled_data_request_pauses_the_host_and_is_retried`);
+  its file passed twice afterwards (11 of 11) and the full run after
+  that was clean. Its output was lost with the restart, so the cause
+  is not known.
+- The evaluation runner stopped at H05 on a time-out of its connection
+  to the API and was started again; it kept the 15 finished answers.
+- **The score of the judge did not move: 65% before and after.**
+  Multi-hop 44% to 56%, listing 50% to 75%; multi-source 42% to 33%
+  and unanswerable 75% to 50%. M04 and M05 went from partly to wrong:
+  the model now writes the computed monthly figure as the price. U03
+  is answered with a sentence that says the answer is not there, where
+  it was refused. The one multi-hop "correct" (H04) is the judge
+  grading the same answer differently.
+- **The price line does not do what it was for:** of five new
+  questions about one property given per year on one site and per
+  month on the other, none is answered right and one partly.
+- The model still left out three chalets under 1,000 USD in the Kaslik
+  test question. Not touched.
+
+**Questions and answers:** the answers of Mariam to the five questions
+of stop 2 are in her message. New questions, each with a
+recommendation:
+1. Read the 41 chunks the model has never read (they name a new seed
+   entry)? Local model, no cost, about ten minutes. Recommended: yes.
+2. The tightened `same_property` ends two pairs you read as one
+   property (120, 121: one site counts a bathroom less). Keep it
+   strict, or take bathrooms out? Recommended: keep it strict; the
+   answer says "probably" either way.
+3. A listing typed "commercial" counts as an office, shop or warehouse
+   only when its title says so. That rule is mine. Recommended: keep.
+4. Let the job itself state whether two monthly rents are equal (a
+   note to the model, like the fallback sentence), and show the
+   computed figure only there? It is what the five new questions and
+   M04/M05 point to. Recommended: yes, as its own small change,
+   measured on new questions again.
+5. Your message counts nine other names of existing seed entries; the
+   notes of the file give eight (and 19 new, 4 second spellings). I
+   recorded eight. Tell me if one is missing.
+
+**Outcome:** the faults of the review are fixed at their cause except
+the comparison of rents, which is measured and not fixed; the CI
+result is in the reply. The pull request waits for Mariam.
+
+**Files changed:** `.github/workflows/ci.yml`,
+`tests/scenarios/conftest.py`, `src/crawler/graph/` (`resolve.py`,
+`extract.py`, `seed.py`, `commands.py`, `names.py`),
+`src/crawler/cli.py`, `src/crawler/rag/` (`graph_answer.py`,
+`answer.py`), `src/crawler/core/settings.py`,
+`src/crawler/worker/app.py`, `src/crawler/scheduler/engine.py`,
+`prompts/answer_graph.v2.md`, `prompts/README.md`,
+`graph/landmarks.yaml`, `graph/ontology.md`, the four check files,
+`config/place-names-ar.yaml`, `tests/unit/`, `docs/evidence/`
+(`graph-extraction.md`, `evaluation.md`, `data-issues.md`),
+`docs/ai-log/`, `eval/results/graph-large-3e8f4b8104/`.
+
+**Commits and pull requests:** `739f3a7`, `9854b25`, `54239e0`,
+`cc23d34`, `51c1b95`, `3a5ff02`, `a7de705`, `0c69140`, `eca80d8`, then
+the evaluation results and this log; pull request
+[#52](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/52).
+
+**Next step:** the review by Mariam and her answers to the five
+questions.
