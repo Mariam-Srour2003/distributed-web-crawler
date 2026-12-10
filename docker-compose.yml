@@ -152,8 +152,9 @@ services:
 
   migrate:
     <<: *backend
-    # Migrations, then the governorates and districts of the places table.
-    command: ["sh", "-c", "alembic upgrade head && python -m crawler.cli places seed"]
+    # Migrations, then the governorates and districts of the places table,
+    # then the graph's seed nodes (places, amenities, landmarks).
+    command: ["sh", "-c", "alembic upgrade head && python -m crawler.cli places seed && python -m crawler.cli graph seed"]
     depends_on:
       postgres:
         condition: service_healthy
@@ -229,6 +230,19 @@ services:
       <<: *backend-environment
       WORKER_ROLE: answer
     command: ["python", "-m", "crawler.worker"]
+
+  # worker-extract reads chunks for the knowledge graph (P16): the
+  # `extract` jobs that `crawler graph extract` adds. One worker: a
+  # small GPU runs one model call at a time, so the autoscaler leaves
+  # this pool alone. Stopping it is safe; a started job is redone.
+  worker-extract:
+    <<: *model-user
+    environment:
+      <<: *backend-environment
+      WORKER_ROLE: extract
+    command: ["python", "-m", "crawler.worker"]
+    # A model call may run for a minute: let it end before a stop.
+    stop_grace_period: 2m
 
   # Local models (decision D-088): CPU by default, so that a clean
   # checkout starts with one command, no key and no GPU.

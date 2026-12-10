@@ -17,7 +17,8 @@
     "signOut": "Sign out",
     "signedInAs": "Signed in as {name}",
     "main": "Main navigation",
-    "ask": "Ask"
+    "ask": "Ask",
+    "graph": "Graph"
   },
   "roles": {
     "admin": "admin",
@@ -281,7 +282,68 @@
       "retrieval": "No listing is close enough to the question, so the model was not asked.",
       "model": "The listings found do not contain the answer.",
       "no_valid_citation": "The model's answer did not mark which listing each statement comes from, even when asked again, so it is not shown.",
-      "other": "The answer could not be supported by the listings."
+      "other": "The answer could not be supported by the listings.",
+      "graph": "The graph knows what the question names, and no listing is linked to it, so the model was not asked."
+    },
+    "mode": "Sources from",
+    "modes": {
+      "rag": "Text search",
+      "graph": "Knowledge graph"
+    },
+    "path": {
+      "heading": "How the listings were found",
+      "from": {
+        "graph": "The knowledge graph gave the listings: the edges below were followed from what the question names.",
+        "text": "The text search gave the listings: the graph had no way from the question to a listing.",
+        "none": "The graph reached what the question names, and no listing."
+      },
+      "listings": "{n} listings",
+      "byGraph": "found by the graph",
+      "byText": "found by the text search"
     }
+  },
+  "graph": {
+    "heading": "Knowledge graph",
+    "intro": "Listings, places, landmarks, projects and amenities, and the edges between them. Every edge shows the words of the listing it was taken from.",
+    "find": "Name of a place, landmark, project or amenity",
+    "placeholder": "Kaslik, USEK, الحمرا, generator",
+    "type": "Kind",
+    "search": "Find",
+    "nothing": "Nothing in the graph has this name.",
+    "types": {
+      "Listing": "listing",
+      "Place": "place",
+      "Landmark": "landmark",
+      "Project": "project",
+      "Amenity": "amenity",
+      "PropertyType": "property type",
+      "Site": "site",
+      "other": "node"
+    },
+    "origins": {
+      "fields": "from the site's fields",
+      "seed": "from the checked list",
+      "model": "read by the model",
+      "rule": "by a rule",
+      "other": "other"
+    },
+    "depth": "Show",
+    "depth1": "Direct neighbours",
+    "depth2": "Neighbours of neighbours too",
+    "reached": "{nodes} nodes, {edges} edges",
+    "truncated": "There are more; only the first are shown.",
+    "alone": "This node has no edge.",
+    "folded": "The node asked for was joined to this one as a duplicate.",
+    "groupDirect": "{n} edges of this node",
+    "groupSecond": "{n} edges one step further",
+    "secondHelp": "These edges start at a neighbour, not at this node.",
+    "edgeMeta": "{origin} · evidence: {n}",
+    "noEvidence": "No passage is stored for this edge.",
+    "fromField": "field {field}",
+    "fromText": "text of the listing",
+    "listing": "listing {id}",
+    "moreEvidence": "and {n} more passages",
+    "openListing": "Open the listing",
+    "hub": "({n} edges: the walk stops here)"
   }
 }

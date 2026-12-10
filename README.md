@@ -191,6 +191,15 @@ development-only passwords are in [`.env.example`](.env.example)).
   with where it comes from (stated, calculated or inferred), and the
   version history with what changed, and the raw page as the site
   served it, with contact details masked.
+- **Ask** (Phase 2): a question in English or Arabic gets an answer
+  written by the language model from the listings found, with a
+  citation after every statement, or a refusal when the listings do
+  not hold the answer. The sources come from the text search or from
+  the knowledge graph; in graph mode the answer shows which edges led
+  to each listing.
+- **Graph** (Phase 2): find a place, landmark, project or amenity by
+  its name, see its neighbours at one or two steps, and open an edge to
+  read the words of the listing it was taken from.
 
 The button in the top bar switches between English and Arabic; Arabic
 turns the layout right to left.
@@ -217,6 +226,9 @@ Every endpoint is described at http://localhost:8000/docs. Only
 | `GET /pages/{id}/raw` | viewer | Raw HTML and fetch details, with phone numbers, e-mail addresses and contact links masked. The stored page stays as fetched; raw HTML is never exported |
 | `GET /search?q=` | viewer | Full-text search with highlighted snippets, in English and Arabic |
 | `GET /stats/rents` | viewer | Median monthly asking rent per place and property type |
+| `GET /search/hybrid?q=` | viewer | Phase 2: keyword and vector search fused; calls no language model |
+| `POST /ask`, `GET /ask/{id}` | viewer | Phase 2: adds a question as a queued job (`mode`: `rag` or `graph`) and reads its state and its answer with citations |
+| `GET /graph/nodes?q=`, `GET /graph/nodes/{id}/neighbors` | viewer | Phase 2: finds nodes of the knowledge graph by name; walks from a node to depth 1 to 3, with the evidence of every edge |
 | `GET /dlq`, `POST /dlq/{id}/retry` | admin | Jobs that failed for good, and another chance for one of them |
 | `GET /sites`, `GET /places`, `GET /auth/me` | viewer | Lists for the filters; who the token belongs to |
 
@@ -243,12 +255,14 @@ removed and restored) and others in
 | `postgres` | All stored data |
 | `redis` | Shared state of the workers (rate limits, seen URLs) |
 | `rabbitmq` | Job queue, one queue per website |
-| `migrate` | Applies the database migrations, then exits |
+| `migrate` | Applies the database migrations, loads the places and the graph's seed, then exits |
 | `api` | REST API |
 | `worker` | Fetches and processes pages of static sites; the service you scale |
 | `worker-browser` | The same, for JavaScript sites: loads each page in a headless Chromium |
 | `worker-pipeline` | Cuts each new document version into chunks (Phase 2) |
 | `worker-embed` | Embeds the chunks, through the cache (Phase 2) |
+| `worker-answer` | Answers questions and judges evaluation answers with the language model (Phase 2) |
+| `worker-extract` | Reads chunks for the knowledge graph, one model call at a time (Phase 2) |
 | `ollama`, `ollama-pull` | Local models, pulled once (left out with Ollama on the host) |
 | `scheduler` | Publishes jobs and recovers stuck ones |
 | `ui` | Web UI, served by nginx |
@@ -354,6 +368,14 @@ uv run pytest
   the export checks every text for contact details and writes nothing
   if it finds one.
 - [`docs/screenshots/`](docs/screenshots/): the four views of the UI.
+- [`docs/evidence/evaluation.md`](docs/evidence/evaluation.md)
+  (Phase 2): 30 questions, answered with the text search and with the
+  graph, by question type.
+- [`docs/evidence/graph-extraction.md`](docs/evidence/graph-extraction.md)
+  (Phase 2): the extraction run of the knowledge graph, what was
+  refused and why, and a hand reading of 60 edges. The ontology is in
+  [`graph/ontology.md`](graph/ontology.md); how the graph is used is in
+  [`docs/architecture/graph.md`](docs/architecture/graph.md).
 
 ## Report and video
 

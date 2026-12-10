@@ -20,7 +20,7 @@ from crawler.core.extract import Extracted, extractor_version
 from crawler.core.places import match_place
 from crawler.core.sites import Site
 from crawler.core.urls import url_hash
-from crawler.pipeline.outbox import enqueue_index, is_indexed
+from crawler.pipeline.outbox import enqueue_index, enqueue_reindex, is_indexed
 
 logger = logging.getLogger("crawler.documents")
 
@@ -346,4 +346,9 @@ def apply_removals(session: Session, crawl: m.Crawl, threshold: int) -> dict[str
                 .on_conflict_do_nothing(constraint="uq_page_events_once")
             )
             counts["removed"] += 1
+            # The outbox again: the Phase 2 side learns that the page is gone.
+            for document_id in session.scalars(
+                select(m.Document.id).where(m.Document.page_id == page.id)
+            ):
+                enqueue_reindex(session, document_id)
     return counts

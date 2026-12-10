@@ -70,6 +70,7 @@ def run(
     api_url: str,
     commit: str,
     judge: bool = True,
+    mode: str = "rag",
 ) -> dict:
     settings = get_settings()
     path = folder / QUESTIONS
@@ -79,11 +80,12 @@ def run(
         if unknown:
             raise ValueError(f"unknown question ids: {sorted(unknown)}")
         questions = [q for q in questions if q.id in only]
-    config = runner.run_config(settings, setting)
-    out = folder / RESULTS / f"{setting}-{runner.run_key(config)}"
+    config = runner.run_config(settings, setting, mode)
+    name = setting if mode == "rag" else f"{mode}-{setting}"
+    out = folder / RESULTS / f"{name}-{runner.run_key(config)}"
     store = runner.Store(out)
     runner.write_run_file(out, config, commit=commit, questions=path)
-    api = runner.HttpApi(api_url, settings.admin_username, settings.admin_password)
+    api = runner.HttpApi(api_url, settings.admin_username, settings.admin_password, mode=mode)
     judges = runner.DatabaseJudges() if judge else None
     log = lambda line: print(line, file=sys.stderr, flush=True)  # noqa: E731
     records = runner.Runner(api=api, judges=judges, store=store, setting=setting, log=log).run(

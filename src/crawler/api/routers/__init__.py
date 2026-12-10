@@ -14,6 +14,7 @@ from crawler.api.routers import (
     crawling,
     dead_letters,
     documents,
+    graph,
     rag,
     search,
 )
@@ -27,4 +28,5 @@ ROUTERS = (
     documents.raw,
     search.router,
     rag.router,
+    graph.router,
 )

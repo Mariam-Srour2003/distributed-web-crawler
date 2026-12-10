@@ -5,6 +5,7 @@ import { useI18n } from "./i18n";
 import { Ask } from "./views/Ask";
 import { Dashboard } from "./views/Dashboard";
 import { DocumentView } from "./views/DocumentView";
+import { Graph } from "./views/Graph";
 import { Login } from "./views/Login";
 import { Search } from "./views/Search";
 
@@ -44,6 +45,9 @@ function Frame() {
           <NavLink className="topbar__link" to="/ask">
             {t("nav.ask")}
           </NavLink>
+          <NavLink className="topbar__link" to="/graph">
+            {t("nav.graph")}
+          </NavLink>
         </nav>
         <span className="topbar__user">
           {t("nav.signedInAs", { name: session.username })}{" "}
@@ -75,6 +79,7 @@ export function App() {
           <Route path="/" element={<Dashboard />} />
           <Route path="/search" element={<Search />} />
           <Route path="/ask" element={<Ask />} />
+          <Route path="/graph" element={<Graph />} />
           <Route path="/documents/:id" element={<DocumentView />} />
           <Route path="*" element={<NotFound />} />
         </Route>

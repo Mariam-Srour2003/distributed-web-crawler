@@ -174,3 +174,23 @@ def test_a_reset_clears_the_log_and_the_counters(site):
 
     assert site.get("/__log").json() == []
     assert site.get("/fail/unavailable-once").status_code == 503
+
+
+def test_the_sweeper_gives_an_extract_job_its_own_longer_limit():
+    """An extract job may run 480 s; a crawl task 120 s (plus the margin)."""
+    from types import SimpleNamespace
+
+    from crawler.core.settings import Settings
+    from crawler.scheduler.engine import too_long
+
+    settings = Settings()
+    crawl = too_long(SimpleNamespace(), settings)
+    answer = too_long(SimpleNamespace(kind="answer"), settings)
+    extract = too_long(SimpleNamespace(kind="extract"), settings)
+    assert crawl.total_seconds() == settings.task_hard_time_limit_seconds + 30
+    # An answer is up to two model calls; the answer worker also runs the judge.
+    assert answer.total_seconds() == settings.answer_hard_time_limit_seconds + 30
+    assert too_long(SimpleNamespace(kind="judge"), settings) == answer
+    assert too_long(SimpleNamespace(kind="index"), settings) == crawl
+    assert extract.total_seconds() == settings.extract_hard_time_limit_seconds + 30
+    assert extract > crawl

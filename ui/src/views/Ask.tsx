@@ -8,6 +8,7 @@ import { Waiting } from "../components";
 import { useLoad } from "../hooks";
 import { useI18n } from "../i18n";
 import { answerParts, isFinished, knownState, refusalKey } from "./askParts";
+import { sourcesFromKey } from "./graphParts";
 
 const POLL_MS = 1000;
 
@@ -15,6 +16,7 @@ function Question({ onAsked }: { onAsked: (id: number) => void }) {
   const { t } = useI18n();
   const [question, setQuestion] = useState("");
   const [site, setSite] = useState("");
+  const [mode, setMode] = useState<"rag" | "graph">("rag");
   const [sending, setSending] = useState(false);
   const [failed, setFailed] = useState<number | null>(null);
   const [sites] = useLoad<SiteInfo[]>(() => api.sites(), []);
@@ -24,7 +26,7 @@ function Question({ onAsked }: { onAsked: (id: number) => void }) {
     setSending(true);
     setFailed(null);
     try {
-      const job = await api.ask(question.trim(), site);
+      const job = await api.ask(question.trim(), site, mode);
       onAsked(job.id);
     } catch (error) {
       setFailed(error instanceof ApiError ? error.status : 0);
@@ -61,6 +63,17 @@ function Question({ onAsked }: { onAsked: (id: number) => void }) {
                     {item.name}
                   </option>
                 ))}
+          </select>
+        </label>
+        <label className="field">
+          <span className="field__label">{t("ask.mode")}</span>
+          <select
+            className="input"
+            value={mode}
+            onChange={(event) => setMode(event.target.value === "graph" ? "graph" : "rag")}
+          >
+            <option value="rag">{t("ask.modes.rag")}</option>
+            <option value="graph">{t("ask.modes.graph")}</option>
           </select>
         </label>
         <button className="button" type="submit" disabled={sending || question.trim().length < 3}>
@@ -136,6 +149,54 @@ function Refusal({ job }: { job: AskJob }) {
   );
 }
 
+/** Graph mode: what the question named, the edges followed, and which mode found the sources. */
+function Path({ job }: { job: AskJob }) {
+  const { t, number } = useI18n();
+  const path = job.result?.graph;
+  if (path === undefined) {
+    return null;
+  }
+  return (
+    <details className="details" open>
+      <summary className="details__title">{t("ask.path.heading")}</summary>
+      <p>{t(sourcesFromKey(path.sources_from) as "ask.path.from.graph")}</p>
+      {path.entities.length > 0 && (
+        <ul className="chips">
+          {path.entities.map((entity) => (
+            <li key={entity.node_id} className="chip">
+              <Link to={`/graph?node=${entity.node_id}`}>
+                <span dir="auto">{entity.name}</span>
+              </Link>{" "}
+              <span className="muted">
+                {entity.type} · {entity.role}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {path.steps.length > 0 && (
+        <ol>
+          {path.steps.map((step, index) => (
+            <li key={index} dir="auto">
+              <span dir="ltr" className="strong">
+                {step.edge}
+              </span>
+              {step.from !== undefined && ` · ${step.from} → ${step.to ?? ""}`}
+              {step.listings !== undefined && ` · ${t("ask.path.listings", { n: number(step.listings) })}`}
+              {step.why !== undefined && <span className="muted"> ({step.why})</span>}
+            </li>
+          ))}
+        </ol>
+      )}
+      {path.notes.map((note, index) => (
+        <p key={index} className="muted">
+          {note}
+        </p>
+      ))}
+    </details>
+  );
+}
+
 function Sources({ job, siteNames }: { job: AskJob; siteNames: Map<string, string> }) {
   const { t, number } = useI18n();
   const result = job.result;
@@ -171,6 +232,19 @@ function Sources({ job, siteNames }: { job: AskJob; siteNames: Map<string, strin
           })}
         </li>
       </ul>
+      {source.found_by !== undefined && (
+        <ul className="chips">
+          <li className="chip chip--strong">
+            {t(source.found_by.includes("graph") ? "ask.path.byGraph" : "ask.path.byText")}
+          </li>
+          {(source.graph ?? []).map((fact, index) => (
+            <li key={index} className="chip" dir="auto" title={fact.via}>
+              <span dir="ltr">{fact.edge}</span> {fact.target}
+              {fact.evidence !== "" && fact.edge !== "SAME_PROPERTY_AS" && `: “${fact.evidence}”`}
+            </li>
+          ))}
+        </ul>
+      )}
       <p className="result__snippet" dir="auto">
         {source.excerpt}
       </p>
@@ -235,6 +309,7 @@ function Job({ id, siteNames }: { id: number; siteNames: Map<string, string> }) 
       {job.state === "done" && (
         <>
           <Refusal job={job} />
+          <Path job={job} />
           <Answer job={job} sources={job.result?.sources ?? []} />
           <Sources job={job} siteNames={siteNames} />
           {job.result !== null && (

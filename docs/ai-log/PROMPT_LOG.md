@@ -6253,3 +6253,540 @@ with it citation precision, "period right" and the judge's agreement.
 
 **Next step:** Mariam marks the hand-check file (about 30 minutes) and
 reviews the pull request; then the hand-check numbers are added.
+
+## Entry #78
+- **Date and time:** 2026-12-08 22:43 (UTC+02:00)
+- **Phase:** P16 — the knowledge graph, points 1 to 4, up to stop 1 (and the hand check of P15)
+- **Git branch:** `feat/knowledge-graph` (the message arrived on `feat/rag-evaluation`, after the merge of pull request #50)
+- **Sent by:** Mariam
+- **Model:** session on Fable 5.2 (`claude-fable-5-2`). No sub-agent. The extraction trial used the local `qwen3:8b` through the model interface, inside pipeline jobs.
+
+**Message:**
+```text
+Pull request #50 is reviewed and merged (`main` is at `35b3050`). The 525 unit tests pass on my side and CI is green. The report is honest about how thin the evidence is, and the list of disagreements is exactly what I wanted.
+Decisions
+
+* The setting: keep `large` (D-104 accepted).
+* The limit of 0.38: leave it. You are right that moving it now would be tuning on the evaluation questions. Keep the three near misses (S08, M06, H08) and H01 in the report as a named limit of a single fixed threshold. Do not change the refusal rule in RAG mode.
+* S09: PBM writes "Dfouny" in Latin letters on its Arabic page, so the Arabic place name does not reach it. This is the Arabic place-name gap you planned to close from the places table; do it in P16 (point 6 below), and say in the report which questions it changes.
+
+The hand check is done. The marked file is eval/results/large-b5ec7f7997/hand-check.md in the working folder, not committed. Each answer was compared with its cited passages and the expected answer, with a helper, and I went through the marks. Record it that way, with today's date. The marks: 5 correct, 4 partly correct (M02, H04, H02, L01), 1 wrong (H01, refused); 18 of the 21 citations hold; no wrong period. The three citations marked "no" are a flat in Baouchrieh cited for Bikfaya (M02), a Kaslik flat whose text does not mention USEK (H04) and a flat in Aamchit cited as near AUB (H02): the figures are in the source, the place is not. Commit the file as marked, as the first commit of the P16 branch, and fill in citation precision, "period right" and the judge's agreement in `evaluation.md`. List where the judge and the hand check differ.
+Go for P16 — the knowledge graph (brief Part C, Track 1 items 1 to 6, the API and UI additions). The multi-hop baseline to beat is 1 of 8 correct.
+Work in this order, with two stops.
+
+1. Ontology. graph/ontology.md: node types and edge types with a one-line definition, the allowed source and target type of every edge, and three real examples each. Start from the spike's proposal and its findings (generic words taken as landmarks, edges with wrong endpoints). Say which nodes and edges come from the Phase 1 fields without any model (listing, site, place, district, property type, price) and which need the model (landmark, project, amenity).
+2. The landmark seed. A file of the landmarks the graph may use (universities, hospitals, malls, well-known projects), each with its names in English and Arabic, the place it is in, and the listings that mention it. I must check it: give me a check file like the question file, and tell me how long it takes.
+3. Extraction as pipeline jobs. A new job kind on its own worker pool, with the same retries, backoff, dead-letter list and dispatch cap. Only the prefiltered chunks, as the spike decided. The prompt as a file in `prompts/`. Every model output is validated against the ontology (types, endpoints, the seed for landmarks); rejects are stored with the reason and counted, not dropped silently. Every edge keeps its evidence: the chunk, the document version and the passage.
+4. A trial before the long run: 50 chunks, with the share of valid output, the share of edges that are right when you read them yourself, and the seconds per chunk.
+
+Stop 1: after points 1 to 4, with the seed check file ready for me. While you wait for my check, you may build points 6 to 8 on the edges that need no model. Do not start the long extraction run before my "go"; it will run overnight and must be resumable.
+
+5. Entity resolution. Rules first (normalized names, the seed's aliases, the places table), every merge stored with its reason and reversible. Give me 20 merges to check by hand, chosen by a rule fixed beforehand, not the 20 easiest.
+6. Arabic place names from the places table as aliases, for the graph and for retrieval.
+7. Traversal with `WITH RECURSIVE` in PostgreSQL, with a depth limit and a cycle guard, and `GET /graph/nodes/{id}/neighbors` with the evidence of every edge.
+8. Updates. When a page changes or is removed, its edges are recomputed; an edge that loses its only evidence disappears, and a node with no edges left is handled by a stated rule. One scenario proves it.
+9. Graph mode of `/ask`. The same queued job and the same checks (markers, figures, contact scan), with sources found through the graph: entities in the question, traversal, then the chunks that are the evidence of the edges walked. The answer shows the path it used.
+10. Graph view in the UI, both languages: a node, its neighbours to depth 1 or 2, and the evidence of an edge on click. Keep it simple.
+11. Evaluation in graph mode on the same 30 questions with the same runner, one table next to the `large` RAG run, by question type.
+
+Stop 2: after points 5 to 11, with the pull request open and the 20 merges file ready for me.
+Tests: unit tests for the ontology validator, the resolver rules and the traversal (depth, cycles); scenarios for extraction on the fake model, a rejected output, the update case, and graph mode end to end.
+Rules as before: decisions in `DECISIONS.md`, the prompt log, real numbers only, say what went wrong, nothing paid, no download without asking, never `docker compose down -v`, no contact details stored. If P16 goes past three days, stop and tell me what you would cut; the order of cuts in the plan still holds.
+```
+
+**Why I asked this:** To record my decisions after the evaluation and
+my hand check of ten answers, and to start P16, the knowledge graph,
+in a fixed order with two stops, the first one before the long
+extraction run.
+
+**What Claude did:**
+- **Hand check (first commit of the branch).** The marked file is
+  committed as marked. `docs/evidence/evaluation.md` now has: hand
+  score 70% on the ten answers (the judge gives the same ten 60%),
+  citation precision 18 of 21 (86%), period right 8 of 8, the judge
+  agreeing on 6 of the 8 graded answers. The two differences: M01
+  (judge partly, hand correct) and M02 (judge wrong, hand partly); the
+  judge is the stricter one both times. The three citations that do
+  not hold are listed. The check is recorded as Mariam described it,
+  dated 2026-12-08.
+- **Decisions recorded:** D-104 accepted; D-105 (the limit of 0.38
+  stays; S08, M06, H08 and H01 are the named limit; the refusal rule in
+  RAG mode is unchanged). S09 is left for point 6.
+- **Point 1, ontology (D-106):** `graph/ontology.md` and
+  `crawler/graph/ontology.py`, 7 node types and 10 edge types, each
+  with a definition, its allowed ends and three examples from stored
+  listings; which come from Phase 1 fields and which need the model. A
+  unit test reads the document's tables and compares them with the
+  code.
+- **Tables (migration 0009):** nodes, aliases, edges, evidence,
+  extractions, rejects, merges; the store refuses an edge the ontology
+  does not allow.
+- **Point 2, seed (D-107):** `graph/landmarks.yaml`, 59 entries (46
+  landmarks, 13 projects) with English and Arabic names, aliases and
+  place; rules for a name shared by two entries and for a name that is
+  the listing's own locality. The check file
+  `graph/check-landmarks.md` lists every entry with the listings that
+  name it (164 mentions) and a box; about 40 minutes.
+- **Edges that need no model**, on `lr-dev`: `graph seed` and
+  `graph build` (61 s): 3,389 listings, 10,461 edges, 10,085 pieces of
+  evidence.
+- **Point 3, extraction (D-108):** kind `extract`, one job per
+  prefiltered chunk, on `worker-extract` (one worker), with the
+  lifecycle of every pipeline job; prompt `prompts/extract.v1.md`;
+  every fact checked against the ontology, the seed, the vocabulary
+  and the chunk; rejects stored with their reason; every edge keeps
+  its chunk, version and passage. The fake model got an extractor for
+  the tests.
+- **Point 4, trial** (`docs/evidence/graph-extraction.md`): 50 chunks
+  chosen by content hash, half naming a seed entry.
+  - 50 of 50 answers valid JSON, all on the first call.
+  - 95 facts proposed: 44 edges, 51 rejects.
+  - Read one by one: 41 of 44 edges right (93%); `NEAR` 20 of 20,
+    `HAS_AMENITY` 21 of 24.
+  - 12.0 s per chunk (median 7.7, longest 52.7); 608 s in all.
+- **Two rules after the reading (D-109):** a distance only in the
+  chunk's own words; an amenity only if its evidence says it. Applied
+  to the kept answers with no model call: 42 of 43 right on the same
+  50 chunks; on twelve other chunks 19 of 20.
+- **Stop and start:** tried on twelve further chunks. A stop let the
+  call in progress finish; a kill left the job in progress and it was
+  run again after the start; 12 of 12 ended done.
+- **Tests:** 581 unit tests pass (56 for the graph); 96 scenarios pass
+  on a throwaway project with the fake models, 5 of them new
+  (`tests/scenarios/test_graph.py`). `ruff` clean.
+
+**What went wrong:**
+- The first validator let through three wrong amenity edges and four
+  distances the text does not give; found only by reading. Rule 2 was
+  found on the twelve extra chunks, where one listing got five
+  amenities with the same unrelated sentence.
+- Two true facts were rejected in the trial ("24/7 elevator", a
+  generator whose evidence joined two lines); the first is a synonym
+  now, the second still is rejected.
+- No chunk of the trial named a project of the seed: `IN_PROJECT` is
+  covered by the fake model only.
+- The prefilter is 1,093 chunks, not the 706 of the spike: the word
+  list grew and has Arabic words.
+- Amenities are read only in prefiltered chunks; 3,064 other chunks
+  name one.
+- One edge is still wrong after the rules (a public car park counted
+  as the listing's parking), and the judge of "right" is Claude.
+- A scratch command failed twice on shell quoting; nothing was written
+  by it.
+
+**Questions and answers:** asked at stop 1, not yet answered:
+1. Go for the long run (1,031 chunks, 3.4 to 3.9 hours) now, before
+   the seed check? Recommended: yes; the answers are kept, and the
+   seed's rules are applied again afterwards at no model cost.
+2. Add the 84 chunks that name an amenity in the 165 listings that
+   name a seed entry (about 20 minutes more)? Recommended: yes, and the
+   rest stated as a limit.
+3. The names the model found that the seed lacks: add them to the
+   check file after the run, ranked by listings? Recommended: yes.
+
+**Outcome:** stop 1 reached. Points 1 to 4 are built, tested and
+pushed; the seed check file is ready; the long run is not started.
+
+**Files changed:**
+- `graph/ontology.md`, `graph/landmarks.yaml`,
+  `graph/check-landmarks.md`, `prompts/extract.v1.md`,
+  `prompts/README.md`;
+- `src/crawler/graph/{ontology,store,seed,build,extract,commands}.py`;
+- `migrations/versions/0009_graph.py`, `src/crawler/core/models.py`,
+  `src/crawler/core/settings.py`, `src/crawler/cli.py`;
+- `src/crawler/pipeline/{outbox,run}.py`,
+  `src/crawler/worker/{app,__main__}.py`,
+  `src/crawler/models/providers/fake.py`,
+  `src/crawler/testsite/app.py`;
+- `docker-compose.yml`, `docker/backend.Dockerfile`;
+- `tests/unit/test_graph.py`, `tests/scenarios/test_graph.py`;
+- `eval/results/large-b5ec7f7997/{hand-check,report}.md`,
+  `docs/evidence/evaluation.md`, `docs/evidence/graph-extraction.md`,
+  `docs/architecture/pipeline.md`, `README.md`;
+- `docs/ai-log/{DECISIONS,PROGRESS,PROMPT_LOG}.md`.
+
+**Commits and pull requests:** `9a8fd95`, `3bfcb50`, `a45ea7f`,
+`4ab1415`, `717b688`, `a548f03`, `6e4a4bc`, `b1a77f4`, `9bd06d7`, and
+the commit of this entry. Issue
+[#51](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/51).
+No pull request yet: it is opened at stop 2.
+
+**Next step:** Mariam checks `graph/check-landmarks.md` and answers the
+three questions; meanwhile points 6 to 8 on the edges that need no
+model.
+
+## Entry #79
+- **Date and time:** 2026-12-09 13:36 (UTC+02:00)
+- **Phase:** P16 — the knowledge graph: the long run, points 5 to 11, up to stop 2
+- **Git branch:** `feat/knowledge-graph`
+- **Sent by:** Mariam
+- **Model:** session on Fable 5.2 (`claude-fable-5-2`). No sub-agent. The extraction run, the graph-mode answers and the judge used the local `qwen3:8b`, and the index the local `bge-m3`, through the model interface, inside pipeline jobs.
+
+**Message:** (pasted as one block, with no other words; the table of
+the seven fixes is as it arrived)
+```text
+Stop 1 is reviewed on feat/knowledge-graph at b037bb8: the 581 unit tests pass on my side, lint and the contact scan are clean. The ontology is accepted as it is (D-106): seven node types, ten edge types, the model creates no node. The trial report says what it does not know, which is what I wanted.
+
+Go, start the run. Answers to your three questions:
+
+Start the long run now: yes. The answers are cached, so the seed fixes below are applied afterwards without a model call.
+Add the 84 chunks: yes. State the rest (amenities in chunks that were not read) as a limit in the ontology and in the report, as you already do.
+Names the seed lacks: yes. After the run, add the full list of rejected landmark and project names, ranked by the number of listings, to a second check file. Leave general words and plain place names out of it, with the rule you used to leave them out. Nothing from that list enters the seed before I mark it.
+The seed check is done. The marked file is graph/check-landmarks.md in the working folder, not committed. Each entry was compared with its listings and with what is known of the place, with a helper, and I went through the marks. Record it that way, with today's date, and commit the file as marked. The result: 52 right, 7 to fix.
+
+Entry	Fix
+boulevard-heights	The place is wrong: the three listings put it on the Mirna Chalouhi highway in Baouchriye / Jdeideh / Sin El Fil, not in Tripoli. Place: Baouchriye, Metn.
+le-mall-sin-el-fil	"Only in Metn" is too wide, because Le Mall Dbayeh is also in Metn. Only for listings in Sin El Fil and Horsh Tabet.
+grand-lycee	"Lycée Français" is written of other French schools too. Only for listings in Beirut.
+saint-george-hospital	There is another Saint George Hospital in Hadath. Only for listings in Beirut.
+eastwood-college	It has a second campus in Kafarshima. Only for listings in Metn.
+aqua-marina	Add the names "AquaMarina" and "Aqua Marina 2".
+raouche-rock	Add the names "Raouche Rocks" and "Rouche rocks".
+Apply the seven fixes, regenerate the check file so that it shows them, and say how many edges each fix changed once the run is over.
+
+After the run, before anything is built on the model edges:
+
+A fresh reading. Read 60 model edges chosen by a rule fixed before you look (not from the 62 trial chunks): 20 NEAR, 20 HAS_AMENITY and 20 IN_PROJECT, or all of them if there are fewer than 20. Report the share that is right per edge type. IN_PROJECT has not been seen on the real model yet, so this is its first number.
+A mention is not nearness. Confidence 4965 says "perfect for LAU students" and Confidence 13689 says "NDU highway". Tell me what the model did with these two, and count such cases in the reading.
+Write no new rule on the 60. If the reading shows a fault worth a rule, say so and keep the 60 as the measure; a rule is then judged on other chunks.
+The two known faults (a public car park counted as the listing's parking, "not included" next to an amenity) stay as named limits unless a simple rule with no model call removes them without losing true edges.
+Report the run itself: chunks done, failed and dead-lettered, hours, and rejects by reason.
+Alongside the run, build points 5 to 11 of the plan in the same order as before (resolution with the 20 merges file, Arabic place names, traversal and its API, updates, graph mode of /ask, graph view, graph-mode evaluation). Two things to keep in mind:
+
+Graph mode will be judged first on the 8 multi-hop questions, where plain RAG got 1 of 8. H01 (near NDU), H02 (near AUB) and H04 (near USEK) are exactly the NEAR questions: the three wrong citations of the hand check were listings in the wrong place, which a NEAR edge with evidence should not allow.
+A question about amenities must not be answered from HAS_AMENITY alone, because that edge is incomplete. Say in the answer path which mode found what.
+Stop 2 as planned: the pull request open, the 20 merges file and the second seed check file ready for me, and the graph-mode table next to the large RAG run.
+
+Rules as before: decisions in DECISIONS.md, the prompt log, real numbers only, say what went wrong, nothing paid, no download without asking, never docker compose down -v, no contact details stored. If P16 goes past three days from its start, stop and tell me what you would cut.
+```
+
+**Why I asked this:** To start the long run with the checked seed, and
+to have the graph built, read and measured up to stop 2.
+
+**What Claude did:**
+- **Seed check recorded** (D-110): the marked file committed as it
+  was, with the date and the way it was made; the seven fixes applied
+  to `graph/landmarks.yaml`; the check file regenerated.
+- **The long run** started at 13:41 and ended at 18:15: 1,178 chunks,
+  all done, none failed or dead-lettered, 4 h 34 min, one answer not
+  valid. Rejects by reason, edges by type and what went wrong are in
+  `docs/evidence/graph-extraction.md`, section 8.
+- **Alongside the run, points 5 to 11** in the order given: the
+  resolver and the 20 merges file (D-111); Arabic place names for the
+  graph and for retrieval, with their own check file (D-112);
+  traversal in SQL and `GET /graph/nodes/{id}/neighbors` (D-113);
+  updates through the index job (D-114); graph mode of `/ask` with the
+  answer path (D-115); the Graph page and the graph mode of the Ask
+  page in both languages; `eval run --mode graph`.
+- **The rule of the fresh reading** fixed and committed before the run
+  ended (D-116), then the reading: `NEAR` 20 of 20 right,
+  `HAS_AMENITY` 19 of 20, `IN_PROJECT` 2 of 2 (only two exist). The
+  reader was Claude. No rule written from them (D-117).
+- **The two named listings:** 4965 has a right `NEAR lau-byblos` from
+  "5 minutes from LAU"; 13689 has a wrong `NEAR ndu` from "NDU
+  highway". Mentions in the 20 read: none.
+- **The seven fixes** measured on the stored answers: one edge added
+  (Raouche), nothing else changed.
+- **Second seed check file:** 139 names listed of 527, with the rule
+  that leaves the others out.
+- **Graph mode evaluated** on the 30 questions and set next to the
+  `large` RAG run (`docs/evidence/evaluation.md`).
+- Documents: `docs/architecture/graph.md`, the ontology's sections on
+  resolution, names, updates and limits, the README, four screenshots.
+
+**What went wrong:**
+- **Graph mode did not beat the baseline by the judge's "correct":**
+  0 of 8 multi-hop answers against 1 of 8. Its score is higher (44%
+  against 31%) and the NEAR questions cite only expected listings, but
+  seven of eight are "partly correct".
+- **Graph mode made three answers worse:** H06 and M06 (the monthly
+  rent computed by the crawler, shown in the fields line, set against
+  the other site's yearly rent) and U02 (answered though it has no
+  answer). Not fixed: a fix now would be tuned on these questions.
+- **Projects called landmarks:** the model gives most projects of the
+  seed as landmarks, the validation refuses them for their type, and
+  ten listings lack an `IN_PROJECT` edge. Found while listing the
+  refused names. Not fixed (D-117).
+- **I recreated the database container during the run** by rebuilding
+  an image with `docker compose up -d --build`. Clean shutdown, no
+  data lost, the run went on. No `down -v` was run.
+- **A sweeper bug** sent one slow job round three times (about 11
+  minutes lost); fixed during the run with a unit test (`c393edf`).
+- The reading command failed on its first real use (a column that
+  does not exist in its display query); fixed, the choosing rule
+  untouched.
+- The first graph evaluation run stopped at its first question: I had
+  started the scenario project's build at the same time and the API
+  timed out. Run again alone; then the judging failed from the host
+  (the database is not reachable there) and was run inside the API
+  container.
+- The first full scenario run, made under that same load, had 7
+  failures and 2 errors: one stale test (it still expected `mode:
+  "graph"` to be refused) and the others deadlocks and their
+  followers. Run again alone with two crawl workers: 99 passed and 2 failed,
+  both faults of the tests (one counted the graph's read of a changed
+  page as an embedding call, one reused a text already in the cache).
+  After fixing them: 100 passed, 1 error, a deadlock in a fixture's
+  cleanup (it deletes a test site's pages while a pipeline job of
+  those pages is being written); that test file passes when run
+  alone. The deadlock is not fixed. My second run had failed because
+  I started it with one crawl worker.
+- My word list of "general words" for the second check file needed a
+  second pass after the full run; it is dated in the code.
+
+**Questions and answers:** asked at stop 2, not yet answered:
+1. `same_property`: count "commercial" as the same type as office,
+   shop or warehouse? Recommended: no, keep it strict and named as a
+   limit (16 of the 22 pairs not joined differ by type).
+2. Projects called landmarks: add a rule with no model call that
+   makes `IN_PROJECT` when the name is a project of the seed and the
+   evidence says in/at? Recommended: yes, judged on a later crawl's
+   chunks, since I have seen the eleven cases.
+3. "NDU highway": add a rule that refuses a `NEAR` whose landmark is
+   only part of a road's name? Recommended: no, one edge of 124;
+   remove this one edge by hand instead, if you agree.
+4. The fields line of graph mode: show the price as the site gives it
+   (per year) with the computed monthly figure marked as computed?
+   Recommended: yes, and measured on new questions, not on H06 and
+   M06.
+5. Hand check of the graph run (`hand-check.md` is ready, empty): do
+   you want to mark it as for the RAG run? Recommended: yes, the ten
+   multi-hop and listing answers at least; the judge's "partly" on
+   H01, H02 and H04 is for left-out details only.
+
+**Outcome:** stop 2 reached. The pull request is open; the 20 merges
+file and the second seed check file are ready; the graph-mode table is
+next to the `large` RAG run.
+
+**Files changed:**
+- `graph/{landmarks.yaml,ontology.md,check-landmarks.md,check-merges.md,check-landmarks-2.md,check-place-names.md,reading-edges.md}`;
+- `config/place-names-ar.yaml`, `prompts/answer_graph.v1.md`,
+  `prompts/README.md`;
+- `src/crawler/graph/` (`resolve`, `names`, `traverse`, `update`,
+  `reading`, `lacking` and the earlier modules),
+  `src/crawler/rag/{answer,graph_answer,retrieve}.py`,
+  `src/crawler/core/documents.py`, `src/crawler/worker/crawl/store.py`,
+  `src/crawler/pipeline/outbox.py`,
+  `src/crawler/pipeline/run.py`, `src/crawler/scheduler/engine.py`,
+  `src/crawler/api/` (graph router, schemas, the Ask request),
+  `src/crawler/evaluation/{runner,commands,report}.py`,
+  `src/crawler/cli.py`, `scripts/seed_fix_effect.py`;
+- `ui/src/views/{Graph.tsx,graphParts.ts,Ask.tsx,askParts.ts}`,
+  `ui/src/api/{types,endpoints}.ts`, `ui/src/App.tsx`,
+  `ui/src/i18n/locales/{en,ar}.json`, `ui/scripts/ask.test.mjs`;
+- `tests/unit/test_graph.py`, `test_scheduler_and_testsite.py`,
+  `tests/scenarios/test_graph.py`, `test_rag.py`, `test_pipeline.py`;
+- `eval/results/graph-large-d937523658/`;
+- `docs/architecture/graph.md`, `docs/evidence/{graph-extraction,evaluation}.md`,
+  `docs/screenshots/17` to `20`, `README.md`;
+- `docs/ai-log/{DECISIONS,PROGRESS,PROMPT_LOG}.md`.
+
+**Commits and pull requests:** from `7fd3e80` to the commit of this
+entry on `feat/knowledge-graph` (among them `cb24580`, `5c0f99b`,
+`2ddc190`, `b3add68`, `d557827`, `6d3a361`, `a3824e5`, `1bcf937`,
+`c393edf`, `b7604cd`, `2d5190e`, `58a8c94`). Issue
+[#51](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/51).
+Last commits `256012c`, `5bbe5b3`. Pull request
+[#52](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/52).
+
+**Next step:** Mariam reviews the pull request, marks the two check
+files and answers the five questions.
+
+## Entry #80
+- **Date and time:** 2026-12-09 15:45 (UTC+02:00)
+- **Phase:** P16 — the knowledge graph, during the long run
+- **Git branch:** `feat/knowledge-graph`
+- **Sent by:** Mariam
+- **Model:** session on Fable 5.2 (`claude-fable-5-2`). No sub-agent.
+
+**Message:**
+```text
+Thanks. Carry on as planned; I'll wait for Stop 2.
+```
+
+**Why I asked this:** To let the work go on to stop 2 without further
+questions.
+
+**What Claude did:** Checked the run (454 of 1,178 chunks at that
+moment, no dead letters) and carried on; everything done after it is
+in entry #79.
+
+**Questions and answers:** none.
+
+**Outcome:** stop 2 reached the same evening (entry #79).
+
+**Files changed:** none of its own.
+
+**Commits and pull requests:** logged with entry #79, in the same
+commit.
+
+**Next step:** as in entry #79.
+
+## Entry #81
+- **Date and time:** 2026-12-10 00:09 (UTC+02:00)
+- **Phase:** P16 — the knowledge graph: the review of pull request #52
+- **Git branch:** `feat/knowledge-graph`
+- **Sent by:** Mariam
+- **Model:** session on Fable 5.2 (`claude-fable-5-2`). No sub-agent. The graph-mode answers and the judge used the local `qwen3:8b`, and the index the local `bge-m3`, through the model interface, inside pipeline jobs. The scenario runs used the fake models.
+
+**Message:** (pasted as one block, with no other words)
+```text
+Pull request #52 is reviewed at `6da9612`. The 640 unit tests pass on my side, lint and the contact scan are clean, and graph mode answers on `lr-dev`. I am not merging it yet: one CI check is red and there are faults below to fix first. The report is honest about what did not work, including "0 of 8 fully correct" on multi-hop; keep it that way.
+Why CI is red. The "Containers" job waits for `active_workers == 6` on the health endpoint; with `worker-extract` there are 7, so it never passes. Fix the workflow, and fix the deadlock in the scenario fixture's cleanup instead of leaving it: I want one full scenario run with no error before the merge.
+The four checks are done. The marked files are in the working folder, not committed. Each was compared with the listings and with what is known of the places, with a helper, and I went through the marks. Record it that way, with today's date, and commit the files as marked.
+
+* graph/check-merges.md: 18 right, 2 wrong (merges 108 and 109, both `same_property`). Undo them.
+* graph/check-place-names.md: the 246 names are right; one second spelling to add (Assia). The 45 localities without a name include the largest ones (Dbayeh 83 listings, Zalka 74, Jal El Dib 66, Mansourieh, Hazmieh, Jdeideh, Antelias): 31 names are written in the last column. The "Other in …" rows and four I do not know stay empty.
+* graph/check-landmarks-2.md: 31 to add, 108 to leave out. Of the 31, nine are other names of entries the seed already has, and four are a second spelling of a new entry; the notes say which. Add them to the seed, apply them to the cached answers without a model call, and report how many edges they add.
+* eval/results/graph-large-d937523658/hand-check.md: 8 correct, 2 partly correct (M02, L01), none wrong; 16 of the 18 citations hold; one wrong period. Both faults are in M02: the duplex is given as 300 m² when the listing says 200 m² with a 100 m² terrace, and a villa is listed among the apartments with "$5,834 monthly" where its listing says $70,000 a year. H01, H02 and H04 are correct: they cite only the expected listings. Put the hand check next to the RAG one in `evaluation.md` (RAG: 5 correct, 4 partly, 1 wrong, 18 of 21), and say where the judge differs.
+
+`same_property` is too loose. The sample has 7 of them, 2 wrong, so I read all 16. My reading: 7 are one property (107, 115, 116, 118, 119, 120, 121), 3 are two properties (108, 109, and 114, where one page has 3 bathrooms and a garden and the other 4 bathrooms in a gated community), and for 6 the texts do not let me tell (110, 111, 112, 113, 117, 122). Undo 114 too. Then:
+
+* Add to the rule: no stated field may disagree (bathrooms, furnished, floor) when both pages give it. Say how many of the 16 it keeps and which of my three "wrong" it catches.
+* An answer must not say two listings are the same property as a fact. Word it as "probably the same property (same place, type, area and rent)".
+* Report the rule's precision as it is: 7 right, 3 wrong, 6 undecided of 16, and say the rule was tightened after reading all of them, so the new number is not a fair measure.
+
+Answers to your questions
+
+1. "Commercial" as the same type as office, shop or warehouse: no. Keep it strict and name the limit.
+2. A model-free rule for `IN_PROJECT` when the name is a seed project and the evidence says in/at: yes. On `lr-dev` I asked "Which chalets are for rent in Samaya in Kaslik?" and got seven chalets presented as in Samaya, one of them in Solemar and two with no mention of Samaya, because the edges are missing and the walk fell back to the locality. Read every edge the rule makes and report the count that is right; say that you had seen the cases.
+3. A `NEAR` whose landmark is only part of a road's name: a rule, not a deletion by hand. A hand-deleted edge comes back on the next run. Refuse a `NEAR` when the name in the evidence is followed directly by highway, road, street or their Arabic words. Report how many edges it removes and read each one.
+4. The fields line showing the price as the site gives it, with the monthly figure marked as computed: yes. The M02 villa above is the same fault. Measure it on new questions, not on H06 and M06.
+5. The hand check of the graph run: done, above.
+
+Faults I saw on `lr-dev` with new questions. Fix the cause, not the question; none of these is an evaluation question.
+
+* The property type asked for is not kept. "ما هي المكاتب المعروضة للإيجار قرب مستشفى الروم في الأشرفية؟" asks for offices and was answered with three shops, introduced as offices. If the question names a type, the listings walked must be of that type, in both languages; if none is, say so.
+* A fallback to the locality must be said. When no edge to the named project or landmark exists and the walk falls back to the place, the answer must say "in Kaslik", not "in Samaya".
+* One listing cited twice. "…near the US Embassy with a terrace, and is it listed on more than one site?" cited PBM's English and Arabic page of the same listing as [5] and [6]. A listing folded by `same_listing` is one source.
+* A doubtful figure. In the Samaya answer a 28 m² chalet is given at 7,000 USD per month. Check that listing's period; if the crawler's period is wrong, list it in `data-issues.md`.
+* The Jbeil answer near LAU was good: seven listings, each with a `NEAR` edge and its evidence.
+
+Data issues to list: PBM reference 11031173 says US$117,000 a year on its English page and US$36,000 on its Arabic page; PBM reference 11031042 carries a sale price of 3.2 million on a rental page, with an unknown period.
+Then, in this order: one full scenario run with no error, the graph-mode evaluation run again after the fixes (same 30 questions, same runner, new results folder, the old one kept), the table updated, CI green, and tell me. Do not tune anything on the 30 questions; if a number goes down, report it as it is.
+Rules as before: decisions in `DECISIONS.md`, the prompt log, real numbers only, say what went wrong, nothing paid, no download without asking, never `docker compose down -v`, no contact details stored, no image rebuild that recreates the database container.
+```
+
+**Why I asked this:** To have the faults of the review fixed at their
+cause, the four checks recorded, and the graph run measured again
+before the merge.
+
+**What Claude did:**
+- **The four marked files** committed as marked (`739f3a7`) and
+  recorded with the date and the way they were made
+  (`graph-extraction.md` section 13, `evaluation.md`).
+- **CI and the cleanup deadlock** (`9854b25`): the workflow waits for
+  seven workers; the scenario fixture now waits until no pipeline job
+  of the site is running before it deletes, and tries again on a
+  deadlock.
+- **Merges 108, 109 and 114 undone by hand; `same_property`
+  tightened** (D-118): no stated field may disagree (bedrooms,
+  bathrooms, furnished, floor). It keeps 11 of the 16; it catches 108
+  and 114 and **not 109**; it also ends 120 and 121, which Mariam read
+  as one property, and 122. Precision reported as it was: 7 right, 3
+  wrong, 6 undecided of 16.
+- **The seed** (D-122): 19 new entries and 12 more names (78 entries);
+  31 Arabic place names and a second spelling for Assia. `graph
+  reapply` applies the 1,178 cached answers with no model call: `NEAR`
+  124 to 147, `IN_PROJECT` 2 to 15. The new names add 27 edges by
+  themselves. 41 chunks that now pass the prefilter were never read by
+  the model and are left unread.
+- **Road rule** (D-119): 2 facts refused, 1 edge removed (13689 to
+  NDU); both read.
+- **Project rule** (D-120): 10 edges, all read by Claude from their
+  evidence, 10 right; Claude had seen all ten cases before, so it is
+  not a fair measure.
+- **Graph answers** (D-121, prompt `answer_graph.v2`): the asked type
+  is kept, and when no listing is of it the job says so itself; a
+  fallback to the place is said by the job; one source per listing;
+  "probably the same property", checked and asked again; the price as
+  the site states it, the computed monthly figure marked.
+- **Answer jobs got their own time limit** (`a7de705`): a long answer
+  hit the common 90 s limit three times in a row during the tests.
+- **Data issues** listed: PBM 11031173 and 11031042, and iSOLD
+  NE15.C.37 (the 28 m² chalet: the price field of the site says
+  "$7,000 / month", its text "Yearly rent : 7500$"; the period the
+  crawler holds is the one of the field) and iSOLD MT12.V.2 (the villa
+  of M02).
+- **Hand check of the graph run** put next to the RAG one in
+  `evaluation.md`, with the four answers where the judge differs (it
+  is stricter in all four).
+- **Scenario run:** 101 passed, 2 deselected, no error, in 11 min 22 s
+  on the throwaway stack with rebuilt images.
+- **Graph evaluation run again:**
+  `eval/results/graph-large-3e8f4b8104/`, the old folder kept. Table
+  in `evaluation.md`.
+- **The price line measured on five new questions**, not on H06 and
+  M06.
+
+**What went wrong:**
+- Windows Update restarted the laptop at 01:40 in the middle of a
+  scenario run. Docker and the stacks came back; `lr-dev` kept its
+  3,403 listings and the same database container. Ollama had to be
+  started again.
+- The first scenario run of the night passed, but its test image had
+  failed to build (`uv sync` in the build), so it ran with the old
+  fixture and does not count. In the run the restart cut off, one
+  test had failed
+  (`test_a_throttled_data_request_pauses_the_host_and_is_retried`);
+  its file passed twice afterwards (11 of 11) and the full run after
+  that was clean. Its output was lost with the restart, so the cause
+  is not known.
+- The evaluation runner stopped at H05 on a time-out of its connection
+  to the API and was started again; it kept the 15 finished answers.
+- **The score of the judge did not move: 65% before and after.**
+  Multi-hop 44% to 56%, listing 50% to 75%; multi-source 42% to 33%
+  and unanswerable 75% to 50%. M04 and M05 went from partly to wrong:
+  the model now writes the computed monthly figure as the price. U03
+  is answered with a sentence that says the answer is not there, where
+  it was refused. The one multi-hop "correct" (H04) is the judge
+  grading the same answer differently.
+- **The price line does not do what it was for:** of five new
+  questions about one property given per year on one site and per
+  month on the other, none is answered right and one partly.
+- The model still left out three chalets under 1,000 USD in the Kaslik
+  test question. Not touched.
+
+**Questions and answers:** the answers of Mariam to the five questions
+of stop 2 are in her message. New questions, each with a
+recommendation:
+1. Read the 41 chunks the model has never read (they name a new seed
+   entry)? Local model, no cost, about ten minutes. Recommended: yes.
+2. The tightened `same_property` ends two pairs you read as one
+   property (120, 121: one site counts a bathroom less). Keep it
+   strict, or take bathrooms out? Recommended: keep it strict; the
+   answer says "probably" either way.
+3. A listing typed "commercial" counts as an office, shop or warehouse
+   only when its title says so. That rule is mine. Recommended: keep.
+4. Let the job itself state whether two monthly rents are equal (a
+   note to the model, like the fallback sentence), and show the
+   computed figure only there? It is what the five new questions and
+   M04/M05 point to. Recommended: yes, as its own small change,
+   measured on new questions again.
+5. Your message counts nine other names of existing seed entries; the
+   notes of the file give eight (and 19 new, 4 second spellings). I
+   recorded eight. Tell me if one is missing.
+
+**Outcome:** the faults of the review are fixed at their cause except
+the comparison of rents, which is measured and not fixed; the CI
+result is in the reply. The pull request waits for Mariam.
+
+**Files changed:** `.github/workflows/ci.yml`,
+`tests/scenarios/conftest.py`, `src/crawler/graph/` (`resolve.py`,
+`extract.py`, `seed.py`, `commands.py`, `names.py`),
+`src/crawler/cli.py`, `src/crawler/rag/` (`graph_answer.py`,
+`answer.py`), `src/crawler/core/settings.py`,
+`src/crawler/worker/app.py`, `src/crawler/scheduler/engine.py`,
+`prompts/answer_graph.v2.md`, `prompts/README.md`,
+`graph/landmarks.yaml`, `graph/ontology.md`, the four check files,
+`config/place-names-ar.yaml`, `tests/unit/`, `docs/evidence/`
+(`graph-extraction.md`, `evaluation.md`, `data-issues.md`),
+`docs/ai-log/`, `eval/results/graph-large-3e8f4b8104/`.
+
+**Commits and pull requests:** `739f3a7`, `9854b25`, `54239e0`,
+`cc23d34`, `51c1b95`, `3a5ff02`, `a7de705`, `0c69140`, `eca80d8`, then
+the evaluation results and this log; pull request
+[#52](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/52).
+
+**Next step:** the review by Mariam and her answers to the five
+questions.

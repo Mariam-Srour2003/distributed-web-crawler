@@ -28,6 +28,7 @@ other pipeline job.
 """
 
 import time
+from collections.abc import Callable
 from typing import Any
 
 from crawler.core import models as m
@@ -74,12 +75,14 @@ def parse_answer(data: dict[str, Any] | None) -> tuple[bool, str, list[int]]:
     return found, text.strip(), numbers
 
 
+def source_heading(source: dict[str, Any]) -> str:
+    """The first line of a source, after its number."""
+    heading = f" · Section: {source['heading_path']}" if source.get("heading_path") else ""
+    return f"Website: {source['site_key']} · Title: {source['title']}{heading}"
+
+
 def source_block(number: int, source: dict[str, Any]) -> str:
-    heading = f" · Section: {source['heading_path']}" if source["heading_path"] else ""
-    return (
-        f"[{number}] Website: {source['site_key']} · Title: {source['title']}{heading}\n"
-        f"{source['text']}"
-    )
+    return f"[{number}] {source_heading(source)}\n{source['text']}"
 
 
 def describe(number: int, hit: retrieve.Hit, chunk: dict[str, Any]) -> dict[str, Any]:
@@ -141,6 +144,7 @@ def answer(settings: Settings, job_id: int, token: str, payload: dict[str, Any])
             k=settings.rrf_k,
             per_site=settings.rag_site_floor,
             max_distance=settings.rag_max_distance,
+            place_names=settings.rag_place_names,
         )
         usable = [hit for hit in found.hits if hit.chunk_id is not None]
         picked = pick_balanced(
@@ -169,6 +173,7 @@ def answer(settings: Settings, job_id: int, token: str, payload: dict[str, Any])
                 round(found.best_distance, 4) if found.best_distance is not None else None
             ),
             "max_distance": settings.rag_max_distance,
+            "place_spellings": list(found.spellings),
             "sources_per_site": _per_site(sources),
             # The fused order before the sources are balanced across
             # sites: what Recall@5 is measured on (P15).
@@ -181,25 +186,41 @@ def answer(settings: Settings, job_id: int, token: str, payload: dict[str, Any])
     }
 
     if not sources or refusal.refuse_before_model(found.best_distance, settings.rag_max_distance):
-        timings["model"] = 0.0
-        return {
-            **base,
-            "status": "refused",
-            "refusal": refusal.RETRIEVAL,
-            "answer": None,
-            "citations": [],
-            "model": None,
-            "seconds": _rounded(timings),
-        }
+        return {**base, **refused_before_model(refusal.RETRIEVAL, timings)}
 
+    texts = {s["n"]: chunks[s["chunk_id"]]["text"] for s in sources}
+    return {**base, **ask_model(settings, PROMPT_VERSION, question, sources, texts, timings)}
+
+
+def ask_model(
+    settings: Settings,
+    prompt_version: str,
+    question: str,
+    sources: list[dict[str, Any]],
+    texts: dict[int, str],
+    timings: dict[str, float],
+    headings: dict[int, str] | None = None,
+    extra: dict[str, str] | None = None,
+    more_problems: Callable[[str], list[str]] | None = None,
+) -> dict[str, Any]:
+    """Ask the model, review its answer, ask once more if needed (both modes).
+
+    `texts` is what the model is shown of each source and what the
+    figures are checked against. Returns the part of the result that
+    comes from the model: status, answer, citations, warnings, usage.
+    `extra` fills further placeholders of the prompt's user part (the
+    notes of the graph walk). `more_problems` names further faults of an
+    answer text that are worth asking again for (graph mode: a rule's
+    match given as a fact).
+    """
     clock = time.monotonic()
     llm = language_model(settings)
-    prompt = prompts.load(settings.prompts_dir, PROMPT_VERSION)
-    filled = prompt.fill(
-        question=question,
-        sources="\n\n".join(source_block(s["n"], chunks[s["chunk_id"]]) for s in sources),
-    )
-    texts = {s["n"]: chunks[s["chunk_id"]]["text"] for s in sources}
+    prompt = prompts.load(settings.prompts_dir, prompt_version)
+    blocks = []
+    for source in sources:
+        heading = (headings or {}).get(source["n"]) or source_heading(source)
+        blocks.append(f"[{source['n']}] {heading}\n{texts[source['n']]}")
+    filled = prompt.fill(question=question, sources="\n\n".join(blocks), **(extra or {}))
     completion = llm.complete(
         prompt.system, filled, schema=SCHEMA, max_tokens=settings.answer_max_tokens
     )
@@ -207,15 +228,16 @@ def answer(settings: Settings, job_id: int, token: str, payload: dict[str, Any])
     model_found, raw, _listed = parse_answer(completion.data)
     review = review_answer(raw, texts)
     retry: dict[str, Any] | None = None
-    if model_found and review.problems and prompt.retry:
-        retry = {"problems": review.problems, "first_answer": review.text}
+    problems = review.problems + (more_problems(review.text) if more_problems else [])
+    if model_found and problems and prompt.retry:
+        retry = {"problems": problems, "first_answer": review.text}
         clock_retry = time.monotonic()
         completion = llm.complete(
             prompt.system,
             filled
             + "\n\n"
             + prompt.fill_retry(
-                previous=review.text, problems="\n".join(f"- {p}" for p in review.problems)
+                previous=review.text, problems="\n".join(f"- {p}" for p in problems)
             ),
             schema=SCHEMA,
             max_tokens=settings.answer_max_tokens,
@@ -226,7 +248,6 @@ def answer(settings: Settings, job_id: int, token: str, payload: dict[str, Any])
     timings["model"] = time.monotonic() - clock
     reason = refusal.refusal_after_model(model_found, review.checked.supported)
     return {
-        **base,
         "status": "refused" if reason else "answered",
         "refusal": reason,
         "answer": review.checked.text if not reason else None,
@@ -245,6 +266,19 @@ def answer(settings: Settings, job_id: int, token: str, payload: dict[str, Any])
         },
         "seconds": _rounded(timings),
         "_usage": usage,
+    }
+
+
+def refused_before_model(reason: str, timings: dict[str, float]) -> dict[str, Any]:
+    """The model part of a result when the job refuses without calling the model."""
+    timings["model"] = 0.0
+    return {
+        "status": "refused",
+        "refusal": reason,
+        "answer": None,
+        "citations": [],
+        "model": None,
+        "seconds": _rounded(timings),
     }
 
 

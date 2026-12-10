@@ -1,0 +1,322 @@
+# Arabic names of the localities the crawled sites taught the places table.
+#
+# Why: the sites write most localities in Latin letters only, even on
+# their Arabic pages (PBM writes "Dfouny"), so the places table had an
+# Arabic name for 26 of its 291 localities and a question in Arabic
+# ("الدفوني") could not reach the listing (evaluation question S09).
+#
+# Source: written by hand for this project (P16, prompt log entry #79)
+# from general knowledge of Lebanese place names. It was not copied from
+# a dataset.
+#
+# Checked on 2026-12-10 (prompt log entry #81) with
+# `graph/check-place-names.md`: each name was compared with what is
+# known of the place, with a helper, and Mariam went through the marks.
+# The 246 names were right; a second spelling was added for Assia, and
+# 31 localities that had no name got the one written in the check file
+# (Dbayeh, Zalka, Jal El Dib and others). A name that is wrong is
+# removed here and `graph seed` run again.
+#
+# Format: district -> English name as the places table has it -> the
+# Arabic name. A list gives the name first, then other Arabic spellings.
+# A locality that is missing here simply keeps no Arabic name.
+#
+# Two spellings of one place ("Gemmayze", "Gemmayzeh") get the same
+# Arabic name. The graph's resolver then folds the two Place nodes into
+# one (rule `same_name`); the places table itself is not changed.
+#
+# Left out on purpose: "Other in ..." (not a place), and the localities
+# the check left empty because their Arabic name is not known.
+
+names:
+  Aley:
+    Aabediyeh: العبادية
+    Ainab: عيناب
+    Aley Town: عاليه
+    Bchamoun: بشامون
+    Bhamdoun: بحمدون
+    Blaybel: بليبل
+    Choueifat: الشويفات
+    Dawhet Aaramoun: دوحة عرمون
+    Khaldeh: خلدة
+    Sawfar: صوفر
+    Souk el Gharb: سوق الغرب
+  Baabda:
+    Ain El Remmaneh: عين الرمانة
+    Baabda Town: بعبدا
+    Brazilia: برازيليا
+    Chouit: شويت
+    Faiyadiyeh: الفياضية
+    Furn El Chebbak: فرن الشباك
+    Hadath: [الحدث, حدث]
+    Haret Hreik: حارة حريك
+    Hazmieh: الحازمية
+    Jamhour: الجمهور
+    Louaizeh: اللويزة
+    Mar Takla: مار تقلا
+    New Mar Takla: نيو مار تقلا
+    Wadi Chahrour: وادي شحرور
+    Yarzeh: اليرزة
+  Batroun:
+    Assia: [آسيا, أصيا]
+    Basbina: بسبينا
+    Batroun Town: البترون
+    Chekka: شكا
+    Kfar Abida: كفرعبيدا
+  Beirut:
+    Abdel Wahab: عبد الوهاب
+    Achrafieh: [الأشرفية, أشرفية]
+    Adlieh: العدلية
+    Aicha Bakkar: عائشة بكار
+    Ain Al Mraiseh: عين المريسة
+    Ain Al Tineh: عين التينة
+    Ain el Mraiseh: عين المريسة
+    Ain el Tineh: عين التينة
+    Akkawi: العكاوي
+    Al Zarif: الظريف
+    Azarieh: العازارية
+    Bab idris: باب إدريس
+    Badaro: بدارو
+    Batrakieh: البطركية
+    Bauchriyeh: البوشرية
+    Baydoun: بيضون
+    Bechara el Khoury: بشارة الخوري
+    Beirut Port: مرفأ بيروت
+    Bir Hassan: بئر حسن
+    Bliss: بليس
+    Burj Abi Haidar: برج أبي حيدر
+    Caracas: كاراكاس
+    Charles Malek: شارل مالك
+    Clemenceau: كليمنصو
+    Cola: الكولا
+    Corniche el Nahar: كورنيش النهر
+    Dekouane: الدكوانة
+    Dfouny: الدفوني
+    Down Town: [وسط بيروت, وسط المدينة, داون تاون]
+    Downtown: [وسط بيروت, وسط المدينة, داون تاون]
+    Fasouh: فسوح
+    Fassouh: فسوح
+    Furn el Hayek: فرن الحايك
+    Geitawi: الجعيتاوي
+    Gemmayze: الجميزة
+    Gemmayzeh: الجميزة
+    Hamra: [الحمرا, الحمراء]
+    Hotel Alexandre: أوتيل ألكسندر
+    Hotel Dieu: أوتيل ديو
+    Istiklal street: شارع الاستقلال
+    Jnah: الجناح
+    Karm el Zeitoun: كرم الزيتون
+    Kaskas: قصقص
+    Koraytem: قريطم
+    Kornish El Mazraa: كورنيش المزرعة
+    Lebanon Street: شارع لبنان
+    Lycee: الليسيه
+    Manara: المنارة
+    Mar Elias: مار الياس
+    Mar Mikhael: مار مخايل
+    Mar Mitr: مار متر
+    Mar Mkhayel: مار مخايل
+    Marfaa: المرفأ
+    Mathaf: المتحف
+    Mazraa: المزرعة
+    Mirna chalouhi: ميرنا الشالوحي
+    Mono: مونو
+    Monot: مونو
+    Msaytbeh: المصيطبة
+    Nahr: النهر
+    Nasra: الناصرة
+    Pasteur: باستور
+    Ramleh el Bayda: [الرملة البيضاء, الرملة البيضا]
+    Ramlet el Bayda: [الرملة البيضاء, الرملة البيضا]
+    Raouche: الروشة
+    Ras Al Nabaa: رأس النبع
+    Ras Beirut: رأس بيروت
+    Ras el Nabaa: رأس النبع
+    Rawche: الروشة
+    Rizk: رزق
+    Rmeil: الرميل
+    Sadat: السادات
+    Saifi: الصيفي
+    Saifi Village: [الصيفي فيلدج, قرية الصيفي, صيفي فيلج]
+    Saint Nicolas: مار نقولا
+    Sakiet al janzeer: ساقية الجنزير
+    Sakyet el Janzir: ساقية الجنزير
+    Salim Slam: سليم سلام
+    Saloumi: السلومي
+    Sanayeh: الصنايع
+    Sassine: ساسين
+    Saydeh: السيدة
+    Sioufi: السيوفي
+    Snoubra: الصنوبرة
+    Sodeco: السوديكو
+    Solidere: سوليدير
+    Spears: سبيرز
+    Starco: ستاركو
+    Sursock: سرسق
+    Sursok: سرسق
+    Tabaris: التباريس
+    Tallet el Khayat: تلة الخياط
+    Tariq el Jdideh: الطريق الجديدة
+    Trabaud: ترابو
+    Verdun: فردان
+    Wata el Msaytbeh: وطى المصيطبة
+    Zahrat al Ihsan: زهرة الإحسان
+    Zahret el ihsan: زهرة الإحسان
+    Zaytuna bay: الزيتونة باي
+  Chouf:
+    Bsaba: بسابا
+    Jiyyeh: الجية
+    Naameh: الناعمة
+    Rmeileh: الرميلة
+  Jbeil:
+    Aamchit: عمشيت
+    Aannaya: عنايا
+    Amchit: عمشيت
+    Barbara: البربارة
+    Blat: بلاط
+    Breij: بريج
+    Eddeh: إده
+    Ehmej: إهمج
+    Fidar: الفيدار
+    Halat: حالات
+    Hboub: حبوب
+    Hosrayel: حصرايل
+    Jbeil Town: [جبيل, مدينة جبيل]
+    Laqlouq: اللقلوق
+    Mastita: مستيتا
+    Monsef: المنصف
+    Nahr Ibrahim: نهر ابراهيم
+  Keserwan:
+    Aachqout: عشقوت
+    Adma w Dafnah: [أدما والدفنة, أدما]
+    Adonis: أدونيس
+    Ajaltoun: عجلتون
+    Ballouneh: بلونة
+    Bouar: البوار
+    Bqaatouta: بقعتوتة
+    Chnaniir: شننعير
+    Daroun: درعون
+    Dlebta: دلبتا
+    Faitroun: فيطرون
+    Faqra: فقرا
+    Faraya: فاريا
+    Fatqa: فتقا
+    Ghadir: غدير
+    Ghazir: غزير
+    Haret Sakher: حارة صخر
+    Harissa: حريصا
+    Hrajel: حراجل
+    Jeita: جعيتا
+    Jounieh: [جونيه, جونية]
+    Kaslik: الكسليك
+    Kfar Hbab: كفرحباب
+    Kfardebian: كفرذبيان
+    Kfaryassine: كفرياسين
+    Kfour: الكفور
+    Klayaat: القليعات
+    Maameltein: المعاملتين
+    Mayrouba: ميروبا
+    Okaibe: العقيبة
+    Safra: الصفرا
+    Sahel Alma: ساحل علما
+    Sarba: صربا
+    Sehayleh: السهيلة
+    Tabarja: طبرجا
+    Zouk Mikael: [ذوق مكايل, زوق مكايل]
+    Zouk Mosbeh: [ذوق مصبح, زوق مصبح]
+  Koura:
+    Amioun: أميون
+    Barsa: برسا
+    Bsarma: بصرما
+    Btouratij: بتوراتيج
+    Dahr el Ain: ضهر العين
+    Deddeh: دده
+    Kfaraakka: كفرعقا
+    Kfarsaroun: كفرصارون
+    Kousba: كوسبا
+    Nakhleh: النخلة
+    Ras Maska: راس مسقا
+  Metn:
+    Aaoukar: عوكر
+    Ain Saadeh: عين سعادة
+    Antelias: [أنطلياس, انطلياس]
+    Awkar: عوكر
+    Baabdat: بعبدات
+    Baouchriye: البوشرية
+    Bauchrieh: البوشرية
+    Bayada: البياضة
+    Beit Chabeb: بيت شباب
+    Beit El Chaar: بيت الشعار
+    Beit El Kiko: بيت الككو
+    Beit Mery: بيت مري
+    Beit Misk: بيت مسك
+    Biaqout: بياقوت
+    Bikfaya: بكفيا
+    Biyada: البياضة
+    Borj Hammoud: برج حمود
+    Bqennaya: بقنايا
+    Broummana: برمانا
+    Bsalim: بصاليم
+    Choueir: الشوير
+    Cornet Chahwan: قرنة شهوان
+    Dahr El Sawan: ضهر الصوان
+    Daychounieh: الديشونية
+    Dbayeh: [ضبية, الضبية]
+    Dekwaneh: الدكوانة
+    Dhour El Choueir: ضهور الشوير
+    Dik El Mehdi: ديك المحدي
+    Dora: الدورة
+    Douar: الدوار
+    El Mtein: المتين
+    Elissar: أليسار
+    Fanar: الفنار
+    Hbous: حبوس
+    Horsh Tabet: حرش تابت
+    Jal El Dib: جل الديب
+    Jdeideh: [الجديدة, جديدة المتن]
+    Jouret Al Ballout: جورة البلوط
+    Karantina: الكرنتينا
+    Khenchara: الخنشارة
+    Mansourieh: المنصورية
+    Mar Chaaya: مار شعيا
+    Mar Roukoz: مار روكز
+    Mazraat Yachouh: مزرعة يشوع
+    Mezher: مزهر
+    Mkalles: المكلس
+    Monteverde: مونتيفردي
+    Mtayleb: المطيلب
+    Naccache: النقاش
+    Nahr El Mott: نهر الموت
+    New Rawda: نيو روضة
+    Qornet Chehouane: قرنة شهوان
+    Qornet El Hamra: قرنة الحمرا
+    Rabieh: الرابية
+    Rabweh: الربوة
+    Roumieh: رومية
+    Sabtieh: السبتية
+    Sad El Baouchriyeh: سد البوشرية
+    Sin El Fil: سن الفيل
+    Tilal Ain Saade: تلال عين سعادة
+    Zaarour: الزعرور
+    Zakrit: زكريت
+    Zalka: الزلقا
+    Zaraaoun: زرعون
+  Nabatieh:
+    Habbouch: حبوش
+  Sidon:
+    Miye Ou Miye: المية ومية
+    Saida Downtown: وسط صيدا
+    Wastani: الوسطاني
+  Tripoli:
+    Al Bahsas: البحصاص
+    Al Mina: الميناء
+    Azmi: عزمي
+    Boulevard: البولفار
+    Dam wa Farz: الضم والفرز
+    Qalamoun: القلمون
+  Zahle:
+    Zahle Town: زحلة
+  Zgharta:
+    Ehden: إهدن
+    Majdalaya: مجدليا
+    Zgharta Town: زغرتا

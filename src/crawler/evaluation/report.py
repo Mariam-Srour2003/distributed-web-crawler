@@ -475,14 +475,22 @@ def baseline(runs: list[tuple[str, list[dict[str, Any]]]]) -> str:
     return "\n".join(lines)
 
 
+def run_name(config: dict[str, Any]) -> str:
+    """A run's name in a comparison: its setting, and what sets it apart."""
+    name = str(config["setting"])
+    if config.get("mode") == "graph":
+        return f"graph ({name})"
+    return f"{name} + place names" if config.get("rag_place_names") else name
+
+
 def compare(folders: list[Path], questions: list[Question]) -> str:
     """The settings side by side, the P18 baseline, and each run's disagreements."""
     summaries, all_rows = [], []
     for folder in folders:
         run, records = load_run(folder)
         rows = question_rows(questions, records)
-        summaries.append((run["config"]["setting"], summary(rows)))
-        all_rows.append((run["config"]["setting"], rows))
+        summaries.append((run_name(run["config"]), summary(rows)))
+        all_rows.append((run_name(run["config"]), rows))
     parts = [
         table(summaries),
         "",

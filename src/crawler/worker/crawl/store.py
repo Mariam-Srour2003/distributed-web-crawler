@@ -7,7 +7,7 @@ import logging
 import zlib
 from typing import TYPE_CHECKING
 
-from sqlalchemy import update
+from sqlalchemy import select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
@@ -17,6 +17,7 @@ from crawler.core.extract import extract_listing, extractor_version
 from crawler.core.fetcher import FetchResult
 from crawler.core.settings import Settings
 from crawler.core.sites import Site
+from crawler.pipeline.outbox import enqueue_reindex
 from crawler.worker.crawl.discover import enqueue_variants
 
 if TYPE_CHECKING:
@@ -182,3 +183,8 @@ def mark_reappeared(session: Session, claimed: Claimed) -> None:
             .values(page_id=page_id, crawl_id=claimed.crawl_id, event="reappeared")
             .on_conflict_do_nothing(constraint="uq_page_events_once")
         )
+        # The outbox: the Phase 2 side learns that the page is back.
+        for document_id in session.scalars(
+            select(m.Document.id).where(m.Document.page_id == page_id)
+        ):
+            enqueue_reindex(session, document_id)

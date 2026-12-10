@@ -49,11 +49,15 @@ export type RefusalKey =
   | "ask.refusal.retrieval"
   | "ask.refusal.model"
   | "ask.refusal.no_valid_citation"
+  | "ask.refusal.graph"
   | "ask.refusal.other";
 
 /** The text key that explains a refusal. */
 export function refusalKey(reason: string | null): RefusalKey {
-  return reason === "retrieval" || reason === "model" || reason === "no_valid_citation"
+  return reason === "retrieval" ||
+    reason === "model" ||
+    reason === "no_valid_citation" ||
+    reason === "graph"
     ? `ask.refusal.${reason}`
     : "ask.refusal.other";
 }

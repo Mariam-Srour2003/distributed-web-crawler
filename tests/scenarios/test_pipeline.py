@@ -95,11 +95,15 @@ def active_chunks() -> dict[int, dict[str, set[tuple[int, str]]]]:
 
 
 def calls_since(call_id: int) -> tuple[int, int]:
-    """(calls, embedded items) written to `model_calls` after `call_id`."""
+    """(embedding calls, embedded items) written to `model_calls` after `call_id`.
+
+    Only the embedding role: a changed page is also read again for the
+    graph (an `extract` call), which is not what these tests count.
+    """
     with session_scope() as session:
         calls, items = session.execute(
             select(func.count(), func.coalesce(func.sum(m.ModelCall.items), 0)).where(
-                m.ModelCall.id > call_id
+                m.ModelCall.id > call_id, m.ModelCall.role == "embed"
             )
         ).one()
     return calls, items

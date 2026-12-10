@@ -388,13 +388,15 @@ class PipelineJob(Base):
     __tablename__ = "pipeline_jobs"
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
-    kind: Mapped[str] = mapped_column(String(16))  # index | embed | query | answer
+    kind: Mapped[str] = mapped_column(
+        String(16)
+    )  # index | embed | query | answer | judge | extract
     # Empty for the jobs that are not about one document (query, answer).
     document_id: Mapped[int | None] = mapped_column(ForeignKey("documents.id", ondelete="CASCADE"))
     version_id: Mapped[int | None] = mapped_column(
         ForeignKey("document_versions.id", ondelete="CASCADE")
     )
-    setting: Mapped[str] = mapped_column(String(32), default="")
+    setting: Mapped[str] = mapped_column(String(48), default="")
     # Raised by a forced re-index, so that the same version can be done again.
     generation: Mapped[int] = mapped_column(Integer, default=0)
 
@@ -437,7 +439,7 @@ class PipelineDeadLetter(Base):
     kind: Mapped[str] = mapped_column(String(16))
     document_id: Mapped[int | None] = mapped_column(BigInteger)
     version_id: Mapped[int | None] = mapped_column(BigInteger)
-    setting: Mapped[str] = mapped_column(String(32))
+    setting: Mapped[str] = mapped_column(String(48))
     last_error: Mapped[str | None] = mapped_column(Text)
     attempts: Mapped[int] = mapped_column(Integer)
     unfinished_deliveries: Mapped[int] = mapped_column(Integer)
@@ -511,3 +513,145 @@ class User(Base):
     password_hash: Mapped[str] = mapped_column(String(128))
     role: Mapped[str] = mapped_column(String(16))  # admin | viewer
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+# --- the knowledge graph (P16, migration 0009, graph/ontology.md) -------------
+
+
+class KgNode(Base):
+    """An entity of the graph. `(type, key)` is its identity."""
+
+    __tablename__ = "kg_nodes"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    type: Mapped[str] = mapped_column(String(16))
+    key: Mapped[str] = mapped_column(String(200))
+    name: Mapped[str] = mapped_column(Text)
+    name_ar: Mapped[str | None] = mapped_column(Text)
+    properties: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
+    origin: Mapped[str] = mapped_column(String(16))
+    # Set by a resolver merge; cleared when the merge is undone.
+    merged_into: Mapped[int | None] = mapped_column(ForeignKey("kg_nodes.id", ondelete="SET NULL"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+    __table_args__ = (UniqueConstraint("type", "key", name="uq_kg_nodes_type_key"),)
+
+
+class KgAlias(Base):
+    """A name a node is found under."""
+
+    __tablename__ = "kg_aliases"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    node_id: Mapped[int] = mapped_column(ForeignKey("kg_nodes.id", ondelete="CASCADE"))
+    alias: Mapped[str] = mapped_column(Text)
+    alias_normalized: Mapped[str] = mapped_column(String(200), index=True)
+    lang: Mapped[str | None] = mapped_column(String(8))
+    source: Mapped[str] = mapped_column(String(32))
+
+    __table_args__ = (UniqueConstraint("node_id", "alias_normalized", name="uq_kg_aliases_once"),)
+
+
+class KgEdge(Base):
+    """A typed edge between two nodes; the ontology fixes what it may join."""
+
+    __tablename__ = "kg_edges"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    type: Mapped[str] = mapped_column(String(24))
+    source_id: Mapped[int] = mapped_column(
+        ForeignKey("kg_nodes.id", ondelete="CASCADE"), index=True
+    )
+    target_id: Mapped[int] = mapped_column(
+        ForeignKey("kg_nodes.id", ondelete="CASCADE"), index=True
+    )
+    properties: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
+    origin: Mapped[str] = mapped_column(String(16))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+    __table_args__ = (UniqueConstraint("type", "source_id", "target_id", name="uq_kg_edges_once"),)
+
+
+class KgExtraction(Base):
+    """The cached answer of the `extract` job for one chunk text."""
+
+    __tablename__ = "kg_extractions"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    cache_key: Mapped[str] = mapped_column(String(64), unique=True)
+    content_hash: Mapped[str] = mapped_column(String(64))
+    model: Mapped[str] = mapped_column(String(128))
+    prompt_version: Mapped[str] = mapped_column(String(64))
+    # False: the model gave no JSON of the asked shape, even when asked again.
+    valid: Mapped[bool] = mapped_column(Boolean)
+    calls: Mapped[int] = mapped_column(Integer, default=1)
+    output: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    raw_text: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class KgEvidence(Base):
+    """Why an edge exists: the version, the chunk and the passage."""
+
+    __tablename__ = "kg_evidence"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    edge_id: Mapped[int] = mapped_column(ForeignKey("kg_edges.id", ondelete="CASCADE"))
+    document_id: Mapped[int] = mapped_column(
+        ForeignKey("documents.id", ondelete="CASCADE"), index=True
+    )
+    version_id: Mapped[int] = mapped_column(ForeignKey("document_versions.id", ondelete="CASCADE"))
+    # Empty for an edge that comes from a field, not from a chunk.
+    chunk_id: Mapped[int | None] = mapped_column(
+        ForeignKey("chunks.id", ondelete="CASCADE"), index=True
+    )
+    extraction_id: Mapped[int | None] = mapped_column(
+        ForeignKey("kg_extractions.id", ondelete="SET NULL")
+    )
+    field: Mapped[str | None] = mapped_column(String(32))
+    passage: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class KgReject(Base):
+    """A model output, or one item of it, that validation refused."""
+
+    __tablename__ = "kg_rejects"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    extraction_id: Mapped[int | None] = mapped_column(
+        ForeignKey("kg_extractions.id", ondelete="CASCADE")
+    )
+    chunk_id: Mapped[int | None] = mapped_column(
+        ForeignKey("chunks.id", ondelete="SET NULL"), index=True
+    )
+    document_id: Mapped[int | None] = mapped_column(ForeignKey("documents.id", ondelete="CASCADE"))
+    version_id: Mapped[int | None] = mapped_column(
+        ForeignKey("document_versions.id", ondelete="CASCADE")
+    )
+    level: Mapped[str] = mapped_column(String(8))  # output | item
+    reason: Mapped[str] = mapped_column(String(48), index=True)
+    detail: Mapped[str] = mapped_column(Text, default="")
+    item: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class KgMerge(Base):
+    """One merge of the resolver, with its rule and reason; reversible."""
+
+    __tablename__ = "kg_merges"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    kept_id: Mapped[int] = mapped_column(ForeignKey("kg_nodes.id", ondelete="CASCADE"))
+    merged_id: Mapped[int] = mapped_column(ForeignKey("kg_nodes.id", ondelete="CASCADE"))
+    rule: Mapped[str] = mapped_column(String(48))
+    reason: Mapped[str] = mapped_column(Text)
+    # merge: `merged_id` is folded into `kept_id`; edge: a SAME_PROPERTY_AS edge.
+    kind: Mapped[str] = mapped_column(String(8), default="merge")
+    active: Mapped[bool] = mapped_column(Boolean, default=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    undone_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # hand: never made again; rule: made again when the rule holds again.
+    undone_by: Mapped[str | None] = mapped_column(String(8))
+
+    __table_args__ = (UniqueConstraint("kept_id", "merged_id", "rule", name="uq_kg_merges_once"),)

@@ -9,11 +9,13 @@ log. What a website saw is the proof of how the crawler behaved.
 """
 
 import itertools
+import time
 from collections import Counter
 
 import httpx
 import pytest
-from sqlalchemy import delete, select, update
+from sqlalchemy import delete, select, text, update
+from sqlalchemy.exc import OperationalError
 
 from crawler.cli import wait_for_crawl
 from crawler.core import models as m
@@ -22,6 +24,7 @@ from crawler.core.crawls import start_crawl
 from crawler.core.db import session_scope
 
 TESTSITE = "http://testsite:8000"
+FORGET_ATTEMPTS = 4
 TRANSIENT_KEYS = ("bucket:*", "pause:*", "breaker:*", "robots:*", "seen:*")
 
 
@@ -65,12 +68,55 @@ class System:
             if keys:
                 self.coordinator.redis.delete(*keys)
 
+    def quiet(self, site_key: str, timeout: float = 90) -> bool:
+        """Wait until no pipeline job of the site's documents is still to be done.
+
+        A crawl ends before the pipeline has finished with its pages:
+        the `index`, `embed` and `extract` jobs of the last documents
+        may still be running. Returns whether they all ended in time.
+        """
+        waiting = text(
+            "SELECT count(*) FROM pipeline_jobs j JOIN documents d ON d.id = j.document_id "
+            "WHERE d.site_key = :site AND j.state = ANY(:active)"
+        )
+        deadline = time.monotonic() + timeout
+        while True:
+            with session_scope() as session:
+                left = session.execute(
+                    waiting, {"site": site_key, "active": list(m.ACTIVE_STATES)}
+                ).scalar()
+            if not left:
+                return True
+            if time.monotonic() > deadline:
+                return False
+            time.sleep(0.5)
+
     def forget(self, site_key: str) -> None:
         """Delete what earlier scenarios stored about a site.
 
         Pages take their documents, versions, links and events with
         them. Places that were learned from the site are removed too.
+
+        The pipeline is given time to finish with the site first
+        (`quiet`). Deleting the pages while a pipeline job of one of
+        their documents is being written takes the same rows in the
+        other order, and PostgreSQL ends one of the two as a deadlock:
+        that was an error of this cleanup in one full run of P16. If a
+        scenario left jobs that never end, the wait runs out and the
+        delete is tried again after a deadlock, which the database has
+        then already resolved by ending this transaction.
         """
+        self.quiet(site_key)
+        for attempt in range(1, FORGET_ATTEMPTS + 1):
+            try:
+                self._forget(site_key)
+                return
+            except OperationalError as error:
+                if "deadlock" not in str(error).lower() or attempt == FORGET_ATTEMPTS:
+                    raise
+                time.sleep(attempt)
+
+    def _forget(self, site_key: str) -> None:
         with session_scope() as session:
             session.execute(delete(m.Page).where(m.Page.site_key == site_key))
             session.execute(delete(m.Crawl).where(m.Crawl.site_key == site_key))

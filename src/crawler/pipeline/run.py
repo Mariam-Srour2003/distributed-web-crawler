@@ -18,12 +18,14 @@ from crawler.core.db import session_scope
 from crawler.core.settings import Settings, get_settings
 from crawler.core.sites import load_sites
 from crawler.evaluation import judge
+from crawler.graph import extract
+from crawler.graph import update as graph_update
 from crawler.jobs.kinds import PIPELINE
 from crawler.jobs.lifecycle import Backoff, LostLock, claim, kill, locked, release, retry
 from crawler.models.registry import embedding_model
 from crawler.pipeline import embed, index
-from crawler.pipeline.outbox import ANSWER, EMBED, INDEX, JUDGE, QUERY
-from crawler.rag import answer, query
+from crawler.pipeline.outbox import ANSWER, EMBED, EXTRACT, INDEX, JUDGE, QUERY
+from crawler.rag import answer, graph_answer, query
 
 logger = logging.getLogger("crawler.pipeline")
 
@@ -56,6 +58,8 @@ def run(job_id: int, worker_name: str) -> str:
             return run_answer(job_id, token, settings, started)
         if kind == JUDGE:
             return run_judge(job_id, token, settings, started)
+        if kind == EXTRACT:
+            return run_extract(job_id, token, settings, started)
         return _retry(job_id, token, settings, f"unknown pipeline job kind {kind!r}")
     except LostLock:
         logger.warning("pipeline job %s: lock lost, result discarded", job_id)
@@ -85,7 +89,14 @@ def run_index(job_id: int, token: str, settings: Settings, started: float) -> st
     with session_scope() as session:
         job = locked(session, PIPELINE, job_id, token)
         outcome, detail = index.index_version(session, job, sites)
-        finish(job, started, outcome=outcome, detail=detail)
+        if outcome == "indexed":
+            # The graph follows the document: new fields, old evidence out,
+            # chunks read again, bare edges deleted (P16 point 8). No model.
+            changed = graph_update.after_index(session, job, settings)
+            detail += "; graph " + ", ".join(
+                f"{name} {value}" for name, value in changed.items() if value not in (0, {}, "")
+            )
+        finish(job, started, outcome=outcome, detail=detail[:1000])
     return outcome
 
 
@@ -142,7 +153,10 @@ def run_answer(job_id: int, token: str, settings: Settings, started: float) -> s
     """Answer a question with cited sources, or refuse (D-092, D-093)."""
     with session_scope() as session:
         payload = dict(locked(session, PIPELINE, job_id, token).payload or {})
-    result = answer.answer(settings, job_id, token, payload)
+    if payload.get("mode") == "graph":
+        result = graph_answer.answer_question(settings, job_id, token, payload)
+    else:
+        result = answer.answer(settings, job_id, token, payload)
     with session_scope() as session:
         job = locked(session, PIPELINE, job_id, token)
         outcome = answer.store(session, job, result)
@@ -159,4 +173,13 @@ def run_judge(job_id: int, token: str, settings: Settings, started: float) -> st
         job = locked(session, PIPELINE, job_id, token)
         outcome = judge.store(session, job, result)
         finish(job, started, outcome=outcome, detail=outcome)
+    return outcome
+
+
+def run_extract(job_id: int, token: str, settings: Settings, started: float) -> str:
+    """Read one chunk for the graph: model, validation, edges with evidence (P16)."""
+    outcome, detail = extract.run(settings, job_id, token)
+    with session_scope() as session:
+        job = locked(session, PIPELINE, job_id, token)
+        finish(job, started, outcome=outcome, detail=detail)
     return outcome

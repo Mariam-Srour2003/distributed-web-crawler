@@ -23,6 +23,7 @@ PIPELINE_QUEUES = (
     "pipeline.query",
     "pipeline.answer",
     "pipeline.judge",
+    "pipeline.extract",
 )
 
 
@@ -30,6 +31,21 @@ def build_app() -> Celery:
     settings = get_settings()
     queue_names = load_sites(settings.sites_file).queue_names + list(PIPELINE_QUEUES)
 
+    # One extraction or one answer is up to two slow model calls (P16).
+    by_role = {
+        "extract": (
+            settings.extract_soft_time_limit_seconds,
+            settings.extract_hard_time_limit_seconds,
+        ),
+        "answer": (
+            settings.answer_soft_time_limit_seconds,
+            settings.answer_hard_time_limit_seconds,
+        ),
+    }
+    soft_limit, hard_limit = by_role.get(
+        settings.worker_role,
+        (settings.task_soft_time_limit_seconds, settings.task_hard_time_limit_seconds),
+    )
     app = Celery("crawler", broker=settings.broker_url)
     app.conf.update(
         task_acks_late=True,
@@ -47,8 +63,8 @@ def build_app() -> Celery:
         timezone="UTC",
         enable_utc=True,
         worker_hijack_root_logger=False,
-        task_soft_time_limit=settings.task_soft_time_limit_seconds,
-        task_time_limit=settings.task_hard_time_limit_seconds,
+        task_soft_time_limit=soft_limit,
+        task_time_limit=hard_limit,
     )
     return app
 

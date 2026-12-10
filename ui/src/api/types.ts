@@ -195,11 +195,43 @@ export interface AskSource {
   keyword_position: number | null;
   vector_position: number | null;
   vector_distance: number | null;
+  // Graph mode (P16): how the source was found, and the edges that led to it.
+  found_by?: string[];
+  fields?: string;
+  graph?: AskGraphFact[];
+}
+
+export interface AskGraphFact {
+  edge: string;
+  edge_id: number;
+  target: string;
+  evidence: string;
+  via: string;
+  distance?: string;
+}
+
+export interface AskGraphStep {
+  edge: string;
+  from?: string;
+  to?: string;
+  listings?: number;
+  places_inside?: number;
+  why?: string;
+}
+
+export interface AskGraphPath {
+  sources_from: string;
+  entities: { node_id: number; type: string; name: string; said: string; role: string }[];
+  steps: AskGraphStep[];
+  listings_reached: number;
+  notes: string[];
 }
 
 export interface AskResult {
+  mode?: string;
+  graph?: AskGraphPath;
   status: "answered" | "refused";
-  refusal: "retrieval" | "model" | "no_valid_citation" | null;
+  refusal: "retrieval" | "model" | "no_valid_citation" | "graph" | null;
   answer: string | null;
   // Figures not found in the sources cited next to them (shown as a warning).
   figure_warnings?: { figure: string; sentence: string; cited: number[] }[];
@@ -216,6 +248,66 @@ export interface AskResult {
     sources_per_site: Record<string, number>;
   };
   seconds: Record<string, number>;
+}
+
+/* --- the knowledge graph (P16) ------------------------------------------- */
+
+export interface GraphNode {
+  id: number;
+  type: string;
+  key: string;
+  name: string;
+  name_ar: string | null;
+  properties: Record<string, unknown>;
+  origin: string;
+  folded: number[];
+}
+
+export interface GraphNodePage {
+  query: string;
+  type: string | null;
+  items: GraphNode[];
+}
+
+export interface GraphWalkNode extends GraphNode {
+  depth: number;
+  degree: number;
+  hub: boolean;
+}
+
+export interface GraphEvidence {
+  document_id: number;
+  version_id: number;
+  chunk_id: number | null;
+  field: string | null;
+  passage: string;
+  url: string;
+  site_key: string;
+}
+
+export interface GraphEdge {
+  id: number;
+  type: string;
+  source: number;
+  target: number;
+  depth: number;
+  origin: string;
+  properties: Record<string, unknown>;
+  evidence_count: number;
+  evidence: GraphEvidence[];
+  why: string;
+}
+
+export interface GraphNeighbors {
+  start: number;
+  asked: number;
+  depth: number;
+  hub_degree: number;
+  types: string[];
+  reached: number;
+  truncated: boolean;
+  nodes: GraphWalkNode[];
+  edges: GraphEdge[];
 }
 
 export interface AskJob {

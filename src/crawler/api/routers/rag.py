@@ -55,6 +55,7 @@ def hybrid_search(
             k=settings.rrf_k,
             per_site=settings.rag_site_floor,
             max_distance=settings.rag_max_distance,
+            place_names=settings.rag_place_names,
         )
         page = found.hits[:limit]
         documents = retrieve.document_details(session, [hit.document_id for hit in page])
@@ -136,6 +137,11 @@ def ask(request: schemas.AskRequest, settings: AppSettings, user: Viewer) -> dic
     result is a refusal, not a guess. A model call that fails is
     retried; after the last attempt the job is in the pipeline's
     dead-letter list.
+
+    With `mode: "graph"` the same job takes its sources from the
+    knowledge graph: it finds the landmark, project or place the
+    question names, follows the edges to the listings, and stores the
+    path with the answer (`result.graph`). The checks are the same.
     """
     sites = site_keys(settings, request.site)
     with session_scope() as session:
