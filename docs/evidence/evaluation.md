@@ -598,3 +598,77 @@ result the plan expected (readiness plan, section 2.5): the list pages
 are ordered by date, so being next to each other says nothing about the
 property. The 25 other questions were not asked again: the layer does
 not change their sources.
+
+## The re-ranker (bonus A+, 2026-12-11)
+
+`BAAI/bge-reranker-v2-m3` (decision D-124), revision `953dc6f`, in its
+own container on the CPU with a 4 GB limit. It re-orders the first 20
+fused candidates by scoring each against the question, before the
+context is built and before the ranking that Recall@5 reads. Both runs
+were made on `lr-dev` on 2026-12-11 at commit `fba8844`, with the same
+30 questions, the same judge (`qwen3:8b`, `judge.v1`) and the same
+graph and index. The crawl, browser and extract workers were stopped
+for both runs. Re-ranker off: `eval/results/large-2bf7804ddc/`; on:
+`eval/results/large-5cfd96b887/`.
+
+| Category | n | Recall@5, off | Recall@5, on | Judge's score, off | Judge's score, on | Wrongly refused, off | on |
+|---|---|---|---|---|---|---|---|
+| Single fact | 10 | 100% | 100% | 85% | 85% | 1 | 1 |
+| Multi-source | 6 | 86% | 86% | 25% | 42% | 1 | 1 |
+| Multi-hop | 8 | 62% | 70% | 31% | 38% | 2 | 2 |
+| Listing | 2 | 100% | 100% | 75% | 50% | 0 | 0 |
+| Unanswerable | 4 | – | – | 100% (4 of 4 refused) | 100% (4 of 4 refused) | – | – |
+| **All** | 30 | 85% | 88% | 60% | 63% | 4 of 26 | 4 of 26 |
+
+**Seconds per question** (each job's own timings; the runner's
+end-to-end time of the run without the re-ranker includes 47 minutes
+one job waited because Claude had stopped the scheduler, below):
+
+| | Off | On |
+|---|---|---|
+| Job, mean / median | 38.2 / 32.2 | 61.4 / 60.3 |
+| Of which re-ranking, mean / median / max | – | 41.6 / 40.6 / 110.8 |
+| End to end, median | 33.1 | 61.2 |
+
+**What changed, question by question.**
+- Better verdicts: H05, H07, M02 (wrong to partly) and M03 (wrong to
+  partly, Recall@5 50% to 100%).
+- Recall@5 up without a better verdict: H04 (50% to 100%) and H08 (40%
+  to 60%, still refused).
+- Worse: H06 and L02 (correct to partly); M05 (Recall@5 100% to 50%,
+  still partly).
+- The same: the other 19.
+- The same four questions are wrongly refused (H01, H08, M06, S08), all
+  by the distance limit of retrieval, which acts before the re-ranker.
+  U03 is refused both ways, by the new `said_not_found` rule when on.
+
+**Reading.** The re-ranker raises Recall@5 by 3 points (multi-hop by 8)
+and the judge's score by 3 points, mostly on multi-source questions
+(+17). It costs about 40 seconds a question on this laptop's CPU, which
+more than doubles the time of a question with the model already
+loaded. One run each, with a judge that does not give the same verdict
+twice on the same answer, so a change of one or two verdicts is within
+the noise. It stays **off by default**: the gain is small and the time
+large on this machine.
+
+**Proposals, not made** (Mariam: no change to the refusal limit or
+the candidates after seeing the results):
+1. Re-rank 10 candidates instead of 20: about half the time. To be
+   measured as its own run.
+2. Skip re-ranking when retrieval already refuses: the unanswerable
+   questions spent 35 to 111 seconds re-ranking an answer that was then
+   refused (U04: 110.8 s).
+
+**What went wrong.**
+- The run without the re-ranker first failed at once: Git Bash rewrote
+  the container path. It then stalled after 10 answers, because Claude
+  had stopped the scheduler together with the workers, and the
+  scheduler is what hands pending jobs to the queues. Started again and
+  resumed, keeping the 10 answers.
+- The model download was cut by Claude's own 40-minute time limit at
+  2.08 of 2.27 GB (the line gave about 0.9 MB/s) and was resumed.
+- The first call to the re-ranker took 85 s, while the weights were
+  read from disk; after that, 23 s for 20 chunks of a test question.
+- Memory before the start: 3.98 GB available of 5.9 GB in Docker's VM,
+  0.4 GB free on Windows (`qwen3:8b` held 14.7 GB). The container
+  peaked at about 1 GB; Docker did not hang.

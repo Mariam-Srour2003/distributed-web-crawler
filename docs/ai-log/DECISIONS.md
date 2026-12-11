@@ -3089,9 +3089,22 @@ two answers where the judge differs are in
   clean checkout starts with no service and no download; the run key of
   an evaluation includes the re-ranker only when it is on. Mode `rag`
   only.
-- **Not done yet:** the service is not built and the model is not
-  downloaded: Mariam decides after seeing the model, licence, size and
-  speed (entry #82). Tested on the fake re-ranker only.
+- **Download (Mariam's yes, entry #84):** revision
+  `953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e` of `BAAI/bge-reranker-v2-m3`,
+  licence Apache-2.0, pinned with `RERANKER_REVISION`. Files:
+  `model.safetensors` 2,271,071,852 bytes, sha256
+  `d9e3e081faff1eefb84019509b2f5558fd74c1a05a2c7db22f74174fcedb5286`;
+  `tokenizer.json` 17,098,273 bytes, sha256
+  `69564b696052886ed0ac63fa393e928384e0f8caada38c1f4864a9bfbf379c15`;
+  `sentencepiece.bpe.model` 5,069,051 bytes, sha256
+  `cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865`;
+  four small JSON files. About 2.29 GB in all, in the `reranker-models`
+  volume; the service image is 1.54 GB (torch CPU). The container has a
+  4 GB memory limit (`RERANKER_MEMORY`).
+- **Measured** (`docs/evidence/evaluation.md`): Recall@5 85% to 88%,
+  judge's score 60% to 63%, wrongly refused 4 of 26 both ways,
+  re-ranking 41.6 s a question on the CPU (job 38.2 s to 61.4 s on
+  mean). Kept off by default; two proposals are written there.
 - **Who decided:** the model was chosen in the plan (Mariam, D-077 and
   plan section 6); Claude the mechanics.
 - **Prompt log entry:** #82.
