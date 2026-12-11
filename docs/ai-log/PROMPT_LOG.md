@@ -7013,3 +7013,67 @@ entry #84.
 commit.
 
 **Next step:** as in entry #84.
+
+## Entry #86
+- **Date and time:** 2026-12-11 19:48 (UTC+02:00)
+- **Phase:** P18 — the report, the video script and the deliverables
+- **Git branch:** `docs/phase2-report` (cut from `main` at `5090bfe`)
+- **Sent by:** Mariam
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agent. The rehearsal's answers used the local `qwen3:8b` and `bge-m3` through the model interface, inside pipeline jobs.
+
+**Message:** (pasted as one block, with no other words)
+```text
+Pull request #54 is merged (`main` is at `5090bfe`). CI was green on `bedac0a`, the 677 unit tests pass on my side, and the figures in `evaluation.md` match the two result folders. bge stays as the re-ranker, off by default. Both of your proposals (10 candidates, skipping re-ranking when retrieval refuses) are not to be built now: no more tuning. Name them in the report as next steps.
+Now P18, the last phase: report, video script and deliverables. Deadline Saturday 19 December. Open an issue and a branch as usual.
+1. The report. Add the Phase 2 sections to docs/report/report.md, as the brief asks:
+
+1. The updated architecture diagram, and one sequence diagram from a URL to a cited answer (Mermaid source plus PNG and SVG, like the Phase 1 diagrams).
+2. The chunking choice and the comparison of the two settings (`small` against `large`).
+3. The models (`qwen3:8b`, `bge-m3`, `bge-reranker-v2-m3`), one alternative each with the reason it was not used, and the total cost of indexing. The cost is 0 dollars because everything runs locally: give the hours and the machine instead, and the Haiku estimate from P12 as the paid alternative.
+4. The ontology (7 node types, 10 edge types, the `CO_LISTED` layer counted apart) and the merge check: 18 of 20 right, and what was done about the two wrong ones.
+5. The evaluation per category, RAG against GraphRAG. Examine three failures in depth (for example the yearly/monthly rent, Samaya, and the refusal limit at 0.38). By the judge, GraphRAG did not win on multi-hop "correct": explain why, as the brief asks, with the citation figures next to it.
+6. The two bonuses with their measurements, including what they cost in time.
+7. The Phase 1 gaps that were fixed for Phase 2, and the limits that remain.
+
+Use only figures that are in the repository, and say which run each comes from. Two runs of the same `large` setting gave 58% and 60% by the judge: use that to say how much of a difference is noise. Describe the hand checks as the prompt log does (made with a helper, the marks read and approved by me). Say that the judge is the same model that wrote the answers. The re-ranker runs and the second graph run were not hand-checked: say so.
+2. The video script. Write docs/report/video-script-phase2.md for at most 10 minutes, covering everything the brief names: a single-fact, a multi-source and a multi-hop question with working citations, an unanswerable question refused, a changed page updating the answer, the graph view (with an edge's sources), and the evaluation results. Pick questions that work today, and rehearse each step on `lr-dev` once, especially the changed page, before writing it down. Give the time each step takes. Do not record the video; I record it.
+3. The deliverables.
+
+* eval/questions.json with the results, as the brief asks: say where they are, or link them in.
+* A database dump of `lr-dev` for submission, made the same way as before. Check it contains no phone number or e-mail address, and tell me its size. Do not upload it anywhere; tell me the file and I decide where it goes.
+* Check that the ontology document and every prompt template the code uses are in the repository, and that the README states the track and how to run Phase 2.
+
+Stop when the report, the video script and the dump are ready and the pull request is open, CI read once. Do not tag a release and do not publish anything; those are my decisions. If anything in the brief cannot be shown honestly, say so in the report rather than working around it.
+Rules as before: decisions in `DECISIONS.md`, the prompt log, real numbers only, say what went wrong, nothing paid, no download without asking, never `docker compose down -v`, no contact details stored, every image rebuilt together, and no video files or recording tools inside the project folder.
+```
+
+**Why I asked this:** To finish Phase 2 with the report, the video script and the deliverables before the deadline.
+
+**What Claude did:**
+- Opened issue #55 and cut `docs/phase2-report` from an up-to-date `main`.
+- **Report:** added Part 2 (sections 10 to 17) to `docs/report/report.md`, all figures taken from the repository with their runs, and two diagrams (`architecture-phase2`, `url-to-answer`: Mermaid, PNG, SVG).
+- **Video script:** rehearsed every step on `lr-dev` through the API calls the pages make, then wrote `docs/report/video-script-phase2.md`:
+  - S01 in 36 s, M01 in 17 s, the NDU question refused by RAG (2.8 s) and answered by graph mode (16 s), U01 refused in 1.1 s;
+  - the changed page on the test site: `INDEX_TEST_SITES=true` set on the crawl worker only (`up -d --no-deps worker`), the rent of "Apartment 1" changed to 1,100 and then 1,250, each change crawled, indexed alone and answered;
+  - the graph endpoints from NDU, with an edge's passages.
+- **Dump:** a full `pg_dump -Fc` (backup) and a submission dump without the data of `raw_bodies` and `users` (D-127); every text field scanned with the crawler's contact rules; restored into a throwaway container (removed afterwards).
+- **Deliverables:** README section "Run Phase 2"; the six result runs listed in `eval/README.md`; checked that `graph/ontology.md` and the four prompt files the code uses (`answer_rag.v2`, `answer_graph.v3`, `extract.v1`, `judge.v1`) are tracked.
+- Pushed and opened the pull request; read CI once.
+
+**Questions and answers:**
+- How to draw the two diagrams (the Mermaid image is not on this machine)? Mariam: mermaid.ink, as in Phase 1.
+
+**Outcome:**
+- Report Part 2, the video script and the dump are ready; the pull request is open for Mariam's review.
+- What went wrong:
+  - the first scan of the dump read whole rows and reported 4.2 million false matches (ids and timestamps joined across columns); redone field by field;
+  - a wait loop of mine used a wrong column name and spun for five minutes before I stopped it;
+  - my Python edits wrote Windows line endings into four files; converted back before committing;
+  - the UI clicks were not rehearsed, because `lr-dev` uses Mariam's own sign-in; the Ask page also lists only the real sites, so the changed-page question goes through the API's `/docs` page.
+- Left on `lr-dev` for the recording: the crawl worker with `INDEX_TEST_SITES=true`, and the test listing indexed (one more listing node in the graph, on the test site only). The database container was not recreated.
+
+**Files changed:** `docs/report/report.md`, `docs/report/video-script-phase2.md`, `docs/report/diagrams/` (six new files and the README), `README.md`, `eval/README.md`, `docs/ai-log/DECISIONS.md` (D-127), `docs/ai-log/PROGRESS.md`, `docs/ai-log/PROMPT_LOG.md`. Outside the repository's tracked files: `backups/lr-dev-20261211-2021.dump` and `backups/lr-dev-submission-20261211-2022.dump`.
+
+**Commits and pull requests:** `a501fe9`, `e4fc468`, `0b397d6`, `f375214`, `a8b3d90`, and this entry's commit; pull request [#56](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/56).
+
+**Next step:** Mariam reviews and merges, records the video, and decides where the dump goes and whether to tag.

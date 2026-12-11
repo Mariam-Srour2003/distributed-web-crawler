@@ -1,6 +1,6 @@
 # Progress tracker
 
-Last updated: 2026-12-08 (prompt log entry #78).
+Last updated: 2026-12-11 (prompt log entry #86).
 
 Phase 2 deadline: Saturday 2026-12-19 (D-075). Phase 1 deadline was
 the end of Friday 2026-12-04 (confirmed in entry #19, D-052).
@@ -59,8 +59,8 @@ changes in its section 10. Each work phase has one issue.
 | P14 | Hybrid search, cited answers, Ask page; the dispatch cap for pipeline jobs | A4–A6, API, UI | 1.5 days | done (merged 2026-12-08, `926c7ca`) | [#47](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/47) | [#48](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/48) |
 | P15 | Evaluation: 30 questions (Mariam checks), runner, metrics, two chunking settings; first the three answer fixes of entry #76 | B | 1 day + Mariam | done (merged 2026-12-08, `35b3050`); hand check done and reported in entry #78 | [#49](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/49) | [#50](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/50) |
 | P16 | Graph: ontology, extraction, resolution (20 merges, Mariam checks), traversal, updates, graph view | C1–C6 | 2.5 days | done, merged 2026-12-10 | [#51](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/51) | [#52](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/52) |
-| P17 | Bonuses: re-ranker, link-table edges, both measured | A+, C+ | 0.5–1 day | in progress: both measured, pull request open for review | [#53](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/53) | — |
-| P18 | Comparison, report, video, deliverables | C7, Report, Video | 1 day | planned | — | — |
+| P17 | Bonuses: re-ranker, link-table edges, both measured | A+, C+ | 0.5–1 day | done (merged 2026-12-11, `5090bfe`) | [#53](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/53) | [#54](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/54) |
+| P18 | Comparison, report, video, deliverables | C7, Report, Video | 1 day | in progress: report, video script and dump ready, pull request open for review | [#55](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/55) | — |
 
 **Cuts, in order, if time runs short:** 1. the link-table bonus; 2. the
 second chunking setting reduced to one parameter; 3. the graph view at
@@ -70,7 +70,30 @@ pull request first.
 
 ## Current phase
 
-**P17, the bonuses (entries #82, #83, 2026-12-11).** Branch
+**P18, the report, the video script and the deliverables (entry #86,
+2026-12-11).** Branch `docs/phase2-report`, issue #55, started
+2026-12-11 19:48.
+
+- **Report:** Part 2 of `docs/report/report.md` (sections 10 to 17),
+  with two new diagrams (figures 6 and 7). Every figure names its run;
+  noise stated from the two `large` runs (58% and 60%); the runs not
+  hand-checked are named.
+- **Video script:** `docs/report/video-script-phase2.md`, ten minutes,
+  rehearsed on `lr-dev` through the API. The UI clicks were not
+  rehearsed (Mariam's own sign-in).
+- **Dump (D-127):** `backups/lr-dev-submission-20261211-2022.dump`,
+  90,615,881 bytes, without the raw HTML and the accounts; no e-mail
+  address, phone-shaped matches all look-alikes; restore checked. The
+  full dump `backups/lr-dev-20261211-2021.dump` (164,802,057 bytes) is
+  a backup only. Neither is uploaded.
+- **`lr-dev`:** the crawl worker runs with `INDEX_TEST_SITES=true` for
+  the video's changed-page step; the test listing "Apartment 1" is at
+  1,250 a month.
+
+Next: Mariam reviews the pull request, records the video, and decides
+where the dump goes and whether to tag.
+
+**Earlier: P17, the bonuses (entries #82, #83, 2026-12-11).** Branch
 `feat/rerank-and-link-edges`, issue #53, started 2026-12-10 20:45.
 
 - The graph on `lr-dev` matches the report again (an old `migrate`
@@ -89,8 +112,7 @@ pull request first.
   by default; two proposals (10 candidates; skip it when retrieval
   refuses) not made.
 
-Next: Mariam reviews the pull request. Then P18 (report and video)
-before Saturday 19 December.
+P17 was merged on 2026-12-11 (pull request #54).
 
 **P16, the knowledge graph: the review of pull request #52 is answered
 (entry #81, 2026-12-10).** The four checks are recorded, the seed has
