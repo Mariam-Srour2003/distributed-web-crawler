@@ -519,3 +519,29 @@ property (same place, type, area and rent)".
 
 Merges after the resolver ran again: `same_listing` 106, `same_name`
 18, `same_property` 10.
+
+## 17. Samaya: the recall of the project edges (2026-12-11, entry #82)
+
+On `lr-dev`, "Which chalets are for rent in Samaya in Kaslik?" is
+answered with one chalet. Five listings name Samaya; one has an
+`IN_PROJECT` edge. Each was traced through the prefilter, the model's
+cached answer and the validation, with the seed and the rules of
+2026-12-11 (`graph reapply` above). **All five chunks passed the
+prefilter and were read by the model**: no miss is the prefilter's.
+
+| Listing | What its text says | What the model gave | Result |
+|---|---|---|---|
+| Confidence 13727 | "Furnished Chalet For Rent In Samaya kaslik" | `NEAR` the landmark "Samaya kaslik", evidence that sentence | `IN_PROJECT` samaya by the project rule (D-120): a name of the project, given as a landmark, after "in" |
+| Confidence 13725 | "Furnished chalet for rent in Samaya kaslik/سمايا كسليك" | no fact that names Samaya | no edge: **the model left it out** |
+| Confidence 4714 | "CHALET/PRIME LOCATION/FULLY FURNISHED/Samaya Beach Resort,kaslik,keserouan" | `NEAR` the landmark "Samaya Beach Resort" | no edge: **the wording**. "Samaya Beach Resort" is a name of the project, but nothing says the chalet is in it (no "in", "at"), so the rule leaves it; given as a landmark, a project's name is not a landmark of the seed, and the reject reads `landmark_not_in_seed` |
+| iSOLD 272 | "Chalet for Rent in kaslik samaya" | `NEAR` "kaslik samaya", evidence "Location" | no edge: **the model's evidence** is one word that does not name the project, so neither the rule nor any check can take it |
+| iSOLD 2060 | "for rent in Kaslik/Samaya" | `NEAR` the landmark "Kaslik", with that sentence | no edge: **the model named the place**, not the project |
+
+**Recall of the `IN_PROJECT` edges for Samaya: 1 of 5 listings.** The
+losses are the model's (three: a fact left out, a wrong evidence, the
+place named instead of the project) and the wording (one: no word of
+being in). This is a limit of the project edges as built, recorded and
+not tuned: a rule written to catch these four would be written on this
+question. The graph mode says so in its answer when it falls back to
+the place (D-121), and the listings are still found by the text search
+of mode `rag`.
