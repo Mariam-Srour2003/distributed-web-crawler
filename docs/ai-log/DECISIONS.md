@@ -3042,3 +3042,56 @@ two answers where the judge differs are in
 - **Reason:** the fault was the partial rebuild, not the seed.
 - **Who decided:** Claude, from the cause; Mariam found the fault.
 - **Prompt log entry:** #82.
+
+## D-123 — The job states whether two sources ask the same monthly rent
+
+- **Date:** 2026-12-11
+- **Question:** the monthly figure the crawler computes, shown in the
+  price line since D-121, made M04 and M05 worse and got none of five
+  new rent questions right. What does the model read instead?
+- **Options considered:** keep the computed figure in the price line;
+  take it out and give nothing; take it out and let the job state the
+  comparison (Mariam's choice, entry #82).
+- **Choice:** a source's `Fields` give the price and period as the site
+  states them, and nothing computed. For every pair of sources of two
+  sites in the same place with the same area, or joined by
+  `same_property`, the job adds one note: "monthly rent, computed by
+  the job from the prices the sites state: source [1] 5,000 USD and
+  source [2] 5,000 USD: the same" (at most six notes). Prompt
+  `answer_graph.v3`: the note is true; never give the computed figure
+  as a source's price.
+- **Measured** (`eval/extra/rent-comparison.md`, five questions written
+  and committed before the change): before 0 right, 0 partly, 5 wrong;
+  after 0 right, 2 partly, 3 wrong. In two answers the model wrote the
+  opposite of the note; one failure is retrieval. Kept; the limit is
+  named.
+- **Who decided:** Mariam (the approach and the measure); Claude the
+  pairing rule and the wording.
+- **Prompt log entry:** #82.
+
+## D-124 — The re-ranker: a cross-encoder in its own service, off by default
+
+- **Date:** 2026-12-11
+- **Question:** bonus A+: re-ranking behind the model interface, with an
+  on/off setting, applied to the hybrid candidates before the context
+  is built, handling Arabic.
+- **Options considered** (plan, section 6): `bge-reranker-v2-m3` in a
+  small CPU service; `mmarco-mMiniLMv2-L12` (smaller, machine-translated
+  training data); a hosted re-ranker (paid, ruled out).
+- **Choice:** `BAAI/bge-reranker-v2-m3` behind the `Reranker` protocol:
+  the provider `bge-reranker` is an HTTP client of a service
+  (`services/reranker`, compose profile `rerank`, not started by
+  `docker compose up`) because Ollama cannot serve a cross-encoder. The
+  first `RERANK_CANDIDATES` (20) fused hits are scored on the text of
+  their closest chunk and reordered; the rest keep their order. The
+  context, the balance across sites and the ranking that Recall@5 reads
+  all follow the new order. `RERANKER_PROVIDER=none` by default, so a
+  clean checkout starts with no service and no download; the run key of
+  an evaluation includes the re-ranker only when it is on. Mode `rag`
+  only.
+- **Not done yet:** the service is not built and the model is not
+  downloaded: Mariam decides after seeing the model, licence, size and
+  speed (entry #82). Tested on the fake re-ranker only.
+- **Who decided:** the model was chosen in the plan (Mariam, D-077 and
+  plan section 6); Claude the mechanics.
+- **Prompt log entry:** #82.

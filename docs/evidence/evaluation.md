@@ -537,6 +537,15 @@ would fix the comparison is the job stating it itself (the two monthly
 figures are equal or not, as a note to the model, like the fallback
 sentence). Not built: it is a new mechanism, and Mariam's decision.
 
+**Built after Mariam's yes (D-123, 2026-12-11).** The computed figure
+left the price line, and the job states the comparison as a note.
+Measured on five new questions written before the change
+(`eval/extra/rent-comparison.md`): before 0 right, 0 partly, 5 wrong;
+after 0 right, 2 partly, 3 wrong. **Limit:** no answer gives both rents
+as the sites state them, and in two of the five the model wrote the
+opposite of the job's note. The 30 questions were not run again for
+it.
+
 ## Contact details
 
 The contact scan found nothing in the 60 stored answers (0 removed in
