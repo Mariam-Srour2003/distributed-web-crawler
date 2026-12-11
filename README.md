@@ -426,6 +426,10 @@ uv run pytest
   script of the Phase 1 demonstration video, with every command.
 - [`docs/report/video-script-phase2.md`](docs/report/video-script-phase2.md):
   the script of the Phase 2 video.
+- **Phase 2 video:** <!-- VIDEO-LINK: replace the line below with the link after recording -->
+  VIDEO-LINK-PLACEHOLDER
+- [`docs/report/release-v2.0.0.md`](docs/report/release-v2.0.0.md):
+  the draft release notes of `v2.0.0`.
 - **Database dump** (Phase 2 deliverable): not in the repository; made
   with `pg_dump -Fc`, without the raw HTML (which keeps contact details
   as fetched) and without the accounts (decision D-127).
