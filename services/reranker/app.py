@@ -25,13 +25,16 @@ from pydantic import BaseModel, Field
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
 MODEL = os.environ.get("RERANKER_MODEL", "BAAI/bge-reranker-v2-m3")
+# A fixed revision of the model's repository (D-124): the same weights on
+# every machine, whatever is pushed to the repository later.
+REVISION = os.environ.get("RERANKER_REVISION", "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e")
 # The model reads at most this many tokens of a question and a passage.
 MAX_LENGTH = int(os.environ.get("RERANKER_MAX_LENGTH", "512"))
 BATCH = int(os.environ.get("RERANKER_BATCH", "8"))
 torch.set_num_threads(int(os.environ.get("RERANKER_THREADS", "4")))
 
-tokenizer = AutoTokenizer.from_pretrained(MODEL)
-model = AutoModelForSequenceClassification.from_pretrained(MODEL)
+tokenizer = AutoTokenizer.from_pretrained(MODEL, revision=REVISION)
+model = AutoModelForSequenceClassification.from_pretrained(MODEL, revision=REVISION)
 model.eval()
 lock = threading.Lock()
 
@@ -45,7 +48,7 @@ class Request(BaseModel):
 
 @app.get("/health")
 def health() -> dict:
-    return {"ok": True, "model": MODEL}
+    return {"ok": True, "model": MODEL, "revision": REVISION}
 
 
 @app.post("/rerank")

@@ -365,7 +365,11 @@ services:
       dockerfile: docker/reranker.Dockerfile
     environment:
       RERANKER_MODEL: ${RERANKER_MODEL:-BAAI/bge-reranker-v2-m3}
+      RERANKER_REVISION: ${RERANKER_REVISION:-953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e}
       RERANKER_THREADS: ${RERANKER_THREADS:-4}
+    # The model takes about 2.3 GB in memory; the limit keeps it from
+    # taking Docker Desktop down with it on a small machine (D-124).
+    mem_limit: ${RERANKER_MEMORY:-4g}
     volumes:
       - reranker-models:/models
     healthcheck:
