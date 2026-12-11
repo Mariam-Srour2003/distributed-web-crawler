@@ -95,6 +95,8 @@ ce AS (
     JOIN canon s ON s.id = e.source_id
     JOIN canon t ON t.id = e.target_id
     WHERE s.cid <> t.cid
+      -- The optional link layer (P17) is not part of the graph shown.
+      AND e.origin <> 'links'
       AND (CAST(:types AS text[]) IS NULL OR e.type = ANY(:types))
 ),
 degree AS (

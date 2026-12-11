@@ -188,6 +188,9 @@ class Settings(BaseSettings):
     # --- The knowledge graph (Phase 2, P16) ---
     # The chunks of this setting are read by the `extract` job.
     graph_setting: Literal["large", "small"] = "large"
+    # The optional link layer (P17, D-126): graph answers also take the
+    # listings shown next to one reached by NEAR or IN_PROJECT. Off by default.
+    graph_link_edges: bool = False
     # A cut-off answer is asked for once more, then rejected (P12 spike:
     # the two invalid answers of 50 were repetition loops at 1,500 tokens).
     extract_max_tokens: int = Field(default=800, ge=100)

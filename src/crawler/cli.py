@@ -185,6 +185,10 @@ def build_parser() -> argparse.ArgumentParser:
         "place-names-check", help="write the check file of the Arabic place names"
     )
     graph_places.add_argument("--out", type=Path, default=Path("graph/check-place-names.md"))
+    graph_links = graph_group.add_parser(
+        "links", help="build the optional link layer (CO_LISTED edges) from the link table"
+    )
+    graph_links.add_argument("--remove", action="store_true", help="take the layer out")
     graph_unmerge = graph_group.add_parser("unmerge", help="undo one merge by hand")
     graph_unmerge.add_argument("merge_id", type=int)
     graph_unmerge.add_argument("--redo", action="store_true", help="make it again")
@@ -281,6 +285,8 @@ def main(argv: list[str] | None = None) -> int:
             _print(graph_lacking_file.write(args.out))
         elif args.group == "graph" and action == "place-names-check":
             _print(graph_lacking_file.write_place_names(args.out, get_settings().place_names_file))
+        elif args.group == "graph" and action == "links":
+            _print(graph.link_layer(remove=args.remove))
         elif args.group == "graph" and action == "unmerge":
             _print(graph.unmerge(args.merge_id, redo=args.redo))
     except (CrawlError, ExportError, ValueError) as error:

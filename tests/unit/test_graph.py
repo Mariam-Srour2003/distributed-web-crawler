@@ -1267,3 +1267,49 @@ def test_the_job_states_whether_two_sources_ask_the_same_monthly_rent():
     assert graph_answer.rent_notes([row(1, "pbm", None), row(2, "isold", 5000)], []) == []
     many = [row(n, "pbm" if n % 2 else "isold", 1000) for n in range(1, 9)]
     assert len(graph_answer.rent_notes(many, [])) == graph_answer.RENT_NOTES
+
+
+# --- The optional link layer (P17, D-126) ---------------------------------------------
+
+
+def test_the_link_layer_is_not_one_of_the_ten_edge_types():
+    assert len(ontology.EDGE_TYPES) == 10
+    assert set(ontology.LINK_EDGE_TYPES) == {"CO_LISTED"}
+    assert not set(ontology.LINK_EDGE_TYPES) & set(ontology.EDGE_TYPES)
+    edge = ontology.LINK_EDGE_TYPES["CO_LISTED"]
+    assert (edge.source, edge.target, edge.origin) == ("Listing", "Listing", "links")
+    ontology.check_edge("CO_LISTED", "Listing", "Listing")
+    with pytest.raises(ontology.OntologyError):
+        ontology.check_edge("CO_LISTED", "Listing", "Place")
+    document = (ROOT / "graph" / "ontology.md").read_text(encoding="utf-8")
+    assert edge.definition in document
+
+
+def test_listings_next_to_each_other_on_a_list_page_are_a_pair():
+    from crawler.graph import links
+
+    rows = [
+        # page, link id, listing node
+        (1, 10, 100),
+        (1, 11, 101),
+        (1, 12, 101),  # the same listing twice in a row: no pair
+        (1, 13, 102),
+        (2, 20, 102),  # the first of the next page: not next to 102 of page 1
+        (2, 21, 101),
+        (3, 30, 100),
+        (3, 31, 101),  # the pair of page 1 again
+    ]
+    assert links.adjacent_pairs(rows) == {
+        (100, 101): [1, 3],
+        (101, 102): [1, 2],
+    }
+
+
+def test_a_co_listed_fact_says_it_is_not_near_the_thing():
+    from crawler.rag import graph_answer
+
+    line = graph_answer.fact_line(
+        {"edge": "CO_LISTED", "target": "IN_PROJECT Samaya Beach Resort", "evidence": ""}
+    )
+    assert "next to a listing with IN_PROJECT Samaya Beach Resort" in line
+    assert "not said to be near it or in it" in line

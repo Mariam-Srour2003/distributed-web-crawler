@@ -52,8 +52,11 @@ def run_config(settings: Settings, setting: str, mode: str = "rag") -> dict[str,
     (`RAG_PLACE_NAMES=false`); with them on, the key is a new one.
     """
     if mode == "graph":
+        # The link layer (P17) is part of the key only when it is on.
+        links = {"graph_link_edges": True} if settings.graph_link_edges else {}
         return {
             **run_config(settings, setting),
+            **links,
             "mode": "graph",
             "answer_prompt": graph_answer.PROMPT_VERSION,
         }

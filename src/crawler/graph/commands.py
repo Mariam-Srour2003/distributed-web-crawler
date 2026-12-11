@@ -25,7 +25,7 @@ from crawler.core.contacts import remove_contacts
 from crawler.core.db import session_scope
 from crawler.core.settings import Settings, get_settings
 from crawler.core.sites import load_sites
-from crawler.graph import build, extract, resolve, seed, store, update
+from crawler.graph import build, extract, links, resolve, seed, store, update
 from crawler.pipeline.outbox import EXTRACT, is_indexed
 
 
@@ -659,3 +659,11 @@ def merges_check(out: Path, count: int = 20) -> dict[str, Any]:
         "shown": len(chosen),
         "shown_by_rule": shown_by_rule,
     }
+
+
+def link_layer(*, remove: bool = False) -> dict[str, Any]:
+    """Build the optional link layer again, or take it out (P17, D-126)."""
+    with session_scope() as session:
+        if remove:
+            return {"removed": links.remove(session)}
+        return links.build(session)

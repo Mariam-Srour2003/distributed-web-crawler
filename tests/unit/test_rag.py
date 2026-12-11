@@ -562,3 +562,15 @@ def test_the_reranker_is_part_of_a_run_key_only_when_it_is_on():
     on = runner.run_config(Settings(reranker_provider="bge-reranker"), "large")
     assert on["reranker"] == "bge-reranker:BAAI/bge-reranker-v2-m3"
     assert runner.run_key(on) != runner.run_key(off)
+
+
+def test_the_link_layer_is_part_of_a_graph_run_key_only_when_it_is_on():
+    from crawler.core.settings import Settings
+    from crawler.evaluation import runner
+
+    off = runner.run_config(Settings(), "large", "graph")
+    assert "graph_link_edges" not in off
+    on = runner.run_config(Settings(graph_link_edges=True), "large", "graph")
+    assert on["graph_link_edges"] is True
+    assert runner.run_key(on) != runner.run_key(off)
+    assert "graph_link_edges" not in runner.run_config(Settings(graph_link_edges=True), "large")

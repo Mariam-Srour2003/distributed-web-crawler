@@ -12,6 +12,7 @@ FIELDS = "fields"  # the Phase 1 fields of a listing, no model
 SEED = "seed"  # a hand-checked file: config/places.yaml, graph/landmarks.yaml
 MODEL = "model"  # the `extract` job, validated
 RULE = "rule"  # a stated rule on other nodes and edges (resolution, P16 point 5)
+LINKS = "links"  # the crawler's link table: the optional layer, not one of the ten (P17)
 
 # --- Node types -------------------------------------------------------------------
 LISTING = "Listing"
@@ -86,6 +87,7 @@ IN_PROJECT = "IN_PROJECT"
 PROJECT_IN = "PROJECT_IN"
 HAS_AMENITY = "HAS_AMENITY"
 SAME_PROPERTY_AS = "SAME_PROPERTY_AS"
+CO_LISTED = "CO_LISTED"
 
 
 @dataclass(frozen=True)
@@ -145,6 +147,20 @@ EDGE_TYPES: dict[str, EdgeType] = {
     )
 }
 
+# The optional link layer (P17, bonus C+, decision D-126). Not one of the
+# ten edge types above, which are the brief's maximum: it is counted
+# apart, built only by `graph links`, not shown by the graph view, and
+# read by graph answers only when GRAPH_LINK_EDGES is on.
+LINK_EDGE_TYPES: dict[str, EdgeType] = {
+    CO_LISTED: EdgeType(
+        CO_LISTED,
+        LISTING,
+        LISTING,
+        LINKS,
+        "Two listings shown next to each other on one of the site's list pages.",
+    )
+}
+
 # What the `extract` job may propose: all start at the chunk's listing.
 MODEL_EDGES: dict[str, str] = {
     name: edge.target for name, edge in EDGE_TYPES.items() if edge.origin == MODEL
@@ -157,7 +173,7 @@ class OntologyError(ValueError):
 
 def check_edge(edge_type: str, source_type: str, target_type: str) -> None:
     """Raise unless the ontology has this edge type with these endpoints."""
-    edge = EDGE_TYPES.get(edge_type)
+    edge = EDGE_TYPES.get(edge_type) or LINK_EDGE_TYPES.get(edge_type)
     if edge is None:
         raise OntologyError(f"unknown edge type {edge_type!r}")
     if source_type not in NODE_TYPES or target_type not in NODE_TYPES:

@@ -72,6 +72,7 @@ from sqlalchemy.orm import Session
 from crawler.core.db import session_scope
 from crawler.core.places import normalize_alias
 from crawler.core.settings import Settings
+from crawler.graph import links as graph_links
 from crawler.graph import names as graph_names
 from crawler.graph import ontology
 from crawler.models.registry import embedding_model
@@ -339,8 +340,19 @@ def parent_place(session: Session, place_node: int) -> int | None:
     ).scalar()
 
 
-def walk(session: Session, planned: Plan) -> tuple[dict[int, Reached], list[dict[str, Any]]]:
-    """(listing -> how it was reached, the steps taken). Only when `planned.anchored`."""
+# The link layer's listings come after those reached by an edge or a place.
+LINK_HOPS = 3
+
+
+def walk(
+    session: Session, planned: Plan, *, link_edges: bool = False
+) -> tuple[dict[int, Reached], list[dict[str, Any]]]:
+    """(listing -> how it was reached, the steps taken). Only when `planned.anchored`.
+
+    With `link_edges` (P17, D-126), the listings shown next to one that
+    has a NEAR or IN_PROJECT edge are taken too, three hops away, so
+    after every other.
+    """
     steps: list[dict[str, Any]] = []
     sets: list[dict[int, Reached]] = []
 
@@ -519,6 +531,43 @@ def walk(session: Session, planned: Plan) -> tuple[dict[int, Reached], list[dict
             kept = merged.setdefault(listing, Reached(listing, hops=reached.hops))
             kept.hops = min(kept.hops, reached.hops)
             kept.facts += [fact for fact in reached.facts if fact not in kept.facts]
+    if link_edges:
+        anchors = {
+            listing: fact
+            for listing, how in merged.items()
+            if how.hops == 1
+            for fact in how.facts
+            if fact["edge"] in (ontology.NEAR, ontology.IN_PROJECT)
+        }
+        if anchors:
+            added = 0
+            for listing, neighbour, edge_id in graph_links.neighbours(session, sorted(anchors)):
+                if neighbour in merged and merged[neighbour].hops < LINK_HOPS:
+                    continue
+                anchor = anchors[listing]
+                added += neighbour not in merged
+                add(
+                    merged,
+                    neighbour,
+                    {
+                        "edge": ontology.CO_LISTED,
+                        "edge_id": edge_id,
+                        "target": f"{anchor['edge']} {anchor['target']}",
+                        "evidence": "",
+                        "via": "",
+                    },
+                    LINK_HOPS,
+                )
+            steps.append(
+                {
+                    "edge": ontology.CO_LISTED,
+                    "from": f"{len(anchors)} listings with a NEAR or IN_PROJECT edge",
+                    "to": "listings",
+                    "listings": added,
+                    "why": "the optional link layer: listings shown next to them on a site's "
+                    "list page, not said to be near the thing or in it",
+                }
+            )
     return merged, steps
 
 
@@ -712,6 +761,11 @@ def fact_line(fact: dict[str, Any]) -> str:
             f"PROBABLY_SAME_PROPERTY as source [{fact['target']}] (a rule matched place, type, "
             f"area and rent; not confirmed): {fact.get('evidence', '')}"
         )
+    if edge == ontology.CO_LISTED:
+        return (
+            f"CO_LISTED: shown on the site's list page next to a listing with {fact['target']}; "
+            "this listing is not said to be near it or in it."
+        )
     via = f" ({fact['via']})" if fact.get("via") else ""
     field_said = f' Its location field says: "{fact["evidence"]}".' if fact.get("evidence") else ""
     return f"LOCATED_IN {fact['target']}{via}.{field_said}"
@@ -883,7 +937,7 @@ def answer_question(
         reached: dict[int, Reached] = {}
         steps: list[dict[str, Any]] = []
         if planned.anchored:
-            reached, steps = walk(session, planned)
+            reached, steps = walk(session, planned, link_edges=settings.graph_link_edges)
         listings = listing_documents(session, sorted(reached))
         # The type the question names is kept: only listings of that type
         # are sources. If none is, all stay and the answer says so first.
