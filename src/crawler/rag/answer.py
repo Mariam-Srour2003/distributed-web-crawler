@@ -40,7 +40,7 @@ from crawler.jobs.lifecycle import locked
 from crawler.models.interface import Usage
 from crawler.models.meter import write_call
 from crawler.models.registry import embedding_model, language_model
-from crawler.rag import prompts, query, refusal, retrieve
+from crawler.rag import prompts, query, refusal, rerank, retrieve
 from crawler.rag.citations import Checked, check_citations
 from crawler.rag.context import pick_balanced
 from crawler.rag.figures import Unsupported, check_figures
@@ -147,6 +147,14 @@ def answer(settings: Settings, job_id: int, token: str, payload: dict[str, Any])
             place_names=settings.rag_place_names,
         )
         usable = [hit for hit in found.hits if hit.chunk_id is not None]
+        # The re-ranker (off by default) reorders the first candidates
+        # before the context is built and before the ranking is recorded.
+        timings["retrieve"] = time.monotonic() - clock
+        reranked = rerank.rerank_hits(session, settings, question, usable)
+        if reranked.info:
+            timings["rerank"] = reranked.info["seconds"]
+        clock = time.monotonic()
+        usable = reranked.hits
         picked = pick_balanced(
             usable,
             lambda hit: hit.site_key,
@@ -159,7 +167,10 @@ def answer(settings: Settings, job_id: int, token: str, payload: dict[str, Any])
         for number, hit in enumerate(picked, start=1)
         if hit.chunk_id in chunks
     ]
-    timings["retrieve"] = time.monotonic() - clock
+    timings["retrieve"] = timings["retrieve"] + time.monotonic() - clock
+    # Hits with no chunk keep their place after the re-ranked ones in the
+    # recorded ranking; with the re-ranker off this is the fused order.
+    ranked = usable + [hit for hit in found.hits if hit.chunk_id is None]
     base: dict[str, Any] = {
         "mode": "rag",
         "question": question,
@@ -179,8 +190,9 @@ def answer(settings: Settings, job_id: int, token: str, payload: dict[str, Any])
             # sites: what Recall@5 is measured on (P15).
             "ranking": [
                 {"property": hit.property, "document_id": hit.document_id, "site_key": hit.site_key}
-                for hit in found.hits[:RANKING]
+                for hit in ranked[:RANKING]
             ],
+            "reranker": reranked.info or None,
         },
         "sources": sources,
     }

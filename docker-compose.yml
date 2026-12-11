@@ -52,6 +52,9 @@ x-backend-environment: &backend-environment
   # Models (decision D-077): local by default, no key needed. Only the
   # pipeline jobs call them, never crawling, cleaning or an API request.
   LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
+  RERANKER_PROVIDER: ${RERANKER_PROVIDER:-none}
+  RERANKER_URL: ${RERANKER_URL:-http://reranker:8000}
+  RERANK_CANDIDATES: ${RERANK_CANDIDATES:-20}
   LLM_MODEL: ${LLM_MODEL:-qwen3:8b}
   LLM_CONTEXT_TOKENS: ${LLM_CONTEXT_TOKENS:-8192}
   EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-ollama}
@@ -349,7 +352,31 @@ services:
       dockerfile: docker/ui.Dockerfile
       target: check
 
+  # The re-ranker (P17, decision D-124): a cross-encoder that Ollama
+  # cannot serve. Not started by "docker compose up"; with
+  #   docker compose --profile rerank up -d reranker
+  # and RERANKER_PROVIDER=bge-reranker. Its first start downloads the
+  # model (about 2.3 GB) into the reranker-models volume.
+  reranker:
+    profiles: ["rerank"]
+    build:
+      context: .
+      dockerfile: docker/reranker.Dockerfile
+    environment:
+      RERANKER_MODEL: ${RERANKER_MODEL:-BAAI/bge-reranker-v2-m3}
+      RERANKER_THREADS: ${RERANKER_THREADS:-4}
+    volumes:
+      - reranker-models:/models
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 60
+      start_period: 30s
+    restart: unless-stopped
+
 volumes:
   postgres-data:
   rabbitmq-data:
   ollama-models:
+  reranker-models:

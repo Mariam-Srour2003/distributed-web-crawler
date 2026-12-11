@@ -16,10 +16,9 @@ from crawler.models.providers.fake import (
     scripted_answer,
 )
 from crawler.models.providers.ollama import OllamaEmbeddingModel, OllamaLanguageModel
+from crawler.models.providers.rerank_service import RerankServiceModel
 
-PLANNED = {
-    "bge-reranker": "P17",
-}
+PLANNED: dict[str, str] = {}
 # Named, but not built, by decision.
 NOT_BUILT = {
     "anthropic": "local models were chosen (decision D-090); the model interface allows adding it",
@@ -83,4 +82,6 @@ def reranker(settings: Settings) -> Reranker | None:
         return None
     if settings.reranker_provider == "fake":
         return FakeReranker()
+    if settings.reranker_provider == "bge-reranker":
+        return RerankServiceModel(settings.reranker_url, settings.reranker_model)
     raise _missing("re-ranker", settings.reranker_provider)

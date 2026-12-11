@@ -40,9 +40,12 @@ def test_re_ranking_is_off_by_default():
     assert registry.reranker(Settings(reranker_provider="none")) is None
 
 
-def test_a_provider_planned_for_later_fails_clearly():
-    with pytest.raises(registry.ProviderNotAvailable, match=r"planned for P17"):
-        registry.reranker(Settings(reranker_provider="bge-reranker"))
+def test_an_unknown_provider_fails_clearly():
+    # The re-ranker planned for P17 is built now (D-124): nothing is planned.
+    assert registry.PLANNED == {}
+    settings = Settings().model_copy(update={"reranker_provider": "cohere"})
+    with pytest.raises(registry.ProviderNotAvailable, match=r"unknown re-ranker provider 'cohere'"):
+        registry.reranker(settings)
 
 
 def test_the_anthropic_provider_is_not_built_and_says_why():
