@@ -545,3 +545,25 @@ not tuned: a rule written to catch these four would be written on this
 question. The graph mode says so in its answer when it falls back to
 the place (D-121), and the listings are still found by the text search
 of mode `rag`.
+
+## 18. The 41 chunks the model had not read (2026-12-11, entry #82)
+
+The second seed check (section 13) made 41 more chunks pass the
+prefilter: they name one of the new entries. With Mariam's yes they
+were read by the local `qwen3:8b`, through the same `extract` job
+(`graph extract` queued one job per prefiltered chunk; the 1,178 read
+before came from the cache with no model call). Read on `lr-dev` from
+11:11 to 11:28 UTC, 41 model answers, all valid.
+
+| | Before | After |
+|---|---|---|
+| Chunks read by the model | 1,178 | 1,219 (1,214 valid answers in the cache, 1 invalid, as before) |
+| `HAS_AMENITY` | 634 | 672 |
+| `NEAR` | 147 | 148 |
+| `IN_PROJECT` | 15 (5 by the model's label, 10 by the project rule) | 15 (the same) |
+| Items refused | 1,670 | 1,720 |
+
+The 41 chunks were let through for the names of new landmarks and
+projects, and gave one `NEAR` edge: most of what the model gave from
+them is amenities. The new seed entries had already made their edges
+from the chunks read before (section 13).
