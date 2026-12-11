@@ -58,8 +58,8 @@ changes in its section 10. Each work phase has one issue.
 | P13 | Pipeline and RAG index: `pipeline_jobs`, outbox, chunker, boilerplate rules, embeddings with cache, re-index; `lr-dev` on pgvector; Chromium headless shell | A1–A3 | 1.5 days | done (merged 2026-12-08, `ff3f440`) | [#45](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/45) | [#46](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/46) |
 | P14 | Hybrid search, cited answers, Ask page; the dispatch cap for pipeline jobs | A4–A6, API, UI | 1.5 days | done (merged 2026-12-08, `926c7ca`) | [#47](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/47) | [#48](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/48) |
 | P15 | Evaluation: 30 questions (Mariam checks), runner, metrics, two chunking settings; first the three answer fixes of entry #76 | B | 1 day + Mariam | done (merged 2026-12-08, `35b3050`); hand check done and reported in entry #78 | [#49](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/49) | [#50](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/50) |
-| P16 | Graph: ontology, extraction, resolution (20 merges, Mariam checks), traversal, updates, graph view | C1–C6 | 2.5 days | in progress: review fixes done (entry #81), pull request open for review | [#51](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/51) | [#52](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/52) |
-| P17 | Bonuses: re-ranker, link-table edges, both measured | A+, C+ | 0.5–1 day | planned | — | — |
+| P16 | Graph: ontology, extraction, resolution (20 merges, Mariam checks), traversal, updates, graph view | C1–C6 | 2.5 days | done, merged 2026-12-10 | [#51](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/51) | [#52](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/52) |
+| P17 | Bonuses: re-ranker, link-table edges, both measured | A+, C+ | 0.5–1 day | in progress: link layer measured; re-ranker built, waits for the download yes | [#53](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/53) | — |
 | P18 | Comparison, report, video, deliverables | C7, Report, Video | 1 day | planned | — | — |
 
 **Cuts, in order, if time runs short:** 1. the link-table bonus; 2. the
@@ -69,6 +69,25 @@ multi-hop questions only. In P11, the API and UI splits move to a later
 pull request first.
 
 ## Current phase
+
+**P17, the bonuses (entries #82, #83, 2026-12-11).** Branch
+`feat/rerank-and-link-edges`, issue #53, started 2026-12-10 20:45.
+
+- The graph on `lr-dev` matches the report again (an old `migrate`
+  image had removed the second seed check; D-125). The second graph
+  evaluation ran without it, said in `evaluation.md`.
+- Samaya traced (recall 1 of 5, a limit); U03 refused
+  (`said_not_found`); the job states rent comparisons (D-123: 0 → 2
+  partly right of 5); the 41 chunks read (+38 amenities, +1 `NEAR`);
+  the "commercial" rule named in the ontology.
+- **Link layer (C+, D-126):** `CO_LISTED`, outside the ten edge types,
+  off by default. Recall@5 96% off and on; same verdicts; slower.
+- **Re-ranker (A+, D-124):** built and tested on the fake re-ranker.
+  **Waiting for Mariam's yes to download** `bge-reranker-v2-m3`; then
+  the `large` RAG run on and off, and the pull request.
+
+Open risks: the laptop's memory (11.7 GB) with `qwen3:8b` and a
+2.3 GB re-ranker together; Docker Desktop hangs when memory runs out.
 
 **P16, the knowledge graph: the review of pull request #52 is answered
 (entry #81, 2026-12-10).** The four checks are recorded, the seed has
