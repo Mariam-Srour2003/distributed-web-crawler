@@ -109,6 +109,18 @@ The examples of the three model edges are what the listings say and
 what the edge must look like; the edges that the model really produced
 are in the trial's results (`docs/evidence/graph-extraction.md`).
 
+### The "commercial" rule of `OF_TYPE`
+
+A listing's `OF_TYPE` edge is the type its site gives. Confidence types
+943 listings only "commercial", which covers offices, shops,
+warehouses, showrooms and land. When a question names office, shop or
+warehouse, graph mode counts a "commercial" listing as that type
+**only when its title names it** (for example "Office for rent in
+Dora"); otherwise the listing is not of the type asked for. A rule on
+the title, no model; decided in D-121 and kept by Mariam on 2026-12-11
+(prompt log entry #82). It misses a "commercial" listing whose title
+does not say what it is, and is listed under the limits (section 11).
+
 ### The optional link layer (not one of the ten)
 
 The brief allows at most ten edge types, and the ten above are the
