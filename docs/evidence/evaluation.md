@@ -552,3 +552,49 @@ The contact scan found nothing in the 60 stored answers (0 removed in
 both runs). The passages of the hand-check file come from the stored
 text, where contact details were already removed, and go through the
 scan again.
+
+## The link-table edges (bonus C+, 2026-12-11)
+
+The optional `CO_LISTED` layer (decision D-126; `graph/ontology.md`,
+section 2) joins two listings shown next to each other on a site's list
+page: 2,976 edges on `lr-dev`, built from 3,288 list-page links on 304
+list pages. Only 179 of the 2,888 pairs whose two listings have a place
+share it. With `GRAPH_LINK_EDGES` on, graph answers also take the
+listings next to one reached by `NEAR` or `IN_PROJECT`, after every
+other listing. Measured on `lr-dev` with the graph of 2026-12-11 (the
+second seed check loaded again, the 41 chunks read).
+
+**Retrieval, all 30 questions, no model call** (the answer job run with
+the fake language model; `eval/extra/link-layer/retrieval-30.json`):
+
+| Category | n | Recall@5, off | Recall@5, on |
+|---|---|---|---|
+| Single fact | 10 | 100% | 100% |
+| Multi-source | 6 | 100% | 100% |
+| Multi-hop | 8 | 88% | 88% |
+| Listing | 2 | 100% | 100% |
+| **All answerable** | 26 | 96% | 96% |
+
+The layer acts on five questions, all multi-hop (H01, H02, H03, H04,
+H08: the ones that name a landmark). It adds 4 to 14 listings to each
+of them, changes the top five of four and the sources of all five, and
+adds no expected listing.
+
+**Answers, those five questions, off and on** (judge `qwen3:8b`, same
+prompt `answer_graph.v3`; `eval/extra/link-layer/`):
+
+| | Off | On |
+|---|---|---|
+| Recall@5 | 88% | 88% |
+| Verdicts | H04 correct; H01, H02, H03, H08 partly | the same |
+| Listings cited that came by the layer | — | 0 |
+| Seconds per question, mean / median | 44.0 / 33.2 | 58.1 / 54.0 |
+
+The answers are the same but for wording. One answer (H02, on) cites a
+third apartment, 5004, which has its own `NEAR` edge to AUB and was a
+source both ways. **The layer changes no measure but time:** the extra
+sources make the model read more. It stays off by default. This is the
+result the plan expected (readiness plan, section 2.5): the list pages
+are ordered by date, so being next to each other says nothing about the
+property. The 25 other questions were not asked again: the layer does
+not change their sources.

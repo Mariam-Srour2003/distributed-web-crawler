@@ -3095,3 +3095,39 @@ two answers where the judge differs are in
 - **Who decided:** the model was chosen in the plan (Mariam, D-077 and
   plan section 6); Claude the mechanics.
 - **Prompt log entry:** #82.
+
+## D-126 — The link table as an optional layer outside the ten edge types
+
+- **Date:** 2026-12-11
+- **Question:** bonus C+: link-table edges, measured. The ontology has
+  ten edge types, the brief's maximum. How is it kept at ten (Mariam,
+  entry #82: "do not decide it silently")?
+- **What the table holds** (`lr-dev`): 6,535 links; list page →
+  listing on date-ordered "all rentals" pages, list page → list page,
+  and one generic Google Maps link per iSOLD listing. No page links one
+  listing to another; the PBM English and Arabic pages are already one
+  source (P16), so a `SAME_LISTING` edge would add nothing.
+- **Options considered:** an eleventh edge type (over the brief's
+  maximum); replacing one of the ten (each carries answers); a
+  `ListPage` node with `SHOWN_ON` edges (a new node type and an edge
+  type, still over the maximum); **a separate optional layer, counted
+  apart** (Mariam's example).
+- **Choice:** the separate layer. One edge type, `CO_LISTED` (Listing ↔
+  Listing, origin `links`): two listings next to each other on a list
+  page, in the order the crawler stored the links. Declared in
+  `LINK_EDGE_TYPES`, not in `EDGE_TYPES`, and stated as such in
+  `graph/ontology.md`; built only by `graph links` (`--remove` takes it
+  out); never shown by the graph view; read by graph answers only when
+  `GRAPH_LINK_EDGES` is on, and then only from listings reached by
+  `NEAR` or `IN_PROJECT`, three hops away, with a fact saying the
+  listing is not said to be near the thing or in it. Part of the run
+  key only when on. Off by default.
+- **Measured** (`docs/evidence/evaluation.md`): Recall@5 on the 26
+  answerable questions 96% off and on; the five questions it touches
+  get the same verdicts, cite no listing it brought, and take 44 s
+  against 58 s on mean. A null result, as the plan expected; kept as a
+  switch, off.
+- **Who decided:** the separate layer was Mariam's example; Claude the
+  edge, the walk step and the measure. Reported to Mariam in the reply
+  to entry #82.
+- **Prompt log entry:** #82.

@@ -1,0 +1,1022 @@
+{
+ "off": [
+  {
+   "id": "S01",
+   "category": "single_fact",
+   "recall": 1.0,
+   "top5": [
+    "pbm:11025989"
+   ],
+   "sources": [
+    2120
+   ],
+   "link_step": []
+  },
+  {
+   "id": "S02",
+   "category": "single_fact",
+   "recall": 1.0,
+   "top5": [
+    "isold:NE15.C.36"
+   ],
+   "sources": [
+    949
+   ],
+   "link_step": []
+  },
+  {
+   "id": "S03",
+   "category": "single_fact",
+   "recall": 1.0,
+   "top5": [
+    "isold:NE15.O.67",
+    "confidence:OB142913"
+   ],
+   "sources": [
+    2281,
+    4486
+   ],
+   "link_step": []
+  },
+  {
+   "id": "S04",
+   "category": "single_fact",
+   "recall": 1.0,
+   "top5": [
+    "pbm:11031071",
+    "confidence:NF01895",
+    "isold:JP85.L.1"
+   ],
+   "sources": [
+    291,
+    4743,
+    584
+   ],
+   "link_step": []
+  },
+  {
+   "id": "S05",
+   "category": "single_fact",
+   "recall": 1.0,
+   "top5": [
+    "isold:GF82.O.1",
+    "confidence:MT140421",
+    "confidence:#RL140211"
+   ],
+   "sources": [
+    754,
+    4951,
+    4977
+   ],
+   "link_step": []
+  },
+  {
+   "id": "S06",
+   "category": "single_fact",
+   "recall": 1.0,
+   "top5": [
+    "confidence:#NI137066"
+   ],
+   "sources": [
+    13287
+   ],
+   "link_step": []
+  },
+  {
+   "id": "S07",
+   "category": "single_fact",
+   "recall": 1.0,
+   "top5": [
+    "confidence:#WR141646"
+   ],
+   "sources": [
+    4702
+   ],
+   "link_step": []
+  },
+  {
+   "id": "S08",
+   "category": "single_fact",
+   "recall": 1.0,
+   "top5": [
+    "pbm:11030751",
+    "pbm:11012283",
+    "pbm:11012284",
+    "pbm:11019532",
+    "pbm:11029464"
+   ],
+   "sources": [
+    276,
+    971,
+    973,
+    1243,
+    1256,
+    1747,
+    850,
+    702
+   ],
+   "link_step": []
+  },
+  {
+   "id": "S09",
+   "category": "single_fact",
+   "recall": 1.0,
+   "top5": [
+    "pbm:11006882",
+    "confidence:#RE102861",
+    "confidence:OB141991"
+   ],
+   "sources": [
+    795,
+    13749,
+    4662
+   ],
+   "link_step": []
+  },
+  {
+   "id": "S10",
+   "category": "single_fact",
+   "recall": 1.0,
+   "top5": [
+    "confidence:#BR141745"
+   ],
+   "sources": [
+    4688
+   ],
+   "link_step": []
+  },
+  {
+   "id": "M01",
+   "category": "multi_source",
+   "recall": 1.0,
+   "top5": [
+    "isold:PF41.V.6",
+    "pbm:11029162"
+   ],
+   "sources": [
+    1181,
+    1334
+   ],
+   "link_step": []
+  },
+  {
+   "id": "M02",
+   "category": "multi_source",
+   "recall": 1.0,
+   "top5": [
+    "confidence:#JJ137823",
+    "pbm:11025005",
+    "isold:AF1.A.167"
+   ],
+   "sources": [
+    13235,
+    1826,
+    880
+   ],
+   "link_step": []
+  },
+  {
+   "id": "M03",
+   "category": "multi_source",
+   "recall": 1.0,
+   "top5": [
+    "isold:NE15.V.5",
+    "confidence:#GA140864"
+   ],
+   "sources": [
+    1228,
+    4856
+   ],
+   "link_step": []
+  },
+  {
+   "id": "M04",
+   "category": "multi_source",
+   "recall": 1.0,
+   "top5": [
+    "pbm:11025067",
+    "isold:JK09.O.10",
+    "confidence:#BM126776"
+   ],
+   "sources": [
+    1817,
+    919,
+    4342
+   ],
+   "link_step": []
+  },
+  {
+   "id": "M05",
+   "category": "multi_source",
+   "recall": 1.0,
+   "top5": [
+    "pbm:11030888",
+    "isold:NE15.S.4"
+   ],
+   "sources": [
+    279,
+    643
+   ],
+   "link_step": []
+  },
+  {
+   "id": "M06",
+   "category": "multi_source",
+   "recall": 1.0,
+   "top5": [
+    "isold:SK26.O.8",
+    "pbm:11029372",
+    "isold:JB44.O.17",
+    "pbm:11015834",
+    "confidence:#PH131323"
+   ],
+   "sources": [
+    526,
+    1263,
+    992,
+    1145,
+    13583,
+    4288,
+    4855,
+    4540
+   ],
+   "link_step": []
+  },
+  {
+   "id": "H01",
+   "category": "multi_hop",
+   "recall": 1.0,
+   "top5": [
+    "isold:JH57.A.171",
+    "confidence:#BM124374"
+   ],
+   "sources": [
+    2193,
+    13684
+   ],
+   "link_step": []
+  },
+  {
+   "id": "H02",
+   "category": "multi_hop",
+   "recall": 1.0,
+   "top5": [
+    "confidence:TD143539",
+    "confidence:#HB126506",
+    "confidence:#WS140030",
+    "isold:MA93.S.29",
+    "confidence:AZ142355"
+   ],
+   "sources": [
+    4353,
+    13669,
+    5004,
+    831,
+    4590
+   ],
+   "link_step": []
+  },
+  {
+   "id": "H03",
+   "category": "multi_hop",
+   "recall": 1.0,
+   "top5": [
+    "confidence:#OS142554",
+    "confidence:#HL139609",
+    "isold:HR29.A.23",
+    "confidence:#HB141450",
+    "confidence:#SH139806"
+   ],
+   "sources": [
+    4553,
+    4310,
+    1004,
+    4304,
+    13073,
+    4393,
+    4583,
+    13625
+   ],
+   "link_step": []
+  },
+  {
+   "id": "H04",
+   "category": "multi_hop",
+   "recall": 1.0,
+   "top5": [
+    "confidence:#FS141129",
+    "isold:RS49.A.11"
+   ],
+   "sources": [
+    4806,
+    245
+   ],
+   "link_step": []
+  },
+  {
+   "id": "H05",
+   "category": "multi_hop",
+   "recall": 0.6,
+   "top5": [
+    "pbm:11014100",
+    "confidence:#GG139704",
+    "pbm:11027734"
+   ],
+   "sources": [
+    1071,
+    13086,
+    1570
+   ],
+   "link_step": []
+  },
+  {
+   "id": "H06",
+   "category": "multi_hop",
+   "recall": 1.0,
+   "top5": [
+    "isold:MB60.O.1",
+    "pbm:11011744",
+    "isold:SF74.O.11",
+    "pbm:11016435",
+    "pbm:11024519"
+   ],
+   "sources": [
+    1401,
+    983,
+    2303,
+    1161,
+    1660,
+    13749,
+    4662
+   ],
+   "link_step": []
+  },
+  {
+   "id": "H07",
+   "category": "multi_hop",
+   "recall": 1.0,
+   "top5": [
+    "isold:JB44.F.1",
+    "isold:AF1.F.2",
+    "confidence:GN141224"
+   ],
+   "sources": [
+    852,
+    875,
+    4788
+   ],
+   "link_step": []
+  },
+  {
+   "id": "H08",
+   "category": "multi_hop",
+   "recall": 0.4,
+   "top5": [
+    "confidence:REF#EP143265",
+    "isold:PE1.A.1396"
+   ],
+   "sources": [
+    4412,
+    1944
+   ],
+   "link_step": []
+  },
+  {
+   "id": "L01",
+   "category": "listing",
+   "recall": 1.0,
+   "top5": [
+    "pbm:11007962",
+    "pbm:11008638",
+    "pbm:11026256",
+    "pbm:11025634",
+    "pbm:11018677"
+   ],
+   "sources": [
+    617,
+    818,
+    2013,
+    1997,
+    1249,
+    1992,
+    4662,
+    13749
+   ],
+   "link_step": []
+  },
+  {
+   "id": "L02",
+   "category": "listing",
+   "recall": 1.0,
+   "top5": [
+    "isold:MH63.V.25",
+    "isold:MH63.V.20",
+    "isold:MH63.V.26",
+    "isold:MH63.V.14"
+   ],
+   "sources": [
+    2049,
+    2297,
+    1946,
+    2260
+   ],
+   "link_step": []
+  },
+  {
+   "id": "U01",
+   "category": "unanswerable",
+   "recall": null,
+   "top5": [
+    "confidence:#KD138959",
+    "isold:PE1.A.941",
+    "isold:JP85.A.133",
+    "isold:JY19.A.175",
+    "confidence:#ST134435"
+   ],
+   "sources": [],
+   "link_step": []
+  },
+  {
+   "id": "U02",
+   "category": "unanswerable",
+   "recall": null,
+   "top5": [
+    "confidence:#WR141646"
+   ],
+   "sources": [
+    4702
+   ],
+   "link_step": []
+  },
+  {
+   "id": "U03",
+   "category": "unanswerable",
+   "recall": null,
+   "top5": [
+    "isold:NE15.O.67",
+    "confidence:OB142913"
+   ],
+   "sources": [
+    2281,
+    4486
+   ],
+   "link_step": []
+  },
+  {
+   "id": "U04",
+   "category": "unanswerable",
+   "recall": null,
+   "top5": [
+    "confidence:#RI141876",
+    "confidence:#RM141242",
+    "confidence:AE142694",
+    "confidence:#GG139704",
+    "confidence:RI142936"
+   ],
+   "sources": [],
+   "link_step": []
+  }
+ ],
+ "on": [
+  {
+   "id": "S01",
+   "category": "single_fact",
+   "recall": 1.0,
+   "top5": [
+    "pbm:11025989"
+   ],
+   "sources": [
+    2120
+   ],
+   "link_step": []
+  },
+  {
+   "id": "S02",
+   "category": "single_fact",
+   "recall": 1.0,
+   "top5": [
+    "isold:NE15.C.36"
+   ],
+   "sources": [
+    949
+   ],
+   "link_step": []
+  },
+  {
+   "id": "S03",
+   "category": "single_fact",
+   "recall": 1.0,
+   "top5": [
+    "isold:NE15.O.67",
+    "confidence:OB142913"
+   ],
+   "sources": [
+    2281,
+    4486
+   ],
+   "link_step": []
+  },
+  {
+   "id": "S04",
+   "category": "single_fact",
+   "recall": 1.0,
+   "top5": [
+    "pbm:11031071",
+    "confidence:NF01895",
+    "isold:JP85.L.1"
+   ],
+   "sources": [
+    291,
+    4743,
+    584
+   ],
+   "link_step": []
+  },
+  {
+   "id": "S05",
+   "category": "single_fact",
+   "recall": 1.0,
+   "top5": [
+    "isold:GF82.O.1",
+    "confidence:MT140421",
+    "confidence:#RL140211"
+   ],
+   "sources": [
+    754,
+    4951,
+    4977
+   ],
+   "link_step": []
+  },
+  {
+   "id": "S06",
+   "category": "single_fact",
+   "recall": 1.0,
+   "top5": [
+    "confidence:#NI137066"
+   ],
+   "sources": [
+    13287
+   ],
+   "link_step": []
+  },
+  {
+   "id": "S07",
+   "category": "single_fact",
+   "recall": 1.0,
+   "top5": [
+    "confidence:#WR141646"
+   ],
+   "sources": [
+    4702
+   ],
+   "link_step": []
+  },
+  {
+   "id": "S08",
+   "category": "single_fact",
+   "recall": 1.0,
+   "top5": [
+    "pbm:11030751",
+    "pbm:11012283",
+    "pbm:11012284",
+    "pbm:11019532",
+    "pbm:11029464"
+   ],
+   "sources": [
+    276,
+    971,
+    973,
+    1243,
+    1256,
+    1747,
+    850,
+    702
+   ],
+   "link_step": []
+  },
+  {
+   "id": "S09",
+   "category": "single_fact",
+   "recall": 1.0,
+   "top5": [
+    "pbm:11006882",
+    "confidence:#RE102861",
+    "confidence:OB141991"
+   ],
+   "sources": [
+    795,
+    13749,
+    4662
+   ],
+   "link_step": []
+  },
+  {
+   "id": "S10",
+   "category": "single_fact",
+   "recall": 1.0,
+   "top5": [
+    "confidence:#BR141745"
+   ],
+   "sources": [
+    4688
+   ],
+   "link_step": []
+  },
+  {
+   "id": "M01",
+   "category": "multi_source",
+   "recall": 1.0,
+   "top5": [
+    "isold:PF41.V.6",
+    "pbm:11029162"
+   ],
+   "sources": [
+    1181,
+    1334
+   ],
+   "link_step": []
+  },
+  {
+   "id": "M02",
+   "category": "multi_source",
+   "recall": 1.0,
+   "top5": [
+    "confidence:#JJ137823",
+    "pbm:11025005",
+    "isold:AF1.A.167"
+   ],
+   "sources": [
+    13235,
+    1826,
+    880
+   ],
+   "link_step": []
+  },
+  {
+   "id": "M03",
+   "category": "multi_source",
+   "recall": 1.0,
+   "top5": [
+    "isold:NE15.V.5",
+    "confidence:#GA140864"
+   ],
+   "sources": [
+    1228,
+    4856
+   ],
+   "link_step": []
+  },
+  {
+   "id": "M04",
+   "category": "multi_source",
+   "recall": 1.0,
+   "top5": [
+    "pbm:11025067",
+    "isold:JK09.O.10",
+    "confidence:#BM126776"
+   ],
+   "sources": [
+    1817,
+    919,
+    4342
+   ],
+   "link_step": []
+  },
+  {
+   "id": "M05",
+   "category": "multi_source",
+   "recall": 1.0,
+   "top5": [
+    "pbm:11030888",
+    "isold:NE15.S.4"
+   ],
+   "sources": [
+    279,
+    643
+   ],
+   "link_step": []
+  },
+  {
+   "id": "M06",
+   "category": "multi_source",
+   "recall": 1.0,
+   "top5": [
+    "isold:SK26.O.8",
+    "pbm:11029372",
+    "isold:JB44.O.17",
+    "pbm:11015834",
+    "confidence:#PH131323"
+   ],
+   "sources": [
+    526,
+    1263,
+    992,
+    1145,
+    13583,
+    4288,
+    4855,
+    4540
+   ],
+   "link_step": []
+  },
+  {
+   "id": "H01",
+   "category": "multi_hop",
+   "recall": 1.0,
+   "top5": [
+    "isold:JH57.A.171",
+    "confidence:#BM124374",
+    "confidence:#JH123163",
+    "isold:NE15.A.580",
+    "confidence:#KI122354"
+   ],
+   "sources": [
+    2193,
+    13684,
+    13685,
+    2195,
+    13683
+   ],
+   "link_step": [
+    {
+     "edge": "CO_LISTED",
+     "from": "2 listings with a NEAR or IN_PROJECT edge",
+     "to": "listings",
+     "listings": 4,
+     "why": "the optional link layer: listings shown next to them on a site's list page, not said to be near the thing or in it"
+    }
+   ]
+  },
+  {
+   "id": "H02",
+   "category": "multi_hop",
+   "recall": 1.0,
+   "top5": [
+    "confidence:TD143539",
+    "confidence:#EH142353",
+    "confidence:#HB126506",
+    "confidence:#WS140030",
+    "isold:MA93.S.29"
+   ],
+   "sources": [
+    4353,
+    4588,
+    13669,
+    5004,
+    831,
+    4590,
+    833,
+    832
+   ],
+   "link_step": [
+    {
+     "edge": "CO_LISTED",
+     "from": "5 listings with a NEAR or IN_PROJECT edge",
+     "to": "listings",
+     "listings": 10,
+     "why": "the optional link layer: listings shown next to them on a site's list page, not said to be near the thing or in it"
+    }
+   ]
+  },
+  {
+   "id": "H03",
+   "category": "multi_hop",
+   "recall": 1.0,
+   "top5": [
+    "confidence:#OS142554",
+    "confidence:#HL139609",
+    "isold:HR29.A.23",
+    "confidence:#HB141450",
+    "confidence:#SH139806"
+   ],
+   "sources": [
+    4553,
+    4310,
+    1004,
+    4304,
+    13073,
+    4393,
+    4583,
+    4552,
+    13625
+   ],
+   "link_step": [
+    {
+     "edge": "CO_LISTED",
+     "from": "8 listings with a NEAR or IN_PROJECT edge",
+     "to": "listings",
+     "listings": 14,
+     "why": "the optional link layer: listings shown next to them on a site's list page, not said to be near the thing or in it"
+    }
+   ]
+  },
+  {
+   "id": "H04",
+   "category": "multi_hop",
+   "recall": 1.0,
+   "top5": [
+    "confidence:#FS141129",
+    "isold:RS49.A.11",
+    "confidence:EP141147",
+    "confidence:#DF141077",
+    "confidence:#AU141142"
+   ],
+   "sources": [
+    4806,
+    245,
+    4798,
+    4823,
+    4805,
+    242,
+    243
+   ],
+   "link_step": [
+    {
+     "edge": "CO_LISTED",
+     "from": "6 listings with a NEAR or IN_PROJECT edge",
+     "to": "listings",
+     "listings": 10,
+     "why": "the optional link layer: listings shown next to them on a site's list page, not said to be near the thing or in it"
+    }
+   ]
+  },
+  {
+   "id": "H05",
+   "category": "multi_hop",
+   "recall": 0.6,
+   "top5": [
+    "pbm:11014100",
+    "confidence:#GG139704",
+    "pbm:11027734"
+   ],
+   "sources": [
+    1071,
+    13086,
+    1570
+   ],
+   "link_step": []
+  },
+  {
+   "id": "H06",
+   "category": "multi_hop",
+   "recall": 1.0,
+   "top5": [
+    "isold:MB60.O.1",
+    "pbm:11011744",
+    "isold:SF74.O.11",
+    "pbm:11016435",
+    "pbm:11024519"
+   ],
+   "sources": [
+    1401,
+    983,
+    2303,
+    1161,
+    1660,
+    13749,
+    4662
+   ],
+   "link_step": []
+  },
+  {
+   "id": "H07",
+   "category": "multi_hop",
+   "recall": 1.0,
+   "top5": [
+    "isold:JB44.F.1",
+    "isold:AF1.F.2",
+    "confidence:GN141224"
+   ],
+   "sources": [
+    852,
+    875,
+    4788
+   ],
+   "link_step": []
+  },
+  {
+   "id": "H08",
+   "category": "multi_hop",
+   "recall": 0.4,
+   "top5": [
+    "confidence:REF#EP143265",
+    "isold:PE1.A.1396",
+    "isold:PE1.A.1400",
+    "confidence:#HU143242",
+    "confidence:#RB143248"
+   ],
+   "sources": [
+    4412,
+    1944,
+    1943,
+    4413,
+    4411
+   ],
+   "link_step": [
+    {
+     "edge": "CO_LISTED",
+     "from": "3 listings with a NEAR or IN_PROJECT edge",
+     "to": "listings",
+     "listings": 6,
+     "why": "the optional link layer: listings shown next to them on a site's list page, not said to be near the thing or in it"
+    }
+   ]
+  },
+  {
+   "id": "L01",
+   "category": "listing",
+   "recall": 1.0,
+   "top5": [
+    "pbm:11007962",
+    "pbm:11008638",
+    "pbm:11026256",
+    "pbm:11025634",
+    "pbm:11018677"
+   ],
+   "sources": [
+    617,
+    818,
+    2013,
+    1997,
+    1249,
+    1992,
+    4662,
+    13749
+   ],
+   "link_step": []
+  },
+  {
+   "id": "L02",
+   "category": "listing",
+   "recall": 1.0,
+   "top5": [
+    "isold:MH63.V.25",
+    "isold:MH63.V.20",
+    "isold:MH63.V.26",
+    "isold:MH63.V.14"
+   ],
+   "sources": [
+    2049,
+    2297,
+    1946,
+    2260
+   ],
+   "link_step": []
+  },
+  {
+   "id": "U01",
+   "category": "unanswerable",
+   "recall": null,
+   "top5": [
+    "confidence:#KD138959",
+    "isold:PE1.A.941",
+    "isold:JP85.A.133",
+    "isold:JY19.A.175",
+    "confidence:#ST134435"
+   ],
+   "sources": [],
+   "link_step": []
+  },
+  {
+   "id": "U02",
+   "category": "unanswerable",
+   "recall": null,
+   "top5": [
+    "confidence:#WR141646"
+   ],
+   "sources": [
+    4702
+   ],
+   "link_step": []
+  },
+  {
+   "id": "U03",
+   "category": "unanswerable",
+   "recall": null,
+   "top5": [
+    "isold:NE15.O.67",
+    "confidence:OB142913"
+   ],
+   "sources": [
+    2281,
+    4486
+   ],
+   "link_step": []
+  },
+  {
+   "id": "U04",
+   "category": "unanswerable",
+   "recall": null,
+   "top5": [
+    "confidence:#RI141876",
+    "confidence:#RM141242",
+    "confidence:AE142694",
+    "confidence:#GG139704",
+    "confidence:RI142936"
+   ],
+   "sources": [],
+   "link_step": []
+  }
+ ]
+}
