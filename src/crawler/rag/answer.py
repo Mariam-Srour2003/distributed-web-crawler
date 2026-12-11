@@ -246,7 +246,7 @@ def ask_model(
         model_found, raw, _listed = parse_answer(completion.data)
         review = review_answer(raw, texts, contacts_before=review.contacts_removed)
     timings["model"] = time.monotonic() - clock
-    reason = refusal.refusal_after_model(model_found, review.checked.supported)
+    reason = refusal.refusal_after_model(model_found, review.checked.supported, review.checked.text)
     return {
         "status": "refused" if reason else "answered",
         "refusal": reason,

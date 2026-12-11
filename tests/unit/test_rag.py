@@ -194,6 +194,25 @@ def test_the_model_refuses_or_an_unsupported_answer_is_refused() -> None:
     assert refusal.refusal_after_model(found=True, supported=True) is None
 
 
+def test_an_answer_that_only_says_the_sources_lack_it_is_a_refusal():
+    """U03 came back with found true; it is a refusal all the same (entry #82)."""
+    from crawler.rag import refusal
+
+    said = (
+        "The listings do not provide information about the owner's identity or phone number [1][2]."
+    )
+    assert refusal.says_only_not_found(said)
+    assert refusal.refusal_after_model(True, True, said) == refusal.SAID_NOT_FOUND
+    assert refusal.says_only_not_found("The listings do not mention the owner's name [1][3].")
+    assert refusal.says_only_not_found("لا تذكر المصادر اسم المالك [1].")
+    # One sentence that gives something keeps the answer.
+    mixed = "The rent is 1,200 USD a month [1]. The listing does not mention the floor [1]."
+    assert not refusal.says_only_not_found(mixed)
+    assert refusal.refusal_after_model(True, True, mixed) is None
+    assert not refusal.says_only_not_found("The flat is 250 m² with 3 bedrooms [2].")
+    assert not refusal.says_only_not_found("")
+
+
 # --- the model's answer -----------------------------------------------------
 
 
