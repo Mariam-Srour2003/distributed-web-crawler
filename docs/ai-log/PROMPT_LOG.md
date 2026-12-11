@@ -7077,3 +7077,54 @@ Rules as before: decisions in `DECISIONS.md`, the prompt log, real numbers only,
 **Commits and pull requests:** `a501fe9`, `e4fc468`, `0b397d6`, `f375214`, `a8b3d90`, and this entry's commit; pull request [#56](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/56).
 
 **Next step:** Mariam reviews and merges, records the video, and decides where the dump goes and whether to tag.
+
+## Entry #87
+- **Date and time:** 2026-12-11 23:50 (UTC+02:00)
+- **Phase:** P18 follow-up — report corrections and the submission material
+- **Git branch:** `docs/submission-prep` (cut from `main` at `3cf86a6`)
+- **Sent by:** Mariam
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agent, no model call.
+
+**Message:**
+```text
+Pull request [#56](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/56) is merged on my side. CI was green, the 677 unit tests pass, and I read Part 2 of the report against the result folders. I also restored the submission dump into text and searched it again: no e-mail address, no number in the +961 form, and no mobile number written with spaces or dashes. Thank you for leaving out `raw_bodies` and `users`; D-127 is accepted.
+Two small corrections to the report, in one short pull request:
+
+1. Section 17, "How Phase 2 was done": "reviewed and merged by Mariam" is not exactly how it happened. Write that every pull request was reviewed with a helper (code read, tests, the contact scan and CI) and merged by me, the same way the hand checks are described.
+2. The same section gives the decisions as D-075 to D-126; D-127 now exists. Check the other ranges in the report and the README the same way (entries, decisions, test counts) against the final state.
+
+Then prepare the submission, without publishing anything:
+
+* Add a placeholder for the video link in the README and the report, marked so it is easy to find; I fill it after recording.
+* Write a draft of the release notes for `v2.0.0` in docs/report/release-v2.0.0.md: what Phase 2 adds, the headline figures with their runs, the deliverables and where each one is, and the named limits. Do not create the tag or the release.
+* Tell me the exact command that makes the submission dump again, in case I need a fresh one after recording.
+
+Stop when that pull request is open and CI is read once. The tag, the release, the dump upload and the video are mine.
+Rules as before: the prompt log, real numbers only, say what went wrong, never `docker compose down -v`, no contact details stored, and no video files or recording tools inside the project folder.
+```
+
+**Why I asked this:** To make the report exact about how the work was reviewed and to have the submission material ready before recording.
+
+**What Claude did:**
+- Opened issue #57 and cut `docs/submission-prep` from an up-to-date `main`.
+- **Section 17:** each pull request reviewed by Mariam with a helper (Claude): the code read, the tests, the contact scan and CI; merged by her.
+- **Ranges checked against the log and the tag `v1.1.0`:**
+  - Phase 2: entries 70 to 87 (was 70 to 86), D-075 to D-127 (was D-126); 677 unit tests holds (Mariam's run).
+  - Phase 1 (section 9): said entries 1 to 46, but the Phase 1 log runs to entry #69, with #67 and #68 left out and a note in the log. Corrected. D-001 to D-074 and 398 unit tests hold (entry #48: `398 passed`); the 69 scenarios were not re-counted.
+  - The README gives no entry or test range; its decision numbers hold.
+- **Video link:** `VIDEO-LINK-PLACEHOLDER`, with an HTML comment `VIDEO-LINK`, in the README ("Report and video") and in the report's header note.
+- **Release notes:** `docs/report/release-v2.0.0.md`, a draft, with every figure copied from report Part 2 and its run. No tag, no release.
+- **Dump command:** written in PowerShell form in the README (`pg_dump -f` inside the container, then `docker cp`), so no shell re-encodes the binary. Tested once into the scratchpad: 90,616,843 bytes, 26 tables with data, none of them `raw_bodies` or `users`; the test file was deleted.
+- Updated `PROGRESS.md` (P18 merged, pull request #56).
+
+**Questions and answers:** none asked. One left for Mariam: section 9 (Phase 1) still says each pull request was "reviewed and merged by the author"; whether Phase 1 reviews were also made with a helper is hers to say, so it was not changed.
+
+**Outcome:**
+- The corrections, the placeholder, the draft release notes and the dump command are ready; the pull request is open for review.
+- What went wrong: the Phase 1 entry range (1 to 46) had been wrong since the autoscaler phase and in `v1.1.0`; it was not caught in the P18 review.
+
+**Files changed:** `docs/report/report.md`, `docs/report/release-v2.0.0.md` (new), `README.md`, `docs/ai-log/PROGRESS.md`, `docs/ai-log/PROMPT_LOG.md`.
+
+**Commits and pull requests:** `3c01a9e`, `c37c13e`, and this entry's commit; the pull request is linked in the next step's reply.
+
+**Next step:** Mariam reviews and merges, records the video and fills the link, and decides on the tag, the release and the dump.
