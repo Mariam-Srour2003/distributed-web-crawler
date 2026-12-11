@@ -52,14 +52,28 @@ def run_config(settings: Settings, setting: str, mode: str = "rag") -> dict[str,
     (`RAG_PLACE_NAMES=false`); with them on, the key is a new one.
     """
     if mode == "graph":
+        # The link layer (P17) is part of the key only when it is on.
+        links = {"graph_link_edges": True} if settings.graph_link_edges else {}
         return {
             **run_config(settings, setting),
+            **links,
             "mode": "graph",
             "answer_prompt": graph_answer.PROMPT_VERSION,
         }
     names = {"rag_place_names": True} if settings.rag_place_names else {}
+    # The re-ranker (P17) is part of the key only when it is on, so that
+    # the key of every earlier run can still be computed.
+    reranking = (
+        {
+            "reranker": f"{settings.reranker_provider}:{settings.reranker_model}",
+            "rerank_candidates": settings.rerank_candidates,
+        }
+        if settings.reranker_provider != "none"
+        else {}
+    )
     return {
         **names,
+        **reranking,
         "setting": setting,
         "llm_provider": settings.llm_provider,
         "llm_model": settings.llm_model,

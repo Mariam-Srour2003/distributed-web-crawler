@@ -72,13 +72,14 @@ from sqlalchemy.orm import Session
 from crawler.core.db import session_scope
 from crawler.core.places import normalize_alias
 from crawler.core.settings import Settings
+from crawler.graph import links as graph_links
 from crawler.graph import names as graph_names
 from crawler.graph import ontology
 from crawler.models.registry import embedding_model
 from crawler.rag import answer, refusal, retrieve
 from crawler.rag.context import pick_balanced
 
-PROMPT_VERSION = "answer_graph.v2"
+PROMPT_VERSION = "answer_graph.v3"
 GRAPH = "graph"  # the refusal reason: the graph reaches the entity, no listing hangs on it
 PARTNERS = 2  # SAME_PROPERTY_AS partners added after the choice, at most
 
@@ -339,8 +340,19 @@ def parent_place(session: Session, place_node: int) -> int | None:
     ).scalar()
 
 
-def walk(session: Session, planned: Plan) -> tuple[dict[int, Reached], list[dict[str, Any]]]:
-    """(listing -> how it was reached, the steps taken). Only when `planned.anchored`."""
+# The link layer's listings come after those reached by an edge or a place.
+LINK_HOPS = 3
+
+
+def walk(
+    session: Session, planned: Plan, *, link_edges: bool = False
+) -> tuple[dict[int, Reached], list[dict[str, Any]]]:
+    """(listing -> how it was reached, the steps taken). Only when `planned.anchored`.
+
+    With `link_edges` (P17, D-126), the listings shown next to one that
+    has a NEAR or IN_PROJECT edge are taken too, three hops away, so
+    after every other.
+    """
     steps: list[dict[str, Any]] = []
     sets: list[dict[int, Reached]] = []
 
@@ -519,6 +531,43 @@ def walk(session: Session, planned: Plan) -> tuple[dict[int, Reached], list[dict
             kept = merged.setdefault(listing, Reached(listing, hops=reached.hops))
             kept.hops = min(kept.hops, reached.hops)
             kept.facts += [fact for fact in reached.facts if fact not in kept.facts]
+    if link_edges:
+        anchors = {
+            listing: fact
+            for listing, how in merged.items()
+            if how.hops == 1
+            for fact in how.facts
+            if fact["edge"] in (ontology.NEAR, ontology.IN_PROJECT)
+        }
+        if anchors:
+            added = 0
+            for listing, neighbour, edge_id in graph_links.neighbours(session, sorted(anchors)):
+                if neighbour in merged and merged[neighbour].hops < LINK_HOPS:
+                    continue
+                anchor = anchors[listing]
+                added += neighbour not in merged
+                add(
+                    merged,
+                    neighbour,
+                    {
+                        "edge": ontology.CO_LISTED,
+                        "edge_id": edge_id,
+                        "target": f"{anchor['edge']} {anchor['target']}",
+                        "evidence": "",
+                        "via": "",
+                    },
+                    LINK_HOPS,
+                )
+            steps.append(
+                {
+                    "edge": ontology.CO_LISTED,
+                    "from": f"{len(anchors)} listings with a NEAR or IN_PROJECT edge",
+                    "to": "listings",
+                    "listings": added,
+                    "why": "the optional link layer: listings shown next to them on a site's "
+                    "list page, not said to be near the thing or in it",
+                }
+            )
     return merged, steps
 
 
@@ -602,10 +651,13 @@ def partners(session: Session, listings: list[int]) -> list[tuple[int, int, int,
 
 
 def price_part(properties: dict[str, Any], monthly_source: str = "") -> str:
-    """The price as the site states it; what the crawler made of it is marked.
+    """The price as the site states it, and nothing the crawler made of it.
 
-    - "price 18,000 USD per year (computed by the crawler: 1,500 USD
-      per month)": the monthly rent is the crawler's, not the site's;
+    - "price 18,000 USD per year": the site's amount and period only.
+      Until D-123 the crawler's monthly figure followed in brackets; the
+      model then wrote it as the price (M04, M05 of the second graph
+      run) and still did not compare rents right, so the comparison is
+      now a note of the job (`rent_notes`);
     - a price the price rules hold out of every comparison (no monthly
       rent: `docs/evidence/price-rules.md`) says so, with the reason;
     - a price with no period says that the site states none.
@@ -616,16 +668,62 @@ def price_part(properties: dict[str, Any], monthly_source: str = "") -> str:
     stated = period not in (None, "", "unknown")
     said = f"price {price} per {period}" if stated else f"price {price}, no period stated"
     monthly = properties.get("price_monthly")
-    if monthly is not None and stated and period != "month":
-        rent = f"{monthly:,.0f} {currency}".strip()
-        said += f" (computed by the crawler: {rent} per month)"
-    elif monthly is None and monthly_source.startswith("none:"):
+    if monthly is None and monthly_source.startswith("none:"):
         reason = monthly_source.removeprefix("none:").strip()
         said += (
             " (as the site's price field states it; the crawler keeps it out of rent "
             f"comparisons: {reason})"
         )
     return said
+
+
+# At most this many rent notes, so that the notes stay short.
+RENT_NOTES = 6
+
+
+def rent_notes(rows: list[dict[str, Any]], pairs: list[tuple[int, int]]) -> list[str]:
+    """What the job states about the rents of two sources that may be one property. Pure.
+
+    `rows`: one per source, with `n`, `site`, `place`, `area`,
+    `monthly` (the crawler's monthly rent, or None) and `currency`.
+    Two sources of different sites in the same place with the same
+    area, or joined by `same_property` (`pairs`), are compared on their
+    monthly rents: "monthly rent, computed by the job: source [1]
+    5,000 USD and source [2] 5,000 USD: the same" (D-123). The figures
+    are in the note only; the sources keep the price as the site
+    states it.
+    """
+    joined = {tuple(sorted(pair)) for pair in pairs}
+    out: list[str] = []
+    for first in rows:
+        for second in rows:
+            if first["n"] >= second["n"]:
+                continue
+            key = (first["n"], second["n"])
+            alike = (
+                first["site"] != second["site"]
+                and first["place"]
+                and first["place"] == second["place"]
+                and first["area"] is not None
+                and first["area"] == second["area"]
+            )
+            if not (alike or key in joined):
+                continue
+            if first["monthly"] is None or second["monthly"] is None:
+                continue
+            if first["currency"] != second["currency"]:
+                continue
+            same = round(first["monthly"]) == round(second["monthly"])
+            currency = first["currency"] or ""
+            out.append(
+                f"monthly rent, computed by the job from the prices the sites state: "
+                f"source [{first['n']}] {first['monthly']:,.0f} {currency} and source "
+                f"[{second['n']}] {second['monthly']:,.0f} {currency}: "
+                + ("the same" if same else "not the same")
+            )
+            if len(out) == RENT_NOTES:
+                return out
+    return out
 
 
 def fields_line(properties: dict[str, Any], place: str, monthly_source: str = "") -> str:
@@ -662,6 +760,11 @@ def fact_line(fact: dict[str, Any]) -> str:
         return (
             f"PROBABLY_SAME_PROPERTY as source [{fact['target']}] (a rule matched place, type, "
             f"area and rent; not confirmed): {fact.get('evidence', '')}"
+        )
+    if edge == ontology.CO_LISTED:
+        return (
+            f"CO_LISTED: shown on the site's list page next to a listing with {fact['target']}; "
+            "this listing is not said to be near it or in it."
         )
     via = f" ({fact['via']})" if fact.get("via") else ""
     field_said = f' Its location field says: "{fact["evidence"]}".' if fact.get("evidence") else ""
@@ -834,7 +937,7 @@ def answer_question(
         reached: dict[int, Reached] = {}
         steps: list[dict[str, Any]] = []
         if planned.anchored:
-            reached, steps = walk(session, planned)
+            reached, steps = walk(session, planned, link_edges=settings.graph_link_edges)
         listings = listing_documents(session, sorted(reached))
         # The type the question names is kept: only listings of that type
         # are sources. If none is, all stay and the answer says so first.
@@ -1102,6 +1205,24 @@ def answer_question(
             if fact["edge"] == ontology.SAME_PROPERTY_AS and fact["target"]
         }
     )
+    listing_of = {number: listing for listing, number in number_of.items()}
+    rows = []
+    for source in sources:
+        entry = fields_of.get(listing_of.get(source["n"]), {})
+        properties = entry.get("properties", {})
+        rows.append(
+            {
+                "n": source["n"],
+                "site": source["site_key"],
+                "place": entry.get("place", ""),
+                "area": properties.get("area_m2"),
+                "monthly": properties.get("price_monthly"),
+                "currency": properties.get("price_currency"),
+            }
+        )
+    rents = rent_notes(rows, pairs)
+    notes.extend(rents)
+    base["graph"]["rent_notes"] = rents
     walk_notes = "\n".join(f"- {note}" for note in notes) or "- none"
     result = answer.ask_model(
         settings,

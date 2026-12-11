@@ -194,6 +194,25 @@ def test_the_model_refuses_or_an_unsupported_answer_is_refused() -> None:
     assert refusal.refusal_after_model(found=True, supported=True) is None
 
 
+def test_an_answer_that_only_says_the_sources_lack_it_is_a_refusal():
+    """U03 came back with found true; it is a refusal all the same (entry #82)."""
+    from crawler.rag import refusal
+
+    said = (
+        "The listings do not provide information about the owner's identity or phone number [1][2]."
+    )
+    assert refusal.says_only_not_found(said)
+    assert refusal.refusal_after_model(True, True, said) == refusal.SAID_NOT_FOUND
+    assert refusal.says_only_not_found("The listings do not mention the owner's name [1][3].")
+    assert refusal.says_only_not_found("لا تذكر المصادر اسم المالك [1].")
+    # One sentence that gives something keeps the answer.
+    mixed = "The rent is 1,200 USD a month [1]. The listing does not mention the floor [1]."
+    assert not refusal.says_only_not_found(mixed)
+    assert refusal.refusal_after_model(True, True, mixed) is None
+    assert not refusal.says_only_not_found("The flat is 250 m² with 3 bedrooms [2].")
+    assert not refusal.says_only_not_found("")
+
+
 # --- the model's answer -----------------------------------------------------
 
 
@@ -456,3 +475,102 @@ def test_the_answer_prompt_has_a_retry_part_with_its_placeholders() -> None:
     assert "{previous}" not in prompt.user
     filled = prompt.fill_retry(previous="x [1].", problems="- none")
     assert filled.startswith("Correction needed.")
+
+
+def _hit(n, site="pbm"):
+    from crawler.rag.retrieve import Hit
+
+    return Hit(
+        property=f"{site}:{n}",
+        document_id=n,
+        site_key=site,
+        chunk_id=n * 10,
+        rrf_score=1.0 / n,
+        keyword_position=None,
+        keyword_rank=None,
+        vector_position=n,
+        vector_distance=0.3,
+    )
+
+
+def test_the_reranker_reorders_the_first_candidates_and_keeps_the_rest():
+    from crawler.rag import rerank
+
+    hits = [_hit(n) for n in range(1, 6)]
+    out = rerank.reorder(hits, [0.1, 0.9, 0.5])
+    assert [h.document_id for h in out] == [2, 3, 1, 4, 5]
+    # Equal scores keep the fused order.
+    assert [h.document_id for h in rerank.reorder(hits, [0.5, 0.5])] == [1, 2, 3, 4, 5]
+    assert rerank.reorder([], []) == []
+
+
+def test_reranking_is_off_by_default_and_the_fake_one_scores_words():
+    from crawler.core.settings import Settings
+    from crawler.models.providers.rerank_service import RerankServiceModel
+    from crawler.models.registry import reranker
+
+    assert Settings().reranker_provider == "none"
+    assert reranker(Settings()) is None
+    fake = reranker(Settings(reranker_provider="fake"))
+    scores = fake.rerank("office in Badaro", ["an office in Badaro", "a chalet in Faqra"]).scores
+    assert scores[0] > scores[1]
+    real = reranker(Settings(reranker_provider="bge-reranker"))
+    assert isinstance(real, RerankServiceModel)
+    assert real.name == "bge-reranker:BAAI/bge-reranker-v2-m3"
+
+
+def test_the_reranker_client_reads_one_score_per_passage():
+    import httpx
+    import pytest
+
+    from crawler.models.providers.rerank_service import RerankServiceError, RerankServiceModel
+
+    def answer(request):
+        import json
+
+        body = json.loads(request.content)
+        assert request.url.path == "/rerank"
+        return httpx.Response(200, json={"scores": [0.2] * len(body["passages"]), "tokens": 9})
+
+    client = httpx.Client(base_url="http://reranker", transport=httpx.MockTransport(answer))
+    model = RerankServiceModel("http://reranker", "m", client=client)
+    ranking = model.rerank("شقة قرب الجامعة", ["أ", "ب"])
+    assert ranking.scores == [0.2, 0.2]
+    assert ranking.usage.input_tokens == 9
+    assert model.rerank("q", []).scores == []
+
+    wrong = httpx.Client(
+        base_url="http://reranker",
+        transport=httpx.MockTransport(lambda r: httpx.Response(200, json={"scores": [1.0]})),
+    )
+    with pytest.raises(RerankServiceError):
+        RerankServiceModel("http://reranker", "m", client=wrong).rerank("q", ["a", "b"])
+    failing = httpx.Client(
+        base_url="http://reranker",
+        transport=httpx.MockTransport(lambda r: httpx.Response(503)),
+    )
+    with pytest.raises(RerankServiceError):
+        RerankServiceModel("http://reranker", "m", client=failing).rerank("q", ["a"])
+
+
+def test_the_reranker_is_part_of_a_run_key_only_when_it_is_on():
+    from crawler.core.settings import Settings
+    from crawler.evaluation import runner
+
+    off = runner.run_config(Settings(), "large")
+    assert "reranker" not in off
+    on = runner.run_config(Settings(reranker_provider="bge-reranker"), "large")
+    assert on["reranker"] == "bge-reranker:BAAI/bge-reranker-v2-m3"
+    assert runner.run_key(on) != runner.run_key(off)
+
+
+def test_the_link_layer_is_part_of_a_graph_run_key_only_when_it_is_on():
+    from crawler.core.settings import Settings
+    from crawler.evaluation import runner
+
+    off = runner.run_config(Settings(), "large", "graph")
+    assert "graph_link_edges" not in off
+    on = runner.run_config(Settings(graph_link_edges=True), "large", "graph")
+    assert on["graph_link_edges"] is True
+    assert runner.run_key(on) != runner.run_key(off)
+    assert "graph_link_edges" not in runner.run_config(Settings(graph_link_edges=True), "large")

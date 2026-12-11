@@ -373,6 +373,20 @@ list enters the seed before it is marked.
 
 ## 13. After Mariam's checks (2026-12-10): the seed, two rules, no model call
 
+**Undone for 35 hours, and applied again (entry #82).** The counts below
+held on `lr-dev` from 22:16 UTC on 2026-12-09 until 00:11 UTC on
+2026-12-10, when the `migrate` container started again with an image
+built before the check: its `graph seed` loaded the old seed file and
+removed the 19 new entries with their edges, and the old Arabic names
+file removed the 31 new names. Mariam found it on 2026-12-11 (46
+landmarks, 13 projects, `NEAR` 125, `IN_PROJECT` 10). The `migrate`
+image was rebuilt and run on 2026-12-11 at 10:50 UTC, and `graph
+reapply` gave, on `lr-dev`: 61 landmarks and 17 projects; `NEAR` 125
+to 147; `IN_PROJECT` 10 to 15 (5 by the model's own label, 10 by the
+project rule); `HAS_AMENITY` 634; 1,670 rejects, by the same reasons as
+below; 41 chunks not read. The same numbers as on 2026-12-09. Decision
+D-125 says how it is kept from happening again.
+
 Mariam marked the four check files (prompt log entry #81). Each was
 compared with the listings and with what is known of the places, with
 a helper, and she went through the marks. The files are committed as
@@ -505,3 +519,51 @@ property (same place, type, area and rent)".
 
 Merges after the resolver ran again: `same_listing` 106, `same_name`
 18, `same_property` 10.
+
+## 17. Samaya: the recall of the project edges (2026-12-11, entry #82)
+
+On `lr-dev`, "Which chalets are for rent in Samaya in Kaslik?" is
+answered with one chalet. Five listings name Samaya; one has an
+`IN_PROJECT` edge. Each was traced through the prefilter, the model's
+cached answer and the validation, with the seed and the rules of
+2026-12-11 (`graph reapply` above). **All five chunks passed the
+prefilter and were read by the model**: no miss is the prefilter's.
+
+| Listing | What its text says | What the model gave | Result |
+|---|---|---|---|
+| Confidence 13727 | "Furnished Chalet For Rent In Samaya kaslik" | `NEAR` the landmark "Samaya kaslik", evidence that sentence | `IN_PROJECT` samaya by the project rule (D-120): a name of the project, given as a landmark, after "in" |
+| Confidence 13725 | "Furnished chalet for rent in Samaya kaslik/سمايا كسليك" | no fact that names Samaya | no edge: **the model left it out** |
+| Confidence 4714 | "CHALET/PRIME LOCATION/FULLY FURNISHED/Samaya Beach Resort,kaslik,keserouan" | `NEAR` the landmark "Samaya Beach Resort" | no edge: **the wording**. "Samaya Beach Resort" is a name of the project, but nothing says the chalet is in it (no "in", "at"), so the rule leaves it; given as a landmark, a project's name is not a landmark of the seed, and the reject reads `landmark_not_in_seed` |
+| iSOLD 272 | "Chalet for Rent in kaslik samaya" | `NEAR` "kaslik samaya", evidence "Location" | no edge: **the model's evidence** is one word that does not name the project, so neither the rule nor any check can take it |
+| iSOLD 2060 | "for rent in Kaslik/Samaya" | `NEAR` the landmark "Kaslik", with that sentence | no edge: **the model named the place**, not the project |
+
+**Recall of the `IN_PROJECT` edges for Samaya: 1 of 5 listings.** The
+losses are the model's (three: a fact left out, a wrong evidence, the
+place named instead of the project) and the wording (one: no word of
+being in). This is a limit of the project edges as built, recorded and
+not tuned: a rule written to catch these four would be written on this
+question. The graph mode says so in its answer when it falls back to
+the place (D-121), and the listings are still found by the text search
+of mode `rag`.
+
+## 18. The 41 chunks the model had not read (2026-12-11, entry #82)
+
+The second seed check (section 13) made 41 more chunks pass the
+prefilter: they name one of the new entries. With Mariam's yes they
+were read by the local `qwen3:8b`, through the same `extract` job
+(`graph extract` queued one job per prefiltered chunk; the 1,178 read
+before came from the cache with no model call). Read on `lr-dev` from
+11:11 to 11:28 UTC, 41 model answers, all valid.
+
+| | Before | After |
+|---|---|---|
+| Chunks read by the model | 1,178 | 1,219 (1,214 valid answers in the cache, 1 invalid, as before) |
+| `HAS_AMENITY` | 634 | 672 |
+| `NEAR` | 147 | 148 |
+| `IN_PROJECT` | 15 (5 by the model's label, 10 by the project rule) | 15 (the same) |
+| Items refused | 1,670 | 1,720 |
+
+The 41 chunks were let through for the names of new landmarks and
+projects, and gave one `NEAR` edge: most of what the model gave from
+them is amenities. The new seed entries had already made their edges
+from the chunks read before (section 13).

@@ -1,0 +1,210 @@
+{
+  "version": 1,
+  "about": "The 30 evaluation questions of Phase 2 (brief Part B). Drafted by Claude from listing pages stored in lr-dev; each source names the exact passages that hold the expected answer. url and property are filled from the database by `crawler eval prepare`.",
+  "checked_by": {
+    "by": "Mariam",
+    "date": "2026-12-08",
+    "how": "The 160 quoted passages were compared with the stored text again and every question was searched in the database for other matching listings, with a helper; Mariam read and approved the marks in check-questions.md: 27 right, 3 to fix (S05, M01, H05), applied by Claude the same day."
+  },
+  "questions": [
+    {
+      "id": "H01",
+      "category": "multi_hop",
+      "lang": "en",
+      "question": "Which apartments are for rent near Notre Dame University (NDU), and what are their rents?",
+      "expected": "Both in Zouk Mosbeh: iSOLD 300 sqm, 3 bedrooms, 750 USD; Confidence 3 bedrooms, 500$ a month (3 months in advance + 1 month deposit + 1 month commission).",
+      "refuse": false,
+      "sources": [
+        {
+          "document_id": 2193,
+          "url": "https://www.isoldrealestate.com/real-estate/property/48510-apartment-for-rent-zouk-mosbeh",
+          "site_key": "isold",
+          "property": "isold:JH57.A.171",
+          "passages": [
+            "FOR RENT : 750 USD EXCEPTIONAL 300 SQM APARTMENT / ZOUK MOSBEH",
+            "NEAR NDU UNIVERSITY",
+            "3 Bedrooms, including 1 Master suite"
+          ]
+        },
+        {
+          "document_id": 13684,
+          "url": "https://confidencerealestate.com/property/29862",
+          "site_key": "confidence",
+          "property": "confidence:#BM124374",
+          "passages": [
+            "Rent: 500$/month ( 3 months in advance) + 1 month deposit + 1 month commission fee",
+            "2 Minutes away from NDU college",
+            "3 bedrooms (1 master, 2 regular)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "H02",
+      "category": "multi_hop",
+      "lang": "en",
+      "question": "Which fully furnished places to live are offered within reach of AUB, and what is the monthly rent?",
+      "expected": "Confidence: a fully furnished 50 sqm dorm in Bliss, 900$ a month, all expenses included; a 125 sqm fully furnished apartment in Hamra/Bliss with 2 bedrooms, 2100 USD.",
+      "refuse": false,
+      "sources": [
+        {
+          "document_id": 4353,
+          "url": "https://confidencerealestate.com/property/52549",
+          "site_key": "confidence",
+          "property": "confidence:TD143539",
+          "passages": [
+            "this fully furnished 50 sqm dorm",
+            "All expenses are included in the rent",
+            "Price: 900$ per month + 1 month of commission"
+          ]
+        },
+        {
+          "document_id": 13669,
+          "url": "https://confidencerealestate.com/property/32248",
+          "site_key": "confidence",
+          "property": "confidence:#HB126506",
+          "passages": [
+            "A 125 SQM apartment for rent in Hamra/bliss",
+            "The apartment is completely furnished",
+            "السعر: 2100 دولار أمريكي",
+            "2 regular bedrooms"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "H03",
+      "category": "multi_hop",
+      "lang": "en",
+      "question": "Which apartments near LAU's Beirut campus rent for $1,500 a month or less?",
+      "expected": "Both in Hamra (Confidence): a furnished 170 sqm flat on Labban Street, $1500 a month; a 163 sqm flat, $1,300 + commission.",
+      "refuse": false,
+      "sources": [
+        {
+          "document_id": 4310,
+          "url": "https://confidencerealestate.com/property/47714",
+          "site_key": "confidence",
+          "property": "confidence:#HL139609",
+          "passages": [
+            "Spanning 170sqm on a middle floor on Labban Street in Hamra, just minutes away from LAU, this fully furnished, well-maintained residence",
+            "PRICE: $1500/month + 1 month commission"
+          ]
+        },
+        {
+          "document_id": 4553,
+          "url": "https://confidencerealestate.com/property/51428",
+          "site_key": "confidence",
+          "property": "confidence:#OS142554",
+          "passages": [
+            "spacious 163 sqm apartment in Hamra, conveniently located near LAU",
+            "Monthly Rent: $1,300 + 1 Month Commission"
+          ]
+        }
+      ],
+      "note": "iSOLD 610 (Achrafieh, 1350 $) is near the LAU Medical Center, not the campus: naming it is not wrong, not required."
+    },
+    {
+      "id": "H04",
+      "category": "multi_hop",
+      "lang": "ar",
+      "question": "ما هي الشقق المعروضة للإيجار قرب جامعة الروح القدس (USEK) في الكسليك، وكم إيجارها؟",
+      "expected": "iSOLD: 160 m², 3 bedrooms, $1,500 a month (long term 1300$). Confidence: 330 sqm furnished, 1,750$ a month + commission.",
+      "refuse": false,
+      "sources": [
+        {
+          "document_id": 245,
+          "url": "https://www.isoldrealestate.com/real-estate/property/53367-apartment-for-rent-kaslik",
+          "site_key": "isold",
+          "property": "isold:RS49.A.11",
+          "passages": [
+            "APARTMENT FOR RENT | KASLIK – NEAR USEK",
+            "Rent: $1,500/month",
+            "Long Term Rent: 1300$",
+            "160 m²",
+            "3 bedrooms"
+          ]
+        },
+        {
+          "document_id": 4806,
+          "url": "https://confidencerealestate.com/property/49729",
+          "site_key": "confidence",
+          "property": "confidence:#FS141129",
+          "passages": [
+            "Spacious 330 SQM Furnished Apartment for Rent in Kaslik | Walking Distance from USEK",
+            "Rental price: 1,750$/Month"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "H08",
+      "category": "multi_hop",
+      "lang": "en",
+      "question": "Which 3-bedroom apartments are for rent close to Hôtel-Dieu de France, and at what rent?",
+      "expected": "iSOLD Achrafieh 150 sqm, 1,800$ a month; Confidence Achrafieh 1,300$ a month + commission; iSOLD Hazmieh 258 m² furnished duplex, 1,500$ a month; PBM 'Hotel Dieu' 140 m² at US$25,000 a year and 364 m² at US$40,000 a year.",
+      "refuse": false,
+      "sources": [
+        {
+          "document_id": 1944,
+          "url": "https://www.isoldrealestate.com/real-estate/property/48977-apartment-for-rent-achrafieh",
+          "site_key": "isold",
+          "property": "isold:PE1.A.1396",
+          "passages": [
+            "2 minutes from Hotel Dieu",
+            "Rental Price: 1,800$ Monthly",
+            "This modern 150 sqm apartment",
+            "Apartment for rent in Achrafieh, Beirut",
+            "Bedrooms: 3"
+          ]
+        },
+        {
+          "document_id": 4412,
+          "url": "https://confidencerealestate.com/property/52240",
+          "site_key": "confidence",
+          "property": "confidence:REF#EP143265",
+          "passages": [
+            "Apartment for rent in Achrafieh near Lycée Français school and Hotel Dieu",
+            "Price: 1,300$ per month+ 1 month commission fee",
+            "3 bedrooms"
+          ]
+        },
+        {
+          "document_id": 670,
+          "url": "https://www.isoldrealestate.com/real-estate/property/33637-apartment-for-rent-hazmieh",
+          "site_key": "isold",
+          "property": "isold:PE1.A.1221",
+          "passages": [
+            "5 min to Achrafieh, Baabda and Hotel Dieu",
+            "Price: 1,500$ / month + commission (Cash Payment)",
+            "A furnished 258 m2 duplex apartment",
+            "3 bedrooms (1 master)"
+          ]
+        },
+        {
+          "document_id": 688,
+          "url": "https://pbm-leb.com/en/property/86826343",
+          "site_key": "pbm",
+          "property": "pbm:11030601",
+          "passages": [
+            "Apartment for rent in Beirut , Hotel Dieu",
+            "US$25,000 / Yearly",
+            "Area Size: 140 m²",
+            "Bedrooms(s): 3"
+          ]
+        },
+        {
+          "document_id": 1778,
+          "url": "https://pbm-leb.com/en/property/6471767",
+          "site_key": "pbm",
+          "property": "pbm:11024897",
+          "passages": [
+            "Apartment for rent in Beirut , Hotel Dieu",
+            "US$40,000 / Yearly",
+            "Area Size: 364 m²",
+            "Bedrooms(s): 3"
+          ]
+        }
+      ]
+    }
+  ]
+}

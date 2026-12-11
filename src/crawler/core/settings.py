@@ -132,7 +132,13 @@ class Settings(BaseSettings):
     embedding_provider: Literal["fake", "ollama"] = "ollama"
     embedding_model: str = "bge-m3"
     embedding_dimensions: int = Field(default=1024, gt=0)
+    # Re-ranking of the hybrid candidates (P17, D-124): off by default, so
+    # that the system starts with no re-ranker service and no download.
     reranker_provider: Literal["none", "fake", "bge-reranker"] = "none"
+    reranker_model: str = "BAAI/bge-reranker-v2-m3"
+    reranker_url: str = "http://reranker:8000"
+    # How many of the first fused hits the re-ranker scores.
+    rerank_candidates: int = Field(default=20, ge=1, le=100)
     # Ollama's address; on Mariam's laptop the Ollama installed on
     # Windows, http://host.docker.internal:11434 (decision D-078).
     ollama_base_url: str = "http://ollama:11434"
@@ -182,6 +188,9 @@ class Settings(BaseSettings):
     # --- The knowledge graph (Phase 2, P16) ---
     # The chunks of this setting are read by the `extract` job.
     graph_setting: Literal["large", "small"] = "large"
+    # The optional link layer (P17, D-126): graph answers also take the
+    # listings shown next to one reached by NEAR or IN_PROJECT. Off by default.
+    graph_link_edges: bool = False
     # A cut-off answer is asked for once more, then rejected (P12 spike:
     # the two invalid answers of 50 were repetition loops at 1,500 tokens).
     extract_max_tokens: int = Field(default=800, ge=100)

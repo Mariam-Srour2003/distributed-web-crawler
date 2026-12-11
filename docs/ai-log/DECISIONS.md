@@ -3012,3 +3012,135 @@ two answers where the judge differs are in
 - **Who decided:** Mariam (the marks); Claude (the kinds, the lookup
   without "the", the command).
 - **Prompt log entry:** #81.
+
+## D-125 — Every image is rebuilt together; an old `migrate` image undid the seed
+
+- **Date:** 2026-12-11
+- **Question:** the second seed check (D-122) was on `lr-dev` on
+  2026-12-09 at 22:16 UTC and gone at 00:11 UTC: why, and how is it kept
+  from happening again?
+- **What happened:** to load code changes without touching the
+  database, Claude rebuilt the images of the nine services that run
+  code (`docker compose build api worker ...`) and left out `migrate`.
+  `docker compose start`, run after a scenario run, starts every
+  stopped container of the project, `migrate` among them; its old image
+  ran `graph seed` with the seed files of its build. `sync_seed` takes
+  out of the graph every entry its file does not hold, by design (an
+  entry taken out of the seed leaves the graph), so the 19 new entries
+  went with their edges. The second graph evaluation started 24 seconds
+  later (`docs/evidence/evaluation.md`).
+- **Options considered:** a guard in `sync_seed` (refuse to remove
+  entries that have model edges, or refuse a seed file older than the
+  one loaded); rebuilding every image together.
+- **Choice:** every image of the project is rebuilt together, with
+  `docker compose build` and no service names, then `docker compose up
+  -d --no-deps` for the services that run; never a list of services.
+  The seed files are in every backend image, so a partial build leaves
+  one image with old files. No guard in the code: removing an entry
+  that left the file is what the seed is for, and the graph cannot tell
+  an old file from a corrected one.
+- **Reason:** the fault was the partial rebuild, not the seed.
+- **Who decided:** Claude, from the cause; Mariam found the fault.
+- **Prompt log entry:** #82.
+
+## D-123 — The job states whether two sources ask the same monthly rent
+
+- **Date:** 2026-12-11
+- **Question:** the monthly figure the crawler computes, shown in the
+  price line since D-121, made M04 and M05 worse and got none of five
+  new rent questions right. What does the model read instead?
+- **Options considered:** keep the computed figure in the price line;
+  take it out and give nothing; take it out and let the job state the
+  comparison (Mariam's choice, entry #82).
+- **Choice:** a source's `Fields` give the price and period as the site
+  states them, and nothing computed. For every pair of sources of two
+  sites in the same place with the same area, or joined by
+  `same_property`, the job adds one note: "monthly rent, computed by
+  the job from the prices the sites state: source [1] 5,000 USD and
+  source [2] 5,000 USD: the same" (at most six notes). Prompt
+  `answer_graph.v3`: the note is true; never give the computed figure
+  as a source's price.
+- **Measured** (`eval/extra/rent-comparison.md`, five questions written
+  and committed before the change): before 0 right, 0 partly, 5 wrong;
+  after 0 right, 2 partly, 3 wrong. In two answers the model wrote the
+  opposite of the note; one failure is retrieval. Kept; the limit is
+  named.
+- **Who decided:** Mariam (the approach and the measure); Claude the
+  pairing rule and the wording.
+- **Prompt log entry:** #82.
+
+## D-124 — The re-ranker: a cross-encoder in its own service, off by default
+
+- **Date:** 2026-12-11
+- **Question:** bonus A+: re-ranking behind the model interface, with an
+  on/off setting, applied to the hybrid candidates before the context
+  is built, handling Arabic.
+- **Options considered** (plan, section 6): `bge-reranker-v2-m3` in a
+  small CPU service; `mmarco-mMiniLMv2-L12` (smaller, machine-translated
+  training data); a hosted re-ranker (paid, ruled out).
+- **Choice:** `BAAI/bge-reranker-v2-m3` behind the `Reranker` protocol:
+  the provider `bge-reranker` is an HTTP client of a service
+  (`services/reranker`, compose profile `rerank`, not started by
+  `docker compose up`) because Ollama cannot serve a cross-encoder. The
+  first `RERANK_CANDIDATES` (20) fused hits are scored on the text of
+  their closest chunk and reordered; the rest keep their order. The
+  context, the balance across sites and the ranking that Recall@5 reads
+  all follow the new order. `RERANKER_PROVIDER=none` by default, so a
+  clean checkout starts with no service and no download; the run key of
+  an evaluation includes the re-ranker only when it is on. Mode `rag`
+  only.
+- **Download (Mariam's yes, entry #84):** revision
+  `953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e` of `BAAI/bge-reranker-v2-m3`,
+  licence Apache-2.0, pinned with `RERANKER_REVISION`. Files:
+  `model.safetensors` 2,271,071,852 bytes, sha256
+  `d9e3e081faff1eefb84019509b2f5558fd74c1a05a2c7db22f74174fcedb5286`;
+  `tokenizer.json` 17,098,273 bytes, sha256
+  `69564b696052886ed0ac63fa393e928384e0f8caada38c1f4864a9bfbf379c15`;
+  `sentencepiece.bpe.model` 5,069,051 bytes, sha256
+  `cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865`;
+  four small JSON files. About 2.29 GB in all, in the `reranker-models`
+  volume; the service image is 1.54 GB (torch CPU). The container has a
+  4 GB memory limit (`RERANKER_MEMORY`).
+- **Measured** (`docs/evidence/evaluation.md`): Recall@5 85% to 88%,
+  judge's score 60% to 63%, wrongly refused 4 of 26 both ways,
+  re-ranking 41.6 s a question on the CPU (job 38.2 s to 61.4 s on
+  mean). Kept off by default; two proposals are written there.
+- **Who decided:** the model was chosen in the plan (Mariam, D-077 and
+  plan section 6); Claude the mechanics.
+- **Prompt log entry:** #82.
+
+## D-126 — The link table as an optional layer outside the ten edge types
+
+- **Date:** 2026-12-11
+- **Question:** bonus C+: link-table edges, measured. The ontology has
+  ten edge types, the brief's maximum. How is it kept at ten (Mariam,
+  entry #82: "do not decide it silently")?
+- **What the table holds** (`lr-dev`): 6,535 links; list page →
+  listing on date-ordered "all rentals" pages, list page → list page,
+  and one generic Google Maps link per iSOLD listing. No page links one
+  listing to another; the PBM English and Arabic pages are already one
+  source (P16), so a `SAME_LISTING` edge would add nothing.
+- **Options considered:** an eleventh edge type (over the brief's
+  maximum); replacing one of the ten (each carries answers); a
+  `ListPage` node with `SHOWN_ON` edges (a new node type and an edge
+  type, still over the maximum); **a separate optional layer, counted
+  apart** (Mariam's example).
+- **Choice:** the separate layer. One edge type, `CO_LISTED` (Listing ↔
+  Listing, origin `links`): two listings next to each other on a list
+  page, in the order the crawler stored the links. Declared in
+  `LINK_EDGE_TYPES`, not in `EDGE_TYPES`, and stated as such in
+  `graph/ontology.md`; built only by `graph links` (`--remove` takes it
+  out); never shown by the graph view; read by graph answers only when
+  `GRAPH_LINK_EDGES` is on, and then only from listings reached by
+  `NEAR` or `IN_PROJECT`, three hops away, with a fact saying the
+  listing is not said to be near the thing or in it. Part of the run
+  key only when on. Off by default.
+- **Measured** (`docs/evidence/evaluation.md`): Recall@5 on the 26
+  answerable questions 96% off and on; the five questions it touches
+  get the same verdicts, cite no listing it brought, and take 44 s
+  against 58 s on mean. A null result, as the plan expected; kept as a
+  switch, off.
+- **Who decided:** the separate layer was Mariam's example; Claude the
+  edge, the walk step and the measure. Reported to Mariam in the reply
+  to entry #82.
+- **Prompt log entry:** #82.

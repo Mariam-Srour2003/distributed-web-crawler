@@ -6790,3 +6790,226 @@ the evaluation results and this log; pull request
 
 **Next step:** the review by Mariam and her answers to the five
 questions.
+
+## Entry #82
+- **Date and time:** 2026-12-10 20:45 (UTC+02:00)
+- **Phase:** P17 — the bonuses, after the merge of pull request #52
+- **Git branch:** `main` when received; the work is on `feat/rerank-and-link-edges`
+- **Sent by:** Mariam
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`), chosen by Mariam. No sub-agent. The extraction of the 41 chunks, the graph-mode answers and the judge used the local `qwen3:8b`, and the index the local `bge-m3`, through the model interface, inside pipeline jobs. The scenario runs and the link-layer retrieval check used the fake language model.
+
+**Message:** (pasted as one block, with no other words)
+```text
+Pull request #52 is merged (`main` is at `9324f20`). CI was green on `be70437`, the 667 unit tests pass on my side, and the fixes work on `lr-dev`: the offices question near Roum Hospital now says no office was found and lists what was, the embassy question says "probably the same property", and the PBM English and Arabic pages are one source. Docker Desktop was restarted twice today after its start-up fault (no reset); `lr-dev` is up with its 3,403 listings.
+First, before anything else: the graph on `lr-dev` is not the graph the report describes. `graph-extraction.md` says that after `graph reapply` there are 78 seed entries, 147 `NEAR` and 15 `IN_PROJECT` model edges. On `lr-dev` I count 46 landmarks and 13 projects (none of the 19 new entries: no Port of Beirut, airport, Mzaar, Sanayeh Garden), 125 `NEAR` and 10 `IN_PROJECT`, and no edge newer than 22:16 UTC on 2026-12-09. Find out why; the Windows restart at 01:40 is one possibility. Then run the seed and the reapply on `lr-dev`, report the counts as they come out there, and say on which graph state the second graph evaluation ran. If it ran without the new seed, say so in `evaluation.md`; do not rerun it for that alone. Correct any number in the documents that does not hold. Make this the first commit of the P17 branch.
+Answers to your five questions
+
+1. Read the 41 unread chunks: yes, after the seed is really on `lr-dev`.
+2. `same_property`: keep it strict, even though it ends 120 and 121.
+3. "Commercial" as office, shop or warehouse only when its title says so: keep, and name it in the ontology.
+4. The monthly rents: yes, let the job state it. The computed monthly figure in the fields line made M04 and M05 worse and got none of your five new questions right, so take it out of what the model reads as a price: the model sees the price and period as the site gives them, plus one fact line from the job such as "monthly rent, computed: 3,000 and 3,000, the same". Write at least five new questions before you change anything and measure on them. If it still does not help, remove it and name the limit.
+5. Eight is right. My "nine" was a miscount; your record stands.
+
+Two smaller points
+
+* Samaya. On `lr-dev`, "Which chalets are for rent in Samaya in Kaslik?" now gives one chalet. Five listings name Samaya (Confidence 13727, 13725, 4714; iSOLD 272, 2060), and only 13727 has an `IN_PROJECT` edge. Say why the rule missed the other four (not in a prefiltered chunk, or the wording) and record it as a recall limit of the project edges. Do not tune the rule to win this question.
+* U03. An answer that says the sources do not hold the answer must count as a refusal, with the refusal status, not as an answer. Check how the status is set in both modes.
+
+Then P17: the two bonuses (brief A+ and C+, plan section 2.5).
+
+1. Re-ranking. A re-ranker behind the model interface, with an on/off setting, applied to the hybrid candidates before the context is built. It must handle Arabic. Before any download, tell me the model, its licence, the download size, and its speed on this machine (CPU or GPU, next to `qwen3:8b`), and wait for my yes. Build and test it on the fake model while you wait. Measure the `large` RAG run with the re-ranker on and off on the same 30 questions: Recall@5, the judge's score by category, wrongly refused, and seconds per question. Report it as it comes out, even if it changes nothing.
+2. Link-table edges. The plan already expects little from them. Add them, and measure whether they change retrieval or graph answers on the same questions. The ontology has 10 edge types, the brief's maximum: tell me how you keep it at 10 (for example a separate optional layer, counted apart and stated in the ontology), and do not decide it silently.
+
+Stop when both bonuses are measured and the pull request is open, or before the download, whichever comes first. If P17 goes past one day, stop and tell me what you would cut: the report and the video (P18) must have time before Saturday 19 December.
+Rules as before: decisions in `DECISIONS.md`, the prompt log, real numbers only, say what went wrong, nothing paid, no download without asking, never `docker compose down -v`, no contact details stored, no image rebuild that recreates the database container while a run is going.
+```
+
+**Why I asked this:** To have the graph on `lr-dev` match the report,
+close the open points of the review, and build and measure the two
+bonuses.
+
+**What Claude did:**
+- **The graph on `lr-dev`.** Found the cause: Claude's rebuilds of P16
+  built every image but `migrate`; when `lr-dev` was started after the
+  Windows restart, the old `migrate` container ran again at 00:11 UTC
+  on 2026-12-10 and its `graph seed` removed the 19 new entries with
+  their edges and the 31 new Arabic names. The second graph
+  evaluation began 24 seconds later, so it ran without them; said in
+  `evaluation.md`, not run again. After the reload on 2026-12-11: 61
+  landmarks, 17 projects, `NEAR` 147, `IN_PROJECT` 15, the numbers of
+  the report. D-125: every image is rebuilt together.
+- **Samaya.** All five chunks were read by the model; the losses are
+  the model's (three) and the wording (one). Recorded as a recall
+  limit, 1 of 5, not tuned.
+- **U03.** Both modes share the check after the model call; an answer
+  that only says the sources lack something is now refused
+  (`said_not_found`). It catches the two U03 answers among the 296
+  stored, and nothing else.
+- **Rents (D-123).** Five new questions committed first. The computed
+  figure left the price line; the job states the comparison as a
+  note. Before 0 right, 0 partly, 5 wrong; after 0 right, 2 partly, 3
+  wrong; in two answers the model wrote the opposite of the note.
+  Kept, the limit named.
+- **The 41 chunks.** Read by the local model: 38 `HAS_AMENITY`, 1
+  `NEAR`, 0 `IN_PROJECT`.
+- **"Commercial"** named in the ontology.
+- **Link layer (C+, D-126).** `CO_LISTED`, kept outside the ten edge
+  types as a separate optional layer, as stated to Mariam. Recall@5
+  96% off and on; the five questions it touches keep their verdicts;
+  slower.
+- **Re-ranker (A+, D-124).** Built behind the model interface with an
+  on/off setting and tested on the fake re-ranker. Stopped before the
+  download, as asked.
+
+**Questions and answers:** the download question of the re-ranker,
+in the reply (model, licence, size, speed). Earlier, through a
+question in the app: unload `gemma3:12b` from Ollama to free memory
+for Docker; Mariam: "Unload it now (Recommended)".
+
+**Outcome:** everything but the re-ranker measurement is done and
+committed. The branch is pushed; no pull request yet.
+
+**Files changed:** `src/crawler/rag/` (`refusal.py`, `answer.py`,
+`rerank.py`, `graph_answer.py`), `src/crawler/graph/` (`links.py`,
+`ontology.py`, `traverse.py`, `commands.py`),
+`src/crawler/models/` (`registry.py`,
+`providers/rerank_service.py`), `src/crawler/core/settings.py`,
+`src/crawler/evaluation/runner.py`, `src/crawler/cli.py`,
+`services/reranker/app.py`, `docker/reranker.Dockerfile`,
+`docker-compose.yml`, `.env.example`, `prompts/answer_graph.v3.md`,
+`prompts/README.md`, `graph/ontology.md`, `tests/unit/`,
+`eval/extra/` (`rent-comparison.md`, `link-layer/`),
+`docs/evidence/` (`graph-extraction.md`, `evaluation.md`),
+`docs/ai-log/`.
+
+**Commits and pull requests:** `3be8b85`, `5562856`, `3b5813a`,
+`c185323`, `f16292c`, `295f03b`, `22c7f9f`, `6aa60e1`, `2d93a24`,
+`849b697`, `30772f6`, and this log; issue
+[#53](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/53).
+
+**Next step:** Mariam's answer on the re-ranker download; then the
+`large` RAG run with the re-ranker on and off, and the pull request.
+
+## Entry #83
+- **Date and time:** 2026-12-11 12:48 (UTC+02:00)
+- **Phase:** P17 — the bonuses
+- **Git branch:** `feat/rerank-and-link-edges`
+- **Sent by:** Mariam
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agent.
+
+**Message:**
+```text
+Docker Desktop is running again (restarted after its start-up fault, no reset); lr-dev is up with 3,403 listings, and the seed still has 59 entries. Carry on: reload the seed on lr-dev first, as planned.
+```
+
+**Why I asked this:** To let the work go on once Docker was back.
+
+**What Claude did:** Rebuilt the `migrate` image, ran it (61
+landmarks, 17 projects) and `graph reapply` on `lr-dev`, with the
+database container unchanged, then carried on with entry #82.
+
+**Questions and answers:** none.
+
+**Outcome:** the seed is on `lr-dev`; the rest is in entry #82.
+
+**Files changed:** none of its own.
+
+**Commits and pull requests:** logged with entry #82, in the same
+commit.
+
+**Next step:** as in entry #82.
+
+## Entry #84
+- **Date and time:** 2026-12-11 14:17 (UTC+02:00)
+- **Phase:** P17 — the bonuses: the re-ranker
+- **Git branch:** `feat/rerank-and-link-edges`
+- **Sent by:** Mariam
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agent. The answers and the judge used the local `qwen3:8b`, the index the local `bge-m3`, and the re-ranking the local `BAAI/bge-reranker-v2-m3` (revision `953dc6f`), through the model interface, inside pipeline jobs.
+
+**Message:** (pasted as one block, with no other words)
+```text
+I checked `feat/rerank-and-link-edges` at `d7dc942` on my side: the 677 unit tests pass, and lint and formatting are clean. The graph fix, Samaya, U03, the rent note and the link layer are accepted as you report them, including the two named limits (the model can still write the opposite of the job's rent note, and the link layer changes nothing but time). `CO_LISTED` as a separate optional layer, counted apart from the ten and off by default, is what I asked for.
+The download: yes, `BAAI/bge-reranker-v2-m3`. I want the best ranking, so take the plan's model, not the smaller one. Memory is the risk, so:
+
+* Pin the model. Download a fixed revision and record its hash, the licence and the sizes in D-124.
+* Limit the container. Give the `reranker` service a memory limit (about 4 GB) so it cannot take Docker Desktop down with it. Check free memory before you start it, and say how much there was.
+* Run only what the measurement needs. Stop the crawl and browser workers while the re-ranker runs, and start them again afterwards. Never `docker compose down -v`.
+* If Docker stops answering, stop and tell me. Do not reset Docker Desktop and do not keep retrying.
+* Fallback. If bge cannot run here (out of memory, Docker hangs, or more than about 90 seconds per question), you may download `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1` instead (Apache-2.0, about 0.5 GB), measure that one, and say plainly why bge was dropped.
+
+Measure as Prompt 12 says. Run the `large` RAG run with the re-ranker off and on, on the same 30 questions, and report Recall@5, the judge's score by category, wrongly refused, and seconds per question (re-ranking time shown apart). Report it as it comes out, even if it changes nothing or makes things worse. Do not change the refusal limit or the number of candidates after seeing the results; if you think one should change, say so as a proposal.
+The one-day limit runs to 20:45 today. If it runs late, measure on the multi-source and multi-hop questions only, as the plan allows, and say so.
+Afterwards: leave the re-ranker off by default and stop its container. Then update `evaluation.md` and the prompt log, open the pull request for `feat/rerank-and-link-edges`, read CI once, and stop. I review and merge on my side.
+Rules as before: decisions in `DECISIONS.md`, the prompt log, real numbers only, say what went wrong, nothing paid, no contact details stored, every image rebuilt together, and no rebuild that recreates the database container while a run is going.
+```
+
+**Why I asked this:** To download the plan's re-ranker safely and
+measure it, then close P17 with a pull request.
+
+**What Claude did:**
+- Pinned revision `953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e` (Apache-2.0)
+  and gave the container a 4 GB limit (`fba8844`). Rebuilt every image
+  together, the re-ranker's included (1.54 GB image); the database
+  container was unchanged.
+- Downloaded the model, 2.29 GB, into its volume; the file hashes
+  match the ones Hugging Face publishes. The download was cut once by
+  Claude's own time limit at 2.08 GB and resumed.
+- Stopped the crawl, browser and extract workers, the scheduler and
+  the autoscaler. Stopping the scheduler was a mistake: it hands
+  pending jobs to the queues, so the first run stalled after 10
+  answers. Started it again and resumed the run.
+- Free memory before the start: 3.98 GB available of 5.9 GB in
+  Docker's VM, 0.4 GB on Windows. Docker did not hang; the container
+  peaked at about 1 GB.
+- Ran the `large` RAG run on the 30 questions off and on, all 30 (no
+  cut): Recall@5 85% to 88%, judge 60% to 63%, wrongly refused 4 of 26
+  both ways, re-ranking 41.6 s a question (job 38.2 s to 61.4 s on
+  mean). Under the 90-second limit, so bge was kept and the fallback
+  not downloaded.
+- Turned the re-ranker off, stopped its container, started the
+  workers again; wrote `evaluation.md` and D-124, with two proposals
+  not made.
+
+**Questions and answers:** none.
+
+**Outcome:** both bonuses measured; the pull request is open for
+review.
+
+**Files changed:** `services/reranker/app.py`, `docker-compose.yml`,
+`.env.example`, `eval/results/large-2bf7804ddc/`,
+`eval/results/large-5cfd96b887/`, `docs/evidence/evaluation.md`,
+`docs/ai-log/`.
+
+**Commits and pull requests:** `fba8844`, `182217b`, and this log; the
+pull request of `feat/rerank-and-link-edges`.
+
+**Next step:** Mariam's review; then P18, the report and the video.
+
+## Entry #85
+- **Date and time:** 2026-12-11 15:30 (UTC+02:00)
+- **Phase:** P17 — the bonuses: the re-ranker
+- **Git branch:** `feat/rerank-and-link-edges`
+- **Sent by:** Mariam
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agent.
+
+**Message:**
+```text
+Carry on, tell me when both runs are done
+```
+
+**Why I asked this:** To let the two runs finish without stopping.
+
+**What Claude did:** Let the run without the re-ranker finish, then
+started the re-ranker and made the run with it on; reported both in
+entry #84.
+
+**Questions and answers:** none.
+
+**Outcome:** both runs done.
+
+**Files changed:** none of its own.
+
+**Commits and pull requests:** logged with entry #84, in the same
+commit.
+
+**Next step:** as in entry #84.

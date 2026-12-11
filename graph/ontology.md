@@ -109,6 +109,40 @@ The examples of the three model edges are what the listings say and
 what the edge must look like; the edges that the model really produced
 are in the trial's results (`docs/evidence/graph-extraction.md`).
 
+### The "commercial" rule of `OF_TYPE`
+
+A listing's `OF_TYPE` edge is the type its site gives. Confidence types
+943 listings only "commercial", which covers offices, shops,
+warehouses, showrooms and land. When a question names office, shop or
+warehouse, graph mode counts a "commercial" listing as that type
+**only when its title names it** (for example "Office for rent in
+Dora"); otherwise the listing is not of the type asked for. A rule on
+the title, no model; decided in D-121 and kept by Mariam on 2026-12-11
+(prompt log entry #82). It misses a "commercial" listing whose title
+does not say what it is, and is listed under the limits (section 11).
+
+### The optional link layer (not one of the ten)
+
+The brief allows at most ten edge types, and the ten above are the
+ontology. The link-table bonus (P17, C+, decision D-126) adds one edge
+type **outside** them, in a separate layer that is counted apart
+(`LINK_EDGE_TYPES` in `ontology.py`):
+
+| Edge type | Source | Target | Definition | Origin |
+|---|---|---|---|---|
+| `CO_LISTED` | `Listing` | `Listing` | Two listings shown next to each other on one of the site's list pages. | links |
+
+It comes from the crawler's link table, with no model. The sites' list
+pages are lists of all rentals, newest first, so two listings next to
+each other were posted around the same time; that says little about
+the property. The layer is built only by `graph links` (and taken out
+by `graph links --remove`), the graph view never shows it, it is not
+counted among the ten, and graph answers read it only when
+`GRAPH_LINK_EDGES` is on: then the listings shown next to one that has
+a `NEAR` or `IN_PROJECT` edge are taken as well, after every other
+listing, with a fact that says they are not said to be near the thing
+or in it.
+
 ## 3. What comes without a model, and what needs it
 
 | | Nodes | Edges |

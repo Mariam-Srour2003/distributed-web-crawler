@@ -419,6 +419,26 @@ it was. Nothing was tuned on the 30 questions; the fixes were made on
 faults seen with other questions. Not hand-checked: its `hand-check.md`
 is written and empty.
 
+**It ran without the second seed check (found on 2026-12-11, entry
+#82).** At 00:11:42 UTC on 2026-12-10 the `migrate` container started
+again with its image of 2026-12-09, whose `graph/landmarks.yaml` and
+`config/place-names-ar.yaml` were the old ones. Its `graph seed` takes
+out of the graph every seed entry the file does not hold, with its
+edges, and so removed the 19 new entries and their 27 edges, and the 31
+new Arabic place names. The run started at 00:12:21 UTC, 24 seconds
+later. So it ran on a graph with 59 seed entries (46 landmarks, 13
+projects), `NEAR` 125 and `IN_PROJECT` 10 (7 of them by the project
+rule), not the 78 entries, 147 and 15 described in
+`graph-extraction.md` section 13. What it did have: the road rule, the
+project rule's edges to entries of the old seed, the three merges
+undone and the tightened `same_property`, and all the answer changes of
+D-121. Of the 30 questions, none names one of the 19 new entries; the
+graph state may still have changed the sources of a question through
+the new aliases or Arabic names, which was not checked. Not run again
+for this alone, as Mariam asked. The five price questions below ran on
+the same graph; the Arabic one names Jal El Dib, one of the 31 Arabic
+names that were missing.
+
 | Category | n | First graph run: Recall@5 | judge score | verdicts | Second graph run: Recall@5 | judge score | verdicts |
 |---|---|---|---|---|---|---|---|
 | Single fact | 10 | 100% | 95% | 9 correct, 1 partly | 100% | 95% | 9 correct, 1 partly |
@@ -517,9 +537,138 @@ would fix the comparison is the job stating it itself (the two monthly
 figures are equal or not, as a note to the model, like the fallback
 sentence). Not built: it is a new mechanism, and Mariam's decision.
 
+**Built after Mariam's yes (D-123, 2026-12-11).** The computed figure
+left the price line, and the job states the comparison as a note.
+Measured on five new questions written before the change
+(`eval/extra/rent-comparison.md`): before 0 right, 0 partly, 5 wrong;
+after 0 right, 2 partly, 3 wrong. **Limit:** no answer gives both rents
+as the sites state them, and in two of the five the model wrote the
+opposite of the job's note. The 30 questions were not run again for
+it.
+
 ## Contact details
 
 The contact scan found nothing in the 60 stored answers (0 removed in
 both runs). The passages of the hand-check file come from the stored
 text, where contact details were already removed, and go through the
 scan again.
+
+## The link-table edges (bonus C+, 2026-12-11)
+
+The optional `CO_LISTED` layer (decision D-126; `graph/ontology.md`,
+section 2) joins two listings shown next to each other on a site's list
+page: 2,976 edges on `lr-dev`, built from 3,288 list-page links on 304
+list pages. Only 179 of the 2,888 pairs whose two listings have a place
+share it. With `GRAPH_LINK_EDGES` on, graph answers also take the
+listings next to one reached by `NEAR` or `IN_PROJECT`, after every
+other listing. Measured on `lr-dev` with the graph of 2026-12-11 (the
+second seed check loaded again, the 41 chunks read).
+
+**Retrieval, all 30 questions, no model call** (the answer job run with
+the fake language model; `eval/extra/link-layer/retrieval-30.json`):
+
+| Category | n | Recall@5, off | Recall@5, on |
+|---|---|---|---|
+| Single fact | 10 | 100% | 100% |
+| Multi-source | 6 | 100% | 100% |
+| Multi-hop | 8 | 88% | 88% |
+| Listing | 2 | 100% | 100% |
+| **All answerable** | 26 | 96% | 96% |
+
+The layer acts on five questions, all multi-hop (H01, H02, H03, H04,
+H08: the ones that name a landmark). It adds 4 to 14 listings to each
+of them, changes the top five of four and the sources of all five, and
+adds no expected listing.
+
+**Answers, those five questions, off and on** (judge `qwen3:8b`, same
+prompt `answer_graph.v3`; `eval/extra/link-layer/`):
+
+| | Off | On |
+|---|---|---|
+| Recall@5 | 88% | 88% |
+| Verdicts | H04 correct; H01, H02, H03, H08 partly | the same |
+| Listings cited that came by the layer | — | 0 |
+| Seconds per question, mean / median | 44.0 / 33.2 | 58.1 / 54.0 |
+
+The answers are the same but for wording. One answer (H02, on) cites a
+third apartment, 5004, which has its own `NEAR` edge to AUB and was a
+source both ways. **The layer changes no measure but time:** the extra
+sources make the model read more. It stays off by default. This is the
+result the plan expected (readiness plan, section 2.5): the list pages
+are ordered by date, so being next to each other says nothing about the
+property. The 25 other questions were not asked again: the layer does
+not change their sources.
+
+## The re-ranker (bonus A+, 2026-12-11)
+
+`BAAI/bge-reranker-v2-m3` (decision D-124), revision `953dc6f`, in its
+own container on the CPU with a 4 GB limit. It re-orders the first 20
+fused candidates by scoring each against the question, before the
+context is built and before the ranking that Recall@5 reads. Both runs
+were made on `lr-dev` on 2026-12-11 at commit `fba8844`, with the same
+30 questions, the same judge (`qwen3:8b`, `judge.v1`) and the same
+graph and index. The crawl, browser and extract workers were stopped
+for both runs. Re-ranker off: `eval/results/large-2bf7804ddc/`; on:
+`eval/results/large-5cfd96b887/`.
+
+| Category | n | Recall@5, off | Recall@5, on | Judge's score, off | Judge's score, on | Wrongly refused, off | on |
+|---|---|---|---|---|---|---|---|
+| Single fact | 10 | 100% | 100% | 85% | 85% | 1 | 1 |
+| Multi-source | 6 | 86% | 86% | 25% | 42% | 1 | 1 |
+| Multi-hop | 8 | 62% | 70% | 31% | 38% | 2 | 2 |
+| Listing | 2 | 100% | 100% | 75% | 50% | 0 | 0 |
+| Unanswerable | 4 | – | – | 100% (4 of 4 refused) | 100% (4 of 4 refused) | – | – |
+| **All** | 30 | 85% | 88% | 60% | 63% | 4 of 26 | 4 of 26 |
+
+**Seconds per question** (each job's own timings; the runner's
+end-to-end time of the run without the re-ranker includes 47 minutes
+one job waited because Claude had stopped the scheduler, below):
+
+| | Off | On |
+|---|---|---|
+| Job, mean / median | 38.2 / 32.2 | 61.4 / 60.3 |
+| Of which re-ranking, mean / median / max | – | 41.6 / 40.6 / 110.8 |
+| End to end, median | 33.1 | 61.2 |
+
+**What changed, question by question.**
+- Better verdicts: H05, H07, M02 (wrong to partly) and M03 (wrong to
+  partly, Recall@5 50% to 100%).
+- Recall@5 up without a better verdict: H04 (50% to 100%) and H08 (40%
+  to 60%, still refused).
+- Worse: H06 and L02 (correct to partly); M05 (Recall@5 100% to 50%,
+  still partly).
+- The same: the other 19.
+- The same four questions are wrongly refused (H01, H08, M06, S08), all
+  by the distance limit of retrieval, which acts before the re-ranker.
+  U03 is refused both ways, by the new `said_not_found` rule when on.
+
+**Reading.** The re-ranker raises Recall@5 by 3 points (multi-hop by 8)
+and the judge's score by 3 points, mostly on multi-source questions
+(+17). It costs about 40 seconds a question on this laptop's CPU, which
+more than doubles the time of a question with the model already
+loaded. One run each, with a judge that does not give the same verdict
+twice on the same answer, so a change of one or two verdicts is within
+the noise. It stays **off by default**: the gain is small and the time
+large on this machine.
+
+**Proposals, not made** (Mariam: no change to the refusal limit or
+the candidates after seeing the results):
+1. Re-rank 10 candidates instead of 20: about half the time. To be
+   measured as its own run.
+2. Skip re-ranking when retrieval already refuses: the unanswerable
+   questions spent 35 to 111 seconds re-ranking an answer that was then
+   refused (U04: 110.8 s).
+
+**What went wrong.**
+- The run without the re-ranker first failed at once: Git Bash rewrote
+  the container path. It then stalled after 10 answers, because Claude
+  had stopped the scheduler together with the workers, and the
+  scheduler is what hands pending jobs to the queues. Started again and
+  resumed, keeping the 10 answers.
+- The model download was cut by Claude's own 40-minute time limit at
+  2.08 of 2.27 GB (the line gave about 0.9 MB/s) and was resumed.
+- The first call to the re-ranker took 85 s, while the weights were
+  read from disk; after that, 23 s for 20 chunks of a test question.
+- Memory before the start: 3.98 GB available of 5.9 GB in Docker's VM,
+  0.4 GB free on Windows (`qwen3:8b` held 14.7 GB). The container
+  peaked at about 1 GB; Docker did not hang.
