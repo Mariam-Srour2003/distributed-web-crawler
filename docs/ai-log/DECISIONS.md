@@ -3144,3 +3144,33 @@ two answers where the judge differs are in
   edge, the walk step and the measure. Reported to Mariam in the reply
   to entry #82.
 - **Prompt log entry:** #82.
+
+## D-127 — The submitted database dump leaves out the raw HTML and the accounts
+
+- **Date:** 2026-12-11
+- **Question:** The brief asks for a database dump, and Mariam asked for
+  one with no phone number or e-mail address in it (entry #86). A full
+  `pg_dump` of `lr-dev` holds `raw_bodies`, the raw HTML as fetched,
+  which keeps contact details (report section 7, D-064, D-072), and
+  `users`, the password hashes of Mariam's `lr-dev` accounts.
+- **Options considered:** the full dump (contact details and password
+  hashes inside); a dump without the data of `raw_bodies` and `users`
+  (every table's schema kept); cleaning the raw HTML (it would no
+  longer be what was fetched).
+- **Choice:** two files, both in the git-ignored `backups/`: the full
+  dump, kept as a backup only, and the **submission dump**, made with
+  `pg_dump -Fc --exclude-table-data=raw_bodies
+  --exclude-table-data=users`. Checked: every text field of the
+  submission dump read with the crawler's contact rules found no
+  e-mail address, and 1,715 phone-shaped matches, all look-alikes
+  (hashes, PBM property numbers in URLs, a site's session cookie,
+  "reference, rooms, m²" in link texts); restored into a throwaway
+  container with the same row counts as `lr-dev` but for the two
+  tables left empty. One restore error is expected: the foreign key
+  from `fetches` to the left-out raw bodies cannot be added. A
+  restored database starts with the accounts of its own `.env`.
+- **Reason:** the dump is shared outside the project; the raw HTML is
+  never exported (D-064), and a password hash is a secret.
+- **Who decided:** Claude, within Mariam's request; reported to her for
+  her review in the reply to entry #86. Where the file goes is hers.
+- **Prompt log entry:** #86.

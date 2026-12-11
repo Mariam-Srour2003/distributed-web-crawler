@@ -1,0 +1,37 @@
+sequenceDiagram
+    autonumber
+    participant S as scheduler
+    participant W as crawl worker
+    participant DB as postgres + pgvector
+    participant P as worker-pipeline
+    participant E as worker-embed
+    participant X as worker-extract
+    participant O as Ollama (host)
+    participant U as Ask page
+    participant A as api
+    participant R as worker-answer
+
+    S->>W: crawl task (URL)
+    W->>W: fetch (robots.txt, rate limit), clean, selectors
+    W->>DB: one transaction: new document version + index job (outbox)
+    S->>P: publish index job
+    P->>DB: chunks of the new version (heading path, URL, version),<br/>old chunks retired, embed jobs, extract jobs (prefiltered chunks)
+    S->>E: publish embed job
+    E->>DB: cache by content hash
+    E->>O: bge-m3, only texts not in the cache
+    E->>DB: vectors
+    S->>X: publish extract job
+    X->>O: qwen3:8b, prompt extract.v1, JSON
+    X->>DB: validated facts as edges with evidence,<br/>rejects logged
+    U->>A: POST /ask {question, mode: rag or graph}
+    A->>DB: answer job (pending)
+    A-->>U: 202 + job id
+    S->>R: publish answer job
+    R->>DB: question vector (cache or query job)
+    R->>DB: hybrid retrieval (full text + vectors, RRF)<br/>graph mode: walk NEAR / IN_PROJECT / LOCATED_IN
+    R->>R: refusal if the best distance is over 0.38
+    R->>O: qwen3:8b, prompt answer_rag.v2 / answer_graph.v3
+    R->>R: drop citations of sources not given,<br/>check figures, refuse "not found"
+    R->>DB: answer, citations (URL + snippet), subgraph
+    U->>A: GET /ask/{id}
+    A-->>U: answer with numbered citations

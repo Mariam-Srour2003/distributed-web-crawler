@@ -1,0 +1,33 @@
+flowchart LR
+    user["Browser"] --> ui["ui<br/>nginx + React<br/>Ask page, graph view"]
+    ui -- "/api" --> api["api<br/>FastAPI<br/>(calls no model)"]
+    api --> pg[("postgres + pgvector<br/>versions, links,<br/>chunks, vectors,<br/>pipeline_jobs, model_calls,<br/>kg_nodes, kg_edges")]
+    api --> redis[("redis<br/>rate limits, seen set,<br/>pauses, heartbeats")]
+
+    migrate["migrate<br/>(runs once:<br/>schema, graph seed)"] --> pg
+    sched["scheduler<br/>publishes crawl tasks<br/>and pipeline jobs,<br/>sweeps, retries"] --> mq[["rabbitmq<br/>one queue per site,<br/>pipeline.index / embed /<br/>answer / extract"]]
+    sched --> pg
+
+    subgraph crawl ["crawl (Phase 1, no model)"]
+      w1["worker × N<br/>iSOLD, PBM"]
+      b1["worker-browser × M<br/>Confidence"]
+    end
+    subgraph models ["model jobs (Phase 2)"]
+      wp["worker-pipeline<br/>chunks, retires<br/>old chunks"]
+      we["worker-embed<br/>vectors, query vectors"]
+      wa["worker-answer<br/>retrieval, answers,<br/>judge"]
+      wx["worker-extract<br/>graph facts<br/>per chunk"]
+    end
+
+    mq --> w1 & b1
+    mq --> wp & we & wa & wx
+    w1 & b1 -- "new version +<br/>index job (outbox)" --> pg
+    wp & we & wa & wx --> pg
+
+    we -- "bge-m3" --> ollama["Ollama on the host<br/>qwen3:8b, bge-m3"]
+    wa -- "qwen3:8b" --> ollama
+    wx -- "qwen3:8b" --> ollama
+    wa -. "optional,<br/>RERANKER_PROVIDER" .-> rr["reranker<br/>bge-reranker-v2-m3<br/>(profile rerank, CPU, 4 GB)"]
+
+    auto["autoscaler"] == "Docker API:<br/>add / stop workers" ==> crawl
+    auto == "Docker API" ==> models

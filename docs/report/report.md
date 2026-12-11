@@ -1,12 +1,15 @@
-# Distributed Web Crawler — Phase 1 report
+# Distributed Web Crawler — Phase 1 and Phase 2 report
 
 **Housing rentals in Lebanon, from three real-estate websites**
 
 Mariam Srour · Repository: https://github.com/Mariam-Srour2003/distributed-web-crawler ·
 December 2026
 
-> Draft of 3 December 2026. Numbers are those of the stored data after
-> the incremental re-crawl of Confidence Real Estate on 3 December.
+> Part 1 (sections 1 to 9) is the Phase 1 report of 3 December 2026;
+> its numbers are those of the stored data after the incremental
+> re-crawl of Confidence Real Estate on 3 December. Part 2 (sections 10
+> to 17) adds Phase 2, Track 1 (GraphRAG) with both bonuses, as of
+> 11 December 2026.
 
 ## Contents
 
@@ -19,6 +22,17 @@ December 2026
 7. Compliance
 8. Departures from the brief, and limits
 9. How the work was done
+
+Part 2 — Phase 2: RAG and GraphRAG
+
+10. Architecture, and from a URL to a cited answer
+11. Chunking and the two settings
+12. Models, the vector store and the cost of indexing
+13. The ontology and the merge check
+14. Evaluation: RAG against GraphRAG
+15. Three failures examined
+16. The two bonuses
+17. Phase 1 gaps fixed, and the limits that remain
 
 ---
 
@@ -467,3 +481,689 @@ merged by the author. CI runs the linter, 398 unit tests, the UI checks,
 the container builds and the scenario suite (69 scenarios; the
 autoscaler's 2 slower scenarios and its kill script run apart) on every
 push.
+
+---
+
+# Part 2 — Phase 2: RAG and GraphRAG
+
+Phase 2 answers questions about the stored listings, in English or
+Arabic, with citations to the source URLs. Track 1 (GraphRAG) was
+chosen, with both bonuses (decision D-075). Every number below names
+the run or the document it comes from; the result folders are in
+`eval/results/` and the measurements in `docs/evidence/` and
+`docs/architecture/`.
+
+Two things hold for every evaluation number in this part:
+
+- **The judge is the model that wrote the answers** (`qwen3:8b`, prompt
+  `prompts/judge.v1.md`). It has no second opinion. Where answers were
+  also checked by hand, both numbers are given.
+- **How the hand checks were made.** Each answer was compared with its
+  cited passages and with the expected answer, with a helper (Claude);
+  Mariam read the marks and approved them, and the files are committed
+  as she marked them. Two runs were checked this way, ten answers each.
+  The second graph run and the two re-ranker runs were **not**
+  hand-checked; their `hand-check.md` files are written and empty.
+
+## 10. Architecture, and from a URL to a cited answer
+
+![Containers in Phase 2](diagrams/architecture-phase2.png)
+
+*Figure 6. Containers in Phase 2. The crawl side of figure 1 is
+unchanged, and it calls no model.*
+
+Phase 2 adds four worker pools. Each is its own compose service, reads
+its own queue and is scaled by the same autoscaler:
+
+- `worker-pipeline` cuts a new version into chunks;
+- `worker-embed` makes the vectors, and the vector of a search text;
+- `worker-answer` writes the answers and runs the judge;
+- `worker-extract` reads graph facts, one chunk per job.
+
+Every model call runs in one of these jobs, never in an API request
+(D-091): `POST /ask` only stores an `answer` job and returns its id,
+and the page reads the job until it is done. Model jobs live in
+`pipeline_jobs`, with the same lifecycle as crawl tasks (D-080): the
+same claim, lock token, retries with backoff, sweeper and dead-letter
+list.
+
+Models run in Ollama on the host (`qwen3:8b`, `bge-m3`; D-078, D-090).
+On a machine without it, `docker compose up --build` runs Ollama in a
+container on the CPU and pulls both models, so the system still starts
+with one command and no key. The re-ranker is a separate, optional
+service (profile `rerank`, section 16). All model calls go through one
+interface (`crawler/models/`): a setting chooses the provider, and
+every call is cached by content hash and counted in `model_calls`
+(tokens, seconds, cost).
+
+![From a URL to a cited answer](diagrams/url-to-answer.png)
+
+*Figure 7. From a URL to a cited answer. Steps 1 to 12 run when a page
+changes; steps 13 to 24 run when a question is asked.*
+
+- **A new version brings its own work** (steps 1 to 3). The crawl
+  worker stores the version and an `index` job in one transaction (an
+  outbox), so the job exists if and only if the version does.
+- **Only that page is redone** (steps 4 to 12). The index job cuts the
+  new version into chunks, retires the old version's chunks so they are
+  no longer retrieved, and adds embed and extract jobs; unchanged texts
+  are cache hits. Its last step updates the graph (D-114): evidence of
+  the old version is removed, and an edge that no page supports any
+  more is deleted.
+- **An answer** (steps 13 to 24) takes these steps in order:
+  1. the question's vector;
+  2. hybrid retrieval, or the graph walk;
+  3. a refusal before the model when nothing is close enough;
+  4. the model, with a versioned prompt file;
+  5. checks on its output. Citations to sources the model was not
+     given are removed. Figures must appear in the source cited next to
+     them (D-096). An answer that says the sources do not hold the
+     answer is stored as a refusal (`said_not_found`, P17).
+
+## 11. Chunking and the two settings
+
+**Choice: structure-aware chunks** (`crawler/pipeline/chunker.py`,
+`docs/architecture/pipeline.md` section 2). The chunker works on the
+blocks Phase 1 stored for every version: headings, paragraphs, lists
+and tables, in reading order.
+
+- **Provenance.** Each chunk stores its document, version, source URL
+  and heading path. The path is computed from the heading levels, for
+  example `Features > Inside`.
+- **Tables.** A table is never cut: it goes whole into one chunk. The
+  largest has 8 rows.
+- **Sections and paragraphs.** A new section starts a new chunk once
+  the current one holds a third of the size. A long paragraph is cut
+  at line ends, then at sentence ends (Latin and Arabic marks).
+- **Boilerplate** is left out by per-site rules (contact lines,
+  brokerage fees, breadcrumbs). So it neither fills chunks nor becomes
+  graph facts.
+- **Self-contained text.** Every chunk starts with the listing's title
+  and heading path, so a chunk read alone says what it is about. Its
+  SHA-256 is the cache key.
+
+**Two settings**, which differ only in size:
+
+- `large`: 1,200 characters of body, 5,217 chunks on `lr-dev`;
+- `small`: 400 characters, 11,162 chunks.
+
+Both were run on the 30 questions on 2026-12-08, with the same models
+and prompts (`docs/evidence/evaluation.md`; runs
+`eval/results/large-b5ec7f7997` and `small-b2cd4286a7`):
+
+| Category | n | Recall@5, large | Recall@5, small | Judge's score, large | Judge's score, small |
+|---|---|---|---|---|---|
+| Single fact | 10 | 90% | 90% | 80% | 45% |
+| Multi-source | 6 | 81% | 81% | 25% | 58% |
+| Multi-hop | 8 | 68% | 68% | 31% | 12% |
+| Listing | 2 | 100% | 100% | 75% | 50% |
+| Unanswerable (refused) | 4 | – | – | 4 of 4 | 2 of 4 |
+| **All** | 30 | 82% | 82% | **58%** | **40%** |
+
+Seconds per question, mean: 22.4 (`large`) and 16.0 (`small`).
+
+**Retrieval is the same; the answers are not.**
+
+- Recall@5 is equal on every one of the 26 answerable questions,
+  although the top five differ for 23 of the 30.
+- On `small` the model more often joins a figure to the wrong listing,
+  because a small chunk can hold a price without the listing's place
+  or size (S05, S07, S10, H06).
+- On `small` it also answered one unanswerable question with an
+  invented fee (U02), and Arabic questions fell from 50% to 8%.
+
+**`large` was kept** (D-104, Mariam's decision of 2026-12-08). `small`
+did better on multi-source (58% against 25%). That is two answers'
+difference, which section 14's measure of noise does not count as a
+finding.
+
+**Hybrid retrieval** (`docs/architecture/answers.md` section 2):
+
+- the Phase 1 full-text search and exact vector search, 50 candidates
+  a side;
+- fused by reciprocal rank fusion (k = 60), one hit per property;
+- a filter by site, and at most half of the 8 sources from one site
+  while another has hits.
+
+`GET /search/hybrid` shows each hit's rank and score on both sides.
+
+**Re-indexing, measured** (`pipeline.md` section 6). Indexing all 3,389
+documents took 834.9 s. Indexing them again, with nothing changed,
+took 252.9 s and sent **0** texts to the model (16,377 of 16,377 cache
+hits). A changed page is re-chunked alone, and its old chunks stop
+being retrieved. The video shows it on the test site's editable
+listing: rehearsed on 2026-12-11, the rent went from 1,100 to 1,250
+dollars and so did the answer.
+
+## 12. Models, the vector store and the cost of indexing
+
+| Role | Used | One alternative | Why the alternative was not used |
+|---|---|---|---|
+| Language model: graph extraction, answers, judge | `qwen3:8b` through Ollama, 8,192 tokens of context (D-090, D-098) | Claude Haiku 5.5, hosted | Mariam chose local models (entry #74): no key, no cost, and the system works offline from a clean checkout. The price: weaker landmark links in the trial, so landmarks come from a hand-checked seed (D-087). Haiku's quality was never measured, because no paid call was made |
+| Embeddings | `bge-m3` through Ollama, 1,024 dimensions, on the CPU on this laptop (D-077, D-097) | `multilingual-e5-large` | It has a 512-token limit, needs a second Python runtime, and has a lower published Arabic score (MIRACL nDCG@10 76.0 against 78.4). `bge-m3` was already on the laptop. On 200 chunks it found the right listings for English and Arabic queries (`phase2-spike.md` section 2) |
+| Re-ranker (bonus) | `BAAI/bge-reranker-v2-m3`, revision `953dc6f`, Apache-2.0, in its own CPU container (D-124) | `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1` (0.47 GB; about five times faster, an estimate) | Mariam asked for the best ranking (entry #84). The smaller model was trained on machine-translated data. It stayed the fallback in case bge could not run here, and bge could |
+| Vector store | pgvector in our own `postgres:16-alpine` image (D-079) | Qdrant, as another container | Chunks and vectors stay next to the versions they come from, in one transaction, and are filtered with the same SQL. The same libc keeps the Phase 1 collation, so the existing volume needed no reindex (`docs/evidence/pgvector-switch.md`) |
+
+**The cost of indexing: 0 dollars.** Every model runs locally, and no
+paid API was called in Phase 2. The cost is time on one laptop (RTX
+3050 6 GB Laptop GPU, 11.7 GB of RAM, Windows 11, Docker Desktop):
+
+| Work | Time | Source |
+|---|---|---|
+| Embedding every chunk of both settings, 3,389 documents | 834.9 s (13 min 55 s), of which 608.3 s in the model; 1,943,862 input tokens | `pipeline.md` section 6, 2026-12-08 |
+| Graph extraction trial, 50 chunks | about 10 min | `graph-extraction.md` section 1, 2026-12-08 |
+| Graph extraction, the long run: 1,178 chunks | 4 h 34 min (4.48 h inside the jobs, 13.7 s a chunk). None failed or was dead-lettered; 1 answer was invalid twice | `graph-extraction.md` section 8, 2026-12-09 |
+| Graph extraction, the 41 chunks the new seed added | 17 min | `graph-extraction.md` section 18, 2026-12-11 |
+| **Total** | **about 5 h 15 min** of the laptop | |
+
+**Graph extraction reads only prefiltered chunks** (D-087). These are
+the 1,093 of 5,217 chunks that name a seed entry or a word of place or
+distance, plus 84 amenity chunks of listings that name a landmark.
+Reading all 4,733 chunks of the P12 spike's count would have taken 28
+to 47 hours of the GPU.
+
+**The paid alternative** was not called. The P12 estimate
+(`phase2-spike.md` section 5) comes from the tokens measured on 50
+chunks, with Claude Haiku 5.5 at $0.10 / $0.50 per million input /
+output tokens:
+
+| Scope | Estimated cost |
+|---|---|
+| All 4,733 chunks | about **$1.36** |
+| The same, with the Batch API | $0.68 |
+| The same, with 30% more tokens | up to $1.77 |
+| The 706 chunks the spike's prefilter kept | about $0.20 |
+| The 1,219 chunks actually read (computed here from the measured $0.029 per 100 chunks) | about $0.35 |
+
+The paid run would have taken minutes instead of hours.
+
+## 13. The ontology and the merge check
+
+The ontology is `graph/ontology.md` (D-106), written before the
+extraction code.
+
+**7 node types:** `Listing`, `Site`, `Place`, `PropertyType`,
+`Landmark`, `Project`, `Amenity`.
+
+**10 edge types**, the brief's maximum:
+
+| Edge | From → to | Made by |
+|---|---|---|
+| `LISTED_BY` | Listing → Site | Phase 1 fields |
+| `LOCATED_IN` | Listing → Place | Phase 1 fields |
+| `OF_TYPE` | Listing → PropertyType | Phase 1 fields |
+| `PART_OF` | Place → Place | hand-checked seed |
+| `LANDMARK_IN` | Landmark → Place | hand-checked seed |
+| `PROJECT_IN` | Project → Place | hand-checked seed |
+| `NEAR` | Listing → Landmark | the model, validated |
+| `IN_PROJECT` | Listing → Project | the model, validated (and one rule, D-120) |
+| `HAS_AMENITY` | Listing → Amenity | the model, validated |
+| `SAME_PROPERTY_AS` | Listing → Listing | a resolver rule |
+
+**The `CO_LISTED` layer is counted apart** (D-126; ontology section 2,
+"The optional link layer (not one of the ten)"). It joins two listings
+shown next to each other on a list page (Listing → Listing, origin
+`links`), built from the Phase 1 link table by `crawler graph links`.
+
+- It is not one of the ten, and the model never proposes it.
+- The graph view does not show it.
+- Graph answers use it only when `GRAPH_LINK_EDGES` is on (off by
+  default).
+
+Section 16 measures it.
+
+**What the model may do.** Only `NEAR`, `IN_PROJECT` and `HAS_AMENITY`
+come from the model, as JSON (`prompts/extract.v1.md`). Every item is
+validated:
+
+- the edge type;
+- a target from the seed or the vocabulary;
+- the evidence, found word for word in the chunk;
+- the name, found in the evidence;
+- the right endpoint types.
+
+Invalid answers and items are rejected with a reason and stored
+(`kg_rejects`). Fields Phase 1 already extracted (site, place, type,
+price, size, rooms) are not asked of the model. Every node and edge
+keeps its provenance: chunk, document version, source URL and the
+supporting passage.
+
+On `lr-dev` on 2026-12-11 (`graph-extraction.md` sections 13 and 18):
+
+- 3,389 listing nodes;
+- model edges: `NEAR` 148, `IN_PROJECT` 15, `HAS_AMENITY` 672;
+- 1,720 items rejected.
+
+One named rule: a listing typed "commercial" by its site is an office,
+shop or warehouse only when its title says so (ontology section 2,
+"The commercial rule of `OF_TYPE`").
+
+**Same entity.** Three rules, with no model (D-111;
+`docs/architecture/graph.md` section 2):
+
+- `same_name`: two places, landmarks or projects with the same
+  normalized name (English or Arabic) under the same parent;
+- `same_listing`: a site's English and Arabic page of one listing;
+- `same_property`: two sites, the same locality, type, area and
+  monthly rent; this one adds a `SAME_PROPERTY_AS` edge and folds
+  nothing.
+
+Merges are stored with their rule and reason and can be undone, and
+the original names stay as aliases.
+
+**The merge check** (`graph/check-merges.md`): 20 merges chosen by a
+rule fixed before reading, marked by Mariam on 2026-12-10. **18 right,
+2 wrong.** Both wrong ones (108 and 109) were made by the loosest rule,
+`same_property`.
+
+What was done (D-118, `graph-extraction.md` section 16):
+
+1. Mariam read all 16 `same_property` merges: 7 one property, 3 two
+   properties (108, 109, 114), 6 undecided.
+2. The three wrong ones were undone by hand and are never made again.
+3. The rule got one more condition: no field both pages state
+   (bedrooms, bathrooms, furnished, floor) may disagree.
+
+What the new condition does, and what it costs:
+
+- It would have caught 108 and 114, but not 109: two flats with the
+  same fields that differ only in their texts.
+- It also ends two merges Mariam read as one property (120, 121), where
+  one site counts a bathroom less. Mariam chose to keep the rule strict
+  (entry #82).
+- It was written after reading all 16, so its result on them is not a
+  fair measure.
+
+Active now: 106 `same_listing`, 18 `same_name`, 10 `same_property`
+merges. An answer never states such a pair as a fact: it says
+"probably the same property".
+
+**The walk** (D-113) is a recursive SQL query (`WITH RECURSIVE`) from
+the landmark, project or place a question names. It goes at least two
+hops, with the evidence of every edge, for example:
+
+- Landmark ← `NEAR` ← Listing → `LOCATED_IN` → Place;
+- Project → `PROJECT_IN` → Place ← `LOCATED_IN` ← Listing.
+
+`GET /graph/nodes/{id}/neighbors?depth=` returns the subgraph. The
+graph page draws it with Cytoscape.js, and clicking an edge shows its
+source URLs and passages. `POST /ask` in graph mode returns the
+subgraph it used.
+
+## 14. Evaluation: RAG against GraphRAG
+
+**The questions** are in `eval/questions.json`:
+
+- 30 questions: 10 single fact, 6 multi-source, 8 multi-hop, 2 listing,
+  4 unanswerable; 7 in Arabic;
+- each with its expected answer and source URLs: 60 sources with 168
+  quoted passages, all found in the stored text by
+  `crawler eval prepare`;
+- checked with a helper, with the marks approved by Mariam
+  (`eval/check-questions.md`: 27 right, 3 fixed; D-103).
+
+The runner asks them through the API (`scripts/eval.sh run`). The
+results of every run are in `eval/results/`, listed in
+`eval/README.md`.
+
+**Measures:**
+
+- **Recall@5:** the share of expected listings in the top five (Hit@5
+  is in each run's report);
+- **the judge's score:** correct 1, partly 0.5, wrong 0; a refusal of
+  an answerable question counts as wrong;
+- **refusals** of the unanswerable questions;
+- on the ten hand-checked answers of a checked run, **citation
+  precision** and **the period**.
+
+### The comparison
+
+| Run | Folder | Date |
+|---|---|---|
+| RAG | `eval/results/large-b5ec7f7997` | 2026-12-08 |
+| Graph 1 | `eval/results/graph-large-d937523658` | 2026-12-09 |
+| Graph 2, after the fixes of D-118 to D-122 | `eval/results/graph-large-3e8f4b8104` | 2026-12-10 |
+
+| Category | n | RAG: Recall@5 | RAG: judge | Graph 1: Recall@5 | Graph 1: judge | Graph 2: Recall@5 | Graph 2: judge |
+|---|---|---|---|---|---|---|---|
+| Single fact | 10 | 90% | 80% | 100% | 95% | 100% | 95% |
+| Multi-source | 6 | 81% | 25% | 100% | 42% | 100% | 33% |
+| Multi-hop | 8 | 68% | 31% | 83% | 44% | 88% | 56% |
+| Listing | 2 | 100% | 75% | 100% | 50% | 100% | 75% |
+| Unanswerable, refused | 4 | – | 4 of 4 | – | 3 of 4 | – | 2 of 4 |
+| **All** | 30 | 82% | **58%** | 95% | **65%** | 96% | **65%** |
+| Answerable questions wrongly refused | 26 | | 4 | | 0 | | 0 |
+| Seconds per answer, mean / median | | | 22.4 / 18.9 | | 40.3 / 25.7 | | 39.9 / 25.3 |
+
+**The hand checks** cover the same ten questions in both runs, chosen
+by a rule fixed before the runs (D-102):
+
+| | RAG (`large-b5ec7f7997`) | Graph 1 (`graph-large-d937523658`) |
+|---|---|---|
+| Verdicts by hand | 5 correct, 4 partly, 1 wrong | 8 correct, 2 partly, 0 wrong |
+| Hand score | 70% | 90% |
+| The judge's score on the same ten | 60% | 70% |
+| Citation precision | 18 of 21 (86%) | 16 of 18 (89%) |
+| Period right | 8 of 8 | 8 of 9 |
+| Judge agrees with the hand check | 6 of the 8 it graded | 5 of the 9 it graded |
+
+The judge and the hand check differed on 2 answers in the RAG run and
+4 in the graph run. Every time, the judge was the stricter one: it
+marked down a detail left out or worded differently, never a wrong
+listing or a wrong figure.
+
+**The second graph run ran on an older graph** (D-125). A `migrate`
+container built before the second seed check started again 24 seconds
+before the run, and took the 19 new seed entries out of the graph. So
+the run used 59 seed entries, `NEAR` 125 and `IN_PROJECT` 10, not
+today's 78, 147 and 15. None of the 30 questions names one of the 19
+new entries. It was not run again (Mariam's decision, entry #82).
+
+### How much of a difference is noise
+
+**The RAG side is fairly stable.** Two RAG runs of the same `large`
+setting gave **58% and 60%**:
+
+- `large-b5ec7f7997`, 2026-12-08;
+- `large-2bf7804ddc`, 2026-12-11, three days later, with the Arabic
+  place names of D-112 switched on.
+
+The answers were written again, and 29 of the 30 verdicts are the
+same. The one that moved (S09, partly to correct) is the question the
+place names were made for.
+
+**The graph side is less stable.** Between its two runs 7 verdicts
+changed and the score stayed at 65%. One of the changes (H04) is the
+judge grading an answer that says the same thing differently.
+
+**So a difference of one or two verdicts is noise.** One verdict moved
+by half is worth:
+
+| Scope | Points |
+|---|---|
+| All 30 questions | 1.7 |
+| Single fact | 5 |
+| Multi-hop | 6 |
+| Multi-source | 8 |
+| Listing | 25 |
+
+Differences of that size in the tables of this part are not findings.
+
+### Multi-hop: why GraphRAG did not win on "correct"
+
+By the judge's "correct", GraphRAG did not beat RAG on the eight
+multi-hop questions: RAG 1 of 8; graph 0 of 8 in the first run and 1
+of 8 in the second. By the judge's score it is ahead (31% against 44%
+and 56%): no graph answer is refused, where RAG refused two, and none
+is wrong in the second run. There are four reasons, each with its
+figures:
+
+1. **The graph found the right listings; the answers left out
+   details.** Of the listings the multi-hop answers cite, the expected
+   ones are 9 of 25 (36%) for RAG, against 17 of 21 (81%) and 16 of 17
+   (94%) for the two graph runs. The graph removed RAG's wrong-place
+   citations: a flat in Aamchit cited as "near AUB", and one in Kaslik
+   whose text does not mention USEK. The judge then gave "partly" for a
+   missing number of bedrooms, for the payment terms, or for "dorm"
+   written as "apartment".
+2. **By hand, the graph answers are correct.** Three multi-hop
+   questions are in the hand check (H01, H02, H04). In the first graph
+   run all three are correct by hand and "partly" by the judge. In the
+   RAG run they were a wrong refusal and two answers with a listing in
+   the wrong place. Three answers are too few to restate the table, so
+   the judge's numbers stay in it.
+3. **The model edges are incomplete, so the walk cannot reach
+   everything.**
+   - H08 names two of the five expected listings. The three others have
+     no `NEAR hotel-dieu` edge: one sentence the model read as a list
+     of travel times, and two pages that give the hospital only in
+     their location field.
+   - H05 cites three of the five expected apartments in DIYA's area.
+   - The recall of the project edges for Samaya is 1 of 5 (section 15).
+4. **Our multi-hop questions are short chains.** They go two hops:
+   landmark → nearby listings → their rents, or project → its place →
+   other listings there. Plain RAG already finds most of these listings
+   by their text when the landmark's name is in it. It loses them
+   mostly on the refusal threshold (section 15) or on a wrong place.
+   The brief's example, a chain several pages deep (a prerequisite of a
+   prerequisite), has no equivalent in rental listings.
+
+**Graph mode also made two things worse.**
+
+- Answers take about twice as long (40.3 s against 22.4 s mean),
+  because the sources are longer.
+- It answered unanswerable questions that RAG refused: U02 in both
+  graph runs, U03 in the second. U03 is now refused by the
+  `said_not_found` rule of P17; this was checked in the re-ranker runs,
+  which use the RAG mode.
+
+## 15. Three failures examined
+
+### The yearly rent against the monthly one (H06, M06, M04, M05)
+
+H06 asks whether the 220 m² office in Clemenceau, listed on two sites,
+has the same rent on both. Both pages give 18,000 dollars a year.
+
+1. **RAG** was right (judge: correct): the text gives both figures with
+   their periods.
+2. **Graph run 1** said the rents differ (wrong). Its sources carried a
+   "Fields" line with the monthly rent the crawler had computed for one
+   page (1,500), and the model set it against the other page's yearly
+   figure. M06 went wrong the same way.
+3. **Graph run 2** marked the computed figure as computed (D-121). That
+   mended H06 and M06 (both partly), but broke M04 and M05: the model
+   wrote the computed monthly figure as the price, for example "8,000
+   USD per month" for a listing that says US$96,000 a year.
+4. **Five new questions** on other pairs, written before any change
+   (`docs/evidence/evaluation.md`), gave 0 right, 1 partly, 4 wrong.
+   With 3,000 and 3,000 a month in front of it, the model still said
+   the Sanayeh rents differ.
+5. **What was built** (D-123, Mariam's decision): the computed figure
+   left the price line, and the job itself states the comparison in one
+   note ("monthly rent, computed: 3,000 and 3,000, the same"). It was
+   measured on five more new questions, written before the change
+   (`eval/extra/rent-comparison.md`): before, 0 right, 0 partly, 5
+   wrong; after, 0 right, 2 partly, 3 wrong.
+
+**Cause:** an 8-billion-parameter model does not reliably compare two
+figures with different periods, even when it is told the result.
+
+**Limit kept:** in two of the five, the model wrote the opposite of
+the job's note. A fix that does not rely on the model would be for the
+job to write that sentence into the answer itself; that was not built.
+
+### Samaya: the recall of the project edges
+
+"Which chalets are for rent in Samaya in Kaslik?" is answered with one
+chalet, although five listings name Samaya (`graph-extraction.md`
+section 17). All five chunks passed the prefilter and were read by the
+model:
+
+| Listing | What happened |
+|---|---|
+| Confidence 13727 | `IN_PROJECT` by the project rule (D-120): the model called the project a landmark, after "in" |
+| Confidence 13725 | the model left the fact out |
+| Confidence 4714 | the wording: "Samaya Beach Resort, kaslik" says nothing of the chalet being in it |
+| iSOLD 272 | the model's evidence was the single word "Location" |
+| iSOLD 2060 | the model named the place (Kaslik), not the project |
+
+**Recall: 1 of 5.** Three losses are the model's, one is the text's.
+
+It is recorded as a limit and not tuned: a rule written to catch these
+four would be written on this question. The answer says so when it
+falls back to the place (D-121), and mode `rag` still finds the
+listings by their text.
+
+### The refusal threshold of 0.38
+
+RAG refuses before calling the model when the best vector distance is
+over 0.38 (`RAG_MAX_DISTANCE`). The threshold was set on 24 calibration
+questions, not on the 30. In `large-b5ec7f7997` it refused four
+answerable questions, although an expected listing was in the top five
+each time:
+
+| Question | Best distance | Graph run 1 | Graph run 2 |
+|---|---|---|---|
+| S08 (Arabic, duplex in Yarzeh) | 0.3813 | correct | correct |
+| M06 (office in Mansourieh) | 0.3804 | wrong | partly |
+| H08 (near Hôtel-Dieu) | 0.3859 | partly | partly |
+| H01 (near NDU) | 0.4474 | partly | partly |
+
+- Three of them miss the limit by at most 0.006.
+- The keyword side had found the listing; the rule looks at the vector
+  distance only.
+- The same four are refused in both re-ranker runs: the threshold acts
+  before the re-ranker.
+- Graph mode does not use this threshold, which is why it answers all
+  four.
+
+**Kept as a named limit** (D-105, Mariam's decision): moving the
+threshold to fit these questions would be tuning on the test questions.
+The obvious next step is a rule that also counts the keyword side; it
+was not built.
+
+## 16. The two bonuses
+
+### Re-ranking (A+)
+
+**What it is** (D-124):
+
+- the model `BAAI/bge-reranker-v2-m3`, revision `953dc6f`, Apache-2.0,
+  2.29 GB, downloaded once into a volume;
+- behind the model interface, with an on/off setting
+  (`RERANKER_PROVIDER`, `none` by default);
+- it scores the first 20 fused candidates against the question and
+  re-orders them before the context is built;
+- it runs on the CPU in its own container with a 4 GB memory limit (it
+  peaked at about 1 GB), because the 6 GB GPU holds `qwen3:8b`.
+
+**The two runs** were made on 2026-12-11 at commit `fba8844`, with the
+same 30 questions, judge and graph, and the crawl workers stopped. Off:
+`eval/results/large-2bf7804ddc`; on: `large-5cfd96b887`. They were not
+hand-checked.
+
+| Category | n | Recall@5 off → on | Judge's score off → on | Wrongly refused off / on |
+|---|---|---|---|---|
+| Single fact | 10 | 100% → 100% | 85% → 85% | 1 / 1 |
+| Multi-source | 6 | 86% → 86% | 25% → 42% | 1 / 1 |
+| Multi-hop | 8 | 62% → 70% | 31% → 38% | 2 / 2 |
+| Listing | 2 | 100% → 100% | 75% → 50% | 0 / 0 |
+| Unanswerable, refused | 4 | – | 4 of 4 → 4 of 4 | – |
+| **All** | 30 | **85% → 88%** | **60% → 63%** | 4 of 26 both |
+
+**Time:**
+
+| | Off | On |
+|---|---|---|
+| Job time per question, mean | 38.2 s | 61.4 s |
+| Of which re-ranking, mean / max | – | 41.6 s / 110.8 s (CPU) |
+
+**Reading.**
+
+- Recall@5 rose by 3 points, 8 on multi-hop.
+- The judge's score rose by 3 points, mostly on multi-source (+17, two
+  verdicts).
+- Four verdicts improved (H05, H07, M02, M03). Three questions got
+  worse: H06 and L02 by their verdicts, M05 by its Recall@5.
+- By section 14's measure, a change of one or two verdicts is noise;
+  the gain in Recall@5 is the firmer result.
+- It costs about 40 seconds a question on this laptop, so it stays
+  **off by default**.
+
+**Next steps, not built** (Mariam's decision: no tuning after seeing
+the results):
+
+- re-rank 10 candidates instead of 20, for about half the time;
+- skip re-ranking when retrieval refuses anyway: the unanswerable
+  questions spent 35 to 111 seconds re-ranking an answer that was then
+  refused.
+
+### Link-table edges (C+)
+
+The Phase 1 link table holds list page → listing links. Two listings
+next to each other on a list page become a `CO_LISTED` edge (D-126):
+**2,976 edges** from 3,288 links on 304 list pages, outside the ten
+edge types (section 13). The list pages are "all rentals, newest
+first": only 179 of the 2,888 pairs whose two listings both have a
+place share it. The plan expected little from them.
+
+Measured on `lr-dev` on 2026-12-11 (`eval/extra/link-layer/`):
+
+| | Layer off | Layer on |
+|---|---|---|
+| Recall@5, the 26 answerable questions (no model call) | 96% | 96% |
+| The five questions it touches (H01, H02, H03, H04, H08): verdicts | H04 correct, four partly | the same |
+| Listings cited that came by the layer | – | 0 |
+| Seconds per question on those five, mean / median | 44.0 / 33.2 | 58.1 / 54.0 |
+
+**It changes nothing but time.**
+
+- The layer adds 4 to 14 listings to each of the five questions, and
+  none of them is an expected listing.
+- It stays off by default, and is reported as a negative result.
+- A link that would help, PBM's English and Arabic pages of one
+  listing, is already used, as the `same_listing` merge.
+
+## 17. Phase 1 gaps fixed, and the limits that remain
+
+### Phase 1 gaps fixed for Phase 2
+
+The readiness audit (`docs/architecture/phase2-readiness.md` section 2)
+found the text already stored as structured blocks, not as one flat
+string. What was missing, and what was done:
+
+| Gap | Fix |
+|---|---|
+| No heading path stored | The chunker computes it from the heading levels; each chunk stores it |
+| A document hash too coarse for caching (one changed paragraph changes it) | Each chunk has its own content hash; embeddings and extractions are cached by model, prompt and text hash |
+| A new version triggered nothing, and old chunks were not marked | An `index` job in the same transaction as the version (outbox); old chunks retired; removed pages indexed again, so they leave retrieval and the graph |
+| Boilerplate on most iSOLD and Confidence pages ("Zalka Highway" would have been near 726 listings) | Per-site boilerplate rules in `config/sites.yaml`, applied by the chunker; stored versions unchanged |
+| 14 test-site documents in the real database | Only sites marked for indexing are indexed; test sites only with `INDEX_TEST_SITES=true` |
+| No pgvector, and a Debian image would have changed the collation | Our own `postgres:16-alpine` image with pgvector; the volume was kept, and Phase 1 search returned the same results (`docs/evidence/pgvector-switch.md`) |
+| Two job systems (crawl tasks, and model work to come) | One job lifecycle over two tables (D-080): the same claim, retries, backoff, sweeper and dead letters for model jobs; `worker/job.py` split; a golden extraction test written before the refactor (P11) |
+
+### Limits that remain
+
+- **The evaluation is small.** 30 questions, one run per configuration,
+  and the judge is the answering model. Two runs were hand-checked, ten
+  answers each. Differences of one or two verdicts are noise
+  (section 14).
+- **The refusal threshold** (0.38, vector side only) refuses four
+  answerable questions (section 15).
+- **The graph's recall.**
+  - Landmarks and projects exist only if the hand-checked seed has them
+    (78 entries); 1,005 names the model gave were refused as not in the
+    seed.
+  - Amenities were read only in prefiltered chunks: about 2,979 other
+    chunks that name one were never read (P16 count).
+  - Project edges for Samaya: 1 of 5.
+- **Rent periods.** The model can still write the opposite of the
+  job's note when it compares a yearly and a monthly rent
+  (section 15).
+- **`same_property`** can still make a wrong merge of the kind of 109
+  (two flats with the same fields), and it no longer joins two pairs
+  Mariam read as one property.
+- **Arabic.** Questions in Arabic reach English-only pages through a
+  hand-written list of Arabic place names (277 localities, D-112); a
+  name not in the list is not expanded.
+- **Speed.** On this laptop an answer takes about 20 to 60 seconds, and
+  a re-ranked one about 40 seconds more. Extracting the graph from
+  every chunk would take more than a day of the GPU.
+- **The second graph run** used the graph without the second seed
+  check (section 14), and was not hand-checked.
+- **A changed page is shown on the test site.** The real sites cannot
+  be changed on demand. Their changes go through the same code path
+  (the Phase 1 re-crawls found six real price changes).
+
+### How Phase 2 was done
+
+The same way as Phase 1:
+
+- one issue and one pull request per work phase (P11 to P18), reviewed
+  and merged by Mariam;
+- every prompt in `docs/ai-log/PROMPT_LOG.md` (entries 70 to 86);
+- every decision with its options in `DECISIONS.md` (D-075 to D-126).
+
+CI runs the linter, 677 unit tests, the UI checks, the container
+builds and the scenario suite, with a fake model
+provider and no key.

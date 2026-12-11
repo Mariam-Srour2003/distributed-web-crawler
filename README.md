@@ -32,6 +32,46 @@ OLLAMA_BASE_URL=http://host.docker.internal:11434
 search index is described in
 [`docs/architecture/pipeline.md`](docs/architecture/pipeline.md).
 
+### Run Phase 2
+
+`docker compose up --build` starts everything Phase 2 needs; nothing
+more is run by hand for the normal path:
+
+1. **The index follows the crawl.** Every stored version adds an
+   `index` job: its chunks, their vectors, and an `extract` job for each
+   chunk that passes the graph's prefilter. The `migrate` service loads
+   the graph's seed (places, landmarks, projects, amenities) at every
+   start.
+2. **Ask** on the Ask page (http://localhost:8080), in English or
+   Arabic, with the RAG / GraphRAG switch, or with `POST /ask`.
+3. **The graph** on the Graph page, or with
+   `GET /graph/nodes/{id}/neighbors?depth=`.
+
+Commands for data that was crawled before the pipeline existed, or to
+run the evaluation (in the api container):
+
+```sh
+docker compose exec api python -m crawler.cli pipeline backfill   # index every current version
+docker compose exec api python -m crawler.cli graph extract       # an extract job per prefiltered chunk
+docker compose exec api python -m crawler.cli graph resolve       # merge rules, no model
+docker compose exec api python -m crawler.cli graph stats         # nodes, edges, rejects, model time
+scripts/eval.sh run --setting large                               # the 30 questions, then the judge
+scripts/eval.sh run --setting large --mode graph
+```
+
+The two bonuses are off by default:
+
+- **Re-ranker:** it downloads `BAAI/bge-reranker-v2-m3` (about 2.3 GB)
+  once. Start it with `docker compose --profile rerank up -d reranker`
+  and set `RERANKER_PROVIDER=bge-reranker` in `.env`.
+- **Link-table edges:** build them with
+  `docker compose exec api python -m crawler.cli graph links`, and set
+  `GRAPH_LINK_EDGES=true` in `.env`.
+
+Prompt templates are in [`prompts/`](prompts/), the ontology in
+[`graph/ontology.md`](graph/ontology.md), the questions and every run's
+results in [`eval/`](eval/).
+
 ## What it does
 
 | Site | Kind | How it is fetched | Listings stored (3 December 2026) |
@@ -379,10 +419,16 @@ uv run pytest
 
 ## Report and video
 
-- [`docs/report/report.md`](docs/report/report.md): the report of Phase
-  1 (Markdown; exported to PDF for submission).
+- [`docs/report/report.md`](docs/report/report.md): the report,
+  Phase 1 in Part 1 and Phase 2 in Part 2 (Markdown; exported to PDF
+  for submission).
 - [`docs/report/video-script.md`](docs/report/video-script.md): the
-  script of the demonstration video, with every command.
+  script of the Phase 1 demonstration video, with every command.
+- [`docs/report/video-script-phase2.md`](docs/report/video-script-phase2.md):
+  the script of the Phase 2 video.
+- **Database dump** (Phase 2 deliverable): not in the repository; made
+  with `pg_dump -Fc`, without the raw HTML (which keeps contact details
+  as fetched) and without the accounts (decision D-127).
 
 ## How this project is built
 
