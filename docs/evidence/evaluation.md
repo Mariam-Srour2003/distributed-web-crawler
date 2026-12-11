@@ -419,6 +419,26 @@ it was. Nothing was tuned on the 30 questions; the fixes were made on
 faults seen with other questions. Not hand-checked: its `hand-check.md`
 is written and empty.
 
+**It ran without the second seed check (found on 2026-12-11, entry
+#82).** At 00:11:42 UTC on 2026-12-10 the `migrate` container started
+again with its image of 2026-12-09, whose `graph/landmarks.yaml` and
+`config/place-names-ar.yaml` were the old ones. Its `graph seed` takes
+out of the graph every seed entry the file does not hold, with its
+edges, and so removed the 19 new entries and their 27 edges, and the 31
+new Arabic place names. The run started at 00:12:21 UTC, 24 seconds
+later. So it ran on a graph with 59 seed entries (46 landmarks, 13
+projects), `NEAR` 125 and `IN_PROJECT` 10 (7 of them by the project
+rule), not the 78 entries, 147 and 15 described in
+`graph-extraction.md` section 13. What it did have: the road rule, the
+project rule's edges to entries of the old seed, the three merges
+undone and the tightened `same_property`, and all the answer changes of
+D-121. Of the 30 questions, none names one of the 19 new entries; the
+graph state may still have changed the sources of a question through
+the new aliases or Arabic names, which was not checked. Not run again
+for this alone, as Mariam asked. The five price questions below ran on
+the same graph; the Arabic one names Jal El Dib, one of the 31 Arabic
+names that were missing.
+
 | Category | n | First graph run: Recall@5 | judge score | verdicts | Second graph run: Recall@5 | judge score | verdicts |
 |---|---|---|---|---|---|---|---|
 | Single fact | 10 | 100% | 95% | 9 correct, 1 partly | 100% | 95% | 9 correct, 1 partly |

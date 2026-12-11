@@ -373,6 +373,20 @@ list enters the seed before it is marked.
 
 ## 13. After Mariam's checks (2026-12-10): the seed, two rules, no model call
 
+**Undone for 35 hours, and applied again (entry #82).** The counts below
+held on `lr-dev` from 22:16 UTC on 2026-12-09 until 00:11 UTC on
+2026-12-10, when the `migrate` container started again with an image
+built before the check: its `graph seed` loaded the old seed file and
+removed the 19 new entries with their edges, and the old Arabic names
+file removed the 31 new names. Mariam found it on 2026-12-11 (46
+landmarks, 13 projects, `NEAR` 125, `IN_PROJECT` 10). The `migrate`
+image was rebuilt and run on 2026-12-11 at 10:50 UTC, and `graph
+reapply` gave, on `lr-dev`: 61 landmarks and 17 projects; `NEAR` 125
+to 147; `IN_PROJECT` 10 to 15 (5 by the model's own label, 10 by the
+project rule); `HAS_AMENITY` 634; 1,670 rejects, by the same reasons as
+below; 41 chunks not read. The same numbers as on 2026-12-09. Decision
+D-125 says how it is kept from happening again.
+
 Mariam marked the four check files (prompt log entry #81). Each was
 compared with the listings and with what is known of the places, with
 a helper, and she went through the marks. The files are committed as

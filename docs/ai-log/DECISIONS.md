@@ -3012,3 +3012,33 @@ two answers where the judge differs are in
 - **Who decided:** Mariam (the marks); Claude (the kinds, the lookup
   without "the", the command).
 - **Prompt log entry:** #81.
+
+## D-125 — Every image is rebuilt together; an old `migrate` image undid the seed
+
+- **Date:** 2026-12-11
+- **Question:** the second seed check (D-122) was on `lr-dev` on
+  2026-12-09 at 22:16 UTC and gone at 00:11 UTC: why, and how is it kept
+  from happening again?
+- **What happened:** to load code changes without touching the
+  database, Claude rebuilt the images of the nine services that run
+  code (`docker compose build api worker ...`) and left out `migrate`.
+  `docker compose start`, run after a scenario run, starts every
+  stopped container of the project, `migrate` among them; its old image
+  ran `graph seed` with the seed files of its build. `sync_seed` takes
+  out of the graph every entry its file does not hold, by design (an
+  entry taken out of the seed leaves the graph), so the 19 new entries
+  went with their edges. The second graph evaluation started 24 seconds
+  later (`docs/evidence/evaluation.md`).
+- **Options considered:** a guard in `sync_seed` (refuse to remove
+  entries that have model edges, or refuse a seed file older than the
+  one loaded); rebuilding every image together.
+- **Choice:** every image of the project is rebuilt together, with
+  `docker compose build` and no service names, then `docker compose up
+  -d --no-deps` for the services that run; never a list of services.
+  The seed files are in every backend image, so a partial build leaves
+  one image with old files. No guard in the code: removing an entry
+  that left the file is what the seed is for, and the graph cannot tell
+  an old file from a corrected one.
+- **Reason:** the fault was the partial rebuild, not the seed.
+- **Who decided:** Claude, from the cause; Mariam found the fault.
+- **Prompt log entry:** #82.
