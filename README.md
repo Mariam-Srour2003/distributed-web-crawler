@@ -432,7 +432,15 @@ uv run pytest
   the draft release notes of `v2.0.0`.
 - **Database dump** (Phase 2 deliverable): not in the repository; made
   with `pg_dump -Fc`, without the raw HTML (which keeps contact details
-  as fetched) and without the accounts (decision D-127).
+  as fetched) and without the accounts (decision D-127). To make it
+  again from the running `lr-dev` stack (PowerShell; the dump is
+  written inside the container, so no shell re-encodes it):
+
+  ```powershell
+  docker exec lr-dev-postgres-1 pg_dump -U crawler -Fc --exclude-table-data=raw_bodies --exclude-table-data=users -f /tmp/lr-dev-submission.dump crawler
+  docker cp lr-dev-postgres-1:/tmp/lr-dev-submission.dump backups/lr-dev-submission.dump
+  docker exec lr-dev-postgres-1 rm /tmp/lr-dev-submission.dump
+  ```
 
 ## How this project is built
 
