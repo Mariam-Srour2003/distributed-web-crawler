@@ -59,7 +59,7 @@ changes in its section 10. Each work phase has one issue.
 | P14 | Hybrid search, cited answers, Ask page; the dispatch cap for pipeline jobs | A4–A6, API, UI | 1.5 days | done (merged 2026-12-08, `926c7ca`) | [#47](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/47) | [#48](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/48) |
 | P15 | Evaluation: 30 questions (Mariam checks), runner, metrics, two chunking settings; first the three answer fixes of entry #76 | B | 1 day + Mariam | done (merged 2026-12-08, `35b3050`); hand check done and reported in entry #78 | [#49](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/49) | [#50](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/50) |
 | P16 | Graph: ontology, extraction, resolution (20 merges, Mariam checks), traversal, updates, graph view | C1–C6 | 2.5 days | done, merged 2026-12-10 | [#51](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/51) | [#52](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/52) |
-| P17 | Bonuses: re-ranker, link-table edges, both measured | A+, C+ | 0.5–1 day | in progress: link layer measured; re-ranker built, waits for the download yes | [#53](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/53) | — |
+| P17 | Bonuses: re-ranker, link-table edges, both measured | A+, C+ | 0.5–1 day | in progress: both measured, pull request open for review | [#53](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/53) | — |
 | P18 | Comparison, report, video, deliverables | C7, Report, Video | 1 day | planned | — | — |
 
 **Cuts, in order, if time runs short:** 1. the link-table bonus; 2. the
@@ -82,12 +82,15 @@ pull request first.
   the "commercial" rule named in the ontology.
 - **Link layer (C+, D-126):** `CO_LISTED`, outside the ten edge types,
   off by default. Recall@5 96% off and on; same verdicts; slower.
-- **Re-ranker (A+, D-124):** built and tested on the fake re-ranker.
-  **Waiting for Mariam's yes to download** `bge-reranker-v2-m3`; then
-  the `large` RAG run on and off, and the pull request.
+- **Re-ranker (A+, D-124, entries #84, #85):** `bge-reranker-v2-m3`
+  pinned at `953dc6f`, 4 GB container limit. `large` RAG run on the
+  30 questions: Recall@5 85% to 88%, judge 60% to 63%, wrongly refused
+  4 of 26 both ways, +41.6 s a question for re-ranking on the CPU. Off
+  by default; two proposals (10 candidates; skip it when retrieval
+  refuses) not made.
 
-Open risks: the laptop's memory (11.7 GB) with `qwen3:8b` and a
-2.3 GB re-ranker together; Docker Desktop hangs when memory runs out.
+Next: Mariam reviews the pull request. Then P18 (report and video)
+before Saturday 19 December.
 
 **P16, the knowledge graph: the review of pull request #52 is answered
 (entry #81, 2026-12-10).** The four checks are recorded, the seed has

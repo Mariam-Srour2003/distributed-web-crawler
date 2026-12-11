@@ -6918,3 +6918,98 @@ database container unchanged, then carried on with entry #82.
 commit.
 
 **Next step:** as in entry #82.
+
+## Entry #84
+- **Date and time:** 2026-12-11 14:17 (UTC+02:00)
+- **Phase:** P17 — the bonuses: the re-ranker
+- **Git branch:** `feat/rerank-and-link-edges`
+- **Sent by:** Mariam
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agent. The answers and the judge used the local `qwen3:8b`, the index the local `bge-m3`, and the re-ranking the local `BAAI/bge-reranker-v2-m3` (revision `953dc6f`), through the model interface, inside pipeline jobs.
+
+**Message:** (pasted as one block, with no other words)
+```text
+I checked `feat/rerank-and-link-edges` at `d7dc942` on my side: the 677 unit tests pass, and lint and formatting are clean. The graph fix, Samaya, U03, the rent note and the link layer are accepted as you report them, including the two named limits (the model can still write the opposite of the job's rent note, and the link layer changes nothing but time). `CO_LISTED` as a separate optional layer, counted apart from the ten and off by default, is what I asked for.
+The download: yes, `BAAI/bge-reranker-v2-m3`. I want the best ranking, so take the plan's model, not the smaller one. Memory is the risk, so:
+
+* Pin the model. Download a fixed revision and record its hash, the licence and the sizes in D-124.
+* Limit the container. Give the `reranker` service a memory limit (about 4 GB) so it cannot take Docker Desktop down with it. Check free memory before you start it, and say how much there was.
+* Run only what the measurement needs. Stop the crawl and browser workers while the re-ranker runs, and start them again afterwards. Never `docker compose down -v`.
+* If Docker stops answering, stop and tell me. Do not reset Docker Desktop and do not keep retrying.
+* Fallback. If bge cannot run here (out of memory, Docker hangs, or more than about 90 seconds per question), you may download `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1` instead (Apache-2.0, about 0.5 GB), measure that one, and say plainly why bge was dropped.
+
+Measure as Prompt 12 says. Run the `large` RAG run with the re-ranker off and on, on the same 30 questions, and report Recall@5, the judge's score by category, wrongly refused, and seconds per question (re-ranking time shown apart). Report it as it comes out, even if it changes nothing or makes things worse. Do not change the refusal limit or the number of candidates after seeing the results; if you think one should change, say so as a proposal.
+The one-day limit runs to 20:45 today. If it runs late, measure on the multi-source and multi-hop questions only, as the plan allows, and say so.
+Afterwards: leave the re-ranker off by default and stop its container. Then update `evaluation.md` and the prompt log, open the pull request for `feat/rerank-and-link-edges`, read CI once, and stop. I review and merge on my side.
+Rules as before: decisions in `DECISIONS.md`, the prompt log, real numbers only, say what went wrong, nothing paid, no contact details stored, every image rebuilt together, and no rebuild that recreates the database container while a run is going.
+```
+
+**Why I asked this:** To download the plan's re-ranker safely and
+measure it, then close P17 with a pull request.
+
+**What Claude did:**
+- Pinned revision `953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e` (Apache-2.0)
+  and gave the container a 4 GB limit (`fba8844`). Rebuilt every image
+  together, the re-ranker's included (1.54 GB image); the database
+  container was unchanged.
+- Downloaded the model, 2.29 GB, into its volume; the file hashes
+  match the ones Hugging Face publishes. The download was cut once by
+  Claude's own time limit at 2.08 GB and resumed.
+- Stopped the crawl, browser and extract workers, the scheduler and
+  the autoscaler. Stopping the scheduler was a mistake: it hands
+  pending jobs to the queues, so the first run stalled after 10
+  answers. Started it again and resumed the run.
+- Free memory before the start: 3.98 GB available of 5.9 GB in
+  Docker's VM, 0.4 GB on Windows. Docker did not hang; the container
+  peaked at about 1 GB.
+- Ran the `large` RAG run on the 30 questions off and on, all 30 (no
+  cut): Recall@5 85% to 88%, judge 60% to 63%, wrongly refused 4 of 26
+  both ways, re-ranking 41.6 s a question (job 38.2 s to 61.4 s on
+  mean). Under the 90-second limit, so bge was kept and the fallback
+  not downloaded.
+- Turned the re-ranker off, stopped its container, started the
+  workers again; wrote `evaluation.md` and D-124, with two proposals
+  not made.
+
+**Questions and answers:** none.
+
+**Outcome:** both bonuses measured; the pull request is open for
+review.
+
+**Files changed:** `services/reranker/app.py`, `docker-compose.yml`,
+`.env.example`, `eval/results/large-2bf7804ddc/`,
+`eval/results/large-5cfd96b887/`, `docs/evidence/evaluation.md`,
+`docs/ai-log/`.
+
+**Commits and pull requests:** `fba8844`, `182217b`, and this log; the
+pull request of `feat/rerank-and-link-edges`.
+
+**Next step:** Mariam's review; then P18, the report and the video.
+
+## Entry #85
+- **Date and time:** 2026-12-11 15:30 (UTC+02:00)
+- **Phase:** P17 — the bonuses: the re-ranker
+- **Git branch:** `feat/rerank-and-link-edges`
+- **Sent by:** Mariam
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agent.
+
+**Message:**
+```text
+Carry on, tell me when both runs are done
+```
+
+**Why I asked this:** To let the two runs finish without stopping.
+
+**What Claude did:** Let the run without the re-ranker finish, then
+started the re-ranker and made the run with it on; reported both in
+entry #84.
+
+**Questions and answers:** none.
+
+**Outcome:** both runs done.
+
+**Files changed:** none of its own.
+
+**Commits and pull requests:** logged with entry #84, in the same
+commit.
+
+**Next step:** as in entry #84.
