@@ -1125,7 +1125,7 @@ def test_the_second_seed_check_added_its_names(entries, matcher):
         assert key in {entry.key for entry in matcher.by_name(name)}, name
 
 
-def test_the_price_is_shown_as_the_site_states_it_and_the_computed_rent_is_marked():
+def test_the_price_is_shown_as_the_site_states_it_and_nothing_else():
     from crawler.rag import graph_answer
 
     yearly = {
@@ -1134,9 +1134,8 @@ def test_the_price_is_shown_as_the_site_states_it_and_the_computed_rent_is_marke
         "price_period": "year",
         "price_monthly": 1500,
     }
-    assert graph_answer.price_part(yearly, "derived:from year") == (
-        "price 18,000 USD per year (computed by the crawler: 1,500 USD per month)"
-    )
+    # D-123: the computed monthly rent is no longer part of the price.
+    assert graph_answer.price_part(yearly, "derived:from year") == "price 18,000 USD per year"
     monthly = {**yearly, "price_amount": 1500, "price_period": "month"}
     assert graph_answer.price_part(monthly, "derived:from month") == "price 1,500 USD per month"
     # iSOLD 600: "$7,000 / month" for 28 m2 in the price field, held out by the price rules.
@@ -1217,13 +1216,54 @@ def test_the_graph_prompt_carries_the_notes_and_the_new_rules():
     from crawler.rag import graph_answer, prompts
 
     prompt = prompts.load(str(ROOT / "prompts"), graph_answer.PROMPT_VERSION)
-    assert graph_answer.PROMPT_VERSION == "answer_graph.v2"
+    assert graph_answer.PROMPT_VERSION == "answer_graph.v3"
     assert "{notes}" in prompt.user and "{question}" in prompt.user
     for words in (
-        "computed",
+        "monthly rent, computed by the job",
+        "Never give the computed figure as a source's price",
         "probably the same property",
         "LOCATED_IN",
         "a shop is not an",
         "doubtful",
     ):
         assert words in prompt.system, words
+
+
+def test_the_job_states_whether_two_sources_ask_the_same_monthly_rent():
+    """D-123: the comparison is the job's note; the sources keep the site's price."""
+    from crawler.rag import graph_answer
+
+    def row(n, site, monthly, area=500.0, place="Bourj Hammoud, Metn"):
+        return {
+            "n": n,
+            "site": site,
+            "place": place,
+            "area": area,
+            "monthly": monthly,
+            "currency": "USD",
+        }
+
+    rows = [
+        row(1, "confidence", 5000),
+        row(2, "pbm", 5000.0),
+        row(3, "pbm", 4000, area=400.0),
+        row(4, "isold", 4500),
+        row(5, "isold", 5000),
+    ]
+    notes = graph_answer.rent_notes(rows, [])
+    assert notes[0] == (
+        "monthly rent, computed by the job from the prices the sites state: "
+        "source [1] 5,000 USD and source [2] 5,000 USD: the same"
+    )
+    assert any("source [1] 5,000 USD and source [4] 4,500 USD: not the same" in n for n in notes)
+    # One site is not compared with itself; another area is not the same property.
+    assert not any("source [3]" in n for n in notes)
+    assert not any("[2] 5,000 USD and source [3]" in n for n in notes)
+    # A pair the resolver joined is compared even if a field is missing.
+    joined = [row(1, "pbm", 1500, area=None), row(2, "isold", 1500, area=None)]
+    assert graph_answer.rent_notes(joined, []) == []
+    assert graph_answer.rent_notes(joined, [(2, 1)])[0].endswith(": the same")
+    # No monthly rent (held out by the price rules), no note.
+    assert graph_answer.rent_notes([row(1, "pbm", None), row(2, "isold", 5000)], []) == []
+    many = [row(n, "pbm" if n % 2 else "isold", 1000) for n in range(1, 9)]
+    assert len(graph_answer.rent_notes(many, [])) == graph_answer.RENT_NOTES

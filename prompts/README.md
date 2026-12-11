@@ -21,4 +21,5 @@ nothing is written into the code.
 | `judge.v1.md` | `judge`: grades an evaluation answer against the expected answer (`eval/`) | P15 |
 | `extract.v1.md` | `extract`: the facts of one chunk for the knowledge graph (near a landmark, in a project, has an amenity); a retry part; `{amenities}` is filled from the vocabulary (`graph/ontology.md`) | P16 |
 | `answer_graph.v1.md` | `answer` (mode `graph`): an answer from the listings the knowledge graph reached; each source shows its fields, the edges that led to it with their evidence, and a part of its text (D-115) | P16 |
+| `answer_graph.v3.md` | `answer` (mode `graph`): the price and period as the site states them, nothing computed in `Fields`; the job states in the notes whether two sources ask the same monthly rent (D-123) | P17 |
 | `answer_graph.v2.md` | `answer` (mode `graph`): the price as the site states it with the computed rent marked; a listing reached through a place is described by that place; the type of the `Fields`; "probably the same property"; the notes of the graph walk as `{notes}` (D-121) | P16 |
