@@ -344,6 +344,16 @@
     "listing": "listing {id}",
     "moreEvidence": "and {n} more passages",
     "openListing": "Open the listing",
-    "hub": "({n} edges: the walk stops here)"
+    "hub": "({n} edges: the walk stops here)",
+    "depth3": "Up to three steps",
+    "view": "How to show the neighbourhood",
+    "drawn": "As a graph",
+    "asList": "As a list",
+    "legend": "Colours of the node kinds",
+    "startNode": "the node you asked for",
+    "clickHelp": "Click an edge to see the passages and source pages it was taken from. Click a listing to open it; click any other node to centre the graph on it.",
+    "centre": "Centre the graph here",
+    "capped": "Only {shown} of the {total} nodes reached are drawn (at most {cap}: nearer nodes and named places first). The list shows them all.",
+    "drawingLabel": "The neighbourhood of {name}, drawn as a graph. The list tab shows the same edges as text."
   }
 }

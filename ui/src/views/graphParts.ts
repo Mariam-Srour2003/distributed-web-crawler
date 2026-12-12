@@ -63,3 +63,110 @@ export function sourcesFromKey(from: string | undefined): string {
     ? `ask.path.from.${from}`
     : "ask.path.from.text";
 }
+
+/* --- the drawn graph (Cytoscape.js) ----------------------------------- */
+
+/** At most this many nodes are drawn; the list tab shows them all. */
+export const DRAW_CAP = 80;
+
+/** A listing's title is cut to this many characters in the drawing. */
+const LABEL_LENGTH = 34;
+
+interface WalkNodeIn extends Named {
+  id: number;
+  type: string;
+  key: string;
+  depth: number;
+}
+
+interface WalkEdgeIn {
+  id: number;
+  type: string;
+  source: number;
+  target: number;
+}
+
+export interface DrawnNode {
+  data: {
+    id: string;
+    node: number;
+    label: string;
+    type: string;
+    depth: number;
+    start: boolean;
+  };
+}
+
+export interface DrawnEdge {
+  data: { id: string; edge: number; source: string; target: string; type: string };
+}
+
+export interface Drawing {
+  nodes: DrawnNode[];
+  edges: DrawnEdge[];
+  /** Nodes the walk reached, the start included. */
+  reached: number;
+  /** True when some reached nodes were left out of the drawing. */
+  capped: boolean;
+}
+
+function cut(text: string): string {
+  return text.length > LABEL_LENGTH ? `${text.slice(0, LABEL_LENGTH - 1)}…` : text;
+}
+
+/**
+ * The label of a drawn node: the name in the page's language, and the
+ * other script on a second line when the node has both.
+ */
+export function drawnLabel(node: Named, language: string): string {
+  const first = nodeLabel(node, language);
+  const second = language === "ar" ? node.name : node.name_ar;
+  return second && second !== first ? `${cut(first)}\n${cut(second)}` : cut(first);
+}
+
+/**
+ * Turns the API's subgraph into Cytoscape elements.
+ *
+ * The start node is always drawn. Then nearer nodes before farther
+ * ones, and inside one step the named things (places, landmarks,
+ * projects…) before listings, so that a district with hundreds of
+ * listings still shows its landmarks. Only edges between drawn nodes
+ * are drawn.
+ */
+export function drawnElements<N extends WalkNodeIn, E extends WalkEdgeIn>(
+  nodes: N[],
+  edges: E[],
+  start: number,
+  language: string,
+  cap: number = DRAW_CAP,
+): Drawing {
+  const rank = (node: N) => (node.id === start ? -1 : node.depth * 2 + (node.type === "Listing" ? 1 : 0));
+  const ordered = [...nodes].sort((a, b) => rank(a) - rank(b) || a.id - b.id);
+  const kept = ordered.slice(0, Math.max(cap, 1));
+  const keptIds = new Set(kept.map((node) => node.id));
+  return {
+    nodes: kept.map((node) => ({
+      data: {
+        id: `n${node.id}`,
+        node: node.id,
+        label: drawnLabel(node, language),
+        type: node.type,
+        depth: node.id === start ? 0 : node.depth,
+        start: node.id === start,
+      },
+    })),
+    edges: edges
+      .filter((edge) => keptIds.has(edge.source) && keptIds.has(edge.target))
+      .map((edge) => ({
+        data: {
+          id: `e${edge.id}`,
+          edge: edge.id,
+          source: `n${edge.source}`,
+          target: `n${edge.target}`,
+          type: edge.type,
+        },
+      })),
+    reached: nodes.length,
+    capped: kept.length < nodes.length,
+  };
+}

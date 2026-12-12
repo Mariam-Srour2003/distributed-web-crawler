@@ -437,3 +437,94 @@ a:focus-visible {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+/* --- the graph view -------------------------------------------------------- */
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  border-block-end: var(--border);
+  padding-block-end: var(--space-2);
+}
+
+.tabs .button[aria-pressed="false"] {
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: var(--border);
+}
+
+.graph-canvas {
+  inline-size: 100%;
+  block-size: var(--graph-height);
+  border: var(--border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-sm);
+}
+
+.legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.legend__swatch {
+  display: inline-block;
+  inline-size: var(--swatch-size);
+  block-size: var(--swatch-size);
+  border-radius: var(--radius-sm);
+}
+
+.legend__swatch--start {
+  background: var(--color-surface);
+  border: var(--space-1) solid var(--graph-start);
+}
+
+.graph-panel {
+  padding: var(--space-3);
+  border: var(--border);
+  border-radius: var(--radius-md);
+  background: var(--color-accent-soft);
+}
+
+.legend__swatch--Listing {
+  background: var(--graph-node-Listing);
+}
+
+.legend__swatch--Place {
+  background: var(--graph-node-Place);
+}
+
+.legend__swatch--Landmark {
+  background: var(--graph-node-Landmark);
+}
+
+.legend__swatch--Project {
+  background: var(--graph-node-Project);
+}
+
+.legend__swatch--Amenity {
+  background: var(--graph-node-Amenity);
+}
+
+.legend__swatch--PropertyType {
+  background: var(--graph-node-PropertyType);
+}
+
+.legend__swatch--Site {
+  background: var(--graph-node-Site);
+}
+
+.legend__swatch--other {
+  background: var(--graph-node-other);
+}
