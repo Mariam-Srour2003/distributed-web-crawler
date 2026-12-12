@@ -6,6 +6,8 @@ import type { Block, DocumentDetail, FieldValue, RawPage, VersionInfo } from "..
 import { Waiting, usePlaceName } from "../components";
 import { useLoad } from "../hooks";
 import { useI18n } from "../i18n";
+import { Icon } from "../ui/icons";
+import { PageHeader } from "../ui/parts";
 
 /** The cleaned content, block by block, in the order of the page. */
 function Blocks({ blocks }: { blocks: Block[] }) {
@@ -266,13 +268,21 @@ export function DocumentView() {
 
   return (
     <div className="stack">
-      <section className="card">
-        <p>
-          <Link to="/search">{t("document.back")}</Link>
-        </p>
-        <h1 className="card__title" dir="auto">
-          {document.title}
-        </h1>
+      <p>
+        <Link to="/search">{t("document.back")}</Link>
+      </p>
+      <PageHeader
+        icon="building"
+        title={document.title}
+        intro={t("pages.document")}
+        action={
+          <a className="button button--warm" href={document.url} target="_blank" rel="noreferrer">
+            <Icon name="arrow" />
+            {t("pages.openOnSite")}
+          </a>
+        }
+      />
+      <section className="card card--teal">
         {document.removed && <p className="notice notice--bad">{t("document.removed")}</p>}
         {!document.is_current && (
           <p className="notice">

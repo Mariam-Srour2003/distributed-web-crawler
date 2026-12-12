@@ -7,6 +7,7 @@ import { useAuth } from "../auth";
 import { Waiting } from "../components";
 import { useLoad } from "../hooks";
 import { useI18n } from "../i18n";
+import { ButtonLink, PageHeader } from "../ui/parts";
 
 const REFRESH_MS = 5000;
 
@@ -344,6 +345,16 @@ export function Dashboard() {
 
   return (
     <div className="stack">
+      <PageHeader
+        icon="dashboard"
+        title={t("nav.dashboard")}
+        intro={t("pages.dashboard")}
+        action={
+          <ButtonLink to="/search" variant="quiet" icon="search">
+            {t("pages.browse")}
+          </ButtonLink>
+        }
+      />
       <HealthCard />
 
       <section className="card">

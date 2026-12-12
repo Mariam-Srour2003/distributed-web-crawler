@@ -7,6 +7,7 @@ import type { AskJob, AskSource, SiteInfo } from "../api";
 import { Waiting } from "../components";
 import { useLoad } from "../hooks";
 import { useI18n } from "../i18n";
+import { Button, PageHeader } from "../ui/parts";
 import { answerParts, isFinished, knownState, refusalKey } from "./askParts";
 import { sourcesFromKey } from "./graphParts";
 
@@ -339,8 +340,19 @@ export function Ask() {
 
   return (
     <div className="stack">
-      <section className="card">
-        <h1 className="card__title">{t("ask.heading")}</h1>
+      <PageHeader
+        icon="ask"
+        title={t("ask.heading")}
+        intro={t("pages.ask")}
+        action={
+          id !== null && (
+            <Button variant="warm" icon="spark" onClick={() => setParams({})}>
+              {t("pages.newQuestion")}
+            </Button>
+          )
+        }
+      />
+      <section className="card card--warm">
         <p className="muted">{t("ask.intro")}</p>
         <Question onAsked={(next) => setParams({ id: String(next) })} />
       </section>

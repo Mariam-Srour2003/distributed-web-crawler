@@ -7,6 +7,7 @@ import type { DocumentSummary, ListingFilters, PlaceInfo, RentRow, SearchResult,
 import { Marked, Waiting, namesIn, usePlaceName } from "../components";
 import { useLoad } from "../hooks";
 import { useI18n } from "../i18n";
+import { ButtonLink, EmptyState, PageHeader } from "../ui/parts";
 
 const PAGE_SIZE = 10;
 const RENT_ROWS = 12;
@@ -289,7 +290,18 @@ function Results({
       <p className="muted" role="status">
         {t(searching ? "search.results" : "search.listings", { n: number(result.data.total) })}
       </p>
-      {result.data.total === 0 && <p className="notice">{t("search.noResults")}</p>}
+      {result.data.total === 0 && (
+        <EmptyState
+          icon="search"
+          title={t("pages.noResultsTitle")}
+          text={t("search.noResults")}
+          action={
+            <ButtonLink to="/search" variant="quiet">
+              {t("search.reset")}
+            </ButtonLink>
+          }
+        />
+      )}
       <ul className="results">
         {result.data.items.map((item) => (
           <Result key={item.id} item={item} siteName={siteNames.get(item.site) ?? item.site} />
@@ -443,8 +455,17 @@ export function Search() {
 
   return (
     <div className="stack">
-      <section className="card">
-        <h1 className="card__title">{t("search.heading")}</h1>
+      <PageHeader
+        icon="search"
+        title={t("search.heading")}
+        intro={t("pages.search")}
+        action={
+          <ButtonLink to="/ask" variant="quiet" icon="ask">
+            {t("pages.askInstead")}
+          </ButtonLink>
+        }
+      />
+      <section className="card card--teal">
         <Filters
           criteria={criteria}
           sites={sites.state === "ready" ? sites.data : []}
