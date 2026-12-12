@@ -432,8 +432,10 @@ uv run pytest
   VIDEO-LINK-PLACEHOLDER
 - [`docs/report/release-v2.0.0.md`](docs/report/release-v2.0.0.md):
   the draft release notes of `v2.0.0`.
-- **Database dump** (Phase 2 deliverable): not in the repository; made
-  with `pg_dump -Fc`, without the raw HTML (which keeps contact details
+- **Database dump** (Phase 2 deliverable): not in the repository; it is
+  attached to the
+  [`v2.0.0` release](https://github.com/Mariam-Srour2003/distributed-web-crawler/releases/tag/v2.0.0)
+  as an asset (decision D-129). Made with `pg_dump -Fc`, without the raw HTML (which keeps contact details
   as fetched) and without the accounts (decision D-127). To make it
   again from the running `lr-dev` stack (PowerShell; the dump is
   written inside the container, so no shell re-encodes it):

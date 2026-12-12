@@ -3219,3 +3219,23 @@ two answers where the judge differs are in
   the list tab and the search fix (entry #89); the cap of 80, the
   layout and the lazy loading are Claude's, reported for her review.
 - **Prompt log entry:** #89.
+
+## D-129 — The submission dump is delivered as an asset of the v2.0.0 release
+
+- **Date:** 2026-12-12
+- **Question:** `backups/` is git-ignored, so a grader cannot get the
+  submission dump (90.6 MB, D-127) from the repository. How is it
+  delivered?
+- **Options considered:** an asset of the `v2.0.0` GitHub release (up
+  to 2 GiB per file; the repository is public); Git LFS in the
+  repository (free plan: 10 GB of storage and 10 GB of download a
+  month, every clone counts, and `.gitignore` and `.gitattributes`
+  change); a shared drive link or the course's own upload.
+- **Choice:** the release asset. Mariam attaches the file herself when
+  she creates the release; nothing is uploaded by Claude. The README
+  and the release notes say where it is.
+- **Reason:** the file stays out of the git history, needs no LFS, and
+  sits next to the version it belongs to.
+- **Who decided:** Mariam (entry #90), from the options listed in the
+  reply to entry #89.
+- **Prompt log entry:** #90.

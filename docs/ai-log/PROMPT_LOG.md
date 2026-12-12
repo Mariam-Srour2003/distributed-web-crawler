@@ -7257,3 +7257,34 @@ Rules as before: decisions in `DECISIONS.md`, the prompt log, real numbers only,
 - The pull request is linked in the reply.
 
 **Next step:** Mariam reviews and merges, re-records the graph-view step of the video, and chooses how to deliver the dump.
+
+## Entry #90
+- **Date and time:** 2026-12-12 14:35 (UTC+02:00)
+- **Phase:** P18 follow-up — how the dump is delivered
+- **Git branch:** `docs/dump-release-asset` (cut from `main` at `98dbadf`)
+- **Sent by:** Mariam
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agent, no model call.
+
+**Message:**
+```text
+Release asset on v2.0.0. Don't upload anything now; I'll attach it when I create the release.
+```
+
+**Why I asked this:** To choose how the submission dump reaches the graders.
+
+**What Claude did:**
+- Pull request #60 was already merged, so I opened issue #61 and cut `docs/dump-release-asset` from `main`.
+- Recorded the choice as D-129.
+- The README and the release notes draft now say the dump is attached to the `v2.0.0` release. The README links to the release's page, which exists only once Mariam creates the release.
+- Updated the Phase 2 ranges in the report and the release notes to entry 90 and D-129.
+- Uploaded nothing.
+
+**Questions and answers:** none.
+
+**Outcome:** the delivery is documented; the pull request is open for review.
+
+**Files changed:** `README.md`, `docs/report/release-v2.0.0.md`, `docs/report/report.md`, `docs/ai-log/DECISIONS.md`, `docs/ai-log/PROGRESS.md`, `docs/ai-log/PROMPT_LOG.md`.
+
+**Commits and pull requests:** the commit before this entry's commit, and this entry's commit; the pull request is linked in the reply.
+
+**Next step:** Mariam reviews and merges, creates the `v2.0.0` release, attaches the dump, and fills the video link.

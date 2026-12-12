@@ -1,6 +1,6 @@
 # Progress tracker
 
-Last updated: 2026-12-12 (prompt log entry #89).
+Last updated: 2026-12-12 (prompt log entry #90).
 
 Phase 2 deadline: Saturday 2026-12-19 (D-075). Phase 1 deadline was
 the end of Friday 2026-12-04 (confirmed in entry #19, D-052).
@@ -70,7 +70,12 @@ pull request first.
 
 ## Current phase
 
-**P18 follow-up: the drawn graph view and document corrections (entry
+**P18 follow-up: how the dump is delivered (entry #90, 2026-12-12).**
+Branch `docs/dump-release-asset`, issue #61. Mariam chose a release
+asset of `v2.0.0` (D-129); the README and the release notes say so.
+Nothing uploaded; she attaches the file when she creates the release.
+
+**Earlier: P18 follow-up: the drawn graph view and document corrections (entry
 #89, 2026-12-12).** Branch `fix/graph-view-and-docs`, issue #59,
 started 2026-12-12 12:28.
 
@@ -89,8 +94,7 @@ started 2026-12-12 12:28.
   database); the crawl worker keeps `INDEX_TEST_SITES=true`; the test
   site's rent set back to 1,250 after its restart.
 
-Next: Mariam reviews the pull request, re-records the graph-view step,
-and decides how to deliver the dump.
+Merged on 2026-12-12 (pull request #60).
 
 **Earlier: P18 follow-up: corrections and the submission material
 (entry #87, 2026-12-11).** Branch `docs/submission-prep`, issue #57, started
