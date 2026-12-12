@@ -9,6 +9,8 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import { ASK_STATES, answerParts, isFinished, knownState, refusalKey } from "../src/views/askParts.ts";
+import { EVALUATION, bars, countUpValue, niceMax, percent, rentRows, ticks } from "../src/ui/homeParts.ts";
+import { ICON_NAMES } from "../src/ui/iconNames.ts";
 import { GRAPH_NODE_TYPES, drawnElements, edgeGroups, lines, nodeLabel, sourcesFromKey } from "../src/views/graphParts.ts";
 
 const locales = Object.fromEntries(
@@ -150,4 +152,116 @@ test("graph: the subgraph becomes drawn elements, start first, capped", () => {
   assert.deepEqual(capped.nodes.map((node) => node.data.node), [1, 3, 2]);
   assert.deepEqual(capped.edges.map((edge) => edge.data.edge), [10, 11], "no edge to a node left out");
   assert.equal(drawnElements(nodes, edges, 1, "en", 0).nodes.length, 1, "the start is always drawn");
+});
+
+test("home: a counter counts up with an ease-out and ends on its target", () => {
+  assert.equal(countUpValue(3389, 0, 700), 0);
+  assert.equal(countUpValue(3389, 700, 700), 3389);
+  assert.equal(countUpValue(3389, 5000, 700), 3389);
+  assert.equal(countUpValue(3389, 100, 0), 3389, "no duration: no motion");
+  const half = countUpValue(1000, 350, 700);
+  assert.ok(half > 500 && half < 1000, `ease-out is past halfway at half time: ${half}`);
+  let last = -1;
+  for (let ms = 0; ms <= 700; ms += 35) {
+    const value = countUpValue(1210, ms, 700);
+    assert.ok(value >= last, "never counts down");
+    last = value;
+  }
+});
+
+test("home: a chart's scale ends on a round number at or above the largest bar", () => {
+  assert.equal(niceMax(1463), 1500);
+  assert.equal(niceMax(1210), 1500);
+  assert.equal(niceMax(2000), 2000);
+  assert.equal(niceMax(2001), 2500);
+  assert.equal(niceMax(41), 50);
+  assert.equal(niceMax(0), 1);
+  assert.deepEqual(ticks(1500), [0, 375, 750, 1125, 1500]);
+
+  const chart = bars([
+    { key: "a", label: "Confidence", value: 1463 },
+    { key: "b", label: "iSOLD", value: 783 },
+  ]);
+  assert.equal(chart.scale, 1500);
+  assert.deepEqual(
+    chart.bars.map((bar) => bar.key),
+    ["a", "b"],
+    "the order given is kept",
+  );
+  assert.ok(chart.bars.every((bar) => bar.share > 0 && bar.share <= 1));
+  assert.equal(bars([]).scale, 1);
+});
+
+test("home: the rent chart keeps the districts with most listings, dearest first", () => {
+  const row = (id, en, ar, listings, median) => ({
+    place: { id, name_en: en, name_ar: ar },
+    listings,
+    median_monthly: median,
+  });
+  const rows = [
+    row(1, "Beirut", "بيروت", 577, 2000),
+    row(2, "Metn", "المتن", 369, 1000),
+    row(3, "Keserwan", "كسروان", 242, 850),
+    row(4, "Baabda", null, 62, 1600),
+    row(5, "Koura", "الكورة", 6, 425),
+  ];
+  const top = rentRows(rows, false, 4);
+  assert.deepEqual(
+    top.map((item) => item.name),
+    ["Beirut", "Baabda", "Metn", "Keserwan"],
+    "Koura has the fewest listings and is left out",
+  );
+  assert.deepEqual(
+    rentRows(rows, true, 2).map((item) => item.name),
+    ["بيروت", "المتن"],
+  );
+  assert.equal(rentRows(rows, true, 4)[1].name, "Baabda", "no Arabic name: the English one");
+});
+
+test("home: the evaluation figures are the committed runs' and add up", () => {
+  assert.equal(percent(17, 21), 81);
+  assert.equal(percent(9, 25), 36);
+  assert.equal(percent(1, 0), 0);
+  assert.equal(EVALUATION.rag.run, "large-b5ec7f7997");
+  assert.equal(EVALUATION.graph.run, "graph-large-d937523658");
+  for (const side of [EVALUATION.rag, EVALUATION.graph]) {
+    const [part, whole] = side.multiHopCited;
+    assert.ok(part <= whole && side.judge <= 100 && side.seconds > 0);
+  }
+  const report = readFileSync(new URL("../../docs/report/release-v2.0.0.md", import.meta.url), "utf8");
+  for (const figure of ["| Judge's score, all | 58% | 65%", "| Seconds per answer, mean | 22.4 | 40.3", "9 of 25 for RAG, against 17 of 21"]) {
+    assert.ok(report.replace(/\s+/g, " ").includes(figure), `the release notes say: ${figure}`);
+  }
+});
+
+test("home: every text of the Home page and the frame exists in both languages", () => {
+  for (const language of ["en", "ar"]) {
+    for (const key of [
+      "home.title",
+      "home.examples.single",
+      "home.examples.landmark",
+      "home.examples.otherLanguage",
+      "home.examples.refused",
+      "home.eval.runs",
+      "nav.home",
+      "app.skip",
+      "pages.ask",
+      "pages.document",
+    ]) {
+      assert.equal(typeof text(language, key), "string", `${language}: ${key}`);
+    }
+  }
+  // The chip in the other language is written in the other script.
+  assert.match(text("en", "home.examples.otherLanguage"), /[\u0600-\u06FF]/);
+  assert.doesNotMatch(text("ar", "home.examples.otherLanguage"), /[\u0600-\u06FF]/);
+});
+
+test("icons: each name is drawn once, by hand, with no package", () => {
+  assert.equal(new Set(ICON_NAMES).size, ICON_NAMES.length);
+  const source = readFileSync(new URL("../src/ui/icons.tsx", import.meta.url), "utf8");
+  for (const name of ICON_NAMES) {
+    assert.match(source, new RegExp(`\\n  ${name}: `), `${name} has a drawing`);
+  }
+  const packageFile = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+  assert.deepEqual(Object.keys(packageFile.dependencies).sort(), ["cytoscape", "react", "react-dom", "react-router-dom"]);
 });
