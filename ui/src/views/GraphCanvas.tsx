@@ -94,11 +94,14 @@ export default function GraphCanvas({
   label,
   onNode,
   onEdge,
+  compact,
 }: {
   drawing: Drawing;
   label: string;
   onNode: (id: number, type: string) => void;
   onEdge: (id: number) => void;
+  /** A smaller drawing that does not take the mouse wheel (the Home page). */
+  compact?: boolean;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const handlers = useRef({ onNode, onEdge });
@@ -125,6 +128,7 @@ export default function GraphCanvas({
       minZoom: 0.2,
       maxZoom: 3,
       wheelSensitivity: 0.3,
+      userZoomingEnabled: !compact,
     });
     graph.on("tap", "node", (event) => {
       handlers.current.onNode(Number(event.target.data("node")), String(event.target.data("type")));
@@ -133,8 +137,8 @@ export default function GraphCanvas({
       handlers.current.onEdge(Number(event.target.data("edge")));
     });
     return () => graph.destroy();
-  }, [drawing]);
+  }, [drawing, compact]);
 
   // The drawing is a picture; the list tab carries the same content as text.
-  return <div ref={box} className="graph-canvas" dir="ltr" role="img" aria-label={label} />;
+  return <div ref={box} className={compact ? "graph-canvas graph-canvas--compact" : "graph-canvas"} dir="ltr" role="img" aria-label={label} />;
 }

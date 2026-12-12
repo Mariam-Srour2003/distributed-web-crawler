@@ -9,7 +9,13 @@
     "yes": "Yes",
     "no": "No",
     "none": "—",
-    "all": "All"
+    "all": "All",
+    "tagline": "Track 1 · GraphRAG",
+    "retry": "Try again",
+    "skip": "Skip to the content",
+    "menu": "Open the menu",
+    "closeMenu": "Close the menu",
+    "notFoundNext": "The link may be old. Start again from the Home page."
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -18,7 +24,8 @@
     "signedInAs": "Signed in as {name}",
     "main": "Main navigation",
     "ask": "Ask",
-    "graph": "Graph"
+    "graph": "Graph",
+    "home": "Home"
   },
   "roles": {
     "admin": "admin",
@@ -355,5 +362,87 @@
     "centre": "Centre the graph here",
     "capped": "Only {shown} of the {total} nodes reached are drawn (at most {cap}: nearer nodes and named places first). The list shows them all.",
     "drawingLabel": "The neighbourhood of {name}, drawn as a graph. The list tab shows the same edges as text."
+  },
+  "home": {
+    "eyebrow": "Answers with their sources, from three Lebanese agencies",
+    "title": "Ask about rentals in Lebanon",
+    "intro": "Every answer is written from the stored listings and cites them. When the listings do not hold the answer, it says so.",
+    "placeholder": "Which furnished apartments are for rent near AUB?",
+    "modeRag": "RAG",
+    "modeGraph": "GraphRAG",
+    "ask": "Ask",
+    "tryOne": "Try one:",
+    "examples": {
+      "single": "How big is the cheapest office for rent in Achrafieh, and what is its rent?",
+      "landmark": "Which furnished apartments are for rent near Saint George Hospital?",
+      "otherLanguage": "ما هي الشاليهات المعروضة للإيجار في فقرا؟",
+      "refused": "What is the rent of a two-bedroom apartment in Nabatieh?"
+    },
+    "storedHeading": "What is stored",
+    "storedIntro": "Live figures from the database, for the three real sites.",
+    "stats": {
+      "listings": "Listings",
+      "listingsHint": "current, removed ones left out",
+      "sites": "Sites",
+      "passages": "Passages",
+      "passagesHint": "indexed for retrieval ({setting} setting)",
+      "nodes": "Graph nodes",
+      "nodesHint": "listings, places, landmarks, projects…",
+      "edges": "Graph edges",
+      "edgesHint": "the ten edge types; {n} link-layer edges apart",
+      "landmarks": "Landmarks",
+      "landmarksHint": "universities, hospitals, malls…",
+      "projects": "Projects",
+      "projectsHint": "named residential projects",
+      "lastCrawl": "Last crawl",
+      "lastCrawlHint": "end of the last completed crawl"
+    },
+    "charts": {
+      "bySite": "Listings per site",
+      "byDistrict": "Listings per district, top ten",
+      "rent": "Median monthly rent of an apartment, by district",
+      "rentNote": "Asking rents in US dollars, districts with at least {n} apartments; a property listed in two languages counts once.",
+      "listings": "Listings",
+      "median": "Median monthly rent",
+      "usd": "{amount} USD"
+    },
+    "chartItem": "Item",
+    "latest": "Latest listings",
+    "allListings": "Search all listings",
+    "openListing": "Open the listing",
+    "noListings": "No listings stored yet",
+    "noListingsNext": "Start a crawl from the Dashboard; the listings appear here when it finishes.",
+    "graphTitle": "Around {name}",
+    "openGraph": "Open in the graph",
+    "graphIntro": "The landmark with most edges and what the graph links to it. Click a node to open it in the graph.",
+    "graphEmpty": "No graph yet",
+    "graphEmptyNext": "The graph is built by the pipeline after a crawl. Open the Graph page to search what is there.",
+    "eval": {
+      "title": "RAG against GraphRAG",
+      "intro": "Three figures from the evaluation on 30 questions.",
+      "judge": "Judge's score, all questions",
+      "cited": "Multi-hop: expected listings among those cited",
+      "seconds": "Seconds per answer, mean",
+      "secondsN": "{n} s",
+      "ofN": "{part} of {whole}",
+      "lowerBetter": "lower is better",
+      "runs": "RAG: run {rag} ({ragDate}). GraphRAG: run {graph} ({graphDate}). The judge is the same model that wrote the answers.",
+      "later": "A full Results page comes later."
+    }
+  },
+  "pages": {
+    "ask": "Ask a question in English or Arabic; the answer cites the listings it comes from.",
+    "search": "Find listings by words, place, type and price, and compare rents by place.",
+    "graph": "Look up a place, landmark, project or listing and see what the graph links to it.",
+    "dashboard": "The health of the system, the crawls and the pages that failed.",
+    "document": "One listing as stored, with its fields, its history and the page it came from.",
+    "newQuestion": "New question",
+    "askInstead": "Ask a question instead",
+    "browse": "Browse the listings",
+    "openOnSite": "Open on the site",
+    "noResultsTitle": "No listing matches",
+    "nothingTitle": "No node found",
+    "aloneTitle": "This node has no edges",
+    "otherNode": "Look up another node"
   }
 }

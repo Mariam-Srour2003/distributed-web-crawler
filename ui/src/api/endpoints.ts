@@ -3,7 +3,7 @@
  */
 
 import { request } from "./client";
-import type { AskJob, GraphNeighbors, GraphNodePage, CrawlDetail, CrawlSummary, DeadLetter, DocumentDetail, DocumentSummary, Health, ListingFilters, Page, PlaceInfo, RawPage, RentRow, SearchResult, SiteInfo, VersionInfo } from "./types";
+import type { AskJob, GraphNeighbors, GraphNodePage, CrawlDetail, CrawlSummary, DeadLetter, DocumentDetail, DocumentSummary, Health, ListingFilters, Overview, Page, PlaceInfo, RawPage, RentRow, SearchResult, SiteInfo, VersionInfo } from "./types";
 
 export const api = {
   health: () => request<Health>("GET", "/health", { anonymous: true }),
@@ -23,6 +23,7 @@ export const api = {
     }),
   search: (q: string, filters: ListingFilters, limit: number, offset: number) =>
     request<Page<SearchResult>>("GET", "/search", { query: { q, ...filters, limit, offset } }),
+  overview: () => request<Overview>("GET", "/stats/overview"),
   rents: (filters: ListingFilters, level: string, minListings: number) =>
     request<RentRow[]>("GET", "/stats/rents", {
       query: { ...filters, level, min_listings: minListings },
