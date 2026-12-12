@@ -29,6 +29,7 @@ from crawler.api.queries.documents import (
     list_versions,
     raw_page,
 )
+from crawler.api.queries.overview import overview
 from crawler.api.queries.rents import RENT_LEVELS, list_places, rents
 from crawler.api.queries.search import highlight, search
 
@@ -48,6 +49,7 @@ __all__ = [
     "list_documents",
     "list_places",
     "list_versions",
+    "overview",
     "raw_page",
     "recent_errors",
     "rents",

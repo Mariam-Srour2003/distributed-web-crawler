@@ -1,4 +1,4 @@
-"""Full-text search and the median rent by place."""
+"""Full-text search, the median rent by place, and what is stored."""
 
 from typing import Annotated, Literal
 
@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, Query
 
 from crawler.api import queries, schemas
 from crawler.api.auth import current_user
-from crawler.api.routers.deps import Filters, Limit, Offset
+from crawler.api.routers.deps import AppSettings, Filters, Limit, Offset, site_keys, sites_config
 from crawler.core.db import session_scope
 
 router = APIRouter(tags=["search and rents"], dependencies=[Depends(current_user)])
@@ -53,3 +53,18 @@ def rents(
     """
     with session_scope() as session:
         return queries.rents(session, filters, level=level, min_listings=min_listings)
+
+
+@router.get("/stats/overview", response_model=schemas.Overview)
+def overview(settings: AppSettings) -> dict:
+    """What is stored, in a few numbers, for the real sites.
+
+    Listings per site and in the ten largest districts, the passages of
+    the retrieval index, the knowledge graph's nodes and edges, and the
+    end of the last completed crawl. Read-only and aggregate: no text of
+    a listing, so no contact detail.
+    """
+    sites = site_keys(settings, None)
+    names = {key: site.name for key, site in sites_config(settings).sites.items()}
+    with session_scope() as session:
+        return queries.overview(session, sites, names, settings.rag_setting)

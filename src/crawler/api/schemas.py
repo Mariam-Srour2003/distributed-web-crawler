@@ -412,3 +412,30 @@ class GraphNeighbors(BaseModel):
     truncated: bool = Field(description="True: there were more edges than the limit.")
     nodes: list[GraphWalkNode]
     edges: list[GraphEdge]
+
+
+class SiteCount(BaseModel):
+    key: str
+    name: str
+    listings: int
+
+
+class DistrictCount(BaseModel):
+    id: int
+    name_en: str
+    name_ar: str | None
+    listings: int = Field(description="Listings in the district or in a locality inside it.")
+
+
+class Overview(BaseModel):
+    listings: int = Field(description="Current listings of the real sites (removed ones left out).")
+    sites: list[SiteCount]
+    districts: list[DistrictCount] = Field(description="The ten districts with most listings.")
+    passages: int = Field(description="Active passages (chunks) of the retrieval index.")
+    passage_setting: str
+    graph_nodes: int = Field(description="Nodes of the knowledge graph, duplicates folded.")
+    graph_edges: int = Field(description="Edges of the ten edge types of the ontology.")
+    graph_link_edges: int = Field(description="Edges of the optional link layer (CO_LISTED).")
+    landmarks: int
+    projects: int
+    last_crawl_at: datetime | None = Field(description="End of the last completed crawl.")
