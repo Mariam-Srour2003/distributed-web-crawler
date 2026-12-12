@@ -324,3 +324,20 @@ export interface AskJob {
   seconds: number | null;
   result: AskResult | null;
 }
+
+/* --- what is stored (P18) ------------------------------------------------- */
+
+export interface Overview {
+  listings: number;
+  sites: { key: string; name: string; listings: number }[];
+  districts: { id: number; name_en: string; name_ar: string | null; listings: number }[];
+  passages: number;
+  passage_setting: string;
+  graph_nodes: number;
+  graph_edges: number;
+  graph_link_edges: number;
+  landmarks: number;
+  projects: number;
+  featured_landmark: { id: number; name: string } | null;
+  last_crawl_at: string | null;
+}

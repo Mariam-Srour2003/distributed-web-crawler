@@ -5,26 +5,56 @@
  * defined here once and used elsewhere as var(--name). The check in
  * scripts/check-tokens.mjs fails the build if a raw value appears in
  * any other file.
+ *
+ * The look (P18, D-130): a light page, a dark side bar, teal as the main
+ * colour and one warm orange (the landmark colour of the graph) for
+ * highlights and calls to action.
  */
 
 :root {
-  /* Colour */
-  --color-background: #f6f5f1;
+  /* Colour: the page */
+  --color-background: #f3f5f4;
   --color-surface: #ffffff;
-  --color-text: #1f2328;
-  --color-text-muted: #5b636d;
-  --color-border: #d6d3cb;
+  --color-surface-raised: #fbfcfc;
+  --color-text: #17202a;
+  --color-text-muted: #56616c;
+  --color-border: #dde3e1;
   --color-accent: #0b6e69;
+  --color-accent-strong: #08524e;
   --color-accent-contrast: #ffffff;
+  --color-accent-soft: #e0f0ee;
+  --color-warm: #c2410c;
+  --color-warm-strong: #9a3412;
+  --color-warm-contrast: #ffffff;
+  --color-warm-soft: #fdeadf;
   --color-ok: #1a7f37;
   --color-warning: #9a6700;
   --color-danger: #b42318;
   --color-ok-soft: #e6f4ea;
   --color-warning-soft: #fff4d6;
   --color-danger-soft: #fdecea;
-  --color-accent-soft: #e2f1f0;
   --color-mark: #ffe58a;
   --color-code-background: #f0efea;
+  --color-skeleton: #e6ebe9;
+  --color-skeleton-shine: #f4f7f6;
+
+  /* Colour: the side bar (text contrast on it: 14.9:1, muted 8.4:1) */
+  --color-sidebar: #10221f;
+  --color-sidebar-raised: #1a3330;
+  --color-sidebar-text: #eef5f3;
+  --color-sidebar-muted: #a9bdb9;
+  --color-sidebar-active: #1f4a45;
+  --color-sidebar-line: #27413d;
+
+  /* Colour: charts and the hero */
+  --color-chart-1: #0b6e69;
+  --color-chart-2: #c2410c;
+  --color-chart-3: #1d4ed8;
+  --color-chart-grid: #e4e9e7;
+  --color-hero-from: #0b6e69;
+  --color-hero-to: #0f3d3a;
+  --color-hero-text: #ffffff;
+  --color-hero-muted: #cfe6e2;
 
   /* The graph view: one colour per node type */
   --graph-node-Listing: #6b7f99;
@@ -38,43 +68,106 @@
   --graph-edge: #a8a29e;
   --graph-start: #1f2328;
 
-  /* Type */
+  /* Type: a scale of six steps */
   --font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans Arabic", Tahoma, sans-serif;
+  --font-size-xs: 0.75rem;
   --font-size-sm: 0.875rem;
   --font-size-md: 1rem;
   --font-size-lg: 1.25rem;
   --font-size-xl: 1.75rem;
+  --font-size-xxl: 2.25rem;
+  --font-size-stat: 2rem;
   --font-weight-normal: 400;
   --font-weight-bold: 600;
+  --font-weight-heavy: 700;
   --line-height: 1.5;
+  --line-height-tight: 1.2;
+  --letter-spacing-caps: 0.06em;
 
   /* Spacing */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
   --space-4: 1rem;
+  --space-5: 1.25rem;
   --space-6: 1.5rem;
   --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
 
   /* Size */
-  --content-width: 72rem;
+  --content-width: 76rem;
   --content-width-narrow: 26rem;
+  --sidebar-width: 15rem;
+  --topbar-height: 3.5rem;
+  --full-height: 100vh;
   --field-width: 12rem;
   --progress-width: 6rem;
   --raw-height: 28rem;
   --graph-height: 34rem;
+  --graph-teaser-height: 18rem;
   /* Cytoscape draws on a canvas: its label width must be in pixels. The
      labels are broken into lines before; this only stops it wrapping. */
   --graph-label-width: 400px;
   --swatch-size: 0.75rem;
+  --icon-size: 1.25rem;
+  --icon-size-lg: 1.75rem;
+  --band-size: 0.25rem;
+  --tile-min: 10rem;
+  --card-min: 17rem;
+  --chart-height: 16rem;
+  --skeleton-line: 0.875rem;
   --font-family-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
 
   /* Border */
   --border-width: 1px;
+  --focus-width: 2px;
   --border: var(--border-width) solid var(--color-border);
-  --radius-sm: 0.25rem;
-  --radius-md: 0.5rem;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-pill: 999px;
 
   /* Shadow */
-  --shadow-sm: 0 1px 2px rgba(31, 35, 40, 0.08);
+  --shadow-sm: 0 1px 2px rgba(23, 32, 42, 0.06);
+  --shadow-md: 0 4px 16px rgba(23, 32, 42, 0.08), 0 1px 3px rgba(23, 32, 42, 0.06);
+  --shadow-lg: 0 12px 32px rgba(23, 32, 42, 0.12);
+
+  /* Motion: short, and off when the browser asks for less motion */
+  --motion-fast: 120ms;
+  --motion-medium: 240ms;
+  --motion-rise: 0.5rem;
+  --motion-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  /* The frame: a side bar on a wide screen, a top bar with a menu on a
+     narrow one. Only these tokens change at the breakpoint below. */
+  --frame-sidebar-display: flex;
+  --frame-mobilebar-display: none;
+  --frame-main-offset: var(--sidebar-width);
+  --frame-sidebar-top: 0rem;
+  --page-padding: var(--space-8);
+  --hero-padding: var(--space-10);
+  --hero-title-size: var(--font-size-xxl);
+}
+
+/* A media query cannot read a custom property, so the breakpoint is
+   written here once, and only the frame tokens change at it. */
+@media (max-width: 56rem) {
+  :root {
+    --frame-sidebar-display: none;
+    --frame-mobilebar-display: flex;
+    --frame-main-offset: 0rem;
+    --frame-sidebar-top: var(--topbar-height);
+    --page-padding: var(--space-4);
+    --hero-padding: var(--space-6);
+    --hero-title-size: var(--font-size-xl);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 0ms;
+    --motion-medium: 0ms;
+    --motion-rise: 0rem;
+  }
 }

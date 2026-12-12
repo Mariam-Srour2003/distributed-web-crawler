@@ -1,6 +1,6 @@
 # Progress tracker
 
-Last updated: 2026-12-12 (prompt log entry #90).
+Last updated: 2026-12-12 (prompt log entry #91).
 
 Phase 2 deadline: Saturday 2026-12-19 (D-075). Phase 1 deadline was
 the end of Friday 2026-12-04 (confirmed in entry #19, D-052).
@@ -61,6 +61,7 @@ changes in its section 10. Each work phase has one issue.
 | P16 | Graph: ontology, extraction, resolution (20 merges, Mariam checks), traversal, updates, graph view | C1–C6 | 2.5 days | done, merged 2026-12-10 | [#51](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/51) | [#52](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/52) |
 | P17 | Bonuses: re-ranker, link-table edges, both measured | A+, C+ | 0.5–1 day | done (merged 2026-12-11, `5090bfe`) | [#53](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/53) | [#54](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/54) |
 | P18 | Comparison, report, video, deliverables | C7, Report, Video | 1 day | done (merged 2026-12-11, `3cf86a6`); submission preparation in [#57](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/57) | [#55](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/55) | [#56](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/56) |
+| P19 | UI redesign in steps: 1. look, frame and Home; 2. Ask side by side; 3. Search cards and the listing page; 4. Dashboard charts and Results; 5. Arabic, phone width, documents | — | — | step 1 in review | [#63](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/63) | linked in entry #91 |
 
 **Cuts, in order, if time runs short:** 1. the link-table bonus; 2. the
 second chunking setting reduced to one parameter; 3. the graph view at
@@ -70,7 +71,26 @@ pull request first.
 
 ## Current phase
 
-**P18 follow-up: how the dump is delivered (entry #90, 2026-12-12).**
+**P19 step 1: the new look, the frame and the Home page (entry #91,
+2026-12-12).** Branch `feat/ui-frame-and-home`, issue #63, started
+2026-12-12 14:44. It contains the branch of pull request #62 (merged
+in, not rebased), so #62 should be merged first.
+
+- New look in the theme tokens (D-130): light page, dark side bar,
+  teal and a warm orange, a type scale, cards with a coloured band,
+  small motion that stops under reduced motion. Hand-drawn SVG icons;
+  shared parts in `ui/src/ui/parts.tsx`; no new npm package.
+- A frame with a side bar (right in Arabic) and a narrow-screen top bar
+  with a menu. Home is now `/`, the Dashboard `/dashboard`.
+- Home: question box with RAG / GraphRAG and example chips, eight stat
+  tiles, three hand-drawn charts, six latest listings, a drawn
+  neighbourhood of the busiest landmark, RAG against GraphRAG.
+- New read-only endpoint `GET /stats/overview`, with a unit test.
+- The five framed pages got a header and empty states; what they do is
+  unchanged. Their own redesign is steps 2 to 4.
+- Next: Mariam reviews #62, then this pull request.
+
+**Earlier: P18 follow-up: how the dump is delivered (entry #90, 2026-12-12).**
 Branch `docs/dump-release-asset`, issue #61. Mariam chose a release
 asset of `v2.0.0` (D-129); the README and the release notes say so.
 Nothing uploaded; she attaches the file when she creates the release.

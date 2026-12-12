@@ -7,6 +7,7 @@ import type { GraphEdge, GraphNeighbors, GraphNode, GraphNodePage, GraphWalkNode
 import { Waiting } from "../components";
 import { useLoad } from "../hooks";
 import { useI18n } from "../i18n";
+import { ButtonLink, EmptyState, PageHeader } from "../ui/parts";
 import { typeColorVar } from "./graphColors";
 import { DRAW_CAP, GRAPH_NODE_TYPES, drawnElements, edgeGroups, nodeLabel } from "./graphParts";
 
@@ -62,7 +63,16 @@ function Finder({ onPick }: { onPick: (id: number) => void }) {
       </form>
       {asked.length >= 2 && found.state !== "ready" && <Waiting result={found} />}
       {found.state === "ready" && found.data !== null && found.data.items.length === 0 && (
-        <p className="notice">{t("graph.nothing")}</p>
+        <EmptyState
+          icon="graph"
+          title={t("pages.nothingTitle")}
+          text={t("graph.nothing")}
+          action={
+            <ButtonLink to="/ask" variant="quiet" icon="ask">
+              {t("pages.askInstead")}
+            </ButtonLink>
+          }
+        />
       )}
       {found.state === "ready" && found.data !== null && found.data.items.length > 0 && (
         <ul className="chips">
@@ -383,7 +393,18 @@ function Neighbours({ id, onPick }: { id: number; onPick: (id: number) => void }
           {data.truncated && ` ${t("graph.truncated")}`}
         </p>
       </div>
-      {data.edges.length === 0 && <p className="notice">{t("graph.alone")}</p>}
+      {data.edges.length === 0 && (
+        <EmptyState
+          icon="nodes"
+          title={t("pages.aloneTitle")}
+          text={t("graph.alone")}
+          action={
+            <ButtonLink to="/graph" variant="quiet" icon="search">
+              {t("pages.otherNode")}
+            </ButtonLink>
+          }
+        />
+      )}
       {data.edges.length > 0 && (
         <>
           <div className="tabs" role="group" aria-label={t("graph.view")}>
@@ -452,8 +473,17 @@ export function Graph() {
 
   return (
     <div className="stack">
-      <section className="card stack">
-        <h1 className="card__title">{t("graph.heading")}</h1>
+      <PageHeader
+        icon="graph"
+        title={t("graph.heading")}
+        intro={t("pages.graph")}
+        action={
+          <ButtonLink to="/ask" variant="quiet" icon="ask">
+            {t("pages.askInstead")}
+          </ButtonLink>
+        }
+      />
+      <section className="card card--violet stack">
         <p className="muted">{t("graph.intro")}</p>
         <Finder onPick={pick} />
       </section>

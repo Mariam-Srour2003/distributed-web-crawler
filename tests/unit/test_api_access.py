@@ -130,6 +130,7 @@ def test_the_documentation_lists_the_endpoints_of_the_design(client):
         "/dlq",
         "/dlq/{dead_letter_id}/retry",
         "/stats/rents",
+        "/stats/overview",
         "/health",
     ):
         assert path in paths, path
@@ -162,3 +163,61 @@ def test_only_the_catalogues_of_the_test_site_are_marked_as_test():
 
     assert {key for key, site in sites.items() if not site.test} == {"isold", "confidence", "pbm"}
     assert all(key.startswith("testsite_") for key, site in sites.items() if site.test)
+
+
+def test_the_overview_is_read_only_aggregate_and_for_the_real_sites(client, monkeypatch):
+    from contextlib import contextmanager
+
+    from crawler.api.routers import search as search_router
+
+    asked = {}
+
+    @contextmanager
+    def no_database():
+        yield None
+
+    def counted(session, sites, names, setting):
+        asked.update(sites=sites, setting=setting)
+        return {
+            "listings": 12,
+            "sites": [{"key": key, "name": names[key], "listings": 4} for key in sites],
+            "districts": [{"id": 7, "name_en": "Metn", "name_ar": "المتن", "listings": 5}],
+            "passages": 30,
+            "passage_setting": setting,
+            "graph_nodes": 9,
+            "graph_edges": 8,
+            "graph_link_edges": 2,
+            "landmarks": 1,
+            "projects": 1,
+            "featured_landmark": {"id": 3, "name": "LAU Beirut campus"},
+            "last_crawl_at": None,
+        }
+
+    monkeypatch.setattr(search_router, "session_scope", no_database)
+    monkeypatch.setattr(search_router.queries, "overview", counted)
+    answer = client.get("/stats/overview", headers=token("viewer"))
+
+    assert answer.status_code == 200
+    body = answer.json()
+    real = sorted(
+        key for key, site in load_sites(SETTINGS.sites_file).sites.items() if not site.test
+    )
+    assert asked == {"sites": real, "setting": "large"}
+    assert [site["key"] for site in body["sites"]] == real
+    assert body["graph_edges"] == 8 and body["graph_link_edges"] == 2
+    # Only counts and names: nothing that could hold a listing's text.
+    assert set(body) == {
+        "listings",
+        "sites",
+        "districts",
+        "passages",
+        "passage_setting",
+        "graph_nodes",
+        "graph_edges",
+        "graph_link_edges",
+        "landmarks",
+        "projects",
+        "featured_landmark",
+        "last_crawl_at",
+    }
+    assert client.post("/stats/overview", headers=token("admin")).status_code == 405

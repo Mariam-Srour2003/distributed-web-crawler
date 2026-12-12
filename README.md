@@ -266,6 +266,7 @@ Every endpoint is described at http://localhost:8000/docs. Only
 | `GET /pages/{id}/raw` | viewer | Raw HTML and fetch details, with phone numbers, e-mail addresses and contact links masked. The stored page stays as fetched; raw HTML is never exported |
 | `GET /search?q=` | viewer | Full-text search with highlighted snippets, in English and Arabic |
 | `GET /stats/rents` | viewer | Median monthly asking rent per place and property type |
+| `GET /stats/overview` | viewer | What is stored, for the Home page: listings per site and in the ten largest districts, passages, graph nodes and edges, landmarks, projects, the last completed crawl. Counts only, no listing text |
 | `GET /search/hybrid?q=` | viewer | Phase 2: keyword and vector search fused; calls no language model |
 | `POST /ask`, `GET /ask/{id}` | viewer | Phase 2: adds a question as a queued job (`mode`: `rag` or `graph`) and reads its state and its answer with citations |
 | `GET /graph/nodes?q=`, `GET /graph/nodes/{id}/neighbors` | viewer | Phase 2: finds nodes of the knowledge graph by name; walks from a node to depth 1 to 3, with the evidence of every edge |

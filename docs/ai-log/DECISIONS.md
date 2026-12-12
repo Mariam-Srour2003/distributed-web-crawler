@@ -3239,3 +3239,51 @@ two answers where the judge differs are in
 - **Who decided:** Mariam (entry #90), from the options listed in the
   reply to entry #89.
 - **Prompt log entry:** #90.
+
+## D-130 — The look of the UI, its frame and a Home page (P19 step 1)
+
+- **Date:** 2026-12-12
+- **Question:** Mariam found the UI empty ("a white card with a form and
+  a plain list" on every page) and asked for a product look in steps.
+  How is step 1 built within the project's rules (theme tokens only, no
+  new package, both languages)?
+- **Options considered:**
+  - Look: a dark theme, or a light page with a dark side bar. Mariam
+    asked for the second; teal stays the main colour and the orange of
+    the landmark nodes (`#c2410c`) is the one warm second colour.
+  - Icons: an icon package, an icon font, or inline SVGs drawn by hand.
+    Mariam ruled out the first two; 24 icons are drawn in
+    `ui/src/ui/icons.tsx`.
+  - Charts: a chart package or SVG by hand. Mariam ruled out the
+    package. Horizontal bars, one series each, so no legend; values
+    beside the bars, a tooltip per bar and a hidden table for screen
+    readers. The chart teal (`#0b6e69`) fails the data-visualisation
+    validator's chroma floor for a categorical palette (0.082) but each
+    chart has one series, and the teal and the orange are never two
+    series of one chart; the validator's other checks pass.
+  - Narrow screens: a media query needs a raw length, which the token
+    check forbids outside `tokens.css`. The one breakpoint (56rem) is
+    written in `tokens.css` and only changes frame tokens there.
+  - Numbers the Home page needs and the API did not give (passages,
+    graph nodes and edges, landmarks, projects, districts with their
+    localities, the last crawl): counted in the browser from several
+    calls, or one read-only endpoint. Mariam asked for the endpoint:
+    `GET /stats/overview`, signed-in, counts and names only. It also
+    names the landmark with the most edges (not counting the optional
+    `CO_LISTED` layer, D-126), so no landmark name is written in the UI.
+  - The rent chart: `/stats/rents` gives one row per place and property
+    type. The chart shows apartments only (the most common type), by
+    district, with at least 5 listings, the 10 districts with most
+    listings, dearest first, so like is compared with like.
+  - The evaluation figures on Home: the hand-checked graph run
+    (`graph-large-d937523658`) against RAG `large-b5ec7f7997`, as in the
+    release notes; a test compares them with the release notes.
+- **Choice:** as above. The Dashboard moves from `/` to `/dashboard`;
+  Home is the first page after sign-in.
+- **Reason:** Mariam's brief for step 1 (entry #91); the rules of the
+  token check (D-040, no raw visual values) stay as they are.
+- **Who decided:** Mariam (look, no packages, the endpoint); Claude
+  (the breakpoint in `tokens.css`, the apartment-only rent chart, the
+  featured landmark, the route of the Dashboard).
+- **Prompt log entry:** #91.
+

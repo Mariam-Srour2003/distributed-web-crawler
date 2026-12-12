@@ -64,6 +64,9 @@ jobs:
       - name: Tests of the two checks
         run: npm run test:checks
 
+      - name: Tests of the page helpers (Ask, Graph, Home)
+        run: npm run test:ask
+
       - name: Type check
         run: npm run typecheck
 
