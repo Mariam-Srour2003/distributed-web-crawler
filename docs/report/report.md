@@ -1214,9 +1214,9 @@ As in Phase 1, except that the merges had standing permission:
   and ran the tests, the contact scan and CI. It then merged the pull
   request from Mariam's GitHub account, as she had asked, once its
   review passed. Mariam decided each step and read its reports;
-- every prompt in `docs/ai-log/PROMPT_LOG.md` (entries 70 to 88);
-- every decision with its options in `DECISIONS.md` (D-075 to D-127).
+- every prompt in `docs/ai-log/PROMPT_LOG.md` (entries 70 to 89);
+- every decision with its options in `DECISIONS.md` (D-075 to D-128).
 
-CI runs the linter, 677 unit tests, the UI checks, the container
+CI runs the linter, 679 unit tests, the UI checks, the container
 builds and the scenario suite, with a fake model
 provider and no key.

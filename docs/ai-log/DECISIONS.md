@@ -3174,3 +3174,46 @@ two answers where the judge differs are in
 - **Who decided:** Claude, within Mariam's request; reported to her for
   her review in the reply to entry #86. Where the file goes is hers.
 - **Prompt log entry:** #86.
+
+## D-128 — The graph view draws the neighbourhood with Cytoscape.js; the node search matches word starts
+
+- **Date:** 2026-12-12
+- **Question:** The brief (UI point 2) asks for a node's neighbourhood
+  drawn as a graph, where clicking an edge shows its source URLs. The
+  graph page only showed nested lists, and the report said it drew
+  with Cytoscape.js. The node search also matched inside words ("NDU"
+  found "iNDUstrial").
+- **Options considered:** Cytoscape.js (the brief's example; MIT; no
+  dependency of its own); another drawing library (vis-network, D3);
+  hand-drawn SVG. For large neighbourhoods: draw all, draw nothing
+  above a size, or draw a capped part with the full list beside it.
+  For the search: word starts in Python after the SQL filter, a
+  regular expression in Postgres (depends on the database's locale for
+  Arabic letters), or full-text search.
+- **Choice:**
+  - `cytoscape` 3.35.1 (MIT, 6.1 MB unpacked, no dependencies; Mariam's
+    yes for this one package, entry #89), loaded only on the graph
+    page: the main bundle stays 245.89 kB, and the drawing is its own
+    chunk of 454.02 kB (145.65 kB gzipped). Built-in `concentric`
+    layout: the start node in the middle, each step one ring out.
+  - Nodes coloured by type from theme tokens, with a legend; the start
+    node larger with a dark border; labels in the page's language with
+    the other script on a second line; depth 1 to 3.
+  - Clicking an edge shows its type, origin, passages and source URLs
+    with a link to the listing; clicking a listing offers to open it or
+    centre on it; clicking another node re-centres.
+  - At most 80 nodes are drawn, the start first, then nearer nodes, and
+    inside one step named things before listings; the page says when
+    the drawing is capped. The lists stay as a second tab, unchanged.
+  - The node search keeps the SQL filter and then keeps a node only
+    when a word of its name or alias starts with the query (also after
+    the Arabic article); landmarks, projects and places come before
+    listings.
+- **Reason:** the brief's point, with the brief's example library; the
+  cap keeps a district's hundreds of listings readable without hiding
+  anything, since the list tab has them all; word starts in Python work
+  the same for English and Arabic and are unit-tested.
+- **Who decided:** Mariam asked for the drawing, the package, the cap,
+  the list tab and the search fix (entry #89); the cap of 80, the
+  layout and the lazy loading are Claude's, reported for her review.
+- **Prompt log entry:** #89.

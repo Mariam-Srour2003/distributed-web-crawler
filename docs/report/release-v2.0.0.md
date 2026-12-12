@@ -25,8 +25,9 @@ interface, and locally.
   (`graph/ontology.md`). Edges come from page fields, from rules, and
   from the model, checked against a hand-checked seed of 78
   landmarks and projects. Entity resolution uses three rules and no
-  model. The walk is a recursive SQL query. The graph view shows each
-  edge with the passages it came from.
+  model. The walk is a recursive SQL query. The graph view draws a node's
+  neighbourhood with Cytoscape.js; clicking an edge shows its passages
+  and source URLs.
 - **Evaluation:** 30 questions in five categories (`eval/questions.json`)
   and a runner. The measures are Recall@5, a judge's score, refusals,
   and for hand-checked runs, citation precision and the rent period.
@@ -96,7 +97,7 @@ Graph 2 is `graph-large-3e8f4b8104` (2026-12-10):
 | Ontology | `graph/ontology.md` |
 | Prompt templates | `prompts/` (`answer_rag.v2`, `answer_graph.v3`, `extract.v1`, `judge.v1`) |
 | How to run Phase 2 | `README.md`, section "Run Phase 2" |
-| AI log and decisions | `docs/ai-log/PROMPT_LOG.md` (Phase 2: entries 70 to 88), `docs/ai-log/DECISIONS.md` (D-075 to D-127) |
+| AI log and decisions | `docs/ai-log/PROMPT_LOG.md` (Phase 2: entries 70 to 89), `docs/ai-log/DECISIONS.md` (D-075 to D-128) |
 | Database dump | not in the repository; delivered separately. It is made with `pg_dump -Fc`, without the raw HTML and the accounts (D-127) |
 
 ## Named limits
