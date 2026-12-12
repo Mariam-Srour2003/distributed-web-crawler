@@ -1166,8 +1166,7 @@ a:focus-visible {
   text-decoration: none;
 }
 
-[dir="rtl"] .listing-card__open .icon,
-[dir="rtl"] .button .icon--flip {
+[dir="rtl"] .icon--flip {
   transform: scaleX(-1);
 }
 

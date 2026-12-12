@@ -145,11 +145,14 @@ const PATHS: Record<IconName, ReactNode> = {
   ),
 };
 
-/** An icon. Decorative by default; give `label` when it stands alone. */
+/**
+ * An icon. Decorative by default; give `label` when it stands alone. An
+ * arrow points the way the page reads: it is mirrored in Arabic (CSS).
+ */
 export function Icon({ name, label, large }: { name: IconName; label?: string; large?: boolean }) {
   return (
     <svg
-      className={large ? "icon icon--lg" : "icon"}
+      className={["icon", large && "icon--lg", name === "arrow" && "icon--flip"].filter(Boolean).join(" ")}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
