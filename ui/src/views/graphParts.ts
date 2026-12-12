@@ -63,3 +63,147 @@ export function sourcesFromKey(from: string | undefined): string {
     ? `ask.path.from.${from}`
     : "ask.path.from.text";
 }
+
+/* --- the drawn graph (Cytoscape.js) ----------------------------------- */
+
+/** At most this many nodes are drawn; the list tab shows them all. */
+export const DRAW_CAP = 80;
+
+/** A name is drawn on lines of at most this many characters… */
+const LINE_LENGTH = 24;
+/** …and on at most this many lines per script. */
+const MAX_LINES = 2;
+
+interface WalkNodeIn extends Named {
+  id: number;
+  type: string;
+  key: string;
+  depth: number;
+}
+
+interface WalkEdgeIn {
+  id: number;
+  type: string;
+  source: number;
+  target: number;
+}
+
+export interface DrawnNode {
+  data: {
+    id: string;
+    node: number;
+    label: string;
+    type: string;
+    depth: number;
+    start: boolean;
+  };
+}
+
+export interface DrawnEdge {
+  data: { id: string; edge: number; source: string; target: string; type: string };
+}
+
+export interface Drawing {
+  nodes: DrawnNode[];
+  edges: DrawnEdge[];
+  /** Nodes the walk reached, the start included. */
+  reached: number;
+  /** True when some reached nodes were left out of the drawing. */
+  capped: boolean;
+}
+
+/**
+ * A name broken into short lines at spaces, at most MAX_LINES, the last
+ * one cut with "…". The drawing must not wrap lines itself: a wrapped
+ * piece would lose its direction marks.
+ */
+export function lines(text: string): string[] {
+  const out: string[] = [];
+  let line = "";
+  for (const word of text.split(/\s+/).filter(Boolean)) {
+    if (line === "" || line.length + 1 + word.length <= LINE_LENGTH) {
+      line = line === "" ? word : `${line} ${word}`;
+    } else {
+      out.push(line);
+      line = word;
+    }
+  }
+  if (line !== "") {
+    out.push(line);
+  }
+  const kept = out.slice(0, MAX_LINES).map((item) =>
+    item.length > LINE_LENGTH ? `${item.slice(0, LINE_LENGTH - 1)}…` : item,
+  );
+  if (out.length > MAX_LINES) {
+    const last = kept[MAX_LINES - 1];
+    kept[MAX_LINES - 1] = `${last.slice(0, LINE_LENGTH - 1)}…`;
+  }
+  return kept;
+}
+
+/**
+ * Each line in its own direction (first strong isolate), so that an
+ * English name on a right-to-left page keeps its brackets in place.
+ */
+export function isolate(line: string): string {
+  return `\u2068${line}\u2069`;
+}
+
+/**
+ * The label of a drawn node: the name in the page's language, and the
+ * other script below it when the node has both. Every line is isolated
+ * in its own direction.
+ */
+export function drawnLabel(node: Named, language: string): string {
+  const first = nodeLabel(node, language);
+  const second = language === "ar" ? node.name : node.name_ar;
+  const all = second && second !== first ? [...lines(first), ...lines(second)] : lines(first);
+  return all.map(isolate).join("\n");
+}
+
+/**
+ * Turns the API's subgraph into Cytoscape elements.
+ *
+ * The start node is always drawn. Then nearer nodes before farther
+ * ones, and inside one step the named things (places, landmarks,
+ * projects…) before listings, so that a district with hundreds of
+ * listings still shows its landmarks. Only edges between drawn nodes
+ * are drawn.
+ */
+export function drawnElements<N extends WalkNodeIn, E extends WalkEdgeIn>(
+  nodes: N[],
+  edges: E[],
+  start: number,
+  language: string,
+  cap: number = DRAW_CAP,
+): Drawing {
+  const rank = (node: N) => (node.id === start ? -1 : node.depth * 2 + (node.type === "Listing" ? 1 : 0));
+  const ordered = [...nodes].sort((a, b) => rank(a) - rank(b) || a.id - b.id);
+  const kept = ordered.slice(0, Math.max(cap, 1));
+  const keptIds = new Set(kept.map((node) => node.id));
+  return {
+    nodes: kept.map((node) => ({
+      data: {
+        id: `n${node.id}`,
+        node: node.id,
+        label: drawnLabel(node, language),
+        type: node.type,
+        depth: node.id === start ? 0 : node.depth,
+        start: node.id === start,
+      },
+    })),
+    edges: edges
+      .filter((edge) => keptIds.has(edge.source) && keptIds.has(edge.target))
+      .map((edge) => ({
+        data: {
+          id: `e${edge.id}`,
+          edge: edge.id,
+          source: `n${edge.source}`,
+          target: `n${edge.target}`,
+          type: edge.type,
+        },
+      })),
+    reached: nodes.length,
+    capped: kept.length < nodes.length,
+  };
+}

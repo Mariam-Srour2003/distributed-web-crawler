@@ -26,6 +26,18 @@
   --color-mark: #ffe58a;
   --color-code-background: #f0efea;
 
+  /* The graph view: one colour per node type */
+  --graph-node-Listing: #6b7f99;
+  --graph-node-Place: #0b6e69;
+  --graph-node-Landmark: #c2410c;
+  --graph-node-Project: #7c3aed;
+  --graph-node-Amenity: #a16207;
+  --graph-node-PropertyType: #be185d;
+  --graph-node-Site: #1d4ed8;
+  --graph-node-other: #9ca3af;
+  --graph-edge: #a8a29e;
+  --graph-start: #1f2328;
+
   /* Type */
   --font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans Arabic", Tahoma, sans-serif;
   --font-size-sm: 0.875rem;
@@ -50,6 +62,11 @@
   --field-width: 12rem;
   --progress-width: 6rem;
   --raw-height: 28rem;
+  --graph-height: 34rem;
+  /* Cytoscape draws on a canvas: its label width must be in pixels. The
+     labels are broken into lines before; this only stops it wrapping. */
+  --graph-label-width: 400px;
+  --swatch-size: 0.75rem;
   --font-family-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
 
   /* Border */

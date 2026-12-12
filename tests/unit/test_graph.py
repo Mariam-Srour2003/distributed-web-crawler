@@ -1313,3 +1313,22 @@ def test_a_co_listed_fact_says_it_is_not_near_the_thing():
     )
     assert "next to a listing with IN_PROJECT Samaya Beach Resort" in line
     assert "not said to be near it or in it" in line
+
+
+def test_the_node_search_matches_word_starts_not_inside_words():
+    wanted = "ndu"
+    assert traverse.word_match("NDU", wanted)
+    assert traverse.word_match("Notre Dame University (NDU)", wanted)
+    assert traverse.word_match("NDU-Louaize campus", wanted)
+    assert not traverse.word_match("Industrial warehouse for rent", wanted)
+    assert not traverse.word_match("Fanar industrial zone", wanted)
+    from crawler.core.places import normalize_alias
+
+    assert traverse.word_match("جامعة اللويزة", normalize_alias("لويزة"))
+    assert not traverse.word_match("anything", "")
+
+
+def test_the_node_search_puts_named_things_before_listings():
+    order = traverse.SEARCH_ORDER
+    assert order["Landmark"] < order["Project"] < order["Place"] < order["Listing"]
+    assert max(order.values()) == order["Listing"]

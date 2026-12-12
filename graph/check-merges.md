@@ -25,7 +25,9 @@ For each, open the two links and put an `x` in one box: **right** if the
 two are one thing, **wrong** if they are two. A merge marked wrong is
 undone with `crawler graph unmerge <number>` and is never made again.
 
-Marks so far: 0 right, 0 wrong, 20 not marked.
+Marks: 18 right, 2 wrong, 0 not marked (2026-12-10: checked with a
+helper, the marks read and approved by Mariam; the two wrong ones and
+what was done about them: D-118).
 
 ### merge 4: same_listing
 

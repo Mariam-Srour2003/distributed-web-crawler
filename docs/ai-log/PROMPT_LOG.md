@@ -7171,3 +7171,89 @@ Push to the same branch, read CI once, and stop. Nothing else changes.
 **Commits and pull requests:** `b2fc6a6` and this entry's commit; pull request [#58](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/58).
 
 **Next step:** Mariam reviews and merges #58, records the video and fills the link, and decides on the tag, the release and the dump.
+
+## Entry #89
+- **Date and time:** 2026-12-12 12:28 (UTC+02:00)
+- **Phase:** P18 follow-up — the drawn graph view and document corrections
+- **Git branch:** `fix/graph-view-and-docs` (cut from `main` at `d7e411b`)
+- **Sent by:** Mariam
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agent, no model call.
+
+**Message:** (pasted as one block, with no other words)
+```text
+I had the finished Phase 2 checked against the brief once more, point by point, with a helper. Almost everything holds. One point of the brief is not met, and a few sentences in our documents are not true. Fix these before anything else. Open an issue and a branch as usual.
+1. The graph view does not draw a graph (the brief's UI point 2). The brief asks for the neighbourhood of a node "drawn as a graph (for example with Cytoscape.js); clicking an edge shows its source URLs". Our graph page shows nested lists, and ui/package.json has no drawing library. docs/report/report.md (section 13) says the page "draws it with Cytoscape.js". That sentence is false today.
+
+* Draw the neighbourhood as a real node-and-edge graph. You may add `cytoscape` from npm (MIT licence): this is my yes for that one package. Tell me its version and size.
+* Nodes coloured by type with a legend, the start node marked, depth 1 to 3 selectable, readable in English and Arabic (right-to-left page, labels in both scripts).
+* Clicking an edge shows its type, its passages and its source URLs, with a link to the listing. Clicking a listing node offers to open the listing; clicking another node re-centres on it.
+* Keep the present lists as a second tab ("as a list"), so nothing is lost for large neighbourhoods. Cap what is drawn (hubs such as a district have hundreds of listings) and say on the page when it is capped.
+* The node search matches inside words: "NDU" returns listings whose title has "iNDUstrial". Match whole words or name starts, and put landmarks, projects and places before listings.
+* Tests: a unit test for the function that turns the API's subgraph into the drawn elements, and the UI checks. Add a screenshot to `docs/screenshots/`.
+
+2. Sentences to correct, only to what the code does:
+
+* Report section 13 says the walk "goes at least two hops". Say when it does: which question shapes use one hop (a landmark question selects listings by `NEAR`) and which use two (area or district questions, the fallback). If a plain landmark question can honestly be answered through two hops (landmark → listing → place or project), say so with the path the answer stores; do not change the retrieval to make the sentence true.
+* Report section 11 says each chunk "stores" its URL; it is joined through the document. Say that.
+* Evidence rows exist for edges, not for nodes. Say in the report and the ontology where a node's provenance comes from (its origin, and the evidence of its edges).
+* graph/check-merges.md still has a header line "0 right, 0 wrong, 20 not marked", and eval/results/graph-large-d937523658/report.md still says the hand check is "not done yet". Bring both in line with the marked files, without touching the marks or the run's results.
+* The committed graph runs used `answer_graph.v1` and `v2`, and the code now uses `v3`. Say in `evaluation.md` and the report which prompt version each run used, and that no full run was made with `v3`. Do not make a new run for this.
+
+3. The dump. A grader cannot get the dump from the repository, because `backups/` is ignored. Do not upload anything. Tell me the two or three ways I could deliver it (for example a release asset), with the size limit of each, so that I decide.
+Stop when the pull request is open with CI read once. Tell me exactly which steps of the video the graph change affects, because I have already recorded it and may need to record that part again.
+Rules as before: decisions in `DECISIONS.md`, the prompt log, real numbers only, say what went wrong, nothing paid, no other download without asking, never `docker compose down -v`, no contact details stored, every image rebuilt together.
+```
+
+**Why I asked this:** To meet the brief's graph-view point and make every sentence of the documents match the code before submission.
+
+**What Claude did:**
+- Opened issue #59 and cut `fix/graph-view-and-docs` from an up-to-date `main`.
+- **Node search** (`graph/traverse.py`): a node is kept only when a word of its name or alias starts with the query (also after the Arabic article); landmarks, projects and places before listings. Two unit tests. On `lr-dev`, "NDU" now returns only the landmark.
+- **Graph view** (D-128): `cytoscape` 3.35.1 (MIT, 6.1 MB unpacked, no dependencies), loaded only on the graph page: the main bundle stays 245.89 kB; the drawing chunk is 454.09 kB (145.67 kB gzipped).
+  - Nodes coloured by type from theme tokens, with a legend.
+  - The start node is marked.
+  - Depth 1 to 3.
+  - Labels in both scripts, each line isolated in its own direction.
+  - Clicking an edge shows its type, origin, passages and source URLs, with a link to the listing.
+  - Clicking a listing offers to open it or centre on it; clicking another node re-centres.
+  - At most 80 nodes are drawn, and the page says when it is capped (Achrafieh: 80 of 153). The lists are kept as a second tab.
+  - `drawnElements` and `lines` are unit-tested in `scripts/ask.test.mjs`.
+  - Screenshots 21 (English) and 22 (Arabic): the NDU neighbourhood at depth 2, with a NEAR edge selected.
+- **Documents:**
+  - Report section 13: the walk's hops. A plain landmark question is one `NEAR` edge, then the `OF_TYPE` filter when a type is named; the NDU answer stores exactly that path (job 33618). Area, district and fallback questions go two edges.
+  - Section 11: the chunk's URL is joined through the document.
+  - Node provenance, in the report and the ontology.
+  - Prompt version per run: graph run 1 used `answer_graph.v1` in all 82 stored answer records, and run 2 `v2` in all 82. `v3` was used only on the 5 rent questions and the 5 link-layer questions; no full run with `v3`. Recorded in the report and `evaluation.md`.
+  - `check-merges.md` header: 18 right, 2 wrong.
+  - The first graph run's `report.md` regenerated from its own files: only the hand-check lines changed.
+  - Video script step 7 updated, and two spoken lines.
+  - The unit test count is now 679.
+- **`lr-dev`:**
+  - Every image rebuilt together.
+  - The app containers recreated; the database container was not.
+- **Dump delivery:** options listed in the reply (release asset, Git LFS, a shared drive link), with their limits from GitHub's docs.
+
+**Questions and answers:** for the screenshot, the UI needed Mariam's sign-in: she signed in in the browser pane, and I did not type a password.
+
+**Outcome:**
+- The graph view draws the neighbourhood, and the documents say what the code does. The pull request is open for review.
+- Tests: 679 unit tests, lint and format clean; UI checks pass (13 check tests and 8 page tests).
+- What went wrong:
+  - **Test-site setting:** when I recreated the app containers I set `INDEX_TEST_SITES=true` for all of them, because the setting is shared in the compose file; before, only the crawl worker had it. About a minute later I recreated the others without it. No crawl ran in between.
+  - **Test-site rent:** recreating the test site reset its in-memory rent of "Apartment 1" to USD 900, while the stored page says 1,250. I set it back to 1,250 through the test site's own edit endpoint.
+  - **Labels:** the first drawing had overlapping labels, and on the Arabic page an English line wrapped by the canvas lost its direction ("...) Louaize"). Fixed by spacing the rings and breaking the lines myself.
+  - **Build:** one edit removed two type declarations; the UI check and the image build failed on it, and I restored them before any container used it.
+  - **Bundle comparison:** my attempt to compare the bundle size against `main` with `git stash` built nothing, so the main bundle before the change was not measured.
+
+**Files changed:**
+- Code: `src/crawler/graph/traverse.py`, `tests/unit/test_graph.py`, `ui/package.json`, `ui/package-lock.json`.
+- UI: `ui/src/views/Graph.tsx`, `ui/src/views/GraphCanvas.tsx` (new), `ui/src/views/graphColors.ts` (new), `ui/src/views/graphParts.ts`, `ui/src/styles/app.css`, `ui/src/theme/tokens.css`, `ui/src/i18n/locales/en.json`, `ui/src/i18n/locales/ar.json`, `ui/scripts/ask.test.mjs`.
+- Screenshots: `docs/screenshots/21-graph-drawn-edge.jpg`, `docs/screenshots/22-arabic-graph-drawn.jpg`.
+- Documents: `docs/report/report.md`, `docs/report/video-script-phase2.md`, `docs/report/release-v2.0.0.md`, `docs/evidence/evaluation.md`, `graph/ontology.md`, `graph/check-merges.md`, `eval/results/graph-large-d937523658/report.md`, `README.md`.
+- AI log: `docs/ai-log/DECISIONS.md` (D-128), `docs/ai-log/PROGRESS.md`, `docs/ai-log/PROMPT_LOG.md`.
+
+**Commits and pull requests:**
+- Commits: `c541bf7`, `05e274d`, `10294de`, `f699081`, `35da229`, `e27519f`, and this entry's commit.
+- The pull request is linked in the reply.
+
+**Next step:** Mariam reviews and merges, re-records the graph-view step of the video, and chooses how to deliver the dump.

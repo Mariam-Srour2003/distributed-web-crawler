@@ -18,7 +18,14 @@ Hit@5: an expected listing in the top 5 retrieved (the brief's measure). Recall@
 
 **The judge's weakness.** The judge is the model that wrote the answers (judge.v1 on the same language model): it is likely to be too kind to them. Its agreement with the hand check is the measure of how far to trust it.
 
-**Hand check:** not done yet (`hand-check.md`).
+**Hand check** (10 answers): judge agrees on 5 of 9; hand score 90%; citation precision 89% over 18 citations; period right in 8 of 9 answers that state one.
+
+Judge and hand check differ on:
+
+- M01: judge partly_correct, hand correct
+- H01: judge partly_correct, hand correct
+- H04: judge partly_correct, hand correct
+- H02: judge partly_correct, hand correct
 
 | Question | Lang | State | Refused | Hit@5 | Recall@5 | Verdict | Judge | Seconds |
 |---|---|---|---|---|---|---|---|---|

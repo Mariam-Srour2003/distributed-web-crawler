@@ -9,7 +9,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import { ASK_STATES, answerParts, isFinished, knownState, refusalKey } from "../src/views/askParts.ts";
-import { GRAPH_NODE_TYPES, edgeGroups, nodeLabel, sourcesFromKey } from "../src/views/graphParts.ts";
+import { GRAPH_NODE_TYPES, drawnElements, edgeGroups, lines, nodeLabel, sourcesFromKey } from "../src/views/graphParts.ts";
 
 const locales = Object.fromEntries(
   ["en", "ar"].map((language) => [
@@ -106,4 +106,48 @@ test("graph: every node type, origin and path text exists in both languages", ()
     assert.ok(text(language, "nav.graph"));
   }
   assert.equal(refusalKey("graph"), "ask.refusal.graph");
+});
+
+test("graph: the subgraph becomes drawn elements, start first, capped", () => {
+  const nodes = [
+    { id: 1, type: "Place", key: "p1", name: "Kaslik", name_ar: "الكسليك", depth: 0 },
+    { id: 2, type: "Listing", key: "101", name: "Apartment for rent in Kaslik with a sea view", name_ar: null, depth: 1 },
+    { id: 3, type: "Landmark", key: "usek", name: "USEK", name_ar: null, depth: 1 },
+    { id: 4, type: "Listing", key: "102", name: "Chalet", name_ar: null, depth: 1 },
+    { id: 5, type: "Amenity", key: "pool", name: "Pool", name_ar: "مسبح", depth: 2 },
+  ];
+  const edges = [
+    { id: 10, type: "IN_PLACE", source: 2, target: 1 },
+    { id: 11, type: "IN_PLACE", source: 3, target: 1 },
+    { id: 12, type: "IN_PLACE", source: 4, target: 1 },
+    { id: 13, type: "HAS_AMENITY", source: 4, target: 5 },
+  ];
+
+  const all = drawnElements(nodes, edges, 1, "en");
+  assert.equal(all.nodes.length, 5);
+  assert.equal(all.edges.length, 4);
+  assert.equal(all.capped, false);
+  assert.deepEqual(all.nodes[0].data, { id: "n1", node: 1, label: "\u2068Kaslik\u2069\n\u2068الكسليك\u2069", type: "Place", depth: 0, start: true });
+  assert.equal(all.nodes[1].data.type, "Landmark", "named things before listings at the same step");
+  assert.deepEqual(all.edges[3].data, { id: "e13", edge: 13, source: "n4", target: "n5", type: "HAS_AMENITY" });
+  assert.equal(
+    all.nodes.find((node) => node.data.node === 2).data.label,
+    "\u2068Apartment for rent in\u2069\n\u2068Kaslik with a sea view\u2069",
+    "long names are broken into lines, each isolated",
+  );
+  assert.deepEqual(lines("Notre Dame University - Louaize (NDU)"), ["Notre Dame University -", "Louaize (NDU)"]);
+  assert.deepEqual(lines("one two three four five six seven eight nine ten eleven"), [
+    "one two three four five",
+    "six seven eight nine te…",
+  ]);
+
+  const arabic = drawnElements(nodes, edges, 1, "ar");
+  assert.equal(arabic.nodes[0].data.label, "\u2068الكسليك\u2069\n\u2068Kaslik\u2069");
+
+  const capped = drawnElements(nodes, edges, 1, "en", 3);
+  assert.equal(capped.capped, true);
+  assert.equal(capped.reached, 5);
+  assert.deepEqual(capped.nodes.map((node) => node.data.node), [1, 3, 2]);
+  assert.deepEqual(capped.edges.map((edge) => edge.data.edge), [10, 11], "no edge to a node left out");
+  assert.equal(drawnElements(nodes, edges, 1, "en", 0).nodes.length, 1, "the start is always drawn");
 });
