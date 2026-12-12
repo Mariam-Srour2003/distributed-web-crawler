@@ -407,7 +407,9 @@ uv run pytest
   `docker compose exec api python -m crawler.cli export --out /tmp/export`;
   the export checks every text for contact details and writes nothing
   if it finds one.
-- [`docs/screenshots/`](docs/screenshots/): the four views of the UI.
+- [`docs/screenshots/`](docs/screenshots/): the views of the UI, in English
+  and Arabic (the drawn graph: `21-graph-drawn-edge.jpg`,
+  `22-arabic-graph-drawn.jpg`; 17 to 19 show its list tab).
 - [`docs/evidence/evaluation.md`](docs/evidence/evaluation.md)
   (Phase 2): 30 questions, answered with the text search and with the
   graph, by question type.

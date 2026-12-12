@@ -313,7 +313,8 @@ function PickedPanel({
       </p>
       <p>
         {from !== undefined && <NodeLink node={from} onPick={onPick} />}
-        <span dir="ltr"> → </span>
+        {/* From the source to the target, in the page's reading direction. */}
+        <span> {language === "ar" ? "←" : "→"} </span>
         {to !== undefined && <NodeLink node={to} onPick={onPick} />}
       </p>
       <EvidenceList edge={edge} />

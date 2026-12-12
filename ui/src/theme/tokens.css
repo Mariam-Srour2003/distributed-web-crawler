@@ -63,6 +63,9 @@
   --progress-width: 6rem;
   --raw-height: 28rem;
   --graph-height: 34rem;
+  /* Cytoscape draws on a canvas: its label width must be in pixels. The
+     labels are broken into lines before; this only stops it wrapping. */
+  --graph-label-width: 400px;
   --swatch-size: 0.75rem;
   --font-family-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
 

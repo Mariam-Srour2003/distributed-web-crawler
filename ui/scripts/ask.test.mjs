@@ -9,7 +9,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import { ASK_STATES, answerParts, isFinished, knownState, refusalKey } from "../src/views/askParts.ts";
-import { GRAPH_NODE_TYPES, drawnElements, edgeGroups, nodeLabel, sourcesFromKey } from "../src/views/graphParts.ts";
+import { GRAPH_NODE_TYPES, drawnElements, edgeGroups, lines, nodeLabel, sourcesFromKey } from "../src/views/graphParts.ts";
 
 const locales = Object.fromEntries(
   ["en", "ar"].map((language) => [
@@ -127,13 +127,22 @@ test("graph: the subgraph becomes drawn elements, start first, capped", () => {
   assert.equal(all.nodes.length, 5);
   assert.equal(all.edges.length, 4);
   assert.equal(all.capped, false);
-  assert.deepEqual(all.nodes[0].data, { id: "n1", node: 1, label: "Kaslik\nالكسليك", type: "Place", depth: 0, start: true });
+  assert.deepEqual(all.nodes[0].data, { id: "n1", node: 1, label: "\u2068Kaslik\u2069\n\u2068الكسليك\u2069", type: "Place", depth: 0, start: true });
   assert.equal(all.nodes[1].data.type, "Landmark", "named things before listings at the same step");
   assert.deepEqual(all.edges[3].data, { id: "e13", edge: 13, source: "n4", target: "n5", type: "HAS_AMENITY" });
-  assert.ok(all.nodes.find((node) => node.data.node === 2).data.label.endsWith("…"), "long titles are cut");
+  assert.equal(
+    all.nodes.find((node) => node.data.node === 2).data.label,
+    "\u2068Apartment for rent in\u2069\n\u2068Kaslik with a sea view\u2069",
+    "long names are broken into lines, each isolated",
+  );
+  assert.deepEqual(lines("Notre Dame University - Louaize (NDU)"), ["Notre Dame University -", "Louaize (NDU)"]);
+  assert.deepEqual(lines("one two three four five six seven eight nine ten eleven"), [
+    "one two three four five",
+    "six seven eight nine te…",
+  ]);
 
   const arabic = drawnElements(nodes, edges, 1, "ar");
-  assert.equal(arabic.nodes[0].data.label, "الكسليك\nKaslik");
+  assert.equal(arabic.nodes[0].data.label, "\u2068الكسليك\u2069\n\u2068Kaslik\u2069");
 
   const capped = drawnElements(nodes, edges, 1, "en", 3);
   assert.equal(capped.capped, true);

@@ -69,8 +69,10 @@ export function sourcesFromKey(from: string | undefined): string {
 /** At most this many nodes are drawn; the list tab shows them all. */
 export const DRAW_CAP = 80;
 
-/** A listing's title is cut to this many characters in the drawing. */
-const LABEL_LENGTH = 34;
+/** A name is drawn on lines of at most this many characters… */
+const LINE_LENGTH = 24;
+/** …and on at most this many lines per script. */
+const MAX_LINES = 2;
 
 interface WalkNodeIn extends Named {
   id: number;
@@ -110,18 +112,53 @@ export interface Drawing {
   capped: boolean;
 }
 
-function cut(text: string): string {
-  return text.length > LABEL_LENGTH ? `${text.slice(0, LABEL_LENGTH - 1)}…` : text;
+/**
+ * A name broken into short lines at spaces, at most MAX_LINES, the last
+ * one cut with "…". The drawing must not wrap lines itself: a wrapped
+ * piece would lose its direction marks.
+ */
+export function lines(text: string): string[] {
+  const out: string[] = [];
+  let line = "";
+  for (const word of text.split(/\s+/).filter(Boolean)) {
+    if (line === "" || line.length + 1 + word.length <= LINE_LENGTH) {
+      line = line === "" ? word : `${line} ${word}`;
+    } else {
+      out.push(line);
+      line = word;
+    }
+  }
+  if (line !== "") {
+    out.push(line);
+  }
+  const kept = out.slice(0, MAX_LINES).map((item) =>
+    item.length > LINE_LENGTH ? `${item.slice(0, LINE_LENGTH - 1)}…` : item,
+  );
+  if (out.length > MAX_LINES) {
+    const last = kept[MAX_LINES - 1];
+    kept[MAX_LINES - 1] = `${last.slice(0, LINE_LENGTH - 1)}…`;
+  }
+  return kept;
+}
+
+/**
+ * Each line in its own direction (first strong isolate), so that an
+ * English name on a right-to-left page keeps its brackets in place.
+ */
+export function isolate(line: string): string {
+  return `\u2068${line}\u2069`;
 }
 
 /**
  * The label of a drawn node: the name in the page's language, and the
- * other script on a second line when the node has both.
+ * other script below it when the node has both. Every line is isolated
+ * in its own direction.
  */
 export function drawnLabel(node: Named, language: string): string {
   const first = nodeLabel(node, language);
   const second = language === "ar" ? node.name : node.name_ar;
-  return second && second !== first ? `${cut(first)}\n${cut(second)}` : cut(first);
+  const all = second && second !== first ? [...lines(first), ...lines(second)] : lines(first);
+  return all.map(isolate).join("\n");
 }
 
 /**
