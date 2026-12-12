@@ -7128,3 +7128,46 @@ Rules as before: the prompt log, real numbers only, say what went wrong, never `
 **Commits and pull requests:** `3c01a9e`, `c37c13e`, and this entry's commit; the pull request is linked in the next step's reply.
 
 **Next step:** Mariam reviews and merges, records the video and fills the link, and decides on the tag, the release and the dump.
+
+## Entry #88
+- **Date and time:** 2026-12-12 00:05 (UTC+02:00)
+- **Phase:** P18 follow-up — report corrections and the submission material
+- **Git branch:** `docs/submission-prep`
+- **Sent by:** Mariam
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agent, no model call.
+
+**Message:**
+```text
+Thank you for the Phase 1 entry range; good catch. One more correction on the same pull request ([#58](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/58)) before I merge it, about who did what. Your wording follows my last message, and I was not precise enough there.
+How it actually happened, in both phases:
+
+* A helper (Claude, in a separate session) reviewed each pull request: it read the code and ran the tests, the contact scan and CI.
+* The same helper then made the merge from my GitHub account, because I had asked it to. In Phase 1 it merged only when I said "merge it" each time. In Phase 2 I gave it standing permission to merge once its review passed.
+* I decided each step and read its reports, but I did not press the merge button myself.
+
+So:
+
+1. Section 17: replace "She merged each one herself" with the Phase 2 version above: the helper reviewed each pull request and merged it from Mariam's account, as she had asked, once its review passed.
+2. Section 9 (Phase 1): replace "reviewed and merged by the author" with the Phase 1 version: reviewed with the same helper, and merged by it from Mariam's account each time she said so.
+3. Check the README, `PROGRESS.md` and the release notes draft for the same claim, and word them the same way.
+
+Push to the same branch, read CI once, and stop. Nothing else changes.
+```
+
+**Why I asked this:** To make the report state exactly who reviewed and who merged the pull requests in each phase.
+
+**What Claude did:**
+- **Section 9 (Phase 1):** a helper (Claude, in a separate session) reviewed each pull request (code read, tests, contact scan, CI) and merged it from Mariam's GitHub account each time she said so; she decided each step and read its reports.
+- **Section 17 (Phase 2):** the same, with the merge made once the review passed, as she had asked. Its lead line "The same way as Phase 1:" became "As in Phase 1, except that the merges had standing permission:", so it does not contradict the bullet.
+- **Checked:** the README and the release notes draft make no review or merge claim. `PROGRESS.md` had one (the current-phase note written in entry #87), now reworded; earlier "Next: Mariam reviews the pull request" lines are history and were left.
+- Updated the Phase 2 entry range to 70 to 88 in the report, the release notes and `PROGRESS.md`.
+
+**Questions and answers:** Mariam answered entry #87's open question: Phase 1 pull requests were also reviewed and merged by the helper.
+
+**Outcome:** the corrections are on pull request #58; nothing else changed.
+
+**Files changed:** `docs/report/report.md`, `docs/report/release-v2.0.0.md`, `docs/ai-log/PROGRESS.md`, `docs/ai-log/PROMPT_LOG.md`.
+
+**Commits and pull requests:** `b2fc6a6` and this entry's commit; pull request [#58](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/58).
+
+**Next step:** Mariam reviews and merges #58, records the video and fills the link, and decides on the tag, the release and the dump.
