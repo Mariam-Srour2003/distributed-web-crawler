@@ -105,8 +105,8 @@ and the path the walk took: NDU → `NEAR` → 2 listings, then
 question names".
 
 **Say:** "Graph mode finds the landmark NDU in the question and walks
-the graph: listings with a NEAR edge to NDU, then their place and
-their fields. Each NEAR edge was proposed by the model from one
+the graph: listings with a NEAR edge to NDU, then only those of the
+type asked, apartments. Their place and rent come from their fields. Each NEAR edge was proposed by the model from one
 sentence of a listing and validated: the landmark must be in our
 checked list and the sentence must be in the chunk word for word. The
 answer cites those listings, and the API returns the subgraph it used."
@@ -169,21 +169,29 @@ next to the old ones.
 
 ## 7. The graph view (7:15 – 8:15)
 
-**Graph page:** search "NDU", choose "Notre Dame University - Louaize
-(NDU)", depth 2.
+**Graph page:** search "NDU" (one result: the landmark), choose
+"Notre Dame University - Louaize (NDU)", depth "Neighbours of
+neighbours too". The page opens on the "As a graph" tab: NDU in the
+middle with a dark border, its neighbours around it, coloured by type
+(legend above the drawing).
 
-**Expect** (rehearsal by API: 4 nodes and 3 edges at depth 1; 7 nodes
-and 9 edges at depth 2).
+**Expect** (rehearsal by API on 2026-12-12: 4 nodes and 3 edges at
+depth 1; 7 nodes and 9 edges at depth 2; nothing capped).
 
 **Show:** click the NEAR edge from the Zouk Mosbeh apartment (iSOLD)
-to NDU. Its sources: two passages of that listing, "PRIME RESIDENTIAL
-AREA NEAR NDU UNIVERSITY" and "easy access to the highway, schools,
-NDU UNIVERSITY", with the URL.
+to NDU. The panel under the drawing shows `NEAR`, "read by the
+model", and its sources: two passages of that listing, "PRIME
+RESIDENTIAL AREA NEAR NDU UNIVERSITY" and "easy access to the
+highway, schools, NDU UNIVERSITY", each with the source URL. Then
+click the apartment node: "Open the listing" and "Centre the graph
+here". Optionally switch to "As a list" to show the same edges as
+text.
 
 **Say:** "Seven node types and ten edge types, fixed before the code.
 Fields Phase 1 already extracted become edges with no model; the model
 adds only NEAR, IN_PROJECT and HAS_AMENITY, and every edge keeps the
-chunk, the version, the URL and the sentence it stands on. When a page
+version, the chunk and the sentence it stands on, and through the
+document its URL. When a page
 changes, its old evidence is removed and an edge no page supports any
 more is deleted."
 
