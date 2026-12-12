@@ -1,6 +1,6 @@
 # Progress tracker
 
-Last updated: 2026-12-12 (prompt log entry #88).
+Last updated: 2026-12-12 (prompt log entry #89).
 
 Phase 2 deadline: Saturday 2026-12-19 (D-075). Phase 1 deadline was
 the end of Friday 2026-12-04 (confirmed in entry #19, D-052).
@@ -70,8 +70,30 @@ pull request first.
 
 ## Current phase
 
-**P18 follow-up: corrections and the submission material (entry #87,
-2026-12-11).** Branch `docs/submission-prep`, issue #57, started
+**P18 follow-up: the drawn graph view and document corrections (entry
+#89, 2026-12-12).** Branch `fix/graph-view-and-docs`, issue #59,
+started 2026-12-12 12:28.
+
+- The graph page draws the neighbourhood with Cytoscape.js 3.35.1
+  (D-128): colours by type, legend, start node marked, depth 1 to 3,
+  English and Arabic; edge click shows passages and source URLs;
+  listing click opens it; other nodes re-centre; at most 80 nodes
+  drawn, the list kept as a second tab. Screenshots 21 and 22.
+- The node search matches word starts; named things before listings.
+- Report and ontology corrected: hops, chunk URL, node provenance,
+  prompt version per graph run (`v1`, `v2`; no full run with `v3`);
+  `check-merges.md` header and the first graph run's report brought in
+  line with the marks.
+- Video step 7 (graph view) changed; script updated.
+- `lr-dev`: every image rebuilt, app containers recreated (not the
+  database); the crawl worker keeps `INDEX_TEST_SITES=true`; the test
+  site's rent set back to 1,250 after its restart.
+
+Next: Mariam reviews the pull request, re-records the graph-view step,
+and decides how to deliver the dump.
+
+**Earlier: P18 follow-up: corrections and the submission material
+(entry #87, 2026-12-11).** Branch `docs/submission-prep`, issue #57, started
 2026-12-11 23:50.
 
 - Sections 9 and 17 now say who did what (entry #88): a helper

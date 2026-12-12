@@ -3198,7 +3198,9 @@ two answers where the judge differs are in
     layout: the start node in the middle, each step one ring out.
   - Nodes coloured by type from theme tokens, with a legend; the start
     node larger with a dark border; labels in the page's language with
-    the other script on a second line; depth 1 to 3.
+    the other script below, each name on at most two lines, every line
+    isolated in its own direction (an English name on the Arabic page
+    keeps its brackets); depth 1 to 3.
   - Clicking an edge shows its type, origin, passages and source URLs
     with a link to the listing; clicking a listing offers to open it or
     centre on it; clicking another node re-centres.
