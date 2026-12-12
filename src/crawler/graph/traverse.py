@@ -331,10 +331,42 @@ def neighbors(
     }
 
 
+# The order of the node search: named things before listings.
+SEARCH_ORDER = {
+    "Landmark": 0,
+    "Project": 1,
+    "Place": 2,
+    "Amenity": 3,
+    "PropertyType": 4,
+    "Site": 5,
+    "Listing": 6,
+}
+
+
+def word_match(name: str, wanted: str) -> bool:
+    """True when `wanted` starts a word of `name`, both normalized.
+
+    "NDU" finds "NDU" and "Notre Dame University (NDU)", not
+    "iNDUstrial"; an Arabic word is also found after its article
+    ("لويزة" in "اللويزة").
+    """
+    from crawler.core.places import normalize_alias
+
+    if not wanted:
+        return False
+    padded = " " + normalize_alias(name)
+    return f" {wanted}" in padded or f" ال{wanted}" in padded
+
+
 def search_nodes(
     session: Session, query: str, *, type_: str | None = None, limit: int = 20
 ) -> list[dict[str, Any]]:
-    """Nodes by a part of one of their names; a listing also by its document id."""
+    """Nodes whose name has a word that starts with the query.
+
+    A listing is also found by its document id. Landmarks, projects and
+    places come before listings; inside a type, an exact name comes
+    before a longer one.
+    """
     from crawler.core.places import normalize_alias
 
     wanted = normalize_alias(query)
@@ -342,18 +374,26 @@ def search_nodes(
         session.execute(
             text(
                 """
-                SELECT DISTINCT ON (n.id) n.id, n.type, n.key, n.name, n.name_ar, n.properties,
-                       n.origin, '{}'::bigint[] AS folded
-                FROM kg_nodes n
-                LEFT JOIN kg_aliases a ON a.node_id = n.id
-                WHERE n.merged_into IS NULL
-                  AND (CAST(:type AS text) IS NULL OR n.type = :type)
-                  AND (a.alias_normalized LIKE :part
-                       OR (n.type = 'Listing' AND n.key = :exact)
-                       OR (n.type IN ('Listing', 'Site', 'PropertyType')
-                           AND lower(n.name) LIKE :part))
-                ORDER BY n.id
-                LIMIT 500
+                SELECT * FROM (
+                    SELECT n.id, n.type, n.key, n.name, n.name_ar, n.properties, n.origin,
+                           '{}'::bigint[] AS folded,
+                           array_remove(array_agg(DISTINCT a.alias_normalized), NULL) AS aliases
+                    FROM kg_nodes n
+                    LEFT JOIN kg_aliases a ON a.node_id = n.id
+                    WHERE n.merged_into IS NULL
+                      AND (CAST(:type AS text) IS NULL OR n.type = :type)
+                      AND (a.alias_normalized LIKE :part
+                           OR (n.type = 'Listing' AND n.key = :exact)
+                           OR (n.type IN ('Listing', 'Site', 'PropertyType')
+                               AND lower(n.name) LIKE :part))
+                    GROUP BY n.id
+                ) found
+                ORDER BY CASE type WHEN 'Landmark' THEN 0 WHEN 'Project' THEN 1
+                                   WHEN 'Place' THEN 2 WHEN 'Amenity' THEN 3
+                                   WHEN 'PropertyType' THEN 4 WHEN 'Site' THEN 5
+                                   ELSE 6 END,
+                         id
+                LIMIT 2000
                 """
             ),
             {"type": type_, "part": f"%{wanted}%", "exact": query.strip()},
@@ -361,12 +401,18 @@ def search_nodes(
         .mappings()
         .all()
     )
-    order = {"Landmark": 0, "Project": 1, "Place": 2, "Amenity": 3, "PropertyType": 4, "Site": 5}
+    kept = []
+    for row in rows:
+        item = dict(row)
+        aliases = item.pop("aliases") or []
+        by_id = item["type"] == "Listing" and item["key"] == query.strip()
+        if by_id or any(word_match(name, wanted) for name in [item["name"], *aliases]):
+            kept.append(item)
     ranked = sorted(
-        (dict(row) for row in rows),
+        kept,
         key=lambda row: (
+            SEARCH_ORDER.get(row["type"], 9),
             normalize_alias(row["name"]) != wanted,
-            order.get(row["type"], 9),
             len(row["name"]),
             row["id"],
         ),
