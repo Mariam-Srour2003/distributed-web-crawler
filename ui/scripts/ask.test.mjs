@@ -5,7 +5,7 @@
 // (Node 22: the helpers are TypeScript, run with their types stripped.)
 
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import { ASK_STATES, answerParts, isFinished, knownState, refusalKey } from "../src/views/askParts.ts";
@@ -218,6 +218,10 @@ test("home: the rent chart keeps the districts with most listings, dearest first
   assert.equal(rentRows(rows, true, 4)[1].name, "Baabda", "no Arabic name: the English one");
 });
 
+const RELEASE_NOTES = new URL("../../docs/report/release-v2.0.0.md", import.meta.url);
+
+// The UI image is built from ui/ alone: there the release notes are not
+// present and only this comparison is skipped. CI and a checkout run it.
 test("home: the evaluation figures are the committed runs' and add up", () => {
   assert.equal(percent(17, 21), 81);
   assert.equal(percent(9, 25), 36);
@@ -228,7 +232,10 @@ test("home: the evaluation figures are the committed runs' and add up", () => {
     const [part, whole] = side.multiHopCited;
     assert.ok(part <= whole && side.judge <= 100 && side.seconds > 0);
   }
-  const report = readFileSync(new URL("../../docs/report/release-v2.0.0.md", import.meta.url), "utf8");
+});
+
+test("home: the evaluation figures match the release notes", { skip: !existsSync(RELEASE_NOTES) }, () => {
+  const report = readFileSync(RELEASE_NOTES, "utf8");
   for (const figure of ["| Judge's score, all | 58% | 65%", "| Seconds per answer, mean | 22.4 | 40.3", "9 of 25 for RAG, against 17 of 21"]) {
     assert.ok(report.replace(/\s+/g, " ").includes(figure), `the release notes say: ${figure}`);
   }
