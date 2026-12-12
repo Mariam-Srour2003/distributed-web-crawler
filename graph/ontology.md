@@ -256,6 +256,17 @@ Every edge says why it exists (`kg_evidence`):
 | seed | none: the edge is true because the hand-checked file says so |
 | rule | the rule and its reason, in `kg_merges` (point 5) |
 
+**Nodes have no evidence rows.** A node's provenance is its origin
+(section 1) and the evidence of its edges:
+
+| Node origin | Where it comes from |
+|---|---|
+| fields | a `Listing` node is one stored page: its key is the document number, so its URL and versions are the document's; `Site` and `PropertyType` nodes come from Phase 1's fields of the listings |
+| seed | `Place` from the places table, `Landmark` and `Project` from the landmark seed, `Amenity` from the amenity vocabulary, all hand-checked files |
+
+What a node is linked to, and why, is in the evidence of its edges.
+The model creates no node.
+
 An edge of origin `fields` or `model` exists only while it has
 evidence. When a page changes, the evidence of its old version is
 removed, the edges are computed again, and an edge that is left with no

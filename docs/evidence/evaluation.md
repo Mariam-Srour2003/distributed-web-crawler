@@ -265,8 +265,8 @@ none of the eight answers that state a period has it wrong.
 
 Run on 2026-12-09 on `lr-dev`, after the extraction run: the same 30
 questions, the same runner, the same judge (`judge.v1`, `qwen3:8b`),
-`POST /ask` with `mode: "graph"`. Results:
-`eval/results/graph-large-d937523658/`. The RAG run is the one above
+`POST /ask` with `mode: "graph"`, answer prompt `answer_graph.v1`.
+Results: `eval/results/graph-large-d937523658/`. The RAG run is the one above
 (`large-b5ec7f7997`, 2026-12-08), not run again. Ten of its
 answers were checked by hand on 2026-12-10 (the section after this
 one).
@@ -418,6 +418,18 @@ the answer prompt is `answer_graph.v2`). The first graph run is kept as
 it was. Nothing was tuned on the 30 questions; the fixes were made on
 faults seen with other questions. Not hand-checked: its `hand-check.md`
 is written and empty.
+
+**Prompt versions** (counted in the stored answers, 2026-12-12):
+
+| Run | Answer prompt |
+|---|---|
+| `graph-large-d937523658` (graph run 1) | `answer_graph.v1` in all 82 stored answer records |
+| `graph-large-3e8f4b8104` (graph run 2) | `answer_graph.v2` in all 82 |
+| `eval/extra/link-layer/` (the 5 questions of the link layer) and the 5 rent questions of `eval/extra/rent-comparison.md` | `answer_graph.v3` |
+
+The code now uses `answer_graph.v3` (the rent note, D-123). **No full
+run of the 30 questions was made with `v3`**: the graph figures of
+this file and of the report are those of `v1` and `v2`.
 
 **It ran without the second seed check (found on 2026-12-11, entry
 #82).** At 00:11:42 UTC on 2026-12-10 the `migrate` container started

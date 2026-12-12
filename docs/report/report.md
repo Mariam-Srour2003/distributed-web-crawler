@@ -574,9 +574,11 @@ changes; steps 13 to 24 run when a question is asked.*
 blocks Phase 1 stored for every version: headings, paragraphs, lists
 and tables, in reading order.
 
-- **Provenance.** Each chunk stores its document, version, source URL
-  and heading path. The path is computed from the heading levels, for
-  example `Features > Inside`.
+- **Provenance.** Each chunk stores its document, its version, its
+  site and its heading path. The path is computed from the heading
+  levels, for example `Features > Inside`. The source URL is not
+  stored in the chunk: it is joined through the document
+  (`documents.url`) when a chunk is cited or shown.
 - **Tables.** A table is never cut: it goes whole into one chunk. The
   largest has 8 rows.
 - **Sections and paragraphs.** A new section starts a new chunk once
@@ -731,9 +733,20 @@ validated:
 
 Invalid answers and items are rejected with a reason and stored
 (`kg_rejects`). Fields Phase 1 already extracted (site, place, type,
-price, size, rooms) are not asked of the model. Every node and edge
-keeps its provenance: chunk, document version, source URL and the
-supporting passage.
+price, size, rooms) are not asked of the model. **Every edge** keeps
+its provenance in `kg_evidence`: the document version, the chunk (for
+a model edge), the field (for a field edge) and the supporting
+passage; the source URL is joined through the document. **Nodes have
+no evidence rows.** A node's provenance is its origin and the
+evidence of its edges:
+
+- a `Listing` node is one stored page: its key is the document number,
+  so its URL and versions are those of the document;
+- `Site` and `PropertyType` nodes come from Phase 1's fields;
+- `Place`, `Landmark`, `Project` and `Amenity` nodes come from
+  hand-checked seed files (the places table, the landmark seed, the
+  amenity vocabulary); the model creates no node;
+- what a node is linked to, and why, is in the evidence of its edges.
 
 On `lr-dev` on 2026-12-11 (`graph-extraction.md` sections 13 and 18):
 
@@ -785,17 +798,39 @@ Active now: 106 `same_listing`, 18 `same_name`, 10 `same_property`
 merges. An answer never states such a pair as a fact: it says
 "probably the same property".
 
-**The walk** (D-113) is a recursive SQL query (`WITH RECURSIVE`) from
-the landmark, project or place a question names. It goes at least two
-hops, with the evidence of every edge, for example:
+**The walk** (D-113) starts from the landmark, project or place a
+question names (`crawler/rag/graph_answer.py`), and stores the path
+it took with the answer. How many hops it goes depends on the
+question:
 
-- Landmark ← `NEAR` ← Listing → `LOCATED_IN` → Place;
-- Project → `PROJECT_IN` → Place ← `LOCATED_IN` ← Listing.
+- **One hop** for a plain landmark or project question: the listings
+  come from the `NEAR` or `IN_PROJECT` edges (Landmark ← `NEAR` ←
+  Listing). A plain place question is also one edge, `LOCATED_IN`,
+  with the places inside it found by walking `PART_OF` down
+  (`WITH RECURSIVE`).
+- **A second step on the listings** when the question names a property
+  type: the listings reached are kept only if they are `OF_TYPE` that
+  type. The NDU question of the video stores exactly this path:
+  `NEAR` from "Notre Dame University - Louaize (NDU)" to 2 listings,
+  then `OF_TYPE` apartment, 2 kept (job 33618, 2026-12-11). The
+  listing's place and rent come from its fields, not from another
+  edge.
+- **Two hops through a place** when the question asks about the
+  *area* or *district* (Landmark → `LANDMARK_IN` → Place ←
+  `LOCATED_IN` ← Listing; Project → `PROJECT_IN` → Place ←
+  `LOCATED_IN` ← Listing; Locality → `PART_OF` → District ←
+  `LOCATED_IN` ← Listing), and as a **fallback** when no listing has a
+  `NEAR` or `IN_PROJECT` edge to the thing named; the answer then says
+  the listings are in the same place, not near it.
+- After the listings are chosen, `SAME_PROPERTY_AS` may add one more
+  hop to the same property on another site.
 
-`GET /graph/nodes/{id}/neighbors?depth=` returns the subgraph. The
-graph page draws it with Cytoscape.js, and clicking an edge shows its
-source URLs and passages. `POST /ask` in graph mode returns the
-subgraph it used.
+`GET /graph/nodes/{id}/neighbors?depth=` returns a node's
+neighbourhood, one to three steps, with every edge's evidence. The
+graph page draws it with Cytoscape.js (nodes coloured by type, the
+start node marked, at most 80 nodes drawn), and clicking an edge shows
+its type, passages and source URLs; the same edges are also shown as
+a list. `POST /ask` in graph mode returns the path it took.
 
 ## 14. Evaluation: RAG against GraphRAG
 
@@ -825,11 +860,16 @@ results of every run are in `eval/results/`, listed in
 
 ### The comparison
 
-| Run | Folder | Date |
-|---|---|---|
-| RAG | `eval/results/large-b5ec7f7997` | 2026-12-08 |
-| Graph 1 | `eval/results/graph-large-d937523658` | 2026-12-09 |
-| Graph 2, after the fixes of D-118 to D-122 | `eval/results/graph-large-3e8f4b8104` | 2026-12-10 |
+| Run | Folder | Date | Answer prompt |
+|---|---|---|---|
+| RAG | `eval/results/large-b5ec7f7997` | 2026-12-08 | `answer_rag.v2` |
+| Graph 1 | `eval/results/graph-large-d937523658` | 2026-12-09 | `answer_graph.v1` |
+| Graph 2, after the fixes of D-118 to D-122 | `eval/results/graph-large-3e8f4b8104` | 2026-12-10 | `answer_graph.v2` |
+
+The code now uses `answer_graph.v3` (the rent note of D-123). It was
+used only on the small measurements of section 15 and 16 (five rent
+questions, the five link-layer questions). **No full run of the 30
+questions was made with `v3`.**
 
 | Category | n | RAG: Recall@5 | RAG: judge | Graph 1: Recall@5 | Graph 1: judge | Graph 2: Recall@5 | Graph 2: judge |
 |---|---|---|---|---|---|---|---|
@@ -927,9 +967,11 @@ figures:
      their location field.
    - H05 cites three of the five expected apartments in DIYA's area.
    - The recall of the project edges for Samaya is 1 of 5 (section 15).
-4. **Our multi-hop questions are short chains.** They go two hops:
-   landmark → nearby listings → their rents, or project → its place →
-   other listings there. Plain RAG already finds most of these listings
+4. **Our multi-hop questions are short chains.** Most are one edge
+   and the listings' own fields: landmark → nearby listings (`NEAR`),
+   then their rents from the fields. Only the area and district
+   questions go two edges: project or landmark → its place → other
+   listings there. Plain RAG already finds most of these listings
    by their text when the landmark's name is in it. It loses them
    mostly on the refusal threshold (section 15) or on a wrong place.
    The brief's example, a chain several pages deep (a prerequisite of a
