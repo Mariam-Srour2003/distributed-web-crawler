@@ -3,23 +3,15 @@ import type { ReactNode } from "react";
 import type { PlaceRef } from "./api";
 import type { Loaded } from "./hooks";
 import { useI18n } from "./i18n";
+import { ErrorMessage, Skeleton } from "./ui/parts";
 
-/** What a part of a view shows while its data is not there. */
-export function Waiting<T>({ result }: { result: Loaded<T> }) {
-  const { t } = useI18n();
+/** What a part of a view shows while its data is not there: a skeleton, or the error. */
+export function Waiting<T>({ result, onRetry }: { result: Loaded<T>; onRetry?: () => void }) {
   if (result.state === "loading") {
-    return <p className="muted">{t("app.loading")}</p>;
+    return <Skeleton />;
   }
   if (result.state === "error") {
-    return (
-      <p className="notice notice--bad" role="alert">
-        {result.status === 0
-          ? t("app.unreachable")
-          : result.status === 404
-            ? t("app.notFound")
-            : t("app.failed")}
-      </p>
-    );
+    return <ErrorMessage status={result.status} onRetry={onRetry} />;
   }
   return null;
 }
