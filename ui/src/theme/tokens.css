@@ -38,7 +38,7 @@
   --color-skeleton: #e6ebe9;
   --color-skeleton-shine: #f4f7f6;
 
-  /* Colour: the side bar (text contrast on it: 13:1 and 7.4:1) */
+  /* Colour: the side bar (text contrast on it: 14.9:1, muted 8.4:1) */
   --color-sidebar: #10221f;
   --color-sidebar-raised: #1a3330;
   --color-sidebar-text: #eef5f3;
