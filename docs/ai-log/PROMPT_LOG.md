@@ -7288,3 +7288,89 @@ Release asset on v2.0.0. Don't upload anything now; I'll attach it when I create
 **Commits and pull requests:** the commit before this entry's commit, and this entry's commit; the pull request is linked in the reply.
 
 **Next step:** Mariam reviews and merges, creates the `v2.0.0` release, attaches the dump, and fills the video link.
+
+## Entry #91
+- **Date and time:** 2026-12-12 14:44 (UTC+02:00)
+- **Phase:** P19 step 1 — the new look, the frame and a Home page
+- **Git branch:** `feat/ui-frame-and-home` (cut from `main` at `98dbadf`; the branch of pull request #62 merged in)
+- **Sent by:** Mariam
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agent. One local model call: the Home page's refusal example, asked once on `lr-dev` through the new question box (`qwen3:8b`, 24.3 s).
+
+**Message:**
+```text
+The dump goes out as a release asset on v2.0.0. Don't upload anything now; I attach it when I create the release.
+Now the front end. I don't like it as it is: it works, but it is empty and it doesn't grab anyone. Every page is a white card with a form and a plain list, and nothing shows at a glance what this product is or what is stored. I want it changed in several steps, each with its own pull request. This message is the first step: the look, the frame around the pages, and a new Home page. Open an issue and a branch as usual.
+What I want it to feel like: a product someone would want to try, not an admin form. Full of the real data, with colour, numbers and things to click on first sight.
+1. The look (all in `tokens.css`, the token check stays)
+
+* Light theme, a dark side bar. Keep the teal as the main colour and add one warm second colour (the orange of the landmark nodes) for highlights and calls to action.
+* A clear type scale with a large page title, more space, rounded cards with a soft shadow, a coloured band or icon on cards so the page is not white on white.
+* Icons as small inline SVGs written by hand in one file. No icon package and no font download.
+* Small motion only where it helps (hover, a card appearing, a counter counting up), switched off when the browser asks for reduced motion.
+
+2. The frame
+
+* A fixed side bar with icon and name for Home, Ask, Search, Graph, Dashboard; the language switch, the signed-in user and sign out at its bottom. On a narrow screen it becomes a top bar with a menu button. In Arabic it sits on the right.
+* Each page gets a header: title, one line that says what the page is for, and its main action.
+* Shared parts built once and used by every page: button, input, select, segmented switch, card, stat tile, badge, tabs, table, empty state, loading skeleton, error message. An empty state always says what to do next and offers something to click; no page may show a bare grey box.
+* The six existing pages move into the frame and use the shared parts. They keep doing exactly what they do today; their own redesign comes in later steps.
+
+3. A new Home page (the first page after sign-in)
+
+* A hero: one large question box, "Ask about rentals in Lebanon", with the RAG / GraphRAG choice next to it. Sending it opens the Ask page with the question running.
+* Example questions as chips to click, in both languages, taken from the kinds our evaluation uses (a single fact, near a landmark, an Arabic one, one that must be refused). Not the 30 evaluation questions word for word.
+* What is stored, as stat tiles with real numbers: listings, sites, passages, graph nodes, graph edges, landmarks and projects, the date of the last crawl.
+* Charts drawn by hand in SVG, no chart package: listings per site, listings per district (top ten), and the median monthly rent per district from the figures `/stats/rents` already gives.
+* The latest listings as six cards: title, price with its period, place, type, size, site badge, a link to the listing page. No photos: we don't store them and we don't load them from the sites.
+* A graph teaser: a small drawn neighbourhood of one landmark (reuse the drawing), with a button to the Graph page.
+* RAG next to GraphRAG in three figures from our evaluation (judge's score, right listings cited on multi-hop, seconds per question), each naming its run, with a line that a full Results page comes later.
+
+If the Home page needs numbers the API does not give today, add one small read-only endpoint for them (signed-in, no contact details, with a unit test and its place in the API docs) rather than counting in the browser. Tell me what you added.
+4. Rules for this step
+
+* Both languages complete, right-to-left correct, the i18n and token checks green, the UI's own tests extended for the new pure functions.
+* No new npm package. If you think one is really needed, stop and ask me with its licence and size.
+* Nothing in retrieval, answering, the graph or the crawl changes. No evaluation is rerun.
+* Keyboard use and contrast: every control reachable by Tab, text contrast kept readable on the dark side bar.
+* Screenshots of the new Home page and of one old page in the new frame, in English and Arabic, in `docs/screenshots/`. Tell me when you need me to sign in for them.
+* The README's screenshots and the report are not updated in this step; that comes at the end, when all pages are settled.
+
+Stop when the pull request is open with CI read once. Tell me: what the Home page shows with its real numbers, any endpoint you added, the bundle size before and after, what you could not do, and which steps of the video now show an older look.
+What comes after this step, so you can build towards it (do not start them): the Ask page with RAG and GraphRAG side by side; Search results as cards and a better listing page; the Dashboard with charts and a Results page for the evaluation; a last pass for Arabic, phone width and the documents.
+Rules as before: decisions in `DECISIONS.md`, the prompt log, real numbers only, say what went wrong, nothing paid, no download without asking, never `docker compose down -v`, no contact details stored or shown, every image rebuilt together.
+```
+
+**Why I asked this:** To make the UI look like a product, starting with its look, a frame around every page and a Home page full of real data.
+
+**What Claude did:**
+- Opened issue #63 and cut `feat/ui-frame-and-home` from `main`. Pull request #62 (entry #90) was still open, so its branch was merged in (not rebased) to keep the log files in order.
+- Added `GET /stats/overview` (read-only, signed-in, counts and names only) with a unit test and a README row; it also names the landmark with most edges for the teaser.
+- Rewrote the theme tokens (light page, dark side bar, teal and the landmark orange, a type scale, shadows, motion off under reduced motion). The one breakpoint lives in `tokens.css` (D-130).
+- Drew 24 icons by hand in `ui/src/ui/icons.tsx`; built the shared parts in `ui/src/ui/parts.tsx` and a hand-drawn SVG bar chart.
+- Put every signed-in page in a frame with a side bar (right in Arabic) and a narrow-screen menu. Home is now `/`; the Dashboard is `/dashboard`.
+- Built the Home page: question box with RAG / GraphRAG and four example chips per language, eight stat tiles, three charts, six latest listings, the drawn neighbourhood of LAU Beirut campus, RAG against GraphRAG with run names.
+- Gave Ask, Search, Graph, Dashboard and the listing page a header and empty states; their behaviour is unchanged.
+- Added UI tests for the new pure functions and a CI step that runs the page-helper tests (CI never ran them before).
+- Rebuilt every image together on `lr-dev` three times and recreated only the app containers; the database container is the same (checked each time). Took four screenshots in the browser pane, where Mariam was still signed in.
+
+**Real numbers on `lr-dev` (from `/stats/overview`):** 3,389 listings (Confidence 1,463, iSOLD 783, PBM 1,143); 5,217 passages (`large`); 3,705 graph nodes; 11,327 edges of the ten types and 2,976 `CO_LISTED` edges apart; 61 landmarks; 17 projects; last completed crawl 2026-12-05 08:06 UTC. Top districts: Beirut 1,210, Metn 992, Keserwan 590. Apartment median rent: Beirut 2,000 USD a month, Baabda 1,600, Metn 1,000.
+
+**Checks:** `npm run check` (tokens, i18n with 378 keys in both files, 13 check tests, 15 page-helper tests, typecheck) and `npm run build` pass; `pytest tests/unit/test_api_access.py` 12 passed; ruff clean. Text contrast computed: side bar 14.9:1, its muted text 8.4:1, the lowest pair 4.7:1.
+
+**Bundle:** before, main JS 246.22 kB (77.59 kB gzip), CSS 8.99 kB (2.13 kB gzip), graph drawing 454.09 kB; after, 276.51 kB (86.56 kB gzip), 27.16 kB (5.13 kB gzip), 454.16 kB.
+
+**What went wrong:**
+- The first image build failed: a new test reads the release notes, which are not in the UI image's build context. It now skips there; CI and a checkout still run it.
+- The first look at the page showed the site names cut off and the bars of one chart starting at different places; fixed by one grid for all rows.
+- The arrows pointed right in Arabic; fixed.
+- The commit that adds the frame imports the Home page, which comes one commit later, so that single commit does not build on its own.
+
+**Questions and answers:** none.
+
+**Outcome:** step 1 of the redesign is built and checked on `lr-dev`; the pull request is open for review.
+
+**Files changed:** `src/crawler/api/{queries/overview.py,queries/__init__.py,routers/search.py,schemas.py}`, `tests/unit/test_api_access.py`, `ui/src/{App.tsx,components.tsx,api/*,i18n/locales/*,styles/app.css,theme/tokens.css,ui/*,views/*}`, `ui/scripts/ask.test.mjs`, `.github/workflows/ci.yml`, `README.md`, `docs/screenshots/23` to `26`, `docs/ai-log/{DECISIONS,PROGRESS,PROMPT_LOG}.md`.
+
+**Commits and pull requests:** the commits of `feat/ui-frame-and-home` up to this entry's commit; the pull request is linked in the reply.
+
+**Next step:** Mariam reviews and merges #62, then this pull request; step 2 is the Ask page with RAG and GraphRAG side by side.
