@@ -1,6 +1,6 @@
 # Progress tracker
 
-Last updated: 2026-12-11 (prompt log entry #86).
+Last updated: 2026-12-12 (prompt log entry #88).
 
 Phase 2 deadline: Saturday 2026-12-19 (D-075). Phase 1 deadline was
 the end of Friday 2026-12-04 (confirmed in entry #19, D-052).
@@ -60,7 +60,7 @@ changes in its section 10. Each work phase has one issue.
 | P15 | Evaluation: 30 questions (Mariam checks), runner, metrics, two chunking settings; first the three answer fixes of entry #76 | B | 1 day + Mariam | done (merged 2026-12-08, `35b3050`); hand check done and reported in entry #78 | [#49](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/49) | [#50](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/50) |
 | P16 | Graph: ontology, extraction, resolution (20 merges, Mariam checks), traversal, updates, graph view | C1–C6 | 2.5 days | done, merged 2026-12-10 | [#51](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/51) | [#52](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/52) |
 | P17 | Bonuses: re-ranker, link-table edges, both measured | A+, C+ | 0.5–1 day | done (merged 2026-12-11, `5090bfe`) | [#53](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/53) | [#54](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/54) |
-| P18 | Comparison, report, video, deliverables | C7, Report, Video | 1 day | in progress: report, video script and dump ready, pull request open for review | [#55](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/55) | — |
+| P18 | Comparison, report, video, deliverables | C7, Report, Video | 1 day | done (merged 2026-12-11, `3cf86a6`); submission preparation in [#57](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/57) | [#55](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/55) | [#56](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/56) |
 
 **Cuts, in order, if time runs short:** 1. the link-table bonus; 2. the
 second chunking setting reduced to one parameter; 3. the graph view at
@@ -70,8 +70,29 @@ pull request first.
 
 ## Current phase
 
-**P18, the report, the video script and the deliverables (entry #86,
-2026-12-11).** Branch `docs/phase2-report`, issue #55, started
+**P18 follow-up: corrections and the submission material (entry #87,
+2026-12-11).** Branch `docs/submission-prep`, issue #57, started
+2026-12-11 23:50.
+
+- Sections 9 and 17 now say who did what (entry #88): a helper
+  (Claude, in a separate session) reviewed each pull request (code
+  read, tests, contact scan, CI) and merged it from Mariam's account;
+  in Phase 1 each time she said so, in Phase 2 with her standing
+  permission once its review passed. Mariam decided each step.
+- Ranges checked: Phase 1 entries 1 to 69 (#67 and #68 left out),
+  Phase 2 entries 70 to 88, D-075 to D-127; 677 unit tests.
+- A marked placeholder `VIDEO-LINK-PLACEHOLDER` in the README and the
+  report header.
+- Draft release notes `docs/report/release-v2.0.0.md`; no tag, no
+  release.
+- The dump command, in PowerShell form, is in the README; tested on
+  2026-12-11 (90,616,843 bytes, no data of `raw_bodies` or `users`).
+
+Next: Mariam reviews the pull request, records the video, fills the
+link, and decides on the tag, the release and where the dump goes.
+
+**Earlier: P18, the report, the video script and the deliverables
+(entry #86, 2026-12-11).** Branch `docs/phase2-report`, issue #55, started
 2026-12-11 19:48.
 
 - **Report:** Part 2 of `docs/report/report.md` (sections 10 to 17),
@@ -90,8 +111,7 @@ pull request first.
   the video's changed-page step; the test listing "Apartment 1" is at
   1,250 a month.
 
-Next: Mariam reviews the pull request, records the video, and decides
-where the dump goes and whether to tag.
+P18 was merged on 2026-12-11 (pull request #56).
 
 **Earlier: P17, the bonuses (entries #82, #83, 2026-12-11).** Branch
 `feat/rerank-and-link-edges`, issue #53, started 2026-12-10 20:45.
