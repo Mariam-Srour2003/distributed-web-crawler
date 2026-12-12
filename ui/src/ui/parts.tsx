@@ -288,7 +288,7 @@ export function StatTile({
         <Icon name={icon} />
       </span>
       <span className="stat-tile__label">{label}</span>
-      <span className="stat-tile__value">
+      <span className={classes("stat-tile__value", text !== undefined && "stat-tile__value--text")}>
         {text ?? (counted === null ? <Skeleton lines={1} /> : number(counted))}
       </span>
       {hint && <span className="stat-tile__hint">{hint}</span>}

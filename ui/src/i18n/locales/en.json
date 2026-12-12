@@ -254,37 +254,13 @@
   },
   "ask": {
     "heading": "Ask about the listings",
-    "intro": "The answer is written by a language model from the listings it finds, and every statement cites its listing. When the listings do not hold the answer, it says so instead of guessing.",
     "question": "Question",
-    "placeholder": "For example: Which furnished studios near LAU Byblos are for rent, and at what price?",
-    "help": "English or Arabic. Answers can take up to a minute: the question waits in a queue for the model.",
-    "submit": "Ask",
     "sending": "Sending…",
-    "answer": "Answer",
     "citations": "Cited listings",
     "otherSources": "Other listings given to the model ({n})",
     "consulted": "Listings that were searched ({n})",
-    "refused": "No answer",
     "figureWarning": "Check these figures: they were not found in the listings cited next to them: {figures}",
-    "dead": "The question could not be answered: the model failed {n} times. It is in the pipeline's dead-letter list.",
     "scores": "fusion {rrf} · keywords {keyword} · vectors {vector}",
-    "meta": "{seconds} s · model {model} · prompt {prompt} · chunks {setting}",
-    "states": {
-      "pending": "Waiting",
-      "queued": "Queued",
-      "in_progress": "Running",
-      "retry_wait": "Retrying",
-      "done": "Done",
-      "dead": "Failed"
-    },
-    "progress": {
-      "pending": "The question waits for the scheduler.",
-      "queued": "The question waits for an answer worker.",
-      "in_progress": "Finding listings and writing the answer…",
-      "retry_wait": "A model call failed ({n} so far). It will be tried again.",
-      "done": "Done.",
-      "dead": "Failed."
-    },
     "refusal": {
       "retrieval": "No listing is close enough to the question, so the model was not asked.",
       "model": "The listings found do not contain the answer.",
@@ -306,7 +282,105 @@
       },
       "listings": "{n} listings",
       "byGraph": "found by the graph",
-      "byText": "found by the text search"
+      "byText": "found by the text search",
+      "open": "Open in the graph",
+      "drawn": "The path drawn: {n} nodes",
+      "capped": "Only the first {n} nodes are drawn.",
+      "inWords": "The same path in words"
+    },
+    "both": {
+      "label": "Both",
+      "hint": "The same question in each mode, side by side",
+      "note": "Both sends the question twice, once in each mode. This machine answers one question at a time, so the second answer starts when the first is done."
+    },
+    "wait": {
+      "steps": {
+        "pending": "Sent",
+        "queued": "In the queue",
+        "in_progress": "Being answered",
+        "retry_wait": "Waiting to retry",
+        "done": "Done"
+      },
+      "seconds": "{n} s so far",
+      "reason": {
+        "scheduler": "The scheduler hands the question to the queue within a few seconds.",
+        "behindOther": "It waits for the other answer: this machine answers one question at a time.",
+        "queue": "It waits for the answer worker.",
+        "running": "Finding the listings and writing the answer; this often takes 20 to 60 seconds.",
+        "retry": "A model call failed ({n} so far); it will be tried again."
+      }
+    },
+    "failed": {
+      "title": "This question could not be answered",
+      "modelDown": "The language model on this machine did not answer ({n} attempts). It may be stopped or out of memory; once it runs again, ask again.",
+      "timeLimit": "The answer took longer than the time limit, {n} times.",
+      "other": "The job failed {n} times. It is in the pipeline's dead-letter list.",
+      "again": "Ask again"
+    },
+    "refusalCard": {
+      "title": "The listings do not hold this",
+      "try": "What you can try:",
+      "inGraph": "Ask in GraphRAG",
+      "inRag": "Ask in RAG",
+      "allSites": "Ask across all sites",
+      "rephrase": "Or name a place, a landmark or a type of property the listings would mention."
+    },
+    "cite": "Source {n}: {title}",
+    "panel": {
+      "open": "Show the passage",
+      "onSite": "Open on the site",
+      "close": "Close the passage",
+      "price": "Price",
+      "priceValue": "{amount} {currency} {period}",
+      "noPeriod": "(no period given)",
+      "place": "Place",
+      "area": "Area",
+      "bedrooms": "Bedrooms",
+      "passage": "The passage given to the model",
+      "marked": "Marked: the words and figures of the answer's sentence that cites this source, where the passage has them.",
+      "listing": "Open the listing"
+    },
+    "how": {
+      "heading": "How this answer was made",
+      "total": "Total",
+      "seconds": "{n} s",
+      "step": "Step: {step}",
+      "model": "Model",
+      "noModel": "none (no model call)",
+      "prompt": "Prompt",
+      "setting": "Chunks",
+      "sites": "Sites searched"
+    },
+    "compare": {
+      "heading": "RAG and GraphRAG on the same question",
+      "final": "Computed from the two stored results.",
+      "filling": "Fills in as each answer arrives.",
+      "outcome": "Result",
+      "seconds": "Time",
+      "sources": "Sources",
+      "cited": "Listings cited",
+      "answered": "Answered",
+      "refused": "Refused",
+      "waiting": "Waiting",
+      "failed": "Failed",
+      "both": "Cited by both ({n})",
+      "onlyRag": "Only by RAG ({n})",
+      "onlyGraph": "Only by GraphRAG ({n})",
+      "computed": "This strip is counted by the page from the two results; no model wrote it."
+    },
+    "missing": {
+      "title": "This answer is not here",
+      "text": "The question does not exist, or another user asked it: each user sees their own questions.",
+      "new": "Ask a new question"
+    },
+    "recent": {
+      "heading": "Your last questions",
+      "note": "Kept in this browser only; each opens its stored answer without asking again."
+    },
+    "empty": {
+      "title": "Ask, or compare the two modes",
+      "text": "Write a question above, or pick an example. Choose Both to see RAG and GraphRAG side by side, with the listings each one cites.",
+      "graph": "Explore the graph instead"
     }
   },
   "graph": {
@@ -444,5 +518,12 @@
     "nothingTitle": "No node found",
     "aloneTitle": "This node has no edges",
     "otherNode": "Look up another node"
+  },
+  "periods": {
+    "month": "per month",
+    "year": "per year",
+    "week": "per week",
+    "day": "per day",
+    "season": "per season"
   }
 }

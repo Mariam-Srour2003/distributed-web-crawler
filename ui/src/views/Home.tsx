@@ -3,30 +3,22 @@
  * is stored in numbers and hand-drawn charts, the latest listings, a small
  * drawn neighbourhood of one landmark, and RAG against GraphRAG.
  */
-import { Suspense, lazy, useMemo, useState } from "react";
-import type { FormEvent } from "react";
+import { Suspense, lazy, useMemo } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
-import { api, ApiError } from "../api";
+import { api } from "../api";
 import type { DocumentSummary, GraphNeighbors, Overview, Page, RentRow } from "../api";
 import { usePlaceName, Waiting } from "../components";
 import { useLoad } from "../hooks";
 import { useI18n } from "../i18n";
-import type { MessageKey } from "../i18n";
 import { BarChart } from "../ui/BarChart";
 import { EVALUATION, percent, rentRows } from "../ui/homeParts";
 import { Icon } from "../ui/icons";
-import { Badge, Button, ButtonLink, Card, EmptyState, ErrorMessage, Segmented, Skeleton, StatTile } from "../ui/parts";
+import { Badge, ButtonLink, Card, EmptyState, ErrorMessage, Skeleton, StatTile } from "../ui/parts";
 import { drawnElements } from "./graphParts";
+import { QuestionBox } from "../ui/QuestionBox";
 
 const GraphCanvas = lazy(() => import("./GraphCanvas"));
-
-const EXAMPLES: MessageKey[] = [
-  "home.examples.single",
-  "home.examples.landmark",
-  "home.examples.otherLanguage",
-  "home.examples.refused",
-];
 
 /** Districts in the rent chart, and the listings a district needs to be in it. */
 const RENT_DISTRICTS = 10;
@@ -37,28 +29,6 @@ const LATEST = 6;
 
 function Hero() {
   const { t } = useI18n();
-  const navigate = useNavigate();
-  const [question, setQuestion] = useState("");
-  const [mode, setMode] = useState<"rag" | "graph">("rag");
-  const [sending, setSending] = useState(false);
-  const [failed, setFailed] = useState<number | null>(null);
-
-  async function submit(event: FormEvent) {
-    event.preventDefault();
-    if (question.trim() === "") {
-      return;
-    }
-    setSending(true);
-    setFailed(null);
-    try {
-      const job = await api.ask(question.trim(), "", mode);
-      navigate(`/ask?id=${job.id}`);
-    } catch (error) {
-      setFailed(error instanceof ApiError ? error.status : 0);
-      setSending(false);
-    }
-  }
-
   return (
     <section className="hero">
       <p className="hero__eyebrow">
@@ -67,56 +37,20 @@ function Hero() {
       </p>
       <h1 className="hero__title">{t("home.title")}</h1>
       <p className="hero__intro">{t("home.intro")}</p>
-      <form className="hero__form" onSubmit={submit}>
-        <label className="visually-hidden" htmlFor="home-question">
-          {t("ask.question")}
-        </label>
-        <input
-          id="home-question"
-          className="hero__input"
-          dir="auto"
-          maxLength={500}
-          placeholder={t("home.placeholder")}
-          value={question}
-          onChange={(event) => setQuestion(event.target.value)}
-        />
-        <Segmented
-          dark
-          label={t("ask.mode")}
-          value={mode}
-          onChange={setMode}
-          options={[
-            { value: "rag", label: t("home.modeRag"), hint: t("ask.modes.rag") },
-            { value: "graph", label: t("home.modeGraph"), hint: t("ask.modes.graph") },
-          ]}
-        />
-        <Button type="submit" variant="warm" icon="arrow" disabled={sending || question.trim() === ""}>
-          {sending ? t("ask.sending") : t("home.ask")}
-        </Button>
-      </form>
-      {failed !== null && <ErrorMessage status={failed} />}
-      <div className="hero__examples">
-        <span className="hero__examples-label">{t("home.tryOne")}</span>
-        <ul className="chips">
-          {EXAMPLES.map((key) => (
-            <li key={key}>
-              <button className="chip chip--hero" type="button" dir="auto" onClick={() => setQuestion(t(key))}>
-                {t(key)}
-              </button>
-            </li>
-          ))}
-        </ul>
-      </div>
+      <QuestionBox hero />
     </section>
   );
 }
 
 function Stored({ overview }: { overview: Overview | null }) {
-  const { t, number, date } = useI18n();
+  const { t, number, language } = useI18n();
+  // The date alone in the tile; the time made it wrap at 800 px (P19 step 2).
   const last =
     overview?.last_crawl_at == null
       ? undefined
-      : date(overview.last_crawl_at);
+      : new Intl.DateTimeFormat(language === "ar" ? "ar-LB-u-nu-latn" : "en-GB", { dateStyle: "medium" }).format(
+          new Date(overview.last_crawl_at),
+        );
   return (
     <section className="tiles" aria-label={t("home.storedHeading")}>
       <StatTile icon="building" label={t("home.stats.listings")} value={overview?.listings} hint={t("home.stats.listingsHint")} />

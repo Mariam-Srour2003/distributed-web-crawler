@@ -402,3 +402,25 @@ export function readRemembered(raw: string | null): Remembered[] {
     return [];
   }
 }
+
+/* --- the price as the site gives it ------------------------------------------- */
+
+export interface GivenPrice {
+  amount: number;
+  currency: string;
+  /** month, year, week, day… as the site gives it; "" when it gives none. */
+  period: string;
+}
+
+/** The listing's price and period as the site wrote them, from its stored fields. */
+export function priceAsGiven(fields: Record<string, unknown> | null | undefined): GivenPrice | null {
+  const amount = fields?.price_amount;
+  if (typeof amount !== "number" || !Number.isFinite(amount)) {
+    return null;
+  }
+  const currency = typeof fields?.price_currency === "string" ? fields.price_currency : "";
+  const given = typeof fields?.price_period === "string" ? fields.price_period : "";
+  // "unknown" is what the parser stores when the site gives no period.
+  const period = given === "unknown" ? "" : given;
+  return { amount, currency, period };
+}

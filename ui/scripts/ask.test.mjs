@@ -12,7 +12,7 @@ import { ASK_STATES, answerParts, isFinished, knownState, refusalKey } from "../
 import { EVALUATION, bars, countUpValue, niceMax, percent, rentRows, ticks } from "../src/ui/homeParts.ts";
 import { ICON_NAMES } from "../src/ui/iconNames.ts";
 import { GRAPH_NODE_TYPES, drawnElements, edgeGroups, lines, nodeLabel, pathDrawing, pathTarget, sourcesFromKey } from "../src/views/graphParts.ts";
-import { addressOf, citedListings, citingSentences, compare, failureKind, markedPassage, readAddress, readFacts, readRemembered, remember, secondsSince, waitReason, waitSteps, whatToTry } from "../src/views/compareParts.ts";
+import { addressOf, citedListings, citingSentences, compare, failureKind, markedPassage, priceAsGiven, readAddress, readFacts, readRemembered, remember, secondsSince, waitReason, waitSteps, whatToTry } from "../src/views/compareParts.ts";
 
 const locales = Object.fromEntries(
   ["en", "ar"].map((language) => [
@@ -51,9 +51,17 @@ test("ask: the page polls until the job is done or dead", () => {
 
 test("ask: every state and refusal has a text in both languages", () => {
   for (const language of ["en", "ar"]) {
-    for (const state of ASK_STATES) {
-      assert.ok(text(language, `ask.states.${state}`), `${language}: ask.states.${state}`);
-      assert.ok(text(language, `ask.progress.${state}`), `${language}: ask.progress.${state}`);
+    for (const state of ASK_STATES.filter((item) => item !== "dead")) {
+      assert.ok(text(language, `ask.wait.steps.${state}`), `${language}: ask.wait.steps.${state}`);
+    }
+    for (const reason of ["scheduler", "behindOther", "queue", "running", "retry"]) {
+      assert.ok(text(language, `ask.wait.reason.${reason}`), `${language}: ask.wait.reason.${reason}`);
+    }
+    for (const kind of ["modelDown", "timeLimit", "other"]) {
+      assert.ok(text(language, `ask.failed.${kind}`), `${language}: ask.failed.${kind}`);
+    }
+    for (const outcome of ["answered", "refused", "waiting", "failed"]) {
+      assert.ok(text(language, `ask.compare.${outcome}`), `${language}: ask.compare.${outcome}`);
     }
     for (const reason of ["retrieval", "model", "no_valid_citation", "unknown", null]) {
       assert.ok(text(language, refusalKey(reason)), `${language}: ${refusalKey(reason)}`);
@@ -64,7 +72,7 @@ test("ask: every state and refusal has a text in both languages", () => {
 });
 
 test("ask: the Arabic texts are Arabic", () => {
-  for (const key of ["ask.heading", "ask.refused", "ask.refusal.model", "nav.ask"]) {
+  for (const key of ["ask.heading", "ask.refusalCard.title", "ask.refusal.model", "ask.both.label", "nav.ask"]) {
     assert.match(text("ar", key), /[؀-ۿ]/, key);
   }
 });
@@ -427,4 +435,16 @@ test("path: a graph answer's path is drawn from the anchor to the cited listings
   assert.deepEqual(pathTarget(12), { kind: "node", id: 12 });
   assert.deepEqual(pathTarget(-500), { kind: "listing", id: 500 });
   assert.equal(pathTarget(-1000000001), null);
+});
+
+test("panel: the price is shown as the site gives it, with its period", () => {
+  assert.deepEqual(priceAsGiven({ price_amount: 48000, price_currency: "USD", price_period: "year", price_monthly: 4000 }), {
+    amount: 48000,
+    currency: "USD",
+    period: "year",
+  });
+  assert.deepEqual(priceAsGiven({ price_amount: 900 }), { amount: 900, currency: "", period: "" });
+  assert.equal(priceAsGiven({ price_amount: 900, price_period: "unknown" }).period, "");
+  assert.equal(priceAsGiven({ price_monthly: 900 }), null);
+  assert.equal(priceAsGiven(null), null);
 });

@@ -25,6 +25,10 @@ export const ICON_NAMES = [
   "inbox",
   "bed",
   "area",
+  "compare",
+  "external",
+  "check",
+  "history",
 ] as const;
 
 export type IconName = (typeof ICON_NAMES)[number];
