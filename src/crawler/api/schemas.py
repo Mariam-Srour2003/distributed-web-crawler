@@ -427,6 +427,11 @@ class DistrictCount(BaseModel):
     listings: int = Field(description="Listings in the district or in a locality inside it.")
 
 
+class NamedNode(BaseModel):
+    id: int
+    name: str
+
+
 class Overview(BaseModel):
     listings: int = Field(description="Current listings of the real sites (removed ones left out).")
     sites: list[SiteCount]
@@ -438,4 +443,7 @@ class Overview(BaseModel):
     graph_link_edges: int = Field(description="Edges of the optional link layer (CO_LISTED).")
     landmarks: int
     projects: int
+    featured_landmark: NamedNode | None = Field(
+        description="The landmark with most edges, for a small drawn example."
+    )
     last_crawl_at: datetime | None = Field(description="End of the last completed crawl.")

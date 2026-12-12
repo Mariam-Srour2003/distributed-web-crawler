@@ -68,6 +68,26 @@ def overview(
         ).all()
     )
     edges = dict(session.execute(text("SELECT type, count(*) FROM kg_edges GROUP BY type")).all())
+    # The landmark with most edges: the Home page draws its neighbourhood.
+    featured = (
+        session.execute(
+            text(
+                """
+                SELECT n.id, n.name
+                FROM kg_nodes n
+                JOIN kg_edges e ON n.id IN (e.source_id, e.target_id)
+                WHERE n.type = 'Landmark' AND n.merged_into IS NULL
+                  AND e.type <> ALL(:link_types)
+                GROUP BY n.id, n.name
+                ORDER BY count(*) DESC, n.name
+                LIMIT 1
+                """
+            ),
+            {"link_types": list(LINK_EDGE_TYPES)},
+        )
+        .mappings()
+        .first()
+    )
     last_crawl = session.execute(
         text(
             "SELECT max(finished_at) FROM crawls WHERE status = 'completed' "
@@ -89,5 +109,6 @@ def overview(
         "graph_link_edges": sum(n for kind, n in edges.items() if kind in LINK_EDGE_TYPES),
         "landmarks": nodes.get("Landmark", 0),
         "projects": nodes.get("Project", 0),
+        "featured_landmark": dict(featured) if featured else None,
         "last_crawl_at": last_crawl,
     }

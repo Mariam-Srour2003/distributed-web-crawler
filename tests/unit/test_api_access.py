@@ -189,6 +189,7 @@ def test_the_overview_is_read_only_aggregate_and_for_the_real_sites(client, monk
             "graph_link_edges": 2,
             "landmarks": 1,
             "projects": 1,
+            "featured_landmark": {"id": 3, "name": "LAU Beirut campus"},
             "last_crawl_at": None,
         }
 
@@ -216,6 +217,7 @@ def test_the_overview_is_read_only_aggregate_and_for_the_real_sites(client, monk
         "graph_link_edges",
         "landmarks",
         "projects",
+        "featured_landmark",
         "last_crawl_at",
     }
     assert client.post("/stats/overview", headers=token("admin")).status_code == 405
