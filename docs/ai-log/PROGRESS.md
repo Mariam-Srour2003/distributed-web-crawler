@@ -61,7 +61,7 @@ changes in its section 10. Each work phase has one issue.
 | P16 | Graph: ontology, extraction, resolution (20 merges, Mariam checks), traversal, updates, graph view | C1–C6 | 2.5 days | done, merged 2026-12-10 | [#51](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/51) | [#52](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/52) |
 | P17 | Bonuses: re-ranker, link-table edges, both measured | A+, C+ | 0.5–1 day | done (merged 2026-12-11, `5090bfe`) | [#53](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/53) | [#54](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/54) |
 | P18 | Comparison, report, video, deliverables | C7, Report, Video | 1 day | done (merged 2026-12-11, `3cf86a6`); submission preparation in [#57](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/57) | [#55](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/55) | [#56](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/56) |
-| P19 | UI redesign in steps: 1. look, frame and Home; 2. Ask side by side; 3. Search cards and the listing page; 4. Dashboard charts and Results; 5. Arabic, phone width, documents | — | — | step 1 in review | [#63](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/63) | linked in entry #91 |
+| P19 | UI redesign in steps: 1. look, frame and Home; 2. Ask side by side; 3. Search cards and the listing page; 4. Dashboard charts and Results; 5. Arabic, phone width, documents | — | — | step 1 merged ([#64](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/64)); step 2 in review | [#63](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/63), [#65](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/65) | step 2 linked in entry #92 |
 
 **Cuts, in order, if time runs short:** 1. the link-table bonus; 2. the
 second chunking setting reduced to one parameter; 3. the graph view at
@@ -71,7 +71,25 @@ pull request first.
 
 ## Current phase
 
-**P19 step 1: the new look, the frame and the Home page (entry #91,
+**P19 step 2: the Ask page with RAG and GraphRAG side by side (entry
+#92, 2026-12-12).** Branch `feat/ui-ask-compare`, issue #65, cut from
+`main` at `61c8c2d` after #62 and #64 were merged.
+
+- One question box for Home and Ask: RAG | GraphRAG | Both, a smaller
+  site filter, example chips, and the last six questions of this
+  browser (D-131).
+- Both: two ordinary `/ask` jobs side by side; the address holds both
+  job numbers; a strip counted from the two results.
+- Answer card with citation chips, a side panel with the marked
+  passage and the listing's facts, sources as cards, the graph path
+  drawn small, "How this answer was made" folded.
+- The wait shows the API's states and seconds; a refusal is a calm
+  card with what to try; a dead job says when the model is down.
+- Home fixes at 800 px; card entrances move without fading.
+- No back-end change. Next: Mariam reviews the pull request; step 3 is
+  Search cards and the listing page.
+
+**Earlier: P19 step 1: the new look, the frame and the Home page (entry #91,
 2026-12-12).** Branch `feat/ui-frame-and-home`, issue #63, started
 2026-12-12 14:44. It contains the branch of pull request #62 (merged
 in, not rebased), so #62 should be merged first.
