@@ -143,6 +143,28 @@ const PATHS: Record<IconName, ReactNode> = {
       <path d="M4.5 9.5h3M9.5 4.5v3M19.5 14.5h-3M14.5 19.5v-3" />
     </>
   ),
+  compare: (
+    <>
+      <rect x="3.5" y="5" width="7.5" height="14" rx="1.5" />
+      <rect x="13" y="5" width="7.5" height="14" rx="1.5" />
+      <path d="M6 9h2.5M15.5 9H18M6 12.5h2.5M15.5 12.5H18" />
+    </>
+  ),
+  external: (
+    <>
+      <path d="M13.5 4.5h6v6" />
+      <path d="m19.5 4.5-8 8" />
+      <path d="M17 14v5.5H4.5V7H10" />
+    </>
+  ),
+  check: <path d="m5 12.5 4.5 4.5L19 7.5" />,
+  history: (
+    <>
+      <path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3L4.5 9" />
+      <path d="M4.5 4.5V9H9" />
+      <path d="M12 8v4.5l3 2" />
+    </>
+  ),
 };
 
 /**

@@ -207,3 +207,118 @@ export function drawnElements<N extends WalkNodeIn, E extends WalkEdgeIn>(
     capped: kept.length < nodes.length,
   };
 }
+
+/* --- the path of a graph answer, drawn small (P19 step 2) ---------------- */
+
+interface PathEntity {
+  node_id: number;
+  type: string;
+  name: string;
+  said: string;
+  role: string;
+}
+
+interface PathSource {
+  n: number;
+  document_id: number;
+  title: string;
+  graph?: { edge: string; edge_id: number; target: string }[];
+}
+
+/** Listings are drawn with this id: minus their document number. */
+export function listingNodeId(documentId: number): number {
+  return -documentId;
+}
+
+/** Ids at or below this are things named by an edge, with no node id in the answer. */
+export const UNNAMED_BASE = -1_000_000_000;
+
+/** What a click on a drawn node of the path opens. */
+export function pathTarget(id: number): { kind: "node"; id: number } | { kind: "listing"; id: number } | null {
+  if (id > 0) {
+    return { kind: "node", id };
+  }
+  if (id > UNNAMED_BASE) {
+    return { kind: "listing", id: -id };
+  }
+  return null;
+}
+
+/** The type of the node an edge type points at. */
+const TARGET_TYPE: Record<string, string> = {
+  LOCATED_IN: "Place",
+  NEAR: "Landmark",
+  IN_PROJECT: "Project",
+  OF_TYPE: "PropertyType",
+  HAS_AMENITY: "Amenity",
+  LISTED_ON: "Site",
+  SAME_PROPERTY_AS: "Listing",
+};
+
+/**
+ * The path a graph answer took, as drawing elements: what the question
+ * named (the anchor in the middle), the listings kept, and the edges
+ * the answer stores for each of them. Only the cited listings are drawn
+ * when the answer cites any, else every source.
+ */
+export function pathDrawing(
+  entities: PathEntity[],
+  sources: PathSource[],
+  citations: number[],
+  language: string,
+  cap: number = 30,
+): Drawing {
+  const cited = new Set(citations);
+  const kept = cited.size > 0 ? sources.filter((source) => cited.has(source.n)) : sources;
+  const anchor = entities.find((entity) => entity.role === "anchor") ?? entities[0];
+  const nodes: (WalkNodeIn & { type: string })[] = [];
+  const edges: WalkEdgeIn[] = [];
+  const byName = new Map<string, number>();
+  for (const entity of entities) {
+    nodes.push({
+      id: entity.node_id,
+      type: entity.type,
+      key: String(entity.node_id),
+      name: entity.name,
+      name_ar: null,
+      depth: entity === anchor ? 0 : 1,
+    });
+    byName.set(entity.name.toLowerCase(), entity.node_id);
+    if (entity.said) {
+      byName.set(entity.said.toLowerCase(), entity.node_id);
+    }
+  }
+  let unnamed = UNNAMED_BASE;
+  const seenEdges = new Set<number>();
+  const seenListings = new Set<number>();
+  for (const source of kept) {
+    const id = listingNodeId(source.document_id);
+    if (!seenListings.has(id)) {
+      seenListings.add(id);
+      nodes.push({ id, type: "Listing", key: String(source.document_id), name: source.title, name_ar: null, depth: 1 });
+    }
+    for (const fact of source.graph ?? []) {
+      if (seenEdges.has(fact.edge_id)) {
+        continue;
+      }
+      seenEdges.add(fact.edge_id);
+      const name = fact.target.toLowerCase();
+      let target = byName.get(name);
+      if (target === undefined) {
+        unnamed -= 1;
+        target = unnamed;
+        byName.set(name, target);
+        nodes.push({
+          id: target,
+          type: TARGET_TYPE[fact.edge] ?? "other",
+          key: fact.target,
+          name: fact.target,
+          name_ar: null,
+          depth: 2,
+        });
+      }
+      edges.push({ id: fact.edge_id, type: fact.edge, source: id, target });
+    }
+  }
+  return drawnElements(nodes, edges, anchor?.node_id ?? 0, language, cap);
+}

@@ -7374,3 +7374,95 @@ Rules as before: decisions in `DECISIONS.md`, the prompt log, real numbers only,
 **Commits and pull requests:** the commits of `feat/ui-frame-and-home` up to this entry's commit; the pull request is linked in the reply.
 
 **Next step:** Mariam reviews and merges #62, then this pull request; step 2 is the Ask page with RAG and GraphRAG side by side.
+
+## Entry #92
+- **Date and time:** 2026-12-12 22:10 (UTC+02:00)
+- **Phase:** P19 step 2 — the Ask page with RAG and GraphRAG side by side
+- **Git branch:** `feat/ui-ask-compare` (cut from `main` at `61c8c2d`)
+- **Sent by:** Mariam
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agent. Local model calls on `lr-dev`: ten answer jobs (33644 to 33653, five questions in Both) with `qwen3:8b`.
+
+**Message:**
+```text
+Step 1 is merged (pull requests #62 and #64). The Home page is what I wanted: it shows what the product is on first sight. Now step 2, the Ask page. Open an issue and a branch as usual.
+Today the Ask page still looks like a form: the RAG / GraphRAG choice is a small drop-down, the wait is a blank status line, and there is no way to see the two modes next to each other. This page is the centre of Phase 2, so it must be the best page.
+1. Asking
+
+* The question box like the Home page's hero, with the mode as a segmented switch: RAG | GraphRAG | Both. The site filter stays, as a smaller control.
+* Example questions as chips in both languages, and the last few questions I asked (from what the API already keeps for my user), each opening its stored answer without asking again.
+* The Home page's question box keeps working, and gets "Both" too.
+
+2. Both: the comparison on screen
+
+* "Both" sends the same question once in each mode and shows the two answers side by side (one under the other on a narrow screen), each filling in as it arrives. The two jobs may run one after the other on this machine; show which one is waiting and why, not a frozen page.
+* Above the two answers, a short comparison strip computed from the two stored results, not written by a model: answered or refused, seconds each took, number of sources, and the listings cited by both, only by RAG, only by GraphRAG.
+* The page's address holds both job numbers, so a comparison can be opened again or shown in the video without asking again.
+* No new back-end job type for this: two ordinary `/ask` jobs. If you need anything from the API that it does not give, tell me before adding it.
+
+3. One answer
+
+* An answer card: the text with numbered citation chips. Clicking a chip opens a side panel with the passage (the cited words marked), the listing's title, price with its period, place, type and site, a link to our listing page and one to the source page. Hover or focus on a chip highlights its source in the list.
+* Sources as cards under the answer, in the order cited; sources retrieved but not cited are shown apart, folded.
+* In graph mode, the path the answer took, drawn small with the same drawing as the Graph page (the thing the question named, the edges followed, the listings kept), with a button "open in the graph". The present text description of the path stays under it.
+* The details that are there today (model, prompt version, timings, mode per source) stay, folded under "How this answer was made".
+
+4. While it waits, and when there is no answer
+
+* The wait shows the steps of the job as they happen, from the states the API already gives (queued, running, waiting to retry, done), with the seconds so far and a skeleton where the answer will be. Do not invent steps the API does not report; if you want finer steps (searching, writing, checking citations), tell me what the job would have to report and I decide.
+* A refusal is a calm card, not an error: "The listings do not hold this", with the reason in plain words (nothing near enough was found, the model said it is not there, no citation held, nothing in the graph), and what to try (the other mode, a wider site filter).
+* A dead job says so plainly and offers to ask again. If the model service is not answering, say that in words a person understands.
+
+5. Small faults from step 1 to fix on the way
+
+* Home, at a width of about 800 px: the rent chart sits alone in a row beside an empty space, the "GraphRAG" label is covered by its bar in the comparison card, and the date in the "Last crawl" tile wraps in large type. Check the Home page at 800, 1024 and 1440 px.
+* The sign-in card looked washed out for a moment after loading in my browser; check that its entrance does not leave it half transparent.
+
+Rules for this step
+
+* Nothing in retrieval, answering or the graph changes; no evaluation is rerun; no prompt changes.
+* No new npm package. Both languages complete, right-to-left correct, tokens and i18n checks green, the pure functions (comparison strip, citation panel data, wait steps) unit-tested.
+* Try it for real on `lr-dev` before you stop: one question in Both that both modes answer, one that RAG refuses and GraphRAG answers, one Arabic question, one that both refuse. Give me the four addresses and what each showed. Ollama must be running for this; tell me if it is not, and do not start anything outside the project yourself.
+* Screenshots of a Both comparison and of the citation panel, English and Arabic, in `docs/screenshots/`. Tell me when you need me to sign in.
+
+Stop when the pull request is open with CI read once. Tell me what the four real questions showed, the bundle size before and after, what you could not do, and which lines of the video script change (do not rewrite the script yet; that comes in the last step).
+Rules as before: decisions in `DECISIONS.md`, the prompt log, real numbers only, say what went wrong, nothing paid, no download without asking, never `docker compose down -v`, no contact details stored or shown, every image rebuilt together.
+```
+
+**Why I asked this:** To make the Ask page the best page of Phase 2: both modes side by side, citations that open their passage, and a wait and a refusal that say what is happening.
+
+**What Claude did:**
+- Opened issue #65 and cut `feat/ui-ask-compare` from `main`.
+- Wrote the pure helpers first, with unit tests (`ui/src/views/compareParts.ts`, `pathDrawing` in `graphParts.ts`): the address, the comparison strip, the facts line, the marked passage, the price as given, the wait steps and reasons, the failure wording, the remembered questions, the path of a graph answer as drawing elements.
+- Built one question box for Home and Ask (`ui/src/ui/QuestionBox.tsx`): RAG | GraphRAG | Both, the site filter as a small control on Ask, example chips, Enter to send.
+- Rebuilt the Ask page (`ui/src/views/Ask.tsx`): one answer or two side by side; the strip; answer cards with citation chips (hover or focus lights the source card); a side panel with the passage, the marked words and the listing's facts, which takes the focus and gives it back on Escape; sources as cards in cited order, the others folded; the graph path drawn small with "Open in the graph", the text path folded under it; "How this answer was made" folded; the wait steps; a calm refusal card; a dead-job card.
+- No API change. The last questions are kept in the browser (D-131), because the API has no list of a user's questions.
+- Fixed the three Home faults at 800 px and made card entrances a movement only (no fade).
+- Rebuilt every image together on `lr-dev` and recreated only the app containers (later only `ui`); the database container is the same (checked each time). Checked Ollama was up (0.40.22) before asking.
+
+**The real questions on `lr-dev` (all in Both, all sites):**
+1. Both answer — `/ask?rag=33644&graph=33645`, "Which apartments are for rent near LAU in Jbeil, and what do they cost?": RAG answered in 76.6 s, 8 sources, 8 listings cited; GraphRAG answered in 77.7 s, 7 sources, 7 cited; 5 cited by both, 3 only by RAG, 2 only by GraphRAG.
+2. RAG refuses, GraphRAG answers — `/ask?rag=33646&graph=33647`, "Which apartments can I rent near Notre Dame University (NDU), and at what rent?": RAG refused (nothing close enough, 30.3 s); GraphRAG answered in 39.4 s with two apartments in Zouk Mosbeh (750 and 500 USD a month), both cited.
+3. Arabic — `/ask?rag=33648&graph=33649`, the Faqra chalets chip: RAG refused (nothing close enough, 13.9 s); GraphRAG answered in Arabic in 79.0 s, 8 sources, 8 cited.
+4. Both refuse — first try `/ask?rag=33650&graph=33651`, the Nabatieh chip: RAG refused (the model found no answer, 87.9 s), but GraphRAG did not refuse: in 0.4 s, with no model call, it said no apartment was reached and showed the one commercial listing it reached, stored as answered with no citation. Second try `/ask?rag=33652&graph=33653`, "What is the rent of a furnished apartment in Hermel?": RAG refused (the model found no answer, 130.5 s); GraphRAG refused (Hermel has no listing in the graph, 8.3 s).
+
+**Checks:** `npm run check` (tokens; i18n with 437 keys in both files; 13 check tests; 28 page-helper tests; typecheck) and `npm run build` pass. In the browser: Home at 800, 1024 and 1440 px (date on one line, rent chart across the row under the other two, "GraphRAG" ends before its bar); the sign-in card fully opaque after load; the citation panel opens at the page's inline end (left in Arabic) and works from the keyboard; a missing job number shows an empty state; at 375 px the two answers stack and the Ask page does not scroll sideways.
+
+**Bundle:** before, main JS 276.51 kB (86.56 kB gzip), CSS 27.16 kB (5.13 kB gzip), graph drawing 454.16 kB; after, 300.41 kB (93.76 kB gzip), 36.72 kB (6.37 kB gzip), 454.16 kB (measured before the last CSS fixes, which add a few lines).
+
+**What went wrong:**
+- The citation panel first opened inside its answer column: the column's entrance animation made it the panel's frame. It is now drawn at the end of the page.
+- The close button and "Show the passage" used the dark side bar's button style and were invisible on white; the strip's "Waiting" badge was white on white. Fixed.
+- At 800 px and at phone width the question box and the list of last questions pushed the page sideways; fixed by keeping each grid column inside its box.
+- The first "both refuse" question (Nabatieh) did not show it: GraphRAG gave its no-model note instead of a refusal.
+- `TZ=Asia/Beirut date` in this Git Bash prints UTC, not Beirut time. The time of this entry is corrected by hand (UTC+2). Times taken that way in earlier entries may be two hours early; they were not checked and are not changed.
+- The Home page still scrolls 10 px sideways at 375 px; left for the phone-width step.
+
+**Questions and answers:** none.
+
+**Outcome:** step 2 of the redesign is built and tried with real questions on `lr-dev`; the pull request is open for review.
+
+**Files changed:** `ui/src/views/{Ask.tsx,askSend.ts,compareParts.ts,graphParts.ts,Home.tsx}`, `ui/src/ui/{QuestionBox.tsx,icons.tsx,iconNames.ts,parts.tsx}`, `ui/src/i18n/locales/{en,ar}.json`, `ui/src/styles/app.css`, `ui/src/theme/tokens.css`, `ui/scripts/ask.test.mjs`, `docs/screenshots/27` to `30`, `docs/ai-log/{DECISIONS,PROGRESS,PROMPT_LOG}.md`.
+
+**Commits and pull requests:** the commits of `feat/ui-ask-compare` up to this entry's commit; the pull request is linked in the reply.
+
+**Next step:** Mariam reviews the pull request; step 3 is Search results as cards and a better listing page.

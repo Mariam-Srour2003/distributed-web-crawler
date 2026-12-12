@@ -3287,3 +3287,53 @@ two answers where the judge differs are in
   featured landmark, the route of the Dashboard).
 - **Prompt log entry:** #91.
 
+
+## D-131 — The Ask page with RAG and GraphRAG side by side (P19 step 2)
+
+- **Date:** 2026-12-12
+- **Question:** How the Ask page compares the two modes, shows a
+  citation and remembers the last questions, without changing the
+  back end.
+- **Options considered:**
+  - "Both": a new job type that answers in both modes, or two ordinary
+    `/ask` jobs. Mariam ruled out the first. The page sends the RAG job
+    and then the graph job; the address is `/ask?rag=<id>&graph=<id>`,
+    so a comparison opens again without asking again. The answer
+    worker runs one job at a time, so the second waits; the page says
+    so ("it waits for the other answer").
+  - The comparison strip: written by a model, or counted by the page
+    from the two stored results. Counted (`compare()` in
+    `ui/src/views/compareParts.ts`): answered or refused, the job's
+    seconds, the number of sources, and the listings cited by both, by
+    RAG only, by GraphRAG only (by document id, cited answers only).
+  - The last questions: a new endpoint that lists a user's jobs, or the
+    browser. The API keeps every job but has no list; Mariam said to
+    ask before adding anything to the API. The page keeps the last six
+    in `localStorage`, one list per user name (the question, the mode
+    and the address only); each opens the stored answer. They show
+    only in the browser where they were asked.
+  - The "cited words" in the citation panel: the API stores no span.
+    The page marks, in the passage, the words (four letters or more,
+    common words left out) and figures (commas ignored) of the answer's
+    sentence that cites the source. This is a reading aid, not proof;
+    the page says what is marked.
+  - The listing's facts in the panel: a RAG source has no facts line,
+    so the panel reads the listing (`GET /documents/{id}`) and shows the
+    price and period as the site gives them (`price_amount`,
+    `price_currency`, `price_period`; "unknown" shown as no period),
+    not the computed monthly figure.
+  - The wait: only the API's states (pending, queued, in progress,
+    retrying, done) with the seconds since the question was sent. No
+    finer step is invented; finer steps (searching, writing, checking
+    citations) would need the job to report them.
+  - A dead job: its last error is put in words; a connection error or
+    an Ollama error reads "the language model on this machine did not
+    answer".
+- **Choice:** as above. The Home hero and the Ask page share one
+  question box (`ui/src/ui/QuestionBox.tsx`) with RAG | GraphRAG | Both.
+- **Reason:** Mariam's brief for step 2 (entry #92): no back-end change,
+  no new package, numbers computed and not written by a model.
+- **Who decided:** Mariam (two ordinary jobs, a computed strip, no API
+  change without asking); Claude (the browser list, the marking rule,
+  reading the listing for the panel, the error wording).
+- **Prompt log entry:** #92.

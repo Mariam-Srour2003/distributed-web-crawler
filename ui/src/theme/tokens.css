@@ -116,6 +116,10 @@
   --tile-min: 10rem;
   --card-min: 17rem;
   --chart-height: 16rem;
+  --panel-width: 30rem;
+  --answer-min: 22rem;
+  --path-height: 16rem;
+  --step-dot: 1.25rem;
   --skeleton-line: 0.875rem;
   --font-family-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
 
@@ -148,6 +152,7 @@
   --page-padding: var(--space-8);
   --hero-padding: var(--space-10);
   --hero-title-size: var(--font-size-xxl);
+  --chart-columns: repeat(2, minmax(0, 1fr));
 }
 
 /* A media query cannot read a custom property, so the breakpoint is
@@ -161,6 +166,13 @@
     --page-padding: var(--space-4);
     --hero-padding: var(--space-6);
     --hero-title-size: var(--font-size-xl);
+  }
+}
+
+/* A phone: one chart per row. */
+@media (max-width: 40rem) {
+  :root {
+    --chart-columns: minmax(0, 1fr);
   }
 }
 

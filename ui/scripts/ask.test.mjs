@@ -11,7 +11,8 @@ import { test } from "node:test";
 import { ASK_STATES, answerParts, isFinished, knownState, refusalKey } from "../src/views/askParts.ts";
 import { EVALUATION, bars, countUpValue, niceMax, percent, rentRows, ticks } from "../src/ui/homeParts.ts";
 import { ICON_NAMES } from "../src/ui/iconNames.ts";
-import { GRAPH_NODE_TYPES, drawnElements, edgeGroups, lines, nodeLabel, sourcesFromKey } from "../src/views/graphParts.ts";
+import { GRAPH_NODE_TYPES, drawnElements, edgeGroups, lines, nodeLabel, pathDrawing, pathTarget, sourcesFromKey } from "../src/views/graphParts.ts";
+import { addressOf, citedListings, citingSentences, compare, failureKind, markedPassage, priceAsGiven, readAddress, readFacts, readRemembered, remember, secondsSince, waitReason, waitSteps, whatToTry } from "../src/views/compareParts.ts";
 
 const locales = Object.fromEntries(
   ["en", "ar"].map((language) => [
@@ -50,9 +51,17 @@ test("ask: the page polls until the job is done or dead", () => {
 
 test("ask: every state and refusal has a text in both languages", () => {
   for (const language of ["en", "ar"]) {
-    for (const state of ASK_STATES) {
-      assert.ok(text(language, `ask.states.${state}`), `${language}: ask.states.${state}`);
-      assert.ok(text(language, `ask.progress.${state}`), `${language}: ask.progress.${state}`);
+    for (const state of ASK_STATES.filter((item) => item !== "dead")) {
+      assert.ok(text(language, `ask.wait.steps.${state}`), `${language}: ask.wait.steps.${state}`);
+    }
+    for (const reason of ["scheduler", "behindOther", "queue", "running", "retry"]) {
+      assert.ok(text(language, `ask.wait.reason.${reason}`), `${language}: ask.wait.reason.${reason}`);
+    }
+    for (const kind of ["modelDown", "timeLimit", "other"]) {
+      assert.ok(text(language, `ask.failed.${kind}`), `${language}: ask.failed.${kind}`);
+    }
+    for (const outcome of ["answered", "refused", "waiting", "failed"]) {
+      assert.ok(text(language, `ask.compare.${outcome}`), `${language}: ask.compare.${outcome}`);
     }
     for (const reason of ["retrieval", "model", "no_valid_citation", "unknown", null]) {
       assert.ok(text(language, refusalKey(reason)), `${language}: ${refusalKey(reason)}`);
@@ -63,7 +72,7 @@ test("ask: every state and refusal has a text in both languages", () => {
 });
 
 test("ask: the Arabic texts are Arabic", () => {
-  for (const key of ["ask.heading", "ask.refused", "ask.refusal.model", "nav.ask"]) {
+  for (const key of ["ask.heading", "ask.refusalCard.title", "ask.refusal.model", "ask.both.label", "nav.ask"]) {
     assert.match(text("ar", key), /[؀-ۿ]/, key);
   }
 });
@@ -271,4 +280,171 @@ test("icons: each name is drawn once, by hand, with no package", () => {
   }
   const packageFile = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
   assert.deepEqual(Object.keys(packageFile.dependencies).sort(), ["cytoscape", "react", "react-dom", "react-router-dom"]);
+});
+
+// --- P19 step 2: the Ask page with both modes ------------------------------
+
+const params = (query) => new URLSearchParams(query);
+
+test("compare: the address holds one answer or both job numbers", () => {
+  assert.deepEqual(readAddress(params("id=12")), { kind: "one", id: 12 });
+  assert.deepEqual(readAddress(params("rag=12&graph=13")), { kind: "both", rag: 12, graph: 13 });
+  assert.deepEqual(readAddress(params("rag=12")), { kind: "one", id: 12 });
+  assert.deepEqual(readAddress(params("id=-4")), { kind: "none" });
+  assert.deepEqual(readAddress(params("id=abc&graph=0")), { kind: "none" });
+  assert.equal(addressOf({ kind: "both", rag: 12, graph: 13 }), "/ask?rag=12&graph=13");
+  assert.equal(addressOf({ kind: "one", id: 7 }), "/ask?id=7");
+  assert.equal(addressOf({ kind: "none" }), "/ask");
+});
+
+const source = (n, document_id, title = `listing ${document_id}`) => ({ n, document_id, title });
+const job = (state, status, citations, sources, seconds = 10) => ({
+  state,
+  seconds,
+  result: status === null ? null : { status, citations, sources },
+});
+
+test("compare: cited listings are counted once, in the order first cited", () => {
+  const result = { status: "answered", citations: [2, 1, 3], sources: [source(1, 10), source(2, 20), source(3, 10)] };
+  assert.deepEqual(citedListings(result).map((item) => item.document_id), [20, 10]);
+  assert.deepEqual(citedListings({ ...result, status: "refused" }), []);
+});
+
+test("compare: listings cited by both, by RAG only and by GraphRAG only", () => {
+  const rag = job("done", "answered", [1, 2], [source(1, 10), source(2, 20), source(3, 30)], 22.4);
+  const graph = job("done", "answered", [1, 2], [source(1, 20), source(2, 40)], 40.3);
+  const strip = compare(rag, graph);
+  assert.deepEqual(strip.both.map((item) => item.document_id), [20]);
+  assert.deepEqual(strip.onlyRag.map((item) => item.document_id), [10]);
+  assert.deepEqual(strip.onlyGraph.map((item) => item.document_id), [40]);
+  assert.deepEqual(strip.rag, { outcome: "answered", seconds: 22.4, sources: 3, cited: 2 });
+  assert.equal(strip.final, true);
+});
+
+test("compare: a refusal, a waiting job and a dead job", () => {
+  const strip = compare(job("done", "refused", [], [source(1, 10)]), job("queued", null, [], []));
+  assert.equal(strip.rag.outcome, "refused");
+  assert.equal(strip.rag.cited, 0);
+  assert.equal(strip.graph.outcome, "waiting");
+  assert.equal(strip.final, false);
+  assert.deepEqual(strip.onlyRag, []);
+  assert.equal(compare(job("dead", null, [], [], null), null).rag.outcome, "failed");
+});
+
+test("panel: the facts line is read part by part", () => {
+  assert.deepEqual(
+    readFacts("type apartment; place Ehden, Zgharta; price 4,500 USD per month; area 160 m²; 2 bedrooms"),
+    { type: "apartment", place: "Ehden, Zgharta", price: "4,500 USD per month", area: "160 m²", bedrooms: "2" },
+  );
+  assert.deepEqual(readFacts(undefined), {});
+  assert.deepEqual(readFacts("price 48,000 USD per year; furnished"), { price: "48,000 USD per year" });
+});
+
+test("panel: the words and figures of the citing sentence are marked in the passage", () => {
+  const answer = "A 200 m² flat costs 1,900 USD in Achrafieh [2]. Another costs 900 USD [1].";
+  assert.deepEqual(citingSentences(answer, 2), ["A 200 m² flat costs 1,900 USD in Achrafieh [2]."]);
+  const marked = markedPassage("Achrafieh: 200 sqm, rent 1900 USD monthly. Also 900 elsewhere.", answer, 2);
+  assert.deepEqual(
+    marked.filter((part) => part.marked).map((part) => part.text),
+    ["Achrafieh", "200", "1900"],
+  );
+  assert.equal(marked.map((part) => part.text).join(""), "Achrafieh: 200 sqm, rent 1900 USD monthly. Also 900 elsewhere.");
+  assert.deepEqual(markedPassage("nothing here", "No marker.", 1), [{ text: "nothing here", marked: false }]);
+});
+
+test("panel: Arabic sentences are marked too", () => {
+  const answer = "شقة في الأشرفية بسعر 1900 دولار [1]، وأخرى [2].";
+  const marked = markedPassage("للإيجار في الأشرفية بسعر 1,900 دولار", answer, 1);
+  assert.deepEqual(marked.filter((part) => part.marked).map((part) => part.text), ["الأشرفية", "1,900 دولار"]);
+});
+
+test("wait: the steps come from the API's states only", () => {
+  assert.deepEqual(waitSteps("queued", 0).map((step) => `${step.key}:${step.state}`), [
+    "pending:passed",
+    "queued:current",
+    "in_progress:coming",
+    "done:coming",
+  ]);
+  assert.deepEqual(waitSteps("retry_wait", 1).map((step) => step.key), [
+    "pending",
+    "queued",
+    "in_progress",
+    "retry_wait",
+    "done",
+  ]);
+  assert.equal(waitSteps("retry_wait", 1)[3].state, "current");
+  const again = waitSteps("in_progress", 2);
+  assert.equal(again.find((step) => step.key === "retry_wait").state, "passed");
+  assert.equal(again.find((step) => step.key === "in_progress").state, "current");
+  assert.ok(waitSteps("done", 1).every((step) => step.state === "passed"));
+  assert.equal(secondsSince("2026-12-12T10:00:00Z", Date.parse("2026-12-12T10:00:42.9Z")), 42);
+  assert.equal(secondsSince("not a date", 0), 0);
+});
+
+test("wait: the second answer of a comparison says it waits for the first", () => {
+  assert.equal(waitReason("queued", "in_progress"), "behindOther");
+  assert.equal(waitReason("pending", "retry_wait"), "behindOther");
+  assert.equal(waitReason("queued", null), "queue");
+  assert.equal(waitReason("pending", "done"), "scheduler");
+  assert.equal(waitReason("in_progress", "queued"), "running");
+  assert.equal(waitReason("retry_wait", null), "retry");
+  assert.equal(waitReason("done", null), null);
+});
+
+test("failure: errors become words a person understands", () => {
+  assert.equal(failureKind("ConnectError: [Errno 111] Connection refused (after 5 attempts)"), "modelDown");
+  assert.equal(failureKind("OllamaError: /api/chat returned 500: out-of-memory"), "modelDown");
+  assert.equal(failureKind("time limit reached"), "timeLimit");
+  assert.equal(failureKind(null), "other");
+  assert.deepEqual(whatToTry("rag", true), ["otherMode", "allSites", "rephrase"]);
+  assert.deepEqual(whatToTry("graph", false), ["otherMode", "rephrase"]);
+});
+
+test("remembered: newest first, one per address, at most six, malformed dropped", () => {
+  const item = (n) => ({ question: `q${n}`, choice: "rag", address: `/ask?id=${n}`, at: "2026-12-12" });
+  let list = [];
+  for (let n = 1; n <= 8; n += 1) {
+    list = remember(list, item(n));
+  }
+  assert.deepEqual(list.map((entry) => entry.question), ["q8", "q7", "q6", "q5", "q4", "q3"]);
+  assert.deepEqual(remember(list, item(5)).map((entry) => entry.question).slice(0, 2), ["q5", "q8"]);
+  assert.equal(remember(list, item(5)).length, 6);
+  assert.deepEqual(readRemembered(JSON.stringify([item(1), { question: 1 }, { ...item(2), address: "https://x" }])), [item(1)]);
+  assert.deepEqual(readRemembered("{bad"), []);
+  assert.deepEqual(readRemembered(null), []);
+});
+
+test("path: a graph answer's path is drawn from the anchor to the cited listings", () => {
+  const entities = [
+    { node_id: 12, type: "Place", name: "Zgharta", said: "zgharta", role: "anchor" },
+    { node_id: 1003, type: "PropertyType", name: "villa", said: "villa", role: "preference" },
+  ];
+  const sources = [
+    { n: 1, document_id: 500, title: "Office in Zgharta", graph: [{ edge: "LOCATED_IN", edge_id: 9, target: "Zgharta Town" }] },
+    { n: 2, document_id: 501, title: "Flat in Ehden", graph: [{ edge: "LOCATED_IN", edge_id: 8, target: "zgharta" }] },
+  ];
+  const drawing = pathDrawing(entities, sources, [1], "en");
+  assert.deepEqual(drawing.nodes.map((node) => node.data.node), [12, 1003, -500, -1000000001]);
+  assert.equal(drawing.nodes[0].data.start, true);
+  assert.deepEqual(drawing.edges.map((edge) => [edge.data.source, edge.data.target, edge.data.type]), [
+    ["n-500", "n-1000000001", "LOCATED_IN"],
+  ]);
+  // No citation: every source is drawn, and a target named like an entity joins it.
+  const all = pathDrawing(entities, sources, [], "en");
+  assert.ok(all.edges.some((edge) => edge.data.source === "n-501" && edge.data.target === "n12"));
+  assert.deepEqual(pathTarget(12), { kind: "node", id: 12 });
+  assert.deepEqual(pathTarget(-500), { kind: "listing", id: 500 });
+  assert.equal(pathTarget(-1000000001), null);
+});
+
+test("panel: the price is shown as the site gives it, with its period", () => {
+  assert.deepEqual(priceAsGiven({ price_amount: 48000, price_currency: "USD", price_period: "year", price_monthly: 4000 }), {
+    amount: 48000,
+    currency: "USD",
+    period: "year",
+  });
+  assert.deepEqual(priceAsGiven({ price_amount: 900 }), { amount: 900, currency: "", period: "" });
+  assert.equal(priceAsGiven({ price_amount: 900, price_period: "unknown" }).period, "");
+  assert.equal(priceAsGiven({ price_monthly: 900 }), null);
+  assert.equal(priceAsGiven(null), null);
 });
