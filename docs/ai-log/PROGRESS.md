@@ -1,6 +1,6 @@
 # Progress tracker
 
-Last updated: 2026-12-11 (prompt log entry #87).
+Last updated: 2026-12-12 (prompt log entry #88).
 
 Phase 2 deadline: Saturday 2026-12-19 (D-075). Phase 1 deadline was
 the end of Friday 2026-12-04 (confirmed in entry #19, D-052).
@@ -74,10 +74,13 @@ pull request first.
 2026-12-11).** Branch `docs/submission-prep`, issue #57, started
 2026-12-11 23:50.
 
-- Section 17 now says each pull request was reviewed by Mariam with a
-  helper (code read, tests, contact scan, CI) and merged by her.
+- Sections 9 and 17 now say who did what (entry #88): a helper
+  (Claude, in a separate session) reviewed each pull request (code
+  read, tests, contact scan, CI) and merged it from Mariam's account;
+  in Phase 1 each time she said so, in Phase 2 with her standing
+  permission once its review passed. Mariam decided each step.
 - Ranges checked: Phase 1 entries 1 to 69 (#67 and #68 left out),
-  Phase 2 entries 70 to 87, D-075 to D-127; 677 unit tests.
+  Phase 2 entries 70 to 88, D-075 to D-127; 677 unit tests.
 - A marked placeholder `VIDEO-LINK-PLACEHOLDER` in the README and the
   report header.
 - Draft release notes `docs/report/release-v2.0.0.md`; no tag, no

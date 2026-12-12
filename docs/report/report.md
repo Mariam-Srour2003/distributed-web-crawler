@@ -480,8 +480,11 @@ Code). Every prompt is recorded word for word with what was done in
 response (`docs/ai-log/PROMPT_LOG.md`, entries 1 to 69; #67 and #68
 were left out, with a note in the log), every
 significant decision with its options and reason (`DECISIONS.md`, D-001
-to D-074), and each phase has an issue and a pull request reviewed and
-merged by the author. CI runs the linter, 398 unit tests, the UI checks,
+to D-074), and each phase has an issue and a pull request. A helper
+(Claude, in a separate session) reviewed each pull request: it read
+the code and ran the tests, the contact scan and CI. The same helper
+merged it from Mariam's GitHub account, each time she said so; she
+decided each step and read its reports. CI runs the linter, 398 unit tests, the UI checks,
 the container builds and the scenario suite (69 scenarios; the
 autoscaler's 2 slower scenarios and its kill script run apart) on every
 push.
@@ -1161,13 +1164,15 @@ string. What was missing, and what was done:
 
 ### How Phase 2 was done
 
-The same way as Phase 1:
+As in Phase 1, except that the merges had standing permission:
 
 - one issue and one pull request per work phase (P11 to P18, and one
-  more for these corrections and the release notes). Mariam reviewed
-  each pull request with a helper (Claude): the code read, the tests,
-  the contact scan and CI. She merged each one herself;
-- every prompt in `docs/ai-log/PROMPT_LOG.md` (entries 70 to 87);
+  more for these corrections and the release notes). A helper (Claude,
+  in a separate session) reviewed each pull request: it read the code
+  and ran the tests, the contact scan and CI. It then merged the pull
+  request from Mariam's GitHub account, as she had asked, once its
+  review passed. Mariam decided each step and read its reports;
+- every prompt in `docs/ai-log/PROMPT_LOG.md` (entries 70 to 88);
 - every decision with its options in `DECISIONS.md` (D-075 to D-127).
 
 CI runs the linter, 677 unit tests, the UI checks, the container
