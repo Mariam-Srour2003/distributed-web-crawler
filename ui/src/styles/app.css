@@ -2872,3 +2872,14 @@ a:focus-visible {
 .timeline__field {
   font-weight: var(--font-weight-bold);
 }
+
+/* "Probably the same property": the sentence, then the resolver's reason, small and muted. */
+.graph-fact__sentence {
+  margin: 0;
+}
+
+.graph-fact__rule {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  overflow-wrap: anywhere;
+}

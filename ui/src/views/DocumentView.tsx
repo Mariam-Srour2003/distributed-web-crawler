@@ -27,8 +27,8 @@ import { Icon } from "../ui/icons";
 import type { IconName } from "../ui/iconNames";
 import { ListingCard, Price, TYPE_ICON } from "../ui/ListingCard";
 import { Badge, Button, ButtonLink, Card, EmptyState, Skeleton } from "../ui/parts";
-import { GRAPH_GROUPS, graphFacts, plainChanges, seenAndChanged, typeGroup } from "./searchParts";
-import type { GraphFact, GraphGroupKey } from "./searchParts";
+import { GRAPH_GROUPS, agreedFacts, graphFacts, plainChanges, ruleReason, seenAndChanged, typeGroup } from "./searchParts";
+import type { AgreeKey, GraphFact, GraphGroupKey } from "./searchParts";
 
 const SIMILAR = 4;
 
@@ -242,6 +242,68 @@ const GROUP_ICON: Record<GraphGroupKey, IconName> = {
   SAME_PROPERTY_AS: "link",
 };
 
+/**
+ * "Probably the same property", in words: what this listing and the
+ * other one both state alike (from their stored fields), with the
+ * resolver's own reason in small muted text.
+ */
+function SameProperty({ fact, self, siteNames }: { fact: GraphFact; self: DocumentDetail; siteNames: Map<string, string> }) {
+  const { t, label, number } = useI18n();
+  const placeName = usePlaceName();
+  const [other] = useLoad<DocumentDetail | null>(
+    () => (fact.document === null ? Promise.resolve(null) : api.document(fact.document, null)),
+    [fact.document],
+  );
+  const stored = fact.rests.map(ruleReason);
+  const value = (key: AgreeKey): string => {
+    switch (key) {
+      case "type":
+        return label("types", self.property_type ?? "");
+      case "place":
+        return placeName(self.place) ?? "";
+      case "area":
+        return t("listing.graph.same.area", { n: number(self.area_m2 ?? 0) });
+      case "price":
+        return t("listing.graph.same.price", { n: number(Math.round(self.price_monthly ?? 0)) });
+      case "bedrooms":
+        return t("listing.graph.same.bedrooms", { n: number(self.bedrooms ?? 0) });
+    }
+  };
+  return (
+    <li className="graph-fact">
+      <div className="graph-fact__head">
+        <Link to={`/documents/${fact.document}`} dir="auto">
+          {(other.state === "ready" && other.data?.title) || fact.name}
+        </Link>
+      </div>
+      {other.state !== "ready" ? (
+        <Skeleton lines={1} />
+      ) : other.data === null ? null : (
+        (() => {
+          const agreed = agreedFacts(self, other.data);
+          const sites = {
+            a: siteNames.get(self.site) ?? self.site,
+            b: siteNames.get(other.data.site) ?? other.data.site,
+          };
+          return (
+            <p className="graph-fact__sentence">
+              {agreed.length > 0
+                ? t("listing.graph.same.agree", { ...sites, facts: agreed.map(value).join(t("listing.graph.same.joiner")) })
+                : t("listing.graph.same.none", sites)}
+            </p>
+          );
+        })()
+      )}
+      {stored.map((item) => (
+        <p key={item.reason} className="graph-fact__rule muted" dir="ltr">
+          {item.rule !== null && <span>{t("listing.graph.same.rule", { rule: item.rule })} </span>}
+          {item.reason}
+        </p>
+      ))}
+    </li>
+  );
+}
+
 function FactLine({ fact, group }: { fact: GraphFact; group: GraphGroupKey }) {
   const { t, language } = useI18n();
   const name = (language === "ar" && fact.name_ar) || fact.name;
@@ -277,7 +339,16 @@ function FactLine({ fact, group }: { fact: GraphFact; group: GraphGroupKey }) {
   );
 }
 
-function InGraph({ documentId, onNode }: { documentId: number; onNode: (id: number | null) => void }) {
+function InGraph({
+  document,
+  siteNames,
+  onNode,
+}: {
+  document: DocumentDetail;
+  siteNames: Map<string, string>;
+  onNode: (id: number | null) => void;
+}) {
+  const documentId = document.id;
   const { t, number } = useI18n();
   const [found] = useLoad<{ node: number | null; walk: GraphNeighbors | null }>(async () => {
     const nodes = await api.graphNodes(String(documentId), "Listing");
@@ -321,9 +392,13 @@ function InGraph({ documentId, onNode }: { documentId: number; onNode: (id: numb
                         <span className="muted"> ({number(facts[group].length)})</span>
                       </h3>
                       <ul className="graph-group__list">
-                        {facts[group].map((fact) => (
-                          <FactLine key={fact.edge} fact={fact} group={group} />
-                        ))}
+                        {facts[group].map((fact) =>
+                          group === "SAME_PROPERTY_AS" && fact.document !== null ? (
+                            <SameProperty key={fact.edge} fact={fact} self={document} siteNames={siteNames} />
+                          ) : (
+                            <FactLine key={fact.edge} fact={fact} group={group} />
+                          ),
+                        )}
                       </ul>
                     </section>
                   ))}
@@ -600,7 +675,7 @@ export function DocumentView() {
           {hasRemovedMark && <p className="muted">{t("document.contactsNote")}</p>}
           <Blocks blocks={document.blocks} />
         </Card>
-        <InGraph documentId={document.id} onNode={setGraphNode} />
+        <InGraph document={document} siteNames={siteNames} onNode={setGraphNode} />
       </div>
 
       <Card icon="history" tone="warm" title={t("document.history")}>

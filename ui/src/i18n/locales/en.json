@@ -324,6 +324,15 @@
         "IN_PROJECT": "Project",
         "HAS_AMENITY": "Amenities",
         "SAME_PROPERTY_AS": "Probably the same property on another site"
+      },
+      "same": {
+        "agree": "{a} and {b} state the same: {facts}.",
+        "none": "{a} and {b} share no stated field now; the link was made when they did.",
+        "joiner": ", ",
+        "area": "{n} m²",
+        "price": "{n} USD a month",
+        "bedrooms": "{n} bedrooms",
+        "rule": "Rule {rule}:"
       }
     },
     "similar": {

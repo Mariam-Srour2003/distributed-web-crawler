@@ -4,6 +4,7 @@ import { test } from "node:test";
 
 import {
   activeFilters,
+  agreedFacts,
   askAddress,
   change,
   documentsSort,
@@ -15,6 +16,7 @@ import {
   priceShown,
   readCriteria,
   readView,
+  ruleReason,
   seenAndChanged,
   sortsOffered,
   toAddress,
@@ -227,4 +229,20 @@ test("versions: the price first, no change that is not one, first seen and last 
   assert.deepEqual(seenAndChanged(versions), { first: "2026-11-02T08:00:00Z", changed: "2026-12-12T08:00:00Z" });
   assert.deepEqual(seenAndChanged([versions[1]]), { first: "2026-11-02T08:00:00Z", changed: null });
   assert.deepEqual(seenAndChanged([]), { first: null, changed: null });
+});
+
+test("two listings agree only on the fields both state alike", () => {
+  const a = { property_type: "apartment", place: { id: 7 }, area_m2: 250, price_monthly: 1200, bedrooms: 3 };
+  const b = { property_type: "apartment", place: { id: 7 }, area_m2: 250, price_monthly: 1200.4, bedrooms: null };
+  assert.deepEqual(agreedFacts(a, b), ["type", "place", "area", "price"]);
+  assert.deepEqual(agreedFacts(a, { ...b, place: { id: 8 }, area_m2: 240 }), ["type", "price"]);
+  assert.deepEqual(agreedFacts({ ...a, property_type: null }, b).includes("type"), false);
+});
+
+test("the rule's name is taken out of its reason", () => {
+  assert.deepEqual(ruleReason("resolver rule same_property: pbm 1359 and isold 2146: both of type apartment"), {
+    rule: "same_property",
+    reason: "pbm 1359 and isold 2146: both of type apartment",
+  });
+  assert.deepEqual(ruleReason("2 minutes away"), { rule: null, reason: "2 minutes away" });
 });
