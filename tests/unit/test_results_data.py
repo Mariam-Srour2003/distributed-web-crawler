@@ -28,12 +28,12 @@ def _seconds(run: dict) -> str:
     return f"{both['mean']} / {both['median']}"
 
 
-def test_the_committed_file_is_what_the_runs_give():
+def test_the_committed_files_are_what_the_runs_give():
     script = _script()
-    committed = script.OUT.read_text(encoding="utf-8")
-    assert committed == script.text(script.build()), (
-        "ui/src/data/results.json is out of date: run python scripts/results_data.py"
-    )
+    for path, wanted in script.outputs().items():
+        assert path.read_text(encoding="utf-8") == wanted, (
+            f"{path.name} is out of date: run python scripts/results_data.py"
+        )
 
 
 def test_the_report_states_the_figures_the_runs_give():

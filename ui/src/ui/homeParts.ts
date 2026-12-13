@@ -76,11 +76,3 @@ export function percent(part: number, whole: number): number {
   return whole <= 0 ? 0 : Math.round((100 * part) / whole);
 }
 
-/**
- * RAG against GraphRAG, from the committed evaluation runs (30 questions,
- * docs/evidence/evaluation.md). Graph run 1 is the hand-checked one.
- */
-export const EVALUATION = {
-  rag: { run: "large-b5ec7f7997", date: "2026-12-08", judge: 58, multiHopCited: [9, 25], seconds: 22.4 },
-  graph: { run: "graph-large-d937523658", date: "2026-12-09", judge: 65, multiHopCited: [17, 21], seconds: 40.3 },
-} as const;

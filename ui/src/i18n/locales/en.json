@@ -25,7 +25,8 @@
     "main": "Main navigation",
     "ask": "Ask",
     "graph": "Graph",
-    "home": "Home"
+    "home": "Home",
+    "results": "Results"
   },
   "roles": {
     "admin": "admin",
@@ -623,7 +624,7 @@
       "ofN": "{part} of {whole}",
       "lowerBetter": "lower is better",
       "runs": "RAG: run {rag} ({ragDate}). GraphRAG: run {graph} ({graphDate}). The judge is the same model that wrote the answers.",
-      "later": "A full Results page comes later."
+      "all": "See all results"
     }
   },
   "pages": {
@@ -639,7 +640,8 @@
     "noResultsTitle": "No listing matches",
     "nothingTitle": "No node found",
     "aloneTitle": "This node has no edges",
-    "otherNode": "Look up another node"
+    "otherNode": "Look up another node",
+    "results": "How RAG and GraphRAG answered the 30 test questions, from the evaluation runs committed in the repository."
   },
   "periods": {
     "month": "per month",
@@ -647,5 +649,143 @@
     "week": "per week",
     "day": "per day",
     "season": "per season"
+  },
+  "evalRuns": {
+    "rag": "RAG",
+    "small": "RAG, small chunks",
+    "graph1": "GraphRAG, run 1",
+    "graph2": "GraphRAG, run 2",
+    "rerankOff": "RAG, re-ranker off",
+    "rerankOn": "RAG, re-ranker on"
+  },
+  "evalCategories": {
+    "all": "All questions",
+    "single_fact": "Single fact",
+    "multi_source": "Multi-source",
+    "multi_hop": "Multi-hop",
+    "listing": "Listing",
+    "unanswerable": "Unanswerable"
+  },
+  "results": {
+    "title": "Results",
+    "action": "Ask a question",
+    "pct": "{n}%",
+    "ofN": "{part} of {whole}",
+    "meanMedian": "{mean} / {median}",
+    "meanMax": "{mean} / {max}",
+    "categoryCount": "{name}: {n}",
+    "refused": "refused",
+    "measured": {
+      "title": "What was measured",
+      "line": "{questions} questions in {categories} categories, asked through the API. One local model, {model}, wrote every answer and also judged them, so the judge is likely too kind; two runs were also checked by hand.",
+      "runsCaption": "The runs, as stored in eval/results/",
+      "run": "Run",
+      "folder": "Folder",
+      "date": "Date",
+      "prompt": "Answer prompt",
+      "hand": "Hand-checked",
+      "yes": "Yes, {n} answers",
+      "no": "No"
+    },
+    "score": {
+      "title": "The judge's score, RAG against GraphRAG",
+      "graphRun": "GraphRAG run shown",
+      "note": "Score: correct 1, partly 0.5, wrong 0. An answerable question that was refused counts as wrong; an unanswerable one counts as correct only when it was refused.",
+      "both": "The two GraphRAG runs differ by category; switch between them above. Overall: run 1 {a}, run 2 {b}."
+    },
+    "table": {
+      "title": "Retrieval, refusals and time",
+      "measure": "Measure",
+      "recall": "Recall@5: expected listings in the top five (answerable questions)",
+      "wrongly": "Answerable questions wrongly refused",
+      "unanswerable": "Unanswerable questions refused",
+      "seconds": "Seconds per answer, mean / median (question to stored answer)"
+    },
+    "multi": {
+      "title": "Multi-hop: the right listings, details left out",
+      "correct": "Fully correct, by the judge",
+      "cited": "Expected listings among those cited",
+      "reason1": "The graph walk found the right listings and dropped RAG's citations of listings in the wrong place.",
+      "reason2": "The judge still gave “partly” for a detail left out, such as the bedrooms or the payment terms; by hand, the multi-hop answers checked in GraphRAG run 1 are correct.",
+      "reason3": "The model's edges are incomplete, and most questions are short chains (a landmark, then the listings near it), which RAG often finds by their text.",
+      "source": "The reasons are those of the report, section 14."
+    },
+    "hand": {
+      "title": "The hand checks",
+      "intro": "Ten answers per checked run, chosen by a rule fixed before the runs. The marks were made with a helper, then read and approved by Mariam.",
+      "verdicts": "Verdicts by hand",
+      "verdictsValue": "{c} correct, {p} partly, {w} wrong",
+      "handScore": "Hand score",
+      "judgeScore": "The judge's score on the same ten",
+      "precision": "Cited sources that hold their statement",
+      "period": "Period (month or year) right",
+      "agree": "Judge agrees with the hand check",
+      "notChecked": "Not hand-checked: {runs}."
+    },
+    "bonus": {
+      "off": "Off",
+      "on": "On",
+      "rerank": {
+        "title": "Re-ranker, off against on",
+        "intro": "bge-reranker-v2-m3 re-orders the first 20 candidates before the answer is written. Both runs: the same 30 questions, the same day and commit.",
+        "recall": "Recall@5, all answerable questions",
+        "multiRecall": "Recall@5, multi-hop",
+        "score": "The judge's score",
+        "wrongly": "Answerable questions wrongly refused",
+        "steps": "Seconds per question: the job's own steps, mean / median",
+        "rerank": "Of which re-ranking, mean / max",
+        "stepsNote": "Time is the sum of each job's own steps (embed, retrieve, re-rank, write): the end-to-end time of the run without the re-ranker includes one job's 47-minute wait."
+      },
+      "link": {
+        "title": "Link-table edges, off against on",
+        "intro": "An optional layer of CO_LISTED edges from the sites' list pages, counted apart from the ten edge types. Answer prompt {prompt}.",
+        "recall": "Recall@5, {n} answerable questions (no model call)",
+        "seconds": "Seconds per answer on the {n} questions it touches, mean / median",
+        "same": "Verdicts on the {n} questions it touches ({ids}): the same with the layer off and on.",
+        "changed": "Verdicts that changed with the layer on: {ids}.",
+        "reading": "It changes nothing but time."
+      }
+    },
+    "questions": {
+      "title": "The questions, one by one",
+      "filter": "Category",
+      "all": "All ({n})",
+      "id": "Id",
+      "question": "Question",
+      "open": "Show the stored answers of {id}",
+      "legend": "✓ correct · ½ partly · ✗ wrong · – not judged. “refused” marks a refusal. Open a question to read each run's stored answer."
+    },
+    "verdict": {
+      "correct": "Correct",
+      "partly_correct": "Partly correct",
+      "wrong": "Wrong",
+      "none": "Not judged"
+    },
+    "answer": {
+      "run": "Run shown",
+      "judge": "Verdict: {verdict}",
+      "hand": "by hand: {verdict}",
+      "seconds": "{n} s",
+      "empty": "This run holds no answer to this question.",
+      "refusal": "Refused: {reason}.",
+      "refusals": {
+        "retrieval": "nothing close enough was found",
+        "model": "the model said the sources do not hold it"
+      },
+      "citations": "Cited sources",
+      "none": "No source cited.",
+      "listing": "Listing {id}"
+    },
+    "limits": {
+      "title": "Limits",
+      "judge": "The judge is {model}, the model that wrote the answers: it is likely too kind. It agreed with the hand check on {a} (RAG) and {b} (GraphRAG run 1) of the answers it graded.",
+      "noise": "Two RAG runs of the same setting gave {a} and {b} ({ra}, {rb}); {moved} of {n} verdicts moved. A difference of one or two verdicts is noise.",
+      "small": "{n} questions and one run per configuration: a small evaluation.",
+      "graph2": "GraphRAG run 2 ({folder}) ran on an older graph, without the 19 entries of the second seed check, and was not run again.",
+      "prompts": "The graph runs used the answer prompts {p1} and {p2}; no full run was made with the prompt the code uses now.",
+      "recall": "The recall of the graph extraction (the links the model did not read) was not measured on the whole data.",
+      "notChecked": "Not hand-checked: {runs}.",
+      "source": "The limits are those of the report, sections 14 and 17."
+    }
   }
 }

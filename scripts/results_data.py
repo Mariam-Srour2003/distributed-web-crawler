@@ -33,6 +33,8 @@ from crawler.evaluation.report import (  # noqa: E402
 )
 
 OUT = ROOT / "ui" / "src" / "data" / "results.json"
+# The three figures of the Home page, small, so Home does not load every stored answer.
+OUT_HOME = ROOT / "ui" / "src" / "data" / "results-home.json"
 RESULTS = ROOT / "eval" / "results"
 LINK = ROOT / "eval" / "extra" / "link-layer"
 
@@ -222,22 +224,49 @@ def build() -> dict[str, Any]:
     }
 
 
+def home(data: dict[str, Any]) -> dict[str, Any]:
+    """RAG against the first graph run (the hand-checked one), as on the Home page."""
+    runs = {run["role"]: run for run in data["runs"]}
+
+    def side(role: str) -> dict[str, Any]:
+        run = runs[role]
+        return {
+            "folder": run["folder"],
+            "date": run["date"],
+            "score": run["categories"]["all"]["score"],
+            "multiHop": run["multiHop"],
+            "seconds": run["categories"]["all"]["seconds"]["mean"],
+        }
+
+    return {"about": data["about"], "rag": side("rag"), "graph": side("graph1")}
+
+
+def outputs() -> dict[Path, str]:
+    data = build()
+    return {OUT: text(data), OUT_HOME: text(home(data))}
+
+
 def text(data: dict[str, Any]) -> str:
     return json.dumps(data, ensure_ascii=False, indent=1) + "\n"
 
 
 def main() -> int:
-    wanted = text(build())
+    wanted = outputs()
     if "--check" in sys.argv:
-        current = OUT.read_text(encoding="utf-8") if OUT.exists() else ""
-        if current != wanted:
-            print(f"{OUT.relative_to(ROOT)} is out of date: run python scripts/results_data.py")
-            return 1
-        print("results data matches eval/")
-        return 0
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(wanted, encoding="utf-8", newline="\n")
-    print(f"wrote {OUT.relative_to(ROOT)} ({len(wanted.encode('utf-8'))} bytes)")
+        stale = [
+            path
+            for path, content in wanted.items()
+            if not path.exists() or path.read_text(encoding="utf-8") != content
+        ]
+        for path in stale:
+            print(f"{path.relative_to(ROOT)} is out of date: run python scripts/results_data.py")
+        if not stale:
+            print("results data matches eval/")
+        return 1 if stale else 0
+    for path, content in wanted.items():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content, encoding="utf-8", newline="\n")
+        print(f"wrote {path.relative_to(ROOT)} ({len(content.encode('utf-8'))} bytes)")
     return 0
 
 

@@ -29,6 +29,9 @@ export const ICON_NAMES = [
   "external",
   "check",
   "history",
+  "list",
+  "chevronDown",
+  "chevronUp",
 ] as const;
 
 export type IconName = (typeof ICON_NAMES)[number];

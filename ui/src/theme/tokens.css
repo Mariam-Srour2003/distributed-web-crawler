@@ -70,6 +70,11 @@
   --color-chart-2: #c2410c;
   --color-chart-3: #1d4ed8;
   --color-chart-grid: #e4e9e7;
+  /* The two series of the Results chart: checked with the dataviz palette
+     validator (lightness, chroma, colour-blind and normal-vision separation,
+     contrast on white): all pass. */
+  --color-series-rag: #0d9488;
+  --color-series-graph: #c2410c;
   --color-hero-from: #0b6e69;
   --color-hero-to: #0f3d3a;
   --color-hero-text: #ffffff;
@@ -135,6 +140,8 @@
   --tile-min: 10rem;
   --card-min: 17rem;
   --chart-height: 16rem;
+  --swatch-size: 0.75rem;
+  --results-label: 9rem;
   --panel-width: 30rem;
   --answer-min: 22rem;
   --path-height: 16rem;

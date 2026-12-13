@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
 import { BrowserRouter, NavLink, Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
 
 import { useAuth } from "./auth";
@@ -6,7 +6,7 @@ import { useI18n } from "./i18n";
 import type { MessageKey } from "./i18n";
 import { Icon } from "./ui/icons";
 import type { IconName } from "./ui/icons";
-import { Button, ButtonLink, EmptyState } from "./ui/parts";
+import { Button, ButtonLink, EmptyState, Skeleton } from "./ui/parts";
 import { Ask } from "./views/Ask";
 import { Dashboard } from "./views/Dashboard";
 import { DocumentView } from "./views/DocumentView";
@@ -14,6 +14,10 @@ import { Graph } from "./views/Graph";
 import { Home } from "./views/Home";
 import { Login } from "./views/Login";
 import { Search } from "./views/Search";
+
+// The Results page carries every stored answer of the evaluation (about
+// 140 kB of data): it is loaded only when it is opened.
+const Results = lazy(() => import("./views/Results").then((module) => ({ default: module.Results })));
 
 function LanguageButton({ dark }: { dark?: boolean }) {
   const { language, setLanguage, t } = useI18n();
@@ -35,6 +39,7 @@ const PAGES: { to: string; icon: IconName; key: MessageKey; end?: boolean }[] = 
   { to: "/search", icon: "search", key: "nav.search" },
   { to: "/graph", icon: "graph", key: "nav.graph" },
   { to: "/dashboard", icon: "dashboard", key: "nav.dashboard" },
+  { to: "/results", icon: "chart", key: "nav.results" },
 ];
 
 /**
@@ -142,6 +147,14 @@ export function App() {
           <Route path="/ask" element={<Ask />} />
           <Route path="/graph" element={<Graph />} />
           <Route path="/documents/:id" element={<DocumentView />} />
+          <Route
+            path="/results"
+            element={
+              <Suspense fallback={<Skeleton lines={6} />}>
+                <Results />
+              </Suspense>
+            }
+          />
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>
