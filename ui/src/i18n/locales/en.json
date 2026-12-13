@@ -787,5 +787,84 @@
       "notChecked": "Not hand-checked: {runs}.",
       "source": "The limits are those of the report, sections 14 and 17."
     }
+  },
+  "dash": {
+    "tiles": {
+      "heading": "At a glance",
+      "running": "Crawls running",
+      "deadLetters": "Open dead letters",
+      "deadFromCrawls": "Counted on the last ten crawls (the list needs the admin role).",
+      "deadAtLimit": "The list shows the first {n}.",
+      "listings": "Listings stored",
+      "sites": "Real sites",
+      "testSites": "and {n} test sites"
+    },
+    "health": {
+      "pool": "{name}, autoscaled",
+      "pools": {
+        "worker": "Crawl workers",
+        "worker-browser": "Browser workers"
+      },
+      "names": {
+        "postgres": "Database",
+        "rabbitmq": "Queue (RabbitMQ)",
+        "redis": "Cache (Redis)",
+        "queue": "Jobs waiting",
+        "workers": "Workers"
+      },
+      "tone": {
+        "ok": "OK",
+        "warn": "Watch",
+        "bad": "Down"
+      },
+      "lines": {
+        "answering": "Answering.",
+        "notAnswering": "Not answering: {error}",
+        "queueEmpty": "No job is waiting.",
+        "queueWaiting": "{n} jobs waiting in the crawl queues.",
+        "queueUnknown": "The queue length could not be read.",
+        "workersRunning": "{n} workers answering.",
+        "workersNone": "No worker is answering.",
+        "poolSteady": "{current} running, as wanted.",
+        "poolMoving": "{current} running, {desired} wanted.",
+        "poolOff": "Autoscaling is off: {current} running."
+      },
+      "notReported": "Only what the health call reports is shown; it does not report the language models."
+    },
+    "running": {
+      "title": "{site}: crawl {id} running",
+      "since": "started {time}",
+      "fetched": "{n} requests",
+      "refresh": "Refreshed every 5 seconds.",
+      "none": "No crawl is running now. The last ten crawls are below."
+    },
+    "crawls": {
+      "title": "The last ten crawls",
+      "caption": "Open a crawl for its states and its latest failed requests.",
+      "states": "Pages by state",
+      "fetched": "Requests",
+      "outcomes": "{stored} pages stored from {fetches} requests.",
+      "chart": "Requests per crawl, the last ten",
+      "chartLabel": "{id} · {site}",
+      "emptyNext": "A crawl started by an admin will show here, page by page."
+    },
+    "dlq": {
+      "emptyNext": "Every page that failed was fetched again or skipped. Nothing waits for a retry."
+    },
+    "sites": {
+      "title": "The sites",
+      "intro": "Each site the crawler knows, with what is stored and its newest crawl among the last ten.",
+      "test": "test site",
+      "running": "crawl {id} running",
+      "listings": "Listings",
+      "documents": "Pages stored",
+      "fetcher": "Fetched by",
+      "fetchers": {
+        "http": "plain requests",
+        "browser": "a browser"
+      },
+      "last": "Newest crawl",
+      "notRecent": "Not among the last ten crawls."
+    }
   }
 }

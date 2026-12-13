@@ -140,8 +140,13 @@
   --tile-min: 10rem;
   --card-min: 17rem;
   --chart-height: 16rem;
-  --swatch-size: 0.75rem;
   --results-label: 9rem;
+  --state-bar-height: 0.875rem;
+  --state-bar-compact: 0.5rem;
+  --state-bar-min: 7rem;
+  --health-tile-min: 13rem;
+  --site-card-min: 16rem;
+  --start-field-min: 11rem;
   --panel-width: 30rem;
   --answer-min: 22rem;
   --path-height: 16rem;
