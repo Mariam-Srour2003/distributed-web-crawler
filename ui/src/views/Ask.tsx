@@ -829,7 +829,13 @@ export function Ask() {
         }
       />
       <section className="card card--warm ask-top">
-        <QuestionBox withSite initialChoice={address.kind === "both" ? "both" : "rag"} />
+        <QuestionBox
+          // A search's words ("Ask this as a question") fill the box; nothing is sent until asked.
+          key={params.get("q") ?? ""}
+          withSite
+          initialQuestion={(params.get("q") ?? "").slice(0, 500)}
+          initialChoice={address.kind === "both" ? "both" : "rag"}
+        />
         <Recent />
       </section>
 

@@ -4,17 +4,18 @@
  * drawn neighbourhood of one landmark, and RAG against GraphRAG.
  */
 import { Suspense, lazy, useMemo } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 import { api } from "../api";
 import type { DocumentSummary, GraphNeighbors, Overview, Page, RentRow } from "../api";
-import { usePlaceName, Waiting } from "../components";
+import { Waiting } from "../components";
 import { useLoad } from "../hooks";
 import { useI18n } from "../i18n";
+import { ListingCard } from "../ui/ListingCard";
 import { BarChart } from "../ui/BarChart";
 import { EVALUATION, percent, rentRows } from "../ui/homeParts";
 import { Icon } from "../ui/icons";
-import { Badge, ButtonLink, Card, EmptyState, ErrorMessage, Skeleton, StatTile } from "../ui/parts";
+import { ButtonLink, Card, EmptyState, ErrorMessage, Skeleton, StatTile } from "../ui/parts";
 import { drawnElements } from "./graphParts";
 import { QuestionBox } from "../ui/QuestionBox";
 
@@ -141,55 +142,6 @@ function Charts({ overview }: { overview: Overview | null }) {
         )}
       </Card>
     </div>
-  );
-}
-
-function ListingCard({ item, siteName }: { item: DocumentSummary; siteName: string }) {
-  const { t, number, label } = useI18n();
-  const placeName = usePlaceName();
-  const place = placeName(item.place) ?? item.location_text;
-  return (
-    <article className="listing-card">
-      <div className="listing-card__top">
-        <Badge tone="blue">{siteName}</Badge>
-        {item.property_type && <Badge tone="teal">{label("types", item.property_type)}</Badge>}
-      </div>
-      <h3 className="listing-card__title" dir="auto">
-        <Link to={`/documents/${item.id}`}>{item.title}</Link>
-      </h3>
-      <p className="listing-card__price">
-        {item.price_monthly === null
-          ? t("search.noPrice")
-          : t("search.perMonth", { amount: number(item.price_monthly) })}
-        {item.price_monthly !== null && item.price_period_source?.startsWith("inferred") && (
-          <Badge tone="warm">{t("search.inferred")}</Badge>
-        )}
-      </p>
-      <ul className="listing-card__facts">
-        {place && (
-          <li dir="auto">
-            <Icon name="pin" />
-            {place}
-          </li>
-        )}
-        {item.bedrooms !== null && (
-          <li>
-            <Icon name="bed" />
-            {t("search.bedroomsN", { n: number(item.bedrooms) })}
-          </li>
-        )}
-        {item.area_m2 !== null && (
-          <li>
-            <Icon name="area" />
-            {t("search.area", { n: number(item.area_m2) })}
-          </li>
-        )}
-      </ul>
-      <Link className="listing-card__open" to={`/documents/${item.id}`}>
-        {t("home.openListing")}
-        <Icon name="arrow" />
-      </Link>
-    </article>
   );
 }
 
