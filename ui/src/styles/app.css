@@ -314,6 +314,12 @@ mark {
   gap: var(--space-6);
 }
 
+/* A grid item is as wide as its content by default: a wide table inside
+   a card would widen the whole page on a phone. */
+.stack > * {
+  min-width: 0;
+}
+
 .split {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(var(--card-min), 1fr));
@@ -2244,6 +2250,11 @@ a:focus-visible {
 .search-bar {
   display: grid;
   gap: var(--space-3);
+  min-width: 0;
+}
+
+.search-bar > * {
+  min-width: 0;
 }
 
 .search-bar__row {
@@ -2293,7 +2304,7 @@ a:focus-visible {
 }
 
 .search-bar__help {
-  flex: 1;
+  flex: 1 1 var(--help-min);
   min-width: 0;
   margin: 0;
   font-size: var(--font-size-sm);
