@@ -75,6 +75,9 @@
      contrast on white): all pass. */
   --color-series-rag: #0d9488;
   --color-series-graph: #c2410c;
+  /* Tasks that will not be fetched (skipped, cancelled): lighter than the
+     queued ones, so the two greys of the state bar are told apart. */
+  --color-state-skipped: #b8c2bf;
   --color-hero-from: #0b6e69;
   --color-hero-to: #0f3d3a;
   --color-hero-text: #ffffff;

@@ -1323,6 +1323,9 @@ a:focus-visible {
 /* --- tables -------------------------------------------------------------- */
 
 .table-wrap {
+  /* Positioned, so hidden labels inside a scrolled table stay inside its
+     box instead of widening the page. */
+  position: relative;
   overflow-x: auto;
   margin-block: var(--space-3);
 }
@@ -3289,8 +3292,8 @@ a:focus-visible {
 
 .state--skipped,
 .state--cancelled {
-  background: var(--color-text-muted);
-  fill: var(--color-text-muted);
+  background: var(--color-state-skipped);
+  fill: var(--color-state-skipped);
 }
 
 .running__figures {
@@ -3315,17 +3318,6 @@ a:focus-visible {
 .crawl-details__title {
   margin: 0;
   font-size: var(--font-size-md);
-}
-
-.dash-grid {
-  display: grid;
-  grid-template-columns: var(--chart-columns);
-  gap: var(--space-4);
-  align-items: start;
-}
-
-.dash-grid > * {
-  min-width: 0;
 }
 
 .start-crawl {

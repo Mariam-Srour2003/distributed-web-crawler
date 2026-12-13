@@ -635,21 +635,19 @@ export function Dashboard() {
       ))}
       {crawls.state === "ready" && running.length === 0 && <p className="notice">{t("dash.running.none")}</p>}
 
-      <div className="dash-grid">
-        <Card icon="spark" tone="warm" title={t("crawls.start")}>
+      <Card icon="spark" tone="warm" title={t("crawls.start")}>
           {isAdmin && sites.state === "ready" && <StartCrawl sites={sites.data} onStarted={reloadCrawls} />}
           {isAdmin && sites.state !== "ready" && <Waiting result={sites} />}
           {!isAdmin && <p className="muted">{t("crawls.adminOnly")}</p>}
-        </Card>
-        <Card icon="alert" title={t("dlq.heading")}>
+      </Card>
+      <Card icon="alert" title={t("dlq.heading")}>
           <p className="muted">{t("dlq.intro")}</p>
           {isAdmin ? (
             <DeadLetterTable result={letters} reload={reloadLetters} reloadCrawls={reloadCrawls} />
           ) : (
             <p className="notice">{t("dlq.adminOnly", { n: dead.n })}</p>
           )}
-        </Card>
-      </div>
+      </Card>
 
       {crawls.state === "ready" ? <LastCrawls crawls={crawlList} names={names} /> : <Waiting result={crawls} />}
 
