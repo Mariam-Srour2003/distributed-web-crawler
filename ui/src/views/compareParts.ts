@@ -219,6 +219,39 @@ export function markTerms(answer: string, n: number): Set<string> {
   return terms;
 }
 
+/** What a graph source's edge rests on, as the answer stores it. */
+export interface EdgeEvidence {
+  target: string;
+  evidence: string;
+  distance?: string;
+}
+
+const WORD = /[\p{L}\p{N}]+(?:[.,٬][\p{N}]+)*/gu;
+
+/**
+ * The words of an edge's evidence that name what the edge points to or
+ * how far it is: "NDU UNIVERSITY" in "… schools , NDU UNIVERSITY , …"
+ * for an edge to "Notre Dame University - Louaize (NDU)". Short names
+ * (NDU, LAU, AUB) count here, since they come from the target's name.
+ */
+export function evidenceTerms(facts: EdgeEvidence[]): Set<string> {
+  const terms = new Set<string>();
+  for (const fact of facts) {
+    const named = new Set<string>();
+    for (const match of `${fact.target} ${fact.distance ?? ""}`.matchAll(WORD)) {
+      named.add(normal(match[0]));
+    }
+    for (const match of fact.evidence.matchAll(WORD)) {
+      const token = normal(match[0]);
+      const isFigure = /^\p{N}/u.test(token);
+      if (named.has(token) && (isFigure || (token.length >= 3 && !COMMON.has(token)))) {
+        terms.add(token);
+      }
+    }
+  }
+  return terms;
+}
+
 export interface Segment {
   text: string;
   marked: boolean;
@@ -229,8 +262,16 @@ export interface Segment {
  * citing sentence marked where the passage has them. Neighbouring
  * marked words are joined into one mark.
  */
-export function markedPassage(passage: string, answer: string, n: number): Segment[] {
+export function markedPassage(
+  passage: string,
+  answer: string,
+  n: number,
+  facts: EdgeEvidence[] = [],
+): Segment[] {
   const terms = markTerms(answer, n);
+  for (const term of evidenceTerms(facts)) {
+    terms.add(term);
+  }
   const out: Segment[] = [];
   const push = (text: string, marked: boolean) => {
     if (text === "") {
@@ -346,14 +387,25 @@ export function failureKind(lastError: string | null): FailureKind {
 
 export type TryKey = "otherMode" | "allSites" | "rephrase";
 
-/** What the refusal card offers: the other mode, all sites, other words. */
-export function whatToTry(mode: string, siteFiltered: boolean): TryKey[] {
-  const out: TryKey[] = ["otherMode"];
+/**
+ * What the refusal card offers: the other mode (not inside a
+ * comparison, which already shows it), all sites, other words.
+ */
+export function whatToTry(mode: string, siteFiltered: boolean, inComparison: boolean = false): TryKey[] {
+  const out: TryKey[] = [];
+  if ((mode === "rag" || mode === "graph") && !inComparison) {
+    out.push("otherMode");
+  }
   if (siteFiltered) {
     out.push("allSites");
   }
   out.push("rephrase");
-  return mode === "rag" || mode === "graph" ? out : out.filter((key) => key !== "otherMode");
+  return out;
+}
+
+/** The rephrasing line: "Or …" only after another suggestion. */
+export function rephraseKey(tries: TryKey[]): "rephrase" | "rephraseAlone" {
+  return tries.length > 1 ? "rephrase" : "rephraseAlone";
 }
 
 /* --- the questions remembered in this browser ----------------------------------- */

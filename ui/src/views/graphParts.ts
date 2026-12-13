@@ -218,6 +218,12 @@ interface PathEntity {
   role: string;
 }
 
+interface PathStep {
+  edge: string;
+  from?: string;
+  to?: string;
+}
+
 interface PathSource {
   n: number;
   document_id: number;
@@ -259,7 +265,10 @@ const TARGET_TYPE: Record<string, string> = {
  * The path a graph answer took, as drawing elements: what the question
  * named (the anchor in the middle), the listings kept, and the edges
  * the answer stores for each of them. Only the cited listings are drawn
- * when the answer cites any, else every source.
+ * when the answer cites any, else every source. A stored step that
+ * kept listings through a named thing (an `OF_TYPE` step from
+ * "apartment") joins that thing to every listing drawn, as the step
+ * says; those edges carry no edge id of their own (negative ids).
  */
 export function pathDrawing(
   entities: PathEntity[],
@@ -267,6 +276,7 @@ export function pathDrawing(
   citations: number[],
   language: string,
   cap: number = 30,
+  steps: PathStep[] = [],
 ): Drawing {
   const cited = new Set(citations);
   const kept = cited.size > 0 ? sources.filter((source) => cited.has(source.n)) : sources;
@@ -318,6 +328,22 @@ export function pathDrawing(
         });
       }
       edges.push({ id: fact.edge_id, type: fact.edge, source: id, target });
+    }
+  }
+  let stepEdge = 0;
+  for (const step of steps) {
+    const from = step.from === undefined ? undefined : byName.get(step.from.toLowerCase());
+    if (step.to !== "listings" || from === undefined) {
+      continue;
+    }
+    for (const listing of seenListings) {
+      const joined = edges.some(
+        (edge) => edge.source === listing && edge.target === from && edge.type === step.edge,
+      );
+      if (!joined) {
+        stepEdge -= 1;
+        edges.push({ id: stepEdge, type: step.edge, source: listing, target: from });
+      }
     }
   }
   return drawnElements(nodes, edges, anchor?.node_id ?? 0, language, cap);

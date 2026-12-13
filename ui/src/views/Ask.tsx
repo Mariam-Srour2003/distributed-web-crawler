@@ -33,6 +33,7 @@ import {
   secondsSince,
   waitReason,
   waitSteps,
+  rephraseKey,
   whatToTry,
 } from "./compareParts";
 import type { AskChoice, AskMode, Cited, Comparison } from "./compareParts";
@@ -173,7 +174,7 @@ function Refusal({
   const result = job.result as AskResult;
   const mode = modeOf(job);
   const filtered = job.sites.length === 1;
-  const tries = whatToTry(mode, filtered).filter((key) => !(inComparison && key === "otherMode"));
+  const tries = whatToTry(mode, filtered, inComparison);
   const site = filtered ? job.sites[0] : "";
   return (
     <div className="answer-state" role="status">
@@ -194,7 +195,7 @@ function Refusal({
             </Button>
           )}
         </div>
-        <p className="muted">{t("ask.refusalCard.rephrase")}</p>
+        <p className="muted">{t(`ask.refusalCard.${rephraseKey(tries)}`)}</p>
       </div>
     </div>
   );
@@ -351,7 +352,7 @@ function Path({ result }: { result: AskResult }) {
   const navigate = useNavigate();
   const path = result.graph;
   const drawing = useMemo(
-    () => (path ? pathDrawing(path.entities, result.sources, result.citations, language) : null),
+    () => (path ? pathDrawing(path.entities, result.sources, result.citations, language, 30, path.steps) : null),
     [path, result.sources, result.citations, language],
   );
   if (path === undefined || drawing === null) {
@@ -495,7 +496,7 @@ function CitationPanel({
   const panel = useRef<HTMLElement>(null);
   const [document] = useLoad<DocumentDetail>(() => api.document(source.document_id, null), [source.document_id]);
   const facts = readFacts(source.fields);
-  const passage = markedPassage(source.excerpt, answer, source.n);
+  const passage = markedPassage(source.excerpt, answer, source.n, source.graph ?? []);
 
   const closing = useRef(onClose);
   closing.current = onClose;

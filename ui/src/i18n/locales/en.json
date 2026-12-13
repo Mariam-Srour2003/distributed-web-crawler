@@ -323,7 +323,8 @@
       "inGraph": "Ask in GraphRAG",
       "inRag": "Ask in RAG",
       "allSites": "Ask across all sites",
-      "rephrase": "Or name a place, a landmark or a type of property the listings would mention."
+      "rephrase": "Or name a place, a landmark or a type of property the listings would mention.",
+      "rephraseAlone": "Name a place, a landmark or a type of property the listings would mention."
     },
     "cite": "Source {n}: {title}",
     "panel": {
@@ -337,7 +338,7 @@
       "area": "Area",
       "bedrooms": "Bedrooms",
       "passage": "The passage given to the model",
-      "marked": "Marked: the words and figures of the answer's sentence that cites this source, where the passage has them.",
+      "marked": "Marked: the words and figures of the answer's sentence that cites this source, where the passage has them; for a graph source, also the words its edge rests on.",
       "listing": "Open the listing"
     },
     "how": {
