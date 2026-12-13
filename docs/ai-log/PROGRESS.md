@@ -61,7 +61,7 @@ changes in its section 10. Each work phase has one issue.
 | P16 | Graph: ontology, extraction, resolution (20 merges, Mariam checks), traversal, updates, graph view | C1–C6 | 2.5 days | done, merged 2026-12-10 | [#51](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/51) | [#52](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/52) |
 | P17 | Bonuses: re-ranker, link-table edges, both measured | A+, C+ | 0.5–1 day | done (merged 2026-12-11, `5090bfe`) | [#53](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/53) | [#54](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/54) |
 | P18 | Comparison, report, video, deliverables | C7, Report, Video | 1 day | done (merged 2026-12-11, `3cf86a6`); submission preparation in [#57](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/57) | [#55](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/55) | [#56](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/56) |
-| P19 | UI redesign in steps: 1. look, frame and Home; 2. Ask side by side; 3. Search cards and the listing page; 4. Dashboard charts and Results; 5. Arabic, phone width, documents | — | — | step 1 merged ([#64](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/64)); step 2 in review | [#63](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/63), [#65](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/65) | step 2 linked in entry #92 |
+| P19 | UI redesign in steps: 1. look, frame and Home; 2. Ask side by side; 3. Search cards and the listing page; 4. Dashboard charts and Results; 5. Arabic, phone width, documents | — | — | step 1 merged ([#64](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/64)); step 2 merged ([#66](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/66)); step 3 in review | [#63](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/63), [#65](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/65), [#67](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/67) | step 3 linked in entry #93 |
 
 **Cuts, in order, if time runs short:** 1. the link-table bonus; 2. the
 second chunking setting reduced to one parameter; 3. the graph view at
@@ -71,7 +71,28 @@ pull request first.
 
 ## Current phase
 
-**P19 step 2: the Ask page with RAG and GraphRAG side by side (entry
+**P19 step 3: Search results as cards and the listing page (entry #93,
+2026-12-13).** Branch `feat/ui-search-and-listing`, issue #67, cut
+from `main` at `372eb9e` after #66 was merged.
+
+- Search: cards (a band and icon per kind of property) or a compact
+  table, remembered in the browser; filters in a side column, a drawer
+  under 56rem; active filters as removable chips; order by newest or
+  price when there are no words; everything in the address; a calm
+  empty result with what to loosen and "Ask this as a question".
+- "Words | Words and meaning" over `/search/hybrid` as it is: only the
+  site filter, the best 48 hits paged here, found by words, meaning or
+  both on each card (D-132).
+- Listing page: title, price as the site gives it and the facts in a
+  header; the text; the graph box with each edge's words; the versions
+  as a timeline; similar listings; fields and raw page folded.
+- Step 2 faults fixed: the lone "Or", the type node of the NDU path,
+  the edge's words marked in the panel, Home's sideways scroll at
+  375 px. `index.html` is no longer cached after a deploy.
+- No back-end change. Next: Mariam reviews the pull request; step 4 is
+  the Dashboard charts and a Results page.
+
+**Earlier: P19 step 2: the Ask page with RAG and GraphRAG side by side (entry
 #92, 2026-12-12).** Branch `feat/ui-ask-compare`, issue #65, cut from
 `main` at `61c8c2d` after #62 and #64 were merged.
 

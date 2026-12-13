@@ -3337,3 +3337,65 @@ two answers where the judge differs are in
   change without asking); Claude (the browser list, the marking rule,
   reading the listing for the panel, the error wording).
 - **Prompt log entry:** #92.
+
+## D-132 — Search cards and the listing page on the API as it is (P19 step 3)
+
+- **Date:** 2026-12-13
+- **Question:** How the Search page sorts, searches by meaning and
+  shows the listing's facts, and what the listing page shows from the
+  graph and the versions, without changing the back end.
+- **Options considered:**
+  - Sorting: add `sort` to `/search`, or use what exists. `/search`
+    ranks by relevance only; `/documents` (no words) sorts by newest
+    and by price. The page offers "newest" and "price, low or high"
+    when there are no words, and says a word search is ordered by
+    relevance. A `sort` parameter on `/search` would be needed for
+    more; it was not added (Mariam: no back-end change without her
+    yes).
+  - "Words | Words and meaning": `/search/hybrid` can be used as it
+    is. It takes a site but no other filter, has no offset, and its
+    hits carry no price or place. The page asks for the best 48 hits,
+    pages them by 12 itself, offers only the site filter in that mode
+    and says so, and each card loads its listing
+    (`GET /documents/{id}`) for the price and facts. "Found by words",
+    "by meaning" or "both" comes from the hit's two side positions.
+    The first search of new words can wait up to 20 s for the
+    question's vector; if it is not ready the page says the hits were
+    found by words only.
+  - The price on a card: the monthly figure (as before), or the price
+    as the site gives it. As the site gives it, large, with its
+    period; "≈ N USD a month, computed" under it only when the period
+    is not a month; "period inferred" when the period was read from
+    the amount. The price filter stays monthly, and the page says a
+    yearly price counts as its monthly figure.
+  - The colour of a card: one colour, or one per kind of property.
+    Four groups, each a band and an icon: homes (apartment, house,
+    villa, chalet), places of work (office, shop, commercial,
+    warehouse, factory), whole buildings and land, and the rest.
+  - The view: cards or a compact table, kept in `localStorage`
+    (`search.view`); everything else (words, mode, filters, order,
+    page) is in the address.
+  - The graph box: a new endpoint, or the two that exist. The page
+    finds the listing's node with `/graph/nodes?q=<document id>` and
+    reads its neighbours at depth 1; it shows `NEAR`, `IN_PROJECT`,
+    `HAS_AMENITY` and `SAME_PROPERTY_AS` with each edge's passages, or
+    the resolver's reason for a rule edge. Edges to the site, place
+    and type are left out (they repeat the fields).
+  - "First seen" and "last changed": from the version list (the crawl
+    time of version 1 and of the newest version).
+  - Similar listings: `/documents` with the same place and type,
+    newest first, the listing and its other-language copies left out.
+  - "Ask this as a question": open the Ask page with the words in the
+    box, or send them at once. In the box, nothing sent: an answer
+    costs about a minute of the model.
+  - Serving the page: `index.html` had no `Cache-Control`, so a
+    browser kept the old page after a deploy. It is now `no-cache`;
+    the hashed files under `/assets/` are kept for a year.
+- **Choice:** as above. No API change; no new package.
+- **Reason:** Mariam's brief for step 3 (entry #93): only what the API
+  gives, ask before adding to it, the price as the site gives it.
+- **Who decided:** Mariam (no back-end change, no photos, the cards
+  and filters asked for); Claude (the 48 hybrid hits paged here, the
+  four colour groups, what the graph box leaves out, the box being
+  filled and not sent, the cache headers).
+- **Prompt log entry:** #93.
