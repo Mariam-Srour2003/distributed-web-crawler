@@ -142,6 +142,7 @@
   --filters-width: 16rem;
   --reading-width: 46rem;
   --help-min: 14rem;
+  --snippet-lines: 4;
   --timeline-dot: 0.875rem;
   --price-size-large: 2rem;
   --drawer-width: min(22rem, 88vw);

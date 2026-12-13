@@ -257,7 +257,11 @@ function FactLine({ fact, group }: { fact: GraphFact; group: GraphGroupKey }) {
             {name}
           </Link>
         )}
-        {fact.distance !== null && <Badge tone="warm">{fact.distance}</Badge>}
+        {fact.distance !== null && (
+          <Badge tone="warm">
+            <bdi>{fact.distance}</bdi>
+          </Badge>
+        )}
       </div>
       {fact.rests.length > 0 && (
         <ul className="graph-fact__rests">

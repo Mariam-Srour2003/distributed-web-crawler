@@ -468,11 +468,12 @@ function Pager({ page, pages, onPage }: { page: number; pages: number; onPage: (
 function Nothing({ criteria, onChange }: { criteria: Criteria; onChange: (next: Criteria) => void }) {
   const { t } = useI18n();
   const loosen = toLoosen(criteria);
+  const anyFilter = loosen.some((key) => key !== "mode" && key !== "q");
   return (
     <EmptyState
       icon="search"
       title={t("search.empty.title")}
-      text={t(loosen.length > 0 ? "search.empty.loosen" : "search.empty.words")}
+      text={t(anyFilter ? "search.empty.loosen" : "search.empty.words")}
       action={
         <div className="empty-actions">
           {loosen.map((key) =>
