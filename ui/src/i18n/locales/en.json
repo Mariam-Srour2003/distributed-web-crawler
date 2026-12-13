@@ -147,7 +147,80 @@
     "inferred": "period inferred",
     "bedroomsN": "{n} bedrooms",
     "area": "{n} m²",
-    "includeTest": "Test site"
+    "includeTest": "Test site",
+    "found": {
+      "words": "Found by words",
+      "meaning": "Found by meaning",
+      "both": "Words and meaning"
+    },
+    "mode": {
+      "label": "How to search",
+      "words": "Words",
+      "meaning": "Words and meaning",
+      "wordsHint": "Finds the words you type, in English or Arabic.",
+      "meaningHint": "Also finds listings that mean the same in other words. Only the site filter applies, and the first search of new words can take up to 20 seconds."
+    },
+    "filters": {
+      "heading": "Filters",
+      "close": "Close the filters",
+      "open": "Filters",
+      "openN": "Filters ({n})",
+      "meaningOnly": "Searching by meaning takes only the site filter.",
+      "price": "Monthly rent (USD)",
+      "from": "From",
+      "to": "To",
+      "applyPrice": "Apply",
+      "priceNote": "A yearly price counts as its monthly figure."
+    },
+    "chips": {
+      "label": "Active filters",
+      "min": "From {amount} USD",
+      "max": "Up to {amount} USD",
+      "remove": "Remove the filter {what}",
+      "clear": "Clear all"
+    },
+    "table": {
+      "caption": "The results as a table",
+      "listing": "Listing",
+      "found": "Found by"
+    },
+    "pager": "Pages of results",
+    "counting": "Counting…",
+    "empty": {
+      "title": "Nothing matches yet",
+      "loosen": "These filters together leave nothing. Loosen one of them:",
+      "words": "No listing has these words. Try other words, or ask it as a question.",
+      "meaning": "Search by meaning too",
+      "ask": "Ask this as a question",
+      "without": {
+        "bedrooms": "Any number of bedrooms",
+        "minPrice": "No lower price",
+        "maxPrice": "No upper price",
+        "type": "Any type of property",
+        "place": "Anywhere",
+        "site": "All sites"
+      }
+    },
+    "sort": {
+      "label": "Order",
+      "relevance": "Most relevant",
+      "newest": "Newest first",
+      "price_asc": "Price, low to high",
+      "price_desc": "Price, high to low",
+      "fused": "Ordered by words and meaning together",
+      "onlyRelevance": "Most relevant first",
+      "onlyRelevanceWhy": "A search with words is ordered by relevance; clear the words to sort by date or price."
+    },
+    "view": {
+      "label": "Show as",
+      "cards": "Cards",
+      "table": "Table"
+    },
+    "meaning": {
+      "waiting": "Searching by words and meaning…",
+      "notReady": "The meaning side was not ready after {s} s, so these were found by words only.",
+      "capped": "The best {n} of {total} are shown."
+    }
   },
   "rents": {
     "heading": "Monthly asking rent by place",
@@ -220,6 +293,45 @@
     "rawNone": "No raw page is stored.",
     "contactsNote": "Contact details were removed from this text and appear as [removed].",
     "tableCaption": "Table"
+  },
+  "listing": {
+    "price": "Price",
+    "area": "Area",
+    "noPrice": "No price given",
+    "noPeriod": "(no period given)",
+    "computed": "≈ {amount} USD a month, computed",
+    "noType": "Property",
+    "firstSeen": "First seen",
+    "lastChanged": "Last changed",
+    "neverChanged": "Not since",
+    "text": "The listing's text",
+    "allFields": "All fields and where each comes from",
+    "firstStored": "First stored.",
+    "changed": "from {before} to {after}",
+    "nothingShown": "Stored again with no change shown here.",
+    "missing": "This listing is not here",
+    "missingNext": "It may have another number. Search for it instead.",
+    "graph": {
+      "heading": "In the graph",
+      "intro": "What the knowledge graph links to this listing beyond its fields, each with the words it rests on.",
+      "open": "Open in the graph",
+      "noWords": "No passage stored for this link.",
+      "notThere": "Not in the graph yet",
+      "notThereNext": "This listing has no node in the knowledge graph. Explore the graph from a place or a landmark.",
+      "onlyFields": "The graph links this listing only to its site, place and type: no landmark, project, amenity or twin was read from its text.",
+      "groups": {
+        "NEAR": "Near",
+        "IN_PROJECT": "Project",
+        "HAS_AMENITY": "Amenities",
+        "SAME_PROPERTY_AS": "Probably the same property on another site"
+      }
+    },
+    "similar": {
+      "heading": "Similar listings",
+      "intro": "Other listings of the same type in the same place.",
+      "all": "See them all",
+      "none": "No other listing of this type in this place."
+    }
   },
   "sources": {
     "stated": "Stated on the site",
@@ -323,7 +435,8 @@
       "inGraph": "Ask in GraphRAG",
       "inRag": "Ask in RAG",
       "allSites": "Ask across all sites",
-      "rephrase": "Or name a place, a landmark or a type of property the listings would mention."
+      "rephrase": "Or name a place, a landmark or a type of property the listings would mention.",
+      "rephraseAlone": "Name a place, a landmark or a type of property the listings would mention."
     },
     "cite": "Source {n}: {title}",
     "panel": {
@@ -337,7 +450,7 @@
       "area": "Area",
       "bedrooms": "Bedrooms",
       "passage": "The passage given to the model",
-      "marked": "Marked: the words and figures of the answer's sentence that cites this source, where the passage has them.",
+      "marked": "Marked: the words and figures of the answer's sentence that cites this source, where the passage has them; for a graph source, also the words its edge rests on.",
       "listing": "Open the listing"
     },
     "how": {

@@ -98,6 +98,9 @@ export interface DocumentSummary {
   removed: boolean;
   page_id: number;
   property_type: string | null;
+  price_amount: number | null;
+  price_currency: string | null;
+  price_period: string | null;
   price_monthly: number | null;
   price_period_source: string | null;
   bedrooms: number | null;
@@ -175,6 +178,7 @@ export interface ListingFilters {
   site?: string;
   place?: number | null;
   property_type?: string;
+  min_price?: number | null;
   max_price?: number | null;
   bedrooms?: number | null;
 }
@@ -340,4 +344,39 @@ export interface Overview {
   projects: number;
   featured_landmark: { id: number; name: string } | null;
   last_crawl_at: string | null;
+}
+
+/* --- hybrid search (P14), used by the Search page's "Words and meaning" ---------- */
+
+export interface HybridSide {
+  position: number | null;
+  score: number | null;
+}
+
+export interface HybridHit {
+  position: number;
+  document_id: number;
+  site_key: string;
+  url: string;
+  title: string;
+  lang: string | null;
+  chunk_id: number | null;
+  heading_path: string | null;
+  excerpt: string | null;
+  rrf_score: number;
+  keywords: HybridSide;
+  vectors: HybridSide;
+}
+
+export interface HybridPage {
+  query: string;
+  sites: string[];
+  setting: string;
+  k: number;
+  candidates: number;
+  vector: { used: boolean; source: "cache" | "job" | "timeout" | "failed"; job_id: number | null; waited_seconds: number };
+  keyword_hits: number;
+  best_distance: number | null;
+  total: number;
+  items: HybridHit[];
 }

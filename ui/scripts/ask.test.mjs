@@ -12,7 +12,7 @@ import { ASK_STATES, answerParts, isFinished, knownState, refusalKey } from "../
 import { EVALUATION, bars, countUpValue, niceMax, percent, rentRows, ticks } from "../src/ui/homeParts.ts";
 import { ICON_NAMES } from "../src/ui/iconNames.ts";
 import { GRAPH_NODE_TYPES, drawnElements, edgeGroups, lines, nodeLabel, pathDrawing, pathTarget, sourcesFromKey } from "../src/views/graphParts.ts";
-import { addressOf, citedListings, citingSentences, compare, failureKind, markedPassage, priceAsGiven, readAddress, readFacts, readRemembered, remember, secondsSince, waitReason, waitSteps, whatToTry } from "../src/views/compareParts.ts";
+import { addressOf, citedListings, citingSentences, compare, evidenceTerms, failureKind, markedPassage, rephraseKey, priceAsGiven, readAddress, readFacts, readRemembered, remember, secondsSince, waitReason, waitSteps, whatToTry } from "../src/views/compareParts.ts";
 
 const locales = Object.fromEntries(
   ["en", "ar"].map((language) => [
@@ -400,6 +400,41 @@ test("failure: errors become words a person understands", () => {
   assert.deepEqual(whatToTry("graph", false), ["otherMode", "rephrase"]);
 });
 
+test("refusal: inside a comparison the rephrasing line does not start with Or", () => {
+  // Both, no site filter: the other mode is already on screen, so rephrasing is all that is left.
+  const alone = whatToTry("rag", false, true);
+  assert.deepEqual(alone, ["rephrase"]);
+  assert.equal(rephraseKey(alone), "rephraseAlone");
+  assert.deepEqual(whatToTry("rag", true, true), ["allSites", "rephrase"]);
+  assert.equal(rephraseKey(whatToTry("rag", true, true)), "rephrase");
+  for (const language of ["en", "ar"]) {
+    const texts = locales[language].ask.refusalCard;
+    assert.ok(!texts.rephraseAlone.startsWith(language === "en" ? "Or" : "أو"));
+  }
+});
+
+test("panel: a graph source marks the words its edge rests on", () => {
+  const facts = [
+    {
+      target: "Notre Dame University - Louaize (NDU)",
+      evidence: "easy access to the highway , schools , NDU UNIVERSITY , supermarkets",
+      distance: "near",
+    },
+  ];
+  assert.deepEqual([...evidenceTerms(facts)].sort(), ["ndu", "university"]);
+  const answer = "An apartment in Zouk Mosbeh, Keserwan costs 750 USD a month [1].";
+  const passage = "Zouk Mosbeh, Keserwan. Easy access to the highway, schools, NDU UNIVERSITY, supermarkets.";
+  const marked = markedPassage(passage, answer, 1, facts).filter((part) => part.marked).map((part) => part.text);
+  assert.deepEqual(marked, ["Zouk Mosbeh, Keserwan", "NDU UNIVERSITY"]);
+  // Without the edge, only the answer's words are marked, as before.
+  assert.deepEqual(
+    markedPassage(passage, answer, 1).filter((part) => part.marked).map((part) => part.text),
+    ["Zouk Mosbeh, Keserwan"],
+  );
+  // The distance counts ("5 min"); a common word of the evidence ("near") does not.
+  assert.deepEqual([...evidenceTerms([{ target: "LAU Jbeil", evidence: "5 min from LAU near the sea", distance: "5 min" }])].sort(), ["5", "lau", "min"]);
+});
+
 test("remembered: newest first, one per address, at most six, malformed dropped", () => {
   const item = (n) => ({ question: `q${n}`, choice: "rag", address: `/ask?id=${n}`, at: "2026-12-12" });
   let list = [];
@@ -435,6 +470,33 @@ test("path: a graph answer's path is drawn from the anchor to the cited listings
   assert.deepEqual(pathTarget(12), { kind: "node", id: 12 });
   assert.deepEqual(pathTarget(-500), { kind: "listing", id: 500 });
   assert.equal(pathTarget(-1000000001), null);
+});
+
+test("path: a step that kept listings by type joins the type to every listing drawn", () => {
+  // The stored NDU answer: NEAR facts per listing, then an OF_TYPE step from "apartment".
+  const entities = [
+    { node_id: 820, type: "PropertyType", name: "apartment", said: "apartments", role: "preference" },
+    { node_id: 355, type: "Landmark", name: "Notre Dame University - Louaize (NDU)", said: "notre dame university", role: "anchor" },
+  ];
+  const near = (id) => [{ edge: "NEAR", edge_id: id, target: "Notre Dame University - Louaize (NDU)" }];
+  const sources = [
+    { n: 1, document_id: 2193, title: "A", graph: near(25507) },
+    { n: 2, document_id: 13684, title: "B", graph: near(36950) },
+  ];
+  const steps = [
+    { edge: "NEAR", from: "Notre Dame University - Louaize (NDU)", to: "listings" },
+    { edge: "OF_TYPE", from: "apartment", to: "listings" },
+  ];
+  const before = pathDrawing(entities, sources, [1, 2], "en");
+  assert.ok(!before.edges.some((edge) => edge.data.target === "n820"));
+  const drawing = pathDrawing(entities, sources, [1, 2], "en", 30, steps);
+  const edges = drawing.edges.map((edge) => [edge.data.source, edge.data.target, edge.data.type]);
+  assert.deepEqual(edges.filter((edge) => edge[2] === "OF_TYPE"), [
+    ["n-2193", "n820", "OF_TYPE"],
+    ["n-13684", "n820", "OF_TYPE"],
+  ]);
+  // The NEAR step adds nothing: each listing already has its NEAR edge.
+  assert.equal(edges.filter((edge) => edge[2] === "NEAR").length, 2);
 });
 
 test("panel: the price is shown as the site gives it, with its period", () => {

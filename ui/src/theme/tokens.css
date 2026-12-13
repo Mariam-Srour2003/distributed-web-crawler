@@ -27,6 +27,25 @@
   --color-warm-strong: #9a3412;
   --color-warm-contrast: #ffffff;
   --color-warm-soft: #fdeadf;
+  --color-violet: #6d28d9;
+  --color-violet-soft: #efe8fd;
+  --color-slate: #475467;
+  --color-slate-soft: #eef1f5;
+  --color-backdrop: rgba(16, 34, 31, 0.45);
+
+  /* The kind of property: a band and an icon on every listing card */
+  --type-home: var(--color-accent);
+  --type-home-soft: var(--color-accent-soft);
+  --type-home-text: var(--color-accent-strong);
+  --type-work: var(--color-warm);
+  --type-work-soft: var(--color-warm-soft);
+  --type-work-text: var(--color-warm-strong);
+  --type-whole: var(--color-violet);
+  --type-whole-soft: var(--color-violet-soft);
+  --type-whole-text: var(--color-violet);
+  --type-other: var(--color-slate);
+  --type-other-soft: var(--color-slate-soft);
+  --type-other-text: var(--color-slate);
   --color-ok: #1a7f37;
   --color-warning: #9a6700;
   --color-danger: #b42318;
@@ -120,6 +139,13 @@
   --answer-min: 22rem;
   --path-height: 16rem;
   --step-dot: 1.25rem;
+  --filters-width: 16rem;
+  --reading-width: 46rem;
+  --help-min: 14rem;
+  --snippet-lines: 4;
+  --timeline-dot: 0.875rem;
+  --price-size-large: 2rem;
+  --drawer-width: min(22rem, 88vw);
   --skeleton-line: 0.875rem;
   --font-family-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
 
@@ -153,6 +179,15 @@
   --hero-padding: var(--space-10);
   --hero-title-size: var(--font-size-xxl);
   --chart-columns: repeat(2, minmax(0, 1fr));
+  /* The Search page: filters in a side column, a drawer when narrow. */
+  --search-columns: var(--filters-width) minmax(0, 1fr);
+  --filters-display: block;
+  --filters-toggle-display: none;
+  --drawer-inset: auto;
+  --drawer-size: auto;
+  --drawer-shadow: none;
+  --drawer-layer: auto;
+  --listing-columns: minmax(0, 3fr) minmax(0, 2fr);
 }
 
 /* A media query cannot read a custom property, so the breakpoint is
@@ -166,6 +201,14 @@
     --page-padding: var(--space-4);
     --hero-padding: var(--space-6);
     --hero-title-size: var(--font-size-xl);
+    --search-columns: minmax(0, 1fr);
+    --filters-display: none;
+    --filters-toggle-display: inline-flex;
+    --drawer-inset: 0;
+    --drawer-size: var(--drawer-width);
+    --drawer-shadow: var(--shadow-lg);
+    --drawer-layer: 50;
+    --listing-columns: minmax(0, 1fr);
   }
 }
 

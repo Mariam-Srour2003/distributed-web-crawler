@@ -3,7 +3,7 @@
  */
 
 import { request } from "./client";
-import type { AskJob, GraphNeighbors, GraphNodePage, CrawlDetail, CrawlSummary, DeadLetter, DocumentDetail, DocumentSummary, Health, ListingFilters, Overview, Page, PlaceInfo, RawPage, RentRow, SearchResult, SiteInfo, VersionInfo } from "./types";
+import type { AskJob, GraphNeighbors, GraphNodePage, HybridPage, CrawlDetail, CrawlSummary, DeadLetter, DocumentDetail, DocumentSummary, Health, ListingFilters, Overview, Page, PlaceInfo, RawPage, RentRow, SearchResult, SiteInfo, VersionInfo } from "./types";
 
 export const api = {
   health: () => request<Health>("GET", "/health", { anonymous: true }),
@@ -17,10 +17,12 @@ export const api = {
     }),
   deadLetters: () => request<DeadLetter[]>("GET", "/dlq", { query: { limit: 100 } }),
   retryDeadLetter: (id: number) => request<{ task_id: number }>("POST", `/dlq/${id}/retry`),
-  documents: (filters: ListingFilters, limit: number, offset: number) =>
+  documents: (filters: ListingFilters, limit: number, offset: number, sort: string = "newest") =>
     request<Page<DocumentSummary>>("GET", "/documents", {
-      query: { ...filters, limit, offset },
+      query: { ...filters, sort, limit, offset },
     }),
+  hybrid: (q: string, site: string, limit: number) =>
+    request<HybridPage>("GET", "/search/hybrid", { query: { q, site, limit } }),
   search: (q: string, filters: ListingFilters, limit: number, offset: number) =>
     request<Page<SearchResult>>("GET", "/search", { query: { q, ...filters, limit, offset } }),
   overview: () => request<Overview>("GET", "/stats/overview"),
