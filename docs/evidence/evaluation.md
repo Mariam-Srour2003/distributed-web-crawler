@@ -638,8 +638,9 @@ one job waited because Claude had stopped the scheduler, below):
 
 | | Off | On |
 |---|---|---|
-| Job, mean / median | 38.2 / 32.2 | 61.4 / 60.3 |
+| Time of the job's steps, mean / median | 38.2 / 32.2 | 61.4 / 60.3 |
 | Of which re-ranking, mean / median / max | – | 41.6 / 40.6 / 110.8 |
+| Of which the model's answer, mean | 33.4 | 17.4 |
 | End to end, median | 33.1 | 61.2 |
 
 **What changed, question by question.**
@@ -656,9 +657,12 @@ one job waited because Claude had stopped the scheduler, below):
 
 **Reading.** The re-ranker raises Recall@5 by 3 points (multi-hop by 8)
 and the judge's score by 3 points, mostly on multi-source questions
-(+17). It costs about 40 seconds a question on this laptop's CPU, which
-more than doubles the time of a question with the model already
-loaded. One run each, with a judge that does not give the same verdict
+(+17). Re-ranking takes 41.6 seconds a question on this laptop's CPU; the
+time of the job's steps rose by 23.2 s, because the model's answer was
+16 s shorter in the run with the re-ranker (one run each, so the cause
+is not known). The time of the job's steps is the sum of the timings
+each job stores; the stored job time of the run without the re-ranker
+is 39.1 s, which also counts the job's overhead. One run each, with a judge that does not give the same verdict
 twice on the same answer, so a change of one or two verdicts is within
 the noise. It stays **off by default**: the gain is small and the time
 large on this machine.

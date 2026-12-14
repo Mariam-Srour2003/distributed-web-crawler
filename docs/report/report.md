@@ -1104,8 +1104,16 @@ hand-checked.
 
 | | Off | On |
 |---|---|---|
-| Job time per question, mean | 38.2 s | 61.4 s |
+| Time of the job's steps per question, mean | 38.2 s | 61.4 s |
 | Of which re-ranking, mean / max | – | 41.6 s / 110.8 s (CPU) |
+| Of which the model's answer, mean | 33.4 s | 17.4 s |
+
+The time of the job's steps is the sum of the timings each job stores
+(embedding the question, retrieval, re-ranking, the model's answer).
+The stored job time of the run without the re-ranker is 39.1 s; it
+also counts the job's own work around the steps (0.9 s a question on
+average). The step sum is used for both runs, so that the two are
+measured the same way and the re-ranking share is part of the total.
 
 **Reading.**
 
@@ -1116,8 +1124,10 @@ hand-checked.
   worse: H06 and L02 by their verdicts, M05 by its Recall@5.
 - By section 14's measure, a change of one or two verdicts is noise;
   the gain in Recall@5 is the firmer result.
-- It costs about 40 seconds a question on this laptop, so it stays
-  **off by default**.
+- Re-ranking takes 41.6 seconds a question on this laptop's CPU. The
+  time of the job's steps rose by 23.2 s, because the model's answer
+  was 16 s shorter in the run with the re-ranker; with one run each,
+  the cause of that is not known. It stays **off by default**.
 
 **Next steps, not built** (Mariam's decision: no tuning after seeing
 the results):
@@ -1196,7 +1206,7 @@ string. What was missing, and what was done:
   hand-written list of Arabic place names (277 localities, D-112); a
   name not in the list is not expanded.
 - **Speed.** On this laptop an answer takes about 20 to 60 seconds, and
-  a re-ranked one about 40 seconds more. Extracting the graph from
+  re-ranking adds 41.6 seconds of CPU time. Extracting the graph from
   every chunk would take more than a day of the GPU.
 - **The second graph run** used the graph without the second seed
   check (section 14), and was not hand-checked.

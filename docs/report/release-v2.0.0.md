@@ -70,8 +70,8 @@ Graph 2 is `graph-large-3e8f4b8104` (2026-12-10):
   - Recall@5 85% → 88%;
   - judge's score 60% → 63%;
   - the same 4 questions wrongly refused;
-  - job time 38.2 s → 61.4 s per question, of which 41.6 s is
-    re-ranking on the CPU.
+  - time of the job's steps 38.2 s → 61.4 s per question, of which
+    41.6 s is re-ranking on the CPU.
 
   Neither run was hand-checked.
 - **Link-table edges:** 2,976 `CO_LISTED` edges. Recall@5 is 96% with
@@ -120,7 +120,7 @@ Graph 2 is `graph-large-3e8f4b8104` (2026-12-10):
 - **Arabic questions** reach English-only pages only through a list of
   277 place names.
 - **Speed:** an answer takes about 20 to 60 seconds on this laptop, and
-  about 40 seconds more when re-ranked.
+  re-ranking adds 41.6 seconds of CPU time.
 - **A changed page** is shown on the test site, because the real sites
   cannot be changed on demand.
 - **Next steps, not built:**
