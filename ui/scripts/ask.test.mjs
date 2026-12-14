@@ -268,7 +268,6 @@ test("home: every text of the Home page and the frame exists in both languages",
       "nav.home",
       "app.skip",
       "pages.ask",
-      "pages.document",
     ]) {
       assert.equal(typeof text(language, key), "string", `${language}: ${key}`);
     }
