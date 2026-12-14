@@ -3399,3 +3399,54 @@ two answers where the judge differs are in
   four colour groups, what the graph box leaves out, the box being
   filled and not sent, the cache headers).
 - **Prompt log entry:** #93.
+
+## D-133 — The Dashboard on the API as it is, and a Results page from the committed runs (P19 step 4)
+
+- **Date:** 2026-12-13
+- **Question:** Where the Results page takes its figures from, which
+  of two measures of time it shows for the re-ranker, and what the
+  Dashboard shows when the API reports less than the brief names.
+- **Options considered:**
+  - Results data: a new API endpoint; figures typed in a component; or
+    a script that reads `eval/results/` and writes one data file into
+    `ui/src` (the UI image holds neither `eval/` nor `docs/`).
+  - The re-ranker's seconds: the report's 38.2 s and 61.4 s are the
+    sum of each job's step timings (embed, retrieve, re-rank, model);
+    the stored `job_seconds` of `large-2bf7804ddc` gives 39.1 s.
+  - The page's colours: the existing teal, or a lighter teal and the
+    landmark orange as two series.
+  - The "same property" line: the resolver's text as stored, or a
+    sentence built from the two listings.
+  - Health tiles: the brief's examples (database, queue, cache,
+    workers, models), or only what `/health` reports.
+  - The dead-letter count: `/dlq` (admin, first 100) or the open dead
+    letters of the last ten crawls.
+- **Choice:**
+  - `scripts/results_data.py` writes `ui/src/data/results.json` (all
+    figures, the 30 questions and every stored answer of the six runs)
+    and `results-home.json` (Home's three figures). `--check` fails
+    when they are out of date, and `tests/unit/test_results_data.py`
+    fails when they or the report's figures disagree with the runs.
+    Every stored answer goes through `find_contacts` first. The page
+    is loaded only when opened.
+  - The time of the job's steps, 38.2 s against 61.4 s, labelled so;
+    the report's "job time" becomes "time of the job's steps" in
+    step 5.
+  - RAG `#0d9488`, GraphRAG `#c2410c`, checked with the palette
+    validator (the old teal failed its colour-strength floor); each
+    bar carries its value and a legend names both.
+  - A sentence: "<site> and <site> state the same: <type, place,
+    area, monthly price, bedrooms>", only the facts both listings
+    state and that match; the rule's text stays in small muted type.
+  - A tile for each thing `/health` reports: the three services, the
+    jobs waiting, the workers, each autoscaled pool. It does not
+    report the models; the page says so.
+  - `/dlq` for an admin (the page says when the list is at 100); for
+    others, the sum over the last ten crawls, labelled so.
+- **Reason:** Mariam's brief for step 4 (entry #94): no figure typed
+  by hand, no new endpoint, a check test, every figure naming its run;
+  "Step sum, 38.2 → 61.4" was her answer to the time question.
+- **Who decided:** Mariam (the data file and check, no endpoint, the
+  step-sum seconds); Claude (the colours, the sentence's form, the
+  tiles, the dead-letter count, loading the page on demand).
+- **Prompt log entry:** #94.
