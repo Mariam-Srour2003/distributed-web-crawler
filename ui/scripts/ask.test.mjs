@@ -9,7 +9,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import { ASK_STATES, answerParts, isFinished, knownState, refusalKey } from "../src/views/askParts.ts";
-import { EVALUATION, bars, countUpValue, niceMax, percent, rentRows, ticks } from "../src/ui/homeParts.ts";
+import { bars, countUpValue, niceMax, percent, rentRows, ticks } from "../src/ui/homeParts.ts";
 import { ICON_NAMES } from "../src/ui/iconNames.ts";
 import { GRAPH_NODE_TYPES, drawnElements, edgeGroups, lines, nodeLabel, pathDrawing, pathTarget, sourcesFromKey } from "../src/views/graphParts.ts";
 import { addressOf, citedListings, citingSentences, compare, evidenceTerms, failureKind, markedPassage, rephraseKey, priceAsGiven, readAddress, readFacts, readRemembered, remember, secondsSince, waitReason, waitSteps, whatToTry } from "../src/views/compareParts.ts";
@@ -228,6 +228,8 @@ test("home: the rent chart keeps the districts with most listings, dearest first
 });
 
 const RELEASE_NOTES = new URL("../../docs/report/release-v2.0.0.md", import.meta.url);
+// Home's three figures, written from eval/ by scripts/results_data.py (D-133).
+const HOME = JSON.parse(readFileSync(new URL("../src/data/results-home.json", import.meta.url), "utf8"));
 
 // The UI image is built from ui/ alone: there the release notes are not
 // present and only this comparison is skipped. CI and a checkout run it.
@@ -235,17 +237,21 @@ test("home: the evaluation figures are the committed runs' and add up", () => {
   assert.equal(percent(17, 21), 81);
   assert.equal(percent(9, 25), 36);
   assert.equal(percent(1, 0), 0);
-  assert.equal(EVALUATION.rag.run, "large-b5ec7f7997");
-  assert.equal(EVALUATION.graph.run, "graph-large-d937523658");
-  for (const side of [EVALUATION.rag, EVALUATION.graph]) {
-    const [part, whole] = side.multiHopCited;
-    assert.ok(part <= whole && side.judge <= 100 && side.seconds > 0);
+  assert.equal(HOME.rag.folder, "large-b5ec7f7997");
+  assert.equal(HOME.graph.folder, "graph-large-d937523658");
+  for (const side of [HOME.rag, HOME.graph]) {
+    assert.ok(side.multiHop.citedExpected <= side.multiHop.cited && side.score <= 100 && side.seconds > 0);
   }
 });
 
 test("home: the evaluation figures match the release notes", { skip: !existsSync(RELEASE_NOTES) }, () => {
   const report = readFileSync(RELEASE_NOTES, "utf8");
-  for (const figure of ["| Judge's score, all | 58% | 65%", "| Seconds per answer, mean | 22.4 | 40.3", "9 of 25 for RAG, against 17 of 21"]) {
+  const { rag, graph } = HOME;
+  for (const figure of [
+    `| Judge's score, all | ${rag.score}% | ${graph.score}%`,
+    `| Seconds per answer, mean | ${rag.seconds} | ${graph.seconds}`,
+    `${rag.multiHop.citedExpected} of ${rag.multiHop.cited} for RAG, against ${graph.multiHop.citedExpected} of ${graph.multiHop.cited}`,
+  ]) {
     assert.ok(report.replace(/\s+/g, " ").includes(figure), `the release notes say: ${figure}`);
   }
 });

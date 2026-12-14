@@ -125,6 +125,14 @@ const PATHS: Record<IconName, ReactNode> = {
       <path d="M12 10v4M12 16.8v.1" />
     </>
   ),
+  list: (
+    <>
+      <path d="M9 6h11M9 12h11M9 18h11" />
+      <path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01" />
+    </>
+  ),
+  chevronDown: <path d="m6 9 6 6 6-6" />,
+  chevronUp: <path d="m6 15 6-6 6 6" />,
   inbox: (
     <>
       <path d="M4 13.5 6.5 5h11l2.5 8.5V19H4z" />

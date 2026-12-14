@@ -70,6 +70,14 @@
   --color-chart-2: #c2410c;
   --color-chart-3: #1d4ed8;
   --color-chart-grid: #e4e9e7;
+  /* The two series of the Results chart: checked with the dataviz palette
+     validator (lightness, chroma, colour-blind and normal-vision separation,
+     contrast on white): all pass. */
+  --color-series-rag: #0d9488;
+  --color-series-graph: #c2410c;
+  /* Tasks that will not be fetched (skipped, cancelled): lighter than the
+     queued ones, so the two greys of the state bar are told apart. */
+  --color-state-skipped: #b8c2bf;
   --color-hero-from: #0b6e69;
   --color-hero-to: #0f3d3a;
   --color-hero-text: #ffffff;
@@ -135,6 +143,13 @@
   --tile-min: 10rem;
   --card-min: 17rem;
   --chart-height: 16rem;
+  --results-label: 9rem;
+  --state-bar-height: 0.875rem;
+  --state-bar-compact: 0.5rem;
+  --state-bar-min: 7rem;
+  --health-tile-min: 13rem;
+  --site-card-min: 16rem;
+  --start-field-min: 11rem;
   --panel-width: 30rem;
   --answer-min: 22rem;
   --path-height: 16rem;

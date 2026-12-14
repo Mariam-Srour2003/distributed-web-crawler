@@ -7571,3 +7571,107 @@ I'm away from the laptop i am using remote acsses. Sign in yourself with the dev
 **Commits and pull requests:** the commits of `feat/ui-search-and-listing` up to this entry's commit; the pull request is linked in the reply.
 
 **Next step:** Mariam reviews the pull request; step 4 is the Dashboard charts and a Results page.
+
+## Entry #94
+- **Date and time:** 2026-12-13 18:30 (UTC+02:00)
+- **Phase:** P19 step 4 — the Dashboard and a Results page
+- **Git branch:** `feat/ui-dashboard-and-results` (cut from `main` at `2b608c7`)
+- **Sent by:** Mariam
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agent. No model call on `lr-dev`.
+
+**Message:**
+
+```text
+Step 3 is merged (pull request #68); `main` is at `2b608c7`. I tried the Search page and listing 2146 on lr-dev with a helper: the cards, the filters, the empty result and the "In the graph" box all work, and the page shows no contact details. Your choices in D-132 stand: no sort parameter on `/search`, and the page keeps paging the 48 hybrid hits itself.
+One small fault from step 3, to fix in this step:
+
+* On the listing page, "Probably the same property on another site" shows the resolver's raw text ("resolver rule same_property: pbm 1359 and isold 2146: both of type apartment…"). Write it as a sentence a reader understands, in both languages, built from the same stored fields: what the two listings agree on. Keep the rule's name out of the main line; it can stay in small muted text.
+
+Step 4: the Dashboard, and a new Results page
+Branch from `main`, one issue, one pull request, small commits, as before.
+A. Dashboard
+Today it is a health list, a form and two tables. Make it a page that shows the system working at a glance. Use only what the API already returns (`/health`, `/sites`, `/crawls`, `/crawls/{id}`, `/dlq`, `/stats/overview`); tell me before adding anything to the API.
+
+1. Health strip at the top: one tile per service the health call reports (database, queue, cache, workers, models, whatever it really returns), each green, amber or red with one line of text. No tile for something the API does not report.
+2. Crawls:
+   * the running crawl, if any, as a progress card: pages by state as one stacked bar, with counts, refreshed as today;
+   * the last ten crawls as rows with a small bar of their states, the site, mode, start, duration and pages; a row opens the detail that exists today;
+   * a chart of pages fetched per crawl for those ten, drawn by hand in SVG like the Home charts.
+3. Start a crawl: the same form and the same rules as today, set apart in its own card with a clear primary button. Nothing about who may start a crawl changes.
+4. Dead letters: the count as a tile; the table as today with its retry button; a calm empty state when there are none.
+5. Per site: a card per site with what `/sites` and the overview give (listings, last crawl, robots or rate notes if the API has them).
+
+B. Results page (new, in the side bar as "Results")
+The repository holds the evaluation; the product should show it. One page that tells a reader in two minutes how RAG and GraphRAG did, honestly.
+
+1. Where the figures come from: the files under `eval/results/` and `docs/report/`. The UI image does not contain those folders, so do it this way unless you see a better one and tell me first: a script reads the result files and writes one data file inside `ui/src` (committed), and a check test fails when that file and the result files disagree. No figure typed by hand in a component. No new API endpoint for this.
+2. What it shows:
+   * a header line that says what was measured: 30 questions in five categories, one local model that also judges, the runs by name;
+   * RAG next to GraphRAG: the judge's score overall and per category as grouped bars (two series, so choose two colours that are told apart without relying on colour alone: add the value on each bar and a legend);
+   * Recall@5, wrongly refused, unanswerable refused, seconds per answer, as a small table;
+   * the multi-hop finding in one card: fully correct 1 of 8 for both, but expected listings among those cited 9 of 25 against 17 of 21, with the report's reasons in two or three lines;
+   * the hand checks: what the hand check found next to the judge for the runs that have one, and a plain line naming the runs that were not hand-checked;
+   * the two bonuses: re-ranker off against on (85% to 88% Recall@5, 60% to 63%, 38 s to 61 s per question) and the link layer (no change but time);
+   * the 30 questions as a table: id, category, the question, and the verdict in each run as a coloured badge; a filter by category; a row opens the stored answer if the result files hold it, with its citations as text;
+   * a "Limits" card with the limits the report names (judge is the answering model, noise of one or two verdicts, second graph run on the older graph, recall of extraction not measured).
+3. Honesty rules: every figure names its run. Where two runs disagree, show both, do not pick. Nothing is rounded in GraphRAG's favour. If a figure in the report and a result file disagree, stop and tell me; do not choose one.
+4. The Home page's three comparison figures get a "See all results" link to this page.
+
+Rules, as before
+
+* No new npm package; charts are hand-drawn SVG. All raw values in `tokens.css`. Same keys in both locale files; Arabic checked right to left, with numbers and English names reading correctly.
+* Nothing in retrieval, answering, the graph, the crawl or the prompts changes. No evaluation is rerun.
+* No contact details anywhere; the stored answers shown on the Results page go through the same scan.
+* Check 375, 800, 1024 and 1440 px. For the two widths your browser pane cannot show, say so, as you did.
+* Sign in on lr-dev with the dev admin account from `.env.example`, as last time, and try both pages for real: a running crawl on the test site if one can be started safely, otherwise the last crawls; the Results table filtered and one answer opened.
+* Screenshots of both pages in both languages under `docs/screenshots/`.
+* Rebuild every image together; do not recreate the database container.
+* Don't download anything without asking (that includes `npx` of a tool that is not in the project).
+* Decision entry, `PROGRESS.md`, prompt log entry with my message word for word.
+* README and the report stay for the last step. Tell me which lines of the video script this step changes.
+
+Stop with the pull request open and tell me: what each page shows with the real numbers, anything the API or the result files could not give, the bundle size before and after, what went wrong, and what you could not check.
+```
+
+**Why I asked this:** To make the Dashboard show the system working at a glance and to show the evaluation in the product itself, honestly and from the committed runs.
+
+**What Claude did:**
+- Opened issue #69 and cut `feat/ui-dashboard-and-results` from `main` at `2b608c7`.
+- Listing page: "Probably the same property on another site" is now a sentence built from the two listings' stored fields (type, place, area, monthly price, bedrooms: only what both state and that matches), in English and Arabic; the rule's text stays in small muted type.
+- Results data: `scripts/results_data.py` reads `eval/questions.json`, the six runs, the hand checks and the link-layer files and writes `ui/src/data/results.json` and `results-home.json`; `--check` fails when they are stale. `tests/unit/test_results_data.py` compares both files with the runs and checks the report's figures (section 14's "All" row, the seconds, 9 of 25, 17 of 21, 16 of 17, 58% and 60%, 85% → 88%, 60% → 63%, 38.2 s and 61.4 s, the hand-checked citations). Every stored answer goes through `find_contacts`.
+- One figure disagreed: the report's re-ranker-off "job time" is 38.2 s, the stored `job_seconds` give 39.1 s; 38.2 is the sum of the job's step timings. Claude stopped and asked (below).
+- Results page (`/results`, loaded on demand): what was measured and the six runs; the judge's score by category as grouped bars, RAG against GraphRAG run 1 or run 2; the measures table; the multi-hop card; the hand checks; the re-ranker and the link layer; the 30 questions with a category filter and each run's stored answer and citations; the limits. Home's three figures come from the same data, with "See all results".
+- Dashboard: health tiles for what `/health` reports, a running-crawl card with one stacked bar, the last ten crawls with a bar each and a chart of requests per crawl, starting a crawl in its own card (same rules), dead letters as a tile and a table, a card per site. `/health`'s autoscaler field is now typed; no API change.
+
+**What was tried on `lr-dev` (signed in with the dev admin account, as Mariam asked):**
+- Dashboard: seven health tiles, all OK (database, RabbitMQ, Redis, no job waiting, 6 workers, crawl and browser pools at 1 as wanted); 0 crawls running, 16 open dead letters, 3,389 listings, 3 real sites and 8 test sites.
+- Started crawl 107 on `testsite_bench` (the large test catalogue) with a page limit of 200: the progress card showed 2% and then 80% (501 of 624 pages: 77 done, 1 in progress, 122 queued, 424 skipped); it ended completed, stopped at its page limit, 200 pages stored from 201 requests in 30 s, no failed request.
+- Opened crawl 107's detail; the chart shows requests for crawls 95 to 107.
+- Results: filtered to multi-hop (8 questions, address `?cat=multi_hop`), opened H01: RAG refused it (nothing close enough), GraphRAG run 1 answered with listings 2193 and 13684 (judge partly, hand correct, 138.18 s); the address kept `q` and `run`.
+- Listing 2146: "iSOLD Real Estate and PBM Real Estate state the same: Apartment, Dik El Mehdi, Metn, 250 m², 1,200 USD a month, 3 bedrooms." In Arabic the same sentence reads right to left.
+- Widths: no sideways scroll on either page at 375, 800, 1024 and 1440 px, measured in the page (the pane shows about 800 px; 1024 and 1440 were emulated and scaled down).
+- Arabic: both pages right to left, no English label left; every table fits.
+- Contact scan of the Dashboard, the Results page with an answer open, and listing 2146: no e-mail address, no phone number.
+
+**Checks:** `npm run check` (tokens; i18n with 692 keys in both files; 13 check tests; 56 page-helper tests, of which 14 new; typecheck), `npm run build`, `pytest tests/unit` (682 passed, of which 2 new), `scripts/results_data.py --check`, ruff.
+
+**Bundle:** before (`main` at `2b608c7`), main JS 326.11 kB (101.32 kB gzip), CSS 50.64 kB (8.36 kB gzip), graph drawing 454.16 kB; after, main JS 355.43 kB (111.05 kB gzip), CSS 58.57 kB (9.43 kB gzip), the Results page 124.58 kB (18.21 kB gzip, loaded only when opened, mostly the stored answers), graph drawing 454.16 kB.
+
+**What went wrong:**
+- The report and the run files disagree on one label: the re-ranker-off "job time" (38.2 s) is the sum of the step timings, not the stored job time (39.1 s).
+- A command that included `npx prettier --version` was refused as a download; it was run again without it. Nothing was downloaded.
+- Type errors on the way (a missing argument, a nullable place name, a wrong locale key) and three tokens that did not exist; all fixed before the first commit.
+- On the page, three faults found while trying it, all fixed: hidden labels inside scrolled tables widened the Results page by up to 466 px on a phone; four tables scrolled inside half-width cards; in Arabic two tables were 19 to 30 px too wide.
+- The "skipped" and "queued" greys of the state bar were too close; skipped got its own lighter grey.
+- The commit `6610657` (Dashboard) and the ones after it were deployed and tried; the earlier ones were not tried one by one.
+
+**Questions and answers:**
+- Q: For the re-ranker pair, show the step sum (38.2 → 61.4), the stored job time (39.1 → 61.4), or both? A (Mariam): "Step sum, 38.2 → 61.4 (Recommended)".
+
+**Outcome:** step 4 of the redesign is built and tried on `lr-dev`; the pull request is open for review.
+
+**Files changed:** `scripts/results_data.py`, `tests/unit/test_results_data.py`, `ui/src/data/{results,results-home}.json`, `ui/src/views/{Dashboard.tsx,dashboardParts.ts,Results.tsx,resultsParts.ts,DocumentView.tsx,searchParts.ts,Home.tsx,homeParts.ts}`, `ui/src/ui/{GroupedBars.tsx,icons.tsx,iconNames.ts}`, `ui/src/App.tsx`, `ui/src/api/types.ts`, `ui/src/i18n/locales/{en,ar}.json`, `ui/src/styles/app.css`, `ui/src/theme/tokens.css`, `ui/scripts/{ask,search,results,dashboard}.test.mjs`, `ui/package.json`, `docs/screenshots/36` to `39`, `docs/ai-log/{DECISIONS,PROGRESS,PROMPT_LOG}.md`.
+
+**Commits and pull requests:** the commits of `feat/ui-dashboard-and-results` up to this entry's commit; the pull request is linked in the reply.
+
+**Next step:** Mariam reviews the pull request; step 5 is Arabic, phone width and the documents (including the report's "time of the job's steps" label and the video script's step 8).

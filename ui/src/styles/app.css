@@ -1323,6 +1323,9 @@ a:focus-visible {
 /* --- tables -------------------------------------------------------------- */
 
 .table-wrap {
+  /* Positioned, so hidden labels inside a scrolled table stay inside its
+     box instead of widening the page. */
+  position: relative;
   overflow-x: auto;
   margin-block: var(--space-3);
 }
@@ -1345,6 +1348,13 @@ a:focus-visible {
   color: var(--color-text-muted);
   font-weight: var(--font-weight-bold);
   white-space: nowrap;
+}
+
+/* A row's heading is a label, often a long one: it may wrap, so that the
+   figures beside it keep their room (in Arabic the labels are longer). */
+.table tbody th[scope="row"] {
+  color: var(--color-text);
+  white-space: normal;
 }
 
 .table .num {
@@ -2871,4 +2881,504 @@ a:focus-visible {
 
 .timeline__field {
   font-weight: var(--font-weight-bold);
+}
+
+/* "Probably the same property": the sentence, then the resolver's reason, small and muted. */
+.graph-fact__sentence {
+  margin: 0;
+}
+
+.graph-fact__rule {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  overflow-wrap: anywhere;
+}
+
+/* --- Results (P19 step 4) ------------------------------------------------------------ */
+
+.grouped-bars {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.grouped-bars__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-sm);
+}
+
+.grouped-bars__key {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.grouped-bars__swatch {
+  flex: none;
+  inline-size: var(--swatch-size);
+  block-size: var(--swatch-size);
+  border-radius: var(--radius-sm);
+}
+
+.grouped-bars__swatch--rag,
+.grouped-bars__bar--rag {
+  background: var(--color-series-rag);
+  fill: var(--color-series-rag);
+}
+
+.grouped-bars__swatch--graph,
+.grouped-bars__bar--graph {
+  background: var(--color-series-graph);
+  fill: var(--color-series-graph);
+}
+
+/* One grid for every row: the label, then the group of bars. */
+.grouped-bars__rows {
+  display: grid;
+  grid-template-columns: minmax(0, var(--results-label)) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--font-size-sm);
+}
+
+.grouped-bars__row {
+  display: contents;
+}
+
+.grouped-bars__label {
+  font-weight: var(--font-weight-bold);
+  overflow-wrap: anywhere;
+}
+
+.grouped-bars__group {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.grouped-bars__line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--space-12);
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.grouped-bars__svg {
+  display: block;
+  inline-size: 100%;
+  block-size: var(--space-5);
+  overflow: visible;
+}
+
+[dir="rtl"] .grouped-bars__svg {
+  transform: scaleX(-1);
+}
+
+.grouped-bars__grid {
+  stroke: var(--color-chart-grid);
+  stroke-width: 1;
+}
+
+.grouped-bars__line:hover .grouped-bars__bar {
+  opacity: 0.8;
+}
+
+.grouped-bars__value {
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.grouped-bars__axis {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.grouped-bars__ticks {
+  display: flex;
+  justify-content: space-between;
+}
+
+.results__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.results__folder {
+  font-size: var(--font-size-xs);
+  overflow-wrap: anywhere;
+}
+
+.results__figure {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.results__compare {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.results__compare dt {
+  font-weight: var(--font-weight-bold);
+}
+
+.results__compare dd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+}
+
+.results__pair {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.results__reasons,
+.results__limits {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding-inline-start: var(--space-5);
+}
+
+.results__finding {
+  margin: 0;
+  font-weight: var(--font-weight-bold);
+}
+
+.results__open {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border: var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+}
+
+.results__open:hover,
+.results__row--open .results__open {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.results__run-head {
+  font-size: var(--font-size-xs);
+}
+
+.results__verdict {
+  white-space: nowrap;
+}
+
+.results__refused {
+  font-size: var(--font-size-xs);
+}
+
+.results__detail > td {
+  background: var(--color-surface-raised);
+}
+
+.results__answer {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.results__text {
+  margin: 0;
+  padding: var(--space-3);
+  border-inline-start: var(--band-size) solid var(--color-accent);
+  background: var(--color-surface);
+  white-space: pre-wrap;
+}
+
+.results__refusal {
+  margin: 0;
+  font-weight: var(--font-weight-bold);
+}
+
+.results__cited {
+  margin: 0;
+  font-size: var(--font-size-sm);
+}
+
+.results__sources {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding-inline-start: var(--space-5);
+}
+
+.results__url {
+  font-size: var(--font-size-xs);
+  overflow-wrap: anywhere;
+}
+
+/* --- Dashboard (P19 step 4) ---------------------------------------------------------- */
+
+.health-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--health-tile-min)), 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.health-tile {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  padding: var(--space-3);
+  border: var(--border);
+  border-inline-start: var(--band-size) solid var(--health-tone);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.health-tile--ok {
+  --health-tone: var(--color-ok);
+  --health-soft: var(--color-ok-soft);
+}
+
+.health-tile--warn {
+  --health-tone: var(--color-warning);
+  --health-soft: var(--color-warning-soft);
+}
+
+.health-tile--bad {
+  --health-tone: var(--color-danger);
+  --health-soft: var(--color-danger-soft);
+}
+
+.health-tile__icon {
+  display: inline-grid;
+  place-items: center;
+  grid-row: span 2;
+  inline-size: var(--space-8);
+  block-size: var(--space-8);
+  border-radius: var(--radius-sm);
+  background: var(--health-soft);
+  color: var(--health-tone);
+}
+
+.health-tile__name {
+  font-weight: var(--font-weight-bold);
+  overflow-wrap: anywhere;
+}
+
+.health-tile__state {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--health-tone);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+}
+
+.health-tile__dot {
+  inline-size: var(--swatch-size);
+  block-size: var(--swatch-size);
+  border-radius: 50%;
+  background: var(--health-tone);
+}
+
+.health-tile__line {
+  grid-column: 1 / -1;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+/* A crawl's tasks by state: one stacked bar, a legend with the counts. */
+.state-bar {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.state-bar__svg {
+  display: block;
+  inline-size: 100%;
+  block-size: var(--state-bar-height);
+  border-radius: var(--radius-sm);
+  background: var(--color-chart-grid);
+  overflow: hidden;
+}
+
+[dir="rtl"] .state-bar__svg {
+  transform: scaleX(-1);
+}
+
+.state-bar--compact .state-bar__svg {
+  block-size: var(--state-bar-compact);
+  min-inline-size: var(--state-bar-min);
+}
+
+.state-bar__part {
+  stroke: var(--color-surface);
+  stroke-width: 1;
+}
+
+.state-bar__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-sm);
+}
+
+.state-bar__legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.state-bar__swatch {
+  inline-size: var(--swatch-size);
+  block-size: var(--swatch-size);
+  border-radius: var(--radius-sm);
+}
+
+.state--done {
+  background: var(--color-ok);
+  fill: var(--color-ok);
+}
+
+.state--in_progress {
+  background: var(--color-accent);
+  fill: var(--color-accent);
+}
+
+.state--queued,
+.state--pending {
+  background: var(--color-slate);
+  fill: var(--color-slate);
+}
+
+.state--retry_wait {
+  background: var(--color-warning);
+  fill: var(--color-warning);
+}
+
+.state--dead {
+  background: var(--color-danger);
+  fill: var(--color-danger);
+}
+
+.state--skipped,
+.state--cancelled {
+  background: var(--color-state-skipped);
+  fill: var(--color-state-skipped);
+}
+
+.running__figures {
+  margin: 0;
+}
+
+.running__percent {
+  font-size: var(--font-size-xl);
+  font-variant-numeric: tabular-nums;
+}
+
+.crawl-row__bar {
+  min-inline-size: var(--state-bar-min);
+}
+
+.crawl-details {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.crawl-details__title {
+  margin: 0;
+  font-size: var(--font-size-md);
+}
+
+.start-crawl {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--start-field-min)), 1fr));
+  align-items: end;
+  gap: var(--space-3);
+}
+
+.start-crawl > .notice,
+.start-crawl__help {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.site-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--site-card-min)), 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-card {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: var(--border);
+  border-block-start: var(--band-size) solid var(--color-accent);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.site-card--test {
+  border-block-start-color: var(--color-text-muted);
+  background: var(--color-surface-raised);
+}
+
+.site-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.site-card__facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--font-size-sm);
+}
+
+.site-card__facts dt {
+  color: var(--color-text-muted);
+}
+
+.site-card__facts dd {
+  margin: 0;
+  font-weight: var(--font-weight-bold);
+  overflow-wrap: anywhere;
+}
+
+/* The Results tables name six runs in their headings: let them wrap. */
+.results .table thead th {
+  white-space: normal;
 }

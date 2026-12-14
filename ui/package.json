@@ -11,7 +11,7 @@
     "check:i18n": "node scripts/check-i18n.mjs",
     "test:checks": "node --test scripts/checks.test.mjs",
     "check": "npm run check:tokens && npm run check:i18n && npm run test:checks && npm run test:ask && npm run typecheck",
-    "test:ask": "node --experimental-strip-types --test scripts/ask.test.mjs scripts/search.test.mjs"
+    "test:ask": "node --experimental-strip-types --test scripts/ask.test.mjs scripts/search.test.mjs scripts/results.test.mjs scripts/dashboard.test.mjs"
   },
   "dependencies": {
     "cytoscape": "3.35.1",

@@ -372,3 +372,39 @@ export function seenAndChanged(versions: VersionIn[]): { first: string | null; c
   const last = ordered[ordered.length - 1];
   return { first: ordered[0].crawl_time, changed: ordered.length > 1 ? last.crawl_time : null };
 }
+
+/* --- "Probably the same property": what the two listings agree on -------------------- */
+
+export interface AgreeIn {
+  property_type: string | null;
+  place: { id: number } | null;
+  area_m2: number | null;
+  price_monthly: number | null;
+  bedrooms: number | null;
+}
+
+export type AgreeKey = "type" | "place" | "area" | "price" | "bedrooms";
+
+/**
+ * The fields two listings both state and agree on, in the order the
+ * resolver compares them (type, place, area, monthly rent, bedrooms).
+ * A field one of them leaves out is not counted as agreeing.
+ */
+export function agreedFacts(a: AgreeIn, b: AgreeIn): AgreeKey[] {
+  const same = <T>(x: T | null, y: T | null) => x !== null && y !== null && x === y;
+  const out: AgreeKey[] = [];
+  if (same(a.property_type, b.property_type)) out.push("type");
+  if (same(a.place?.id ?? null, b.place?.id ?? null)) out.push("place");
+  if (same(a.area_m2, b.area_m2)) out.push("area");
+  if (same(a.price_monthly === null ? null : Math.round(a.price_monthly), b.price_monthly === null ? null : Math.round(b.price_monthly))) {
+    out.push("price");
+  }
+  if (same(a.bedrooms, b.bedrooms)) out.push("bedrooms");
+  return out;
+}
+
+/** The resolver's stored reason without its "resolver rule <name>:" prefix, and the rule's name. */
+export function ruleReason(text: string): { rule: string | null; reason: string } {
+  const found = /^resolver rule ([a-z_]+):\s*/i.exec(text.trim());
+  return found ? { rule: found[1], reason: text.trim().slice(found[0].length) } : { rule: null, reason: text.trim() };
+}

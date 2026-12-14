@@ -9,6 +9,18 @@ export interface Health {
   queues: Record<string, number>;
   active_workers: number;
   workers: string[];
+  /** The autoscaled worker pools, when the autoscaler runs (P10). */
+  autoscaler?: Record<
+    string,
+    {
+      enabled: boolean;
+      current: number;
+      desired: number;
+      action: string;
+      decision: string;
+      capped_by_rate_limit: boolean;
+    }
+  >;
 }
 
 export interface SiteInfo {

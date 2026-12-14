@@ -13,7 +13,8 @@ import { useLoad } from "../hooks";
 import { useI18n } from "../i18n";
 import { ListingCard } from "../ui/ListingCard";
 import { BarChart } from "../ui/BarChart";
-import { EVALUATION, percent, rentRows } from "../ui/homeParts";
+import HOME_RESULTS from "../data/results-home.json";
+import { percent, rentRows } from "../ui/homeParts";
 import { Icon } from "../ui/icons";
 import { ButtonLink, Card, EmptyState, ErrorMessage, Skeleton, StatTile } from "../ui/parts";
 import { drawnElements } from "./graphParts";
@@ -266,28 +267,28 @@ function CompareRow({
 
 function Evaluation() {
   const { t, number } = useI18n();
-  const { rag, graph } = EVALUATION;
-  const ragCited = percent(rag.multiHopCited[0], rag.multiHopCited[1]);
-  const graphCited = percent(graph.multiHopCited[0], graph.multiHopCited[1]);
+  const { rag, graph } = HOME_RESULTS;
+  const ragCited = percent(rag.multiHop.citedExpected, rag.multiHop.cited);
+  const graphCited = percent(graph.multiHop.citedExpected, graph.multiHop.cited);
   return (
     <Card icon="chart" tone="warm" title={t("home.eval.title")}>
       <p className="muted">{t("home.eval.intro")}</p>
       <CompareRow
         label={t("home.eval.judge")}
-        rag={rag.judge}
-        graph={graph.judge}
-        ragText={`${number(rag.judge)}%`}
-        graphText={`${number(graph.judge)}%`}
+        rag={rag.score}
+        graph={graph.score}
+        ragText={`${number(rag.score)}%`}
+        graphText={`${number(graph.score)}%`}
         scale={100}
       />
       <CompareRow
         label={t("home.eval.cited")}
         rag={ragCited}
         graph={graphCited}
-        ragText={t("home.eval.ofN", { part: number(rag.multiHopCited[0]), whole: number(rag.multiHopCited[1]) })}
+        ragText={t("home.eval.ofN", { part: number(rag.multiHop.citedExpected), whole: number(rag.multiHop.cited) })}
         graphText={t("home.eval.ofN", {
-          part: number(graph.multiHopCited[0]),
-          whole: number(graph.multiHopCited[1]),
+          part: number(graph.multiHop.citedExpected),
+          whole: number(graph.multiHop.cited),
         })}
         scale={100}
       />
@@ -301,9 +302,11 @@ function Evaluation() {
         lowerIsBetter
       />
       <p className="compare__runs">
-        {t("home.eval.runs", { rag: rag.run, ragDate: rag.date, graph: graph.run, graphDate: graph.date })}
+        {t("home.eval.runs", { rag: rag.folder, ragDate: rag.date, graph: graph.folder, graphDate: graph.date })}
       </p>
-      <p className="muted">{t("home.eval.later")}</p>
+      <ButtonLink to="/results" variant="primary" icon="chart">
+        {t("home.eval.all")}
+      </ButtonLink>
     </Card>
   );
 }

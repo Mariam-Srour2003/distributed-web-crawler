@@ -1,0 +1,27 @@
+{
+ "about": "Written by scripts/results_data.py from eval/; do not edit by hand.",
+ "rag": {
+  "folder": "large-b5ec7f7997",
+  "date": "2026-12-08",
+  "score": 58,
+  "multiHop": {
+   "correct": 1,
+   "questions": 8,
+   "citedExpected": 9,
+   "cited": 25
+  },
+  "seconds": 22.4
+ },
+ "graph": {
+  "folder": "graph-large-d937523658",
+  "date": "2026-12-09",
+  "score": 65,
+  "multiHop": {
+   "correct": 0,
+   "questions": 8,
+   "citedExpected": 17,
+   "cited": 21
+  },
+  "seconds": 40.3
+ }
+}
