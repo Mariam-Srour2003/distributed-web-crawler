@@ -651,15 +651,11 @@ export function Results() {
       />
       <Measured />
       <Scores graphRole={graphRole} onGraph={(role) => update({ graph: role })} />
-      <div className="results__pair-grid">
-        <Measures />
-        <MultiHop />
-      </div>
+      <Measures />
+      <MultiHop />
       <HandChecks />
-      <div className="results__pair-grid">
-        <Reranker />
-        <LinkLayer />
-      </div>
+      <Reranker />
+      <LinkLayer />
       <Questions
         category={state.category}
         open={state.open}

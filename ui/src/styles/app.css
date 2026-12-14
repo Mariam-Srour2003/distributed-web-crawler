@@ -1350,6 +1350,13 @@ a:focus-visible {
   white-space: nowrap;
 }
 
+/* A row's heading is a label, often a long one: it may wrap, so that the
+   figures beside it keep their room (in Arabic the labels are longer). */
+.table tbody th[scope="row"] {
+  color: var(--color-text);
+  white-space: normal;
+}
+
 .table .num {
   text-align: end;
   white-space: nowrap;
@@ -3017,17 +3024,6 @@ a:focus-visible {
   white-space: nowrap;
 }
 
-.results__pair-grid {
-  display: grid;
-  grid-template-columns: var(--chart-columns);
-  gap: var(--space-4);
-  align-items: start;
-}
-
-.results__pair-grid > * {
-  min-width: 0;
-}
-
 .results__compare {
   display: grid;
   gap: var(--space-2);
@@ -3380,4 +3376,9 @@ a:focus-visible {
   margin: 0;
   font-weight: var(--font-weight-bold);
   overflow-wrap: anywhere;
+}
+
+/* The Results tables name six runs in their headings: let them wrap. */
+.results .table thead th {
+  white-space: normal;
 }
