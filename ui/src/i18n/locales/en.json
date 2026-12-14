@@ -834,6 +834,9 @@
       },
       "last": "Newest crawl",
       "notRecent": "Not among the last ten crawls."
+    },
+    "start": {
+      "choose": "Choose a site"
     }
   }
 }
