@@ -2992,6 +2992,11 @@ a:focus-visible {
   opacity: 0.8;
 }
 
+/* A date such as 2026-12-08 is not broken at its hyphens. */
+.results-date {
+  white-space: nowrap;
+}
+
 .grouped-bars__value {
   font-weight: var(--font-weight-bold);
   font-variant-numeric: tabular-nums;
