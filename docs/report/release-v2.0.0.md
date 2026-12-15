@@ -97,7 +97,7 @@ Graph 2 is `graph-large-3e8f4b8104` (2026-12-10):
 | Ontology | `graph/ontology.md` |
 | Prompt templates | `prompts/` (`answer_rag.v2`, `answer_graph.v3`, `extract.v1`, `judge.v1`) |
 | How to run Phase 2 | `README.md`, section "Run Phase 2" |
-| AI log and decisions | `docs/ai-log/PROMPT_LOG.md` (Phase 2: entries 70 to 90), `docs/ai-log/DECISIONS.md` (D-075 to D-129) |
+| AI log and decisions | `docs/ai-log/PROMPT_LOG.md` (Phase 2: entries 70 to 95), `docs/ai-log/DECISIONS.md` (D-075 to D-133) |
 | Database dump | attached to this release as an asset (D-129), not in the repository. It is made with `pg_dump -Fc`, without the raw HTML and the accounts (D-127) |
 
 ## Named limits
@@ -123,6 +123,9 @@ Graph 2 is `graph-large-3e8f4b8104` (2026-12-10):
   re-ranking adds 41.6 seconds of CPU time.
 - **A changed page** is shown on the test site, because the real sites
   cannot be changed on demand.
+- **A changed page is briefly not found** while it is indexed again:
+  13 seconds in the video rehearsal, between its old passages being
+  retired and the new ones being embedded.
 - **Next steps, not built:**
   - re-rank 10 candidates instead of 20;
   - skip re-ranking when retrieval already refuses.
