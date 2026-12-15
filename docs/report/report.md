@@ -1244,6 +1244,11 @@ string. What was missing, and what was done:
 - **A changed page is shown on the test site.** The real sites cannot
   be changed on demand. Their changes go through the same code path
   (the Phase 1 re-crawls found six real price changes).
+- **A changed page is briefly not found.** The index job retires the
+  old version's chunks before the new ones have their vectors. In the
+  video rehearsal on 2026-12-15 the gap was 13 seconds (06:09:59 to
+  06:10:12), and a question asked inside it was refused; asked 30
+  seconds after the crawl started, it was answered with the new rent.
 
 ### How Phase 2 was done
 
