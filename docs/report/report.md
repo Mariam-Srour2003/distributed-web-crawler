@@ -567,6 +567,37 @@ changes; steps 13 to 24 run when a question is asked.*
      them (D-096). An answer that says the sources do not hold the
      answer is stored as a refusal (`said_not_found`, P17).
 
+### The web UI
+
+The pages are a React application served by nginx; they read only the
+API, and every text is in English and Arabic (right to left). Since
+Phase 1 they were rebuilt around the question:
+
+- **Home** asks the question and shows what is stored, in figures and
+  hand-drawn charts.
+- **Ask** answers in RAG, GraphRAG or **Both** (figure 8): the two
+  answers side by side with a strip that compares them, a numbered
+  citation that opens the passage beside the answer, and in graph mode
+  the path the answer took, drawn.
+- **Search** and the **listing page** show the stored data: cards,
+  filters, the price as the site gives it, the versions as a timeline,
+  and what the graph holds about a listing with the words it rests on.
+- **Graph** draws a node's neighbourhood with Cytoscape.js; an edge
+  opens its passages and source pages (figure 9).
+- **Dashboard** shows the services, the crawls and the dead letters;
+  **Results** shows section 14's evaluation from the committed runs
+  (its figures are checked against them by a unit test).
+
+![Ask in Both](../screenshots/27-ask-compare.jpg)
+
+*Figure 8. One question in Both: RAG and GraphRAG side by side, with
+the comparison strip above them.*
+
+![An edge and its sources](../screenshots/41-graph-edge-sources.jpg)
+
+*Figure 9. The neighbourhood of NDU, drawn; the selected `NEAR` edge
+shows the passage it was read from and links to the listing.*
+
 ## 11. Chunking and the two settings
 
 **Choice: structure-aware chunks** (`crawler/pipeline/chunker.py`,
