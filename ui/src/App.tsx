@@ -124,6 +124,7 @@ function NotFound() {
   return (
     <EmptyState
       icon="flag"
+      heading
       title={t("app.notFound")}
       text={t("app.notFoundNext")}
       action={

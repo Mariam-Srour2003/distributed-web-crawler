@@ -510,6 +510,10 @@ mark {
   font-weight: var(--font-weight-bold);
 }
 
+h1.empty__title {
+  font-size: var(--font-size-xl);
+}
+
 .empty__text {
   margin: 0;
   max-inline-size: var(--content-width-narrow);
@@ -1130,10 +1134,9 @@ a:focus-visible {
   display: contents;
 }
 
+/* A label may wrap onto a second line rather than lose its end. */
 .bar-chart__label {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .bar-chart__svg {

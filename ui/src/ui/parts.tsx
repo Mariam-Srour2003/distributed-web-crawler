@@ -316,18 +316,21 @@ export function EmptyState({
   title,
   text,
   action,
+  heading = false,
 }: {
   icon?: IconName;
   title: string;
   text: string;
   action: ReactNode;
+  /** The page's own heading, for a page that is only this state (not found). */
+  heading?: boolean;
 }) {
   return (
     <div className="empty">
       <span className="empty__icon">
         <Icon name={icon} large />
       </span>
-      <p className="empty__title">{title}</p>
+      {heading ? <h1 className="empty__title">{title}</h1> : <p className="empty__title">{title}</p>}
       <p className="empty__text">{text}</p>
       <div className="empty__action">{action}</div>
     </div>
