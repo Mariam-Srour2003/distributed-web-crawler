@@ -98,6 +98,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Docker Hub sometimes refuses GitHub's shared runners (429). The
+      # same base images are fetched from Google's public Docker Hub
+      # mirror and tagged with their usual names, so the build uses them.
+      - name: Fetch base images through the Docker Hub mirror
+        run: |
+          for img in python:3.12-slim node:22-alpine nginx:1.27-alpine postgres:16-alpine rabbitmq:3.13-management-alpine redis:7-alpine; do
+            docker pull "mirror.gcr.io/library/$img" && docker tag "mirror.gcr.io/library/$img" "$img"
+          done
+
       - name: Build every image
         run: docker compose --profile tools build
 
