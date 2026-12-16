@@ -477,10 +477,14 @@ uv run pytest
   script of the Phase 1 demonstration video, with every command.
 - [`docs/report/video-script-phase2.md`](docs/report/video-script-phase2.md):
   the script of the Phase 2 video.
-- **Phase 2 video:** <!-- VIDEO-LINK: replace the line below with the link after recording -->
-  VIDEO-LINK-PLACEHOLDER
+- **Phase 2 video** (9:36, captions on screen, no sound):
+  [`Phase2-Demo-Video-Mariam-Srour.mp4`](https://github.com/Mariam-Srour2003/distributed-web-crawler/releases/download/v2.0.0/Phase2-Demo-Video-Mariam-Srour.mp4),
+  attached to the `v2.0.0` release.
+- **Report as a PDF** (Parts 1 and 2):
+  [`Phase2-Report-Mariam-Srour.pdf`](https://github.com/Mariam-Srour2003/distributed-web-crawler/releases/download/v2.0.0/Phase2-Report-Mariam-Srour.pdf),
+  attached to the `v2.0.0` release.
 - [`docs/report/release-v2.0.0.md`](docs/report/release-v2.0.0.md):
-  the draft release notes of `v2.0.0`.
+  the release notes of `v2.0.0`.
 - **Database dump** (Phase 2 deliverable): not in the repository; it is
   attached to the
   [`v2.0.0` release](https://github.com/Mariam-Srour2003/distributed-web-crawler/releases/tag/v2.0.0)
