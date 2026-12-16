@@ -1,8 +1,22 @@
-# v2.0.0 — Phase 2: RAG and GraphRAG (draft release notes)
+# v2.0.0 — Phase 2: RAG and GraphRAG
 
-> **Draft.** Neither the tag `v2.0.0` nor the GitHub release exists
-> yet; both are Mariam's decision. Every figure below is copied from
-> `docs/report/report.md` (Part 2), with the run it comes from.
+Every figure below is copied from `docs/report/report.md` (Part 2),
+with the run it comes from.
+
+## Files
+
+- **Phase2-Report-Mariam-Srour.pdf**: the report, Parts 1 and 2. Part 2
+  covers the architecture from a URL to a cited answer, chunking,
+  models and the cost of indexing, the ontology and the merge check,
+  RAG against GraphRAG, three failures examined, the two bonuses and
+  the limits.
+- **Phase2-Demo-Video-Mariam-Srour.mp4**: the demo video (9:36), with
+  captions on screen and no sound: a single fact, two sites at once, a
+  multi-hop question in RAG and GraphRAG side by side, a question that
+  cannot be answered, a changed page re-crawled and asked again, the
+  graph view, the evaluation results, and what was learned.
+- **Phase2-Database-Dump-Mariam-Srour.dump**: the database
+  (`pg_dump -Fc`), without the raw HTML and the accounts (D-127).
 
 Phase 2 builds Track 1 (GraphRAG), with both bonuses, on top of the
 Phase 1 crawler (`v1.1.0`). It covers about 3,400 rental listings from
@@ -90,15 +104,15 @@ Graph 2 is `graph-large-3e8f4b8104` (2026-12-10):
 
 | Deliverable | Where |
 |---|---|
-| Report, Parts 1 and 2 | `docs/report/report.md` (exported to PDF for submission) |
+| Report, Parts 1 and 2 | `Phase2-Report-Mariam-Srour.pdf`, attached to this release; source `docs/report/report.md` |
 | Architecture and URL-to-answer diagrams | `docs/report/diagrams/architecture-phase2.*`, `url-to-answer.*` |
-| Video | link: VIDEO-LINK-PLACEHOLDER; script: `docs/report/video-script-phase2.md` |
+| Video | `Phase2-Demo-Video-Mariam-Srour.mp4`, attached to this release; script: `docs/report/video-script-phase2.md` |
 | Questions and results | `eval/questions.json`; every run in `eval/results/`, listed in `eval/README.md` |
 | Ontology | `graph/ontology.md` |
 | Prompt templates | `prompts/` (`answer_rag.v2`, `answer_graph.v3`, `extract.v1`, `judge.v1`) |
 | How to run Phase 2 | `README.md`, section "Run Phase 2" |
 | AI log and decisions | `docs/ai-log/PROMPT_LOG.md` (Phase 2: entries 70 to 95), `docs/ai-log/DECISIONS.md` (D-075 to D-133) |
-| Database dump | attached to this release as an asset (D-129), not in the repository. It is made with `pg_dump -Fc`, without the raw HTML and the accounts (D-127) |
+| Database dump | `Phase2-Database-Dump-Mariam-Srour.dump`, attached to this release (D-129), not in the repository. It is made with `pg_dump -Fc`, without the raw HTML and the accounts (D-127) |
 
 ## Named limits
 

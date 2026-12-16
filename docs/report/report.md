@@ -11,8 +11,9 @@ December 2026
 > to 17) adds Phase 2, Track 1 (GraphRAG) with both bonuses, as of
 > 11 December 2026.
 >
-> **Phase 2 video:** <!-- VIDEO-LINK: replace the line below with the link after recording -->
-> VIDEO-LINK-PLACEHOLDER (script: `docs/report/video-script-phase2.md`)
+> **Phase 2 video** (9:36, captions on screen, no sound):
+> https://github.com/Mariam-Srour2003/distributed-web-crawler/releases/download/v2.0.0/Phase2-Demo-Video-Mariam-Srour.mp4
+> (script: `docs/report/video-script-phase2.md`)
 
 ## Contents
 
