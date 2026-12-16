@@ -1,6 +1,6 @@
 # Progress tracker
 
-Last updated: 2026-12-12 (prompt log entry #91).
+Last updated: 2026-12-15 (prompt log entry #95).
 
 Phase 2 deadline: Saturday 2026-12-19 (D-075). Phase 1 deadline was
 the end of Friday 2026-12-04 (confirmed in entry #19, D-052).
@@ -61,7 +61,7 @@ changes in its section 10. Each work phase has one issue.
 | P16 | Graph: ontology, extraction, resolution (20 merges, Mariam checks), traversal, updates, graph view | C1–C6 | 2.5 days | done, merged 2026-12-10 | [#51](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/51) | [#52](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/52) |
 | P17 | Bonuses: re-ranker, link-table edges, both measured | A+, C+ | 0.5–1 day | done (merged 2026-12-11, `5090bfe`) | [#53](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/53) | [#54](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/54) |
 | P18 | Comparison, report, video, deliverables | C7, Report, Video | 1 day | done (merged 2026-12-11, `3cf86a6`); submission preparation in [#57](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/57) | [#55](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/55) | [#56](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/56) |
-| P19 | UI redesign in steps: 1. look, frame and Home; 2. Ask side by side; 3. Search cards and the listing page; 4. Dashboard charts and Results; 5. Arabic, phone width, documents | — | — | step 1 merged ([#64](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/64)); step 2 merged ([#66](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/66)); step 3 merged ([#68](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/68)); step 4 in review | [#63](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/63), [#65](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/65), [#67](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/67), [#69](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/69) | step 4 linked in entry #94 |
+| P19 | UI redesign in steps: 1. look, frame and Home; 2. Ask side by side; 3. Search cards and the listing page; 4. Dashboard charts and Results; 5. Arabic, phone width, documents | — | — | step 1 merged ([#64](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/64)); step 2 merged ([#66](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/66)); step 3 merged ([#68](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/68)); step 4 merged ([#70](https://github.com/Mariam-Srour2003/distributed-web-crawler/pull/70)); step 5 in review | [#63](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/63), [#65](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/65), [#67](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/67), [#69](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/69), [#71](https://github.com/Mariam-Srour2003/distributed-web-crawler/issues/71) | step 5 linked in entry #95 |
 
 **Cuts, in order, if time runs short:** 1. the link-table bonus; 2. the
 second chunking setting reduced to one parameter; 3. the graph view at
@@ -71,7 +71,30 @@ pull request first.
 
 ## Current phase
 
-**P19 step 4: the Dashboard and a Results page (entry #94, 2026-12-13).**
+**P19 step 5: polish, documents and the video script (entry #95,
+2026-12-14 and 15).** Branch `docs/release-polish`, issue #71, cut from
+`main` at `3cf9080` after #70 was merged. The last pull request before
+the video and the release.
+
+- Every page walked in English and Arabic at 375, 800, 1024 and 1440 px
+  (measured in the page; the pane shows about 550 to 800 px). Fixed:
+  chart labels cut off (they wrap now), no heading on the not-found
+  page, run dates broken at their hyphens on the Results page. 31 unused
+  locale keys removed; Start a crawl stays disabled until a site is
+  chosen.
+- README: one paragraph per page, eight current screenshots (one in
+  Arabic), and where the 16 open dead letters come from.
+- Report: the web UI described with two screenshots (figures 8 and 9);
+  "time of the job's steps" for the re-ranker; a unit test checks every
+  Part 2 figure against `ui/src/data/results.json`; ranges up to entry
+  #95 and D-133; one new limit (a changed page is not found for about
+  13 s while it is indexed again).
+- Video script rewritten for the new pages and rehearsed on `lr-dev`
+  with real waits.
+- Next: Mariam reviews the pull request, records the video, and makes
+  the `v2.0.0` release with the dump attached.
+
+**Earlier: P19 step 4: the Dashboard and a Results page (entry #94, 2026-12-13).**
 Branch `feat/ui-dashboard-and-results`, issue #69, cut from `main` at
 `2b608c7` after #68 was merged.
 

@@ -371,7 +371,9 @@ function StartCrawl({ sites, onStarted }: { sites: SiteInfo[]; onStarted: () => 
     <form className="start-crawl" onSubmit={submit}>
       <Field label={t("crawls.site")}>
         <Select required value={site} onChange={(event) => setSite(event.target.value)}>
-          <option value="" />
+          <option value="" disabled>
+            {t("dash.start.choose")}
+          </option>
           {crawlable.map((entry) => (
             <option key={entry.key} value={entry.key}>
               {entry.name}
@@ -388,7 +390,7 @@ function StartCrawl({ sites, onStarted }: { sites: SiteInfo[]; onStarted: () => 
       <Field label={t("crawls.maxPages")}>
         <Input type="number" min={1} value={maxPages} onChange={(event) => setMaxPages(event.target.value)} />
       </Field>
-      <Button type="submit" variant="warm" icon="spark" disabled={working}>
+      <Button type="submit" variant="warm" icon="spark" disabled={working || site === ""}>
         {working ? t("crawls.starting") : t("crawls.startButton")}
       </Button>
       {message !== null && (

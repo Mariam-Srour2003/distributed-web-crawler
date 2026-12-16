@@ -7675,3 +7675,105 @@ Stop with the pull request open and tell me: what each page shows with the real 
 **Commits and pull requests:** the commits of `feat/ui-dashboard-and-results` up to this entry's commit; the pull request is linked in the reply.
 
 **Next step:** Mariam reviews the pull request; step 5 is Arabic, phone width and the documents (including the report's "time of the job's steps" label and the video script's step 8).
+
+
+## Entry #95
+- **Date and time:** 2026-12-14 02:33 (UTC+02:00); the work ran into 2026-12-15
+- **Phase:** P19 step 5 — polish, documents and the video script
+- **Git branch:** `docs/release-polish` (cut from `main` at `3cf9080`)
+- **Sent by:** Mariam
+- **Model:** session on Opus 5.5 (`claude-opus-5-5`). No sub-agent. The rehearsal answers on `lr-dev` used the local `qwen3:8b` and `bge-m3` through the model interface, inside pipeline jobs; the scenario run used the fake models.
+
+**Message:**
+
+```text
+Step 4 is merged (pull request #70); `main` is at `3cf9080`. I tried the Dashboard and the Results page on lr-dev with a helper: health tiles, tiles, crawls, the results tables and the 30 questions all show, with no console error, and the regenerated `results.json` matches the committed one. D-133 stands.
+Step 5, the last one: polish, documents and the video script
+This is the last pull request before I record the video and make the release. Branch from `main`, one issue, one pull request, small commits. No new feature. Nothing in the API, retrieval, answering, the graph, the crawl or the prompts changes, and no evaluation is rerun.
+A. Polish
+
+1. Walk every page (Home, Ask, Search, a listing, Graph, Dashboard, Results, sign-in, not-found) in English and Arabic at 375, 800, 1024 and 1440 px. Fix what is broken: sideways scroll, text cut off, numbers or English names reading backwards in Arabic, controls you cannot reach with Tab. For the widths your pane cannot show, measure as before and say so.
+2. Remove the locale keys nothing uses any more (such as `search.maxPrice`), in both files, and keep the key check green.
+3. Dashboard, "Start a crawl": the site box starts empty. Start it on the first site, or show a placeholder that says to choose one, so Start cannot be pressed with no site.
+4. The 16 open dead letters: tell me where they come from (real sites or test sites, which crawls). Do not retry or delete any of them; just say in the Dashboard section of the README what they are.
+
+B. README
+
+1. "Use the web UI": rewrite for the pages as they are now, one short paragraph each (Home, Ask with RAG | GraphRAG | Both, Search, listing page, Graph, Dashboard, Results).
+2. Screenshots: replace the old ones in the README with the current ones (Home, Ask in Both, Search, listing page, Graph drawn, Dashboard, Results), plus one Arabic. Old screenshot files that nothing links to any more can stay in the folder; say which.
+3. Keep `VIDEO-LINK-PLACEHOLDER` as it is: I fill it in after recording.
+
+C. Report
+
+1. The section on the UI: describe the pages as they are now, with two or three of the new screenshots. Keep it short.
+2. Section 16: the re-ranker's "job time" becomes "time of the job's steps" (38.2 → 61.4 s), and one line saying the stored job time of the off run is 39.1 s and why the step sum is used. `evaluation.md` gets the same label.
+3. Check every figure in Part 2 against ui/src/data/results.json with a small check (a test or a script run in CI). If one disagrees, stop and tell me; do not choose.
+4. The prompt log range and the decision range in the report and the release notes: up to date.
+
+D. Video script (docs/report/video-script-phase2.md)
+Rewrite it for the new pages, at most 10 minutes, keeping what the brief asks the video to show. Use the lines you listed in steps 2 to 4:
+
+* the mode switch is RAG | GraphRAG | Both; step 4 becomes one question in Both, with the strip;
+* a citation opens the side panel; the source opens from "Open on the site";
+* the refusal card text as it is now;
+* step 6: Search with the filter column, the listing's version timeline, and the crawl started from the Dashboard instead of the terminal;
+* step 7: the drawn graph;
+* step 8: the Results page instead of the report sections;
+* line 210: name the runs. 17 of 21 (81%) is run 1 and 16 of 17 (94%) is run 2; do not put run 2's 94% next to run 1's verdicts;
+* lines 217–218: the re-ranker adds 23.2 s per question by the step sum; 41.6 s is the re-ranking step's own mean. Say whichever the screen shows.
+
+Rehearse each step on lr-dev (signed in with the dev admin account from `.env.example`, Ollama running), and put the real time of each step in the script. Give a "Before recording" checklist at the top: Ollama running, no other model loaded on the GPU, Docker up, "Apartment 1" at the price the script expects, browser at the width you recommend, signed out at the start if the script begins at sign-in.
+Leave lr-dev ready for recording when you stop, and tell me its state.
+E. Final checks
+
+* Unit tests, the full scenario run and CI, all green. Say the counts.
+* The contact scan over the whole repository and over the submission dump's text fields, as before.
+* Every link in README, report and release notes points to a file that exists.
+* Rebuild every image together; do not recreate the database container. Don't download anything without asking (including `npx` of a tool not in the project).
+* Decision entry if you make one, `PROGRESS.md`, prompt log entry with my message word for word.
+
+Stop with the pull request open and tell me: what you fixed, the times of the rehearsed video steps and the total, the state lr-dev is left in, the dead letters' origin, what you could not check, and anything I must do by hand before recording.
+continue
+```
+
+Mid-turn, after Docker Desktop had stopped: "Docker Desktop crashed and was restarted (no reset). lr-dev is up with 3,403 listings and the database container was not recreated. Run again whatever failed and carry on."
+
+**Why I asked this:** To leave the product, the documents and the video script ready for recording and for the `v2.0.0` release.
+
+**What Claude did:**
+- Opened issue #71 and cut `docs/release-polish` from `main` at `3cf9080`.
+- Removed the 31 locale keys nothing used (both files now have 662 keys, with the new `dash.start.choose`).
+- Start a crawl: the site box starts on "Choose a site", and Start stays disabled until a site is chosen.
+- Walked Home, Ask, Search, a listing, Graph, Dashboard, Results, sign-in and not-found in English and Arabic at 375, 800, 1024 and 1440 px, measured in the page (iframes at each width): sideways scroll, text cut off, wide elements, headings, focusable controls. Found and fixed: bar-chart labels cut off on Home (375 and 1024 px) and on the Dashboard (375 px), now wrapping; the not-found page had no heading, now an `h1`; the run dates on the Results page broke at their hyphens. No page scrolled sideways. In Arabic, numbers, dates, the site names and "(RabbitMQ)" read correctly on Home, the Dashboard and Results (looked at in screenshots; one bracket that looked wrong was checked in the page and is right).
+- README: "Use the web UI" rewritten with one paragraph per page, a gallery of eight current screenshots (one in Arabic; two new: `40-home.jpg`, `41-graph-edge-sources.jpg`), and where the 16 open dead letters come from. Screenshots 01 to 22 are no longer linked and stay in the folder.
+- Report: a short "The web UI" subsection at the end of section 10 with figures 8 and 9; section 16's re-ranker time is "the time of the job's steps" (38.2 → 61.4 s), with the stored 39.1 s and why the step sum is used, and the same label in `evaluation.md` and the release notes; a unit test (`test_every_row_of_part_2_matches_the_data_file`) rebuilds 32 rows and sentences of Part 2 from `ui/src/data/results.json` and finds each in the report (no figure disagreed); ranges now entries 70 to 95 and D-075 to D-133; 683 unit tests; one new limit, in the report and the release notes.
+- Video script rewritten for the new pages and rehearsed on `lr-dev`: the answers through the same API calls the pages make, the pages and controls checked in the UI.
+
+**The dead letters on `lr-dev`** (queried, none retried or deleted): 16 open. Ten from the test sites: eight from `testsite_fail` (two in each of crawls 75, 76, 77 and 92: HTTP 500 after 5 attempts, and HTTP 403, never retried), one from `testsite_js` (crawl 91, a page that never shows its price), one from crawl 41, which the scenario test `test_a_task_that_keeps_stopping_workers_goes_to_the_dead_letter_list` made on 1 December against `lr-dev`'s database (a made-up host). Six from Confidence (crawls 83 and 86): pages not rendered within 30 s after 5 attempts, two listings in both crawls. Two more are already retried.
+
+**The rehearsal (2026-12-15):** a warm-up answer 42.5 s (cold); Fanar warehouse 12.4 s; Batroun villas 19.0 s; NDU in RAG 1.1 s (refused, retrieval) and in GraphRAG 17.0 s (two Zouk Mosbeh apartments, the same as on 2026-12-11); Tyre 2.1 s (refused). The changed page: the first ask answered USD 1,250 (6.2 s); after the rent was set to 1,400 the incremental crawl completed in 8.5 s; the ask 12 s after the crawl was refused, because the old chunk was retired at 06:09:59 and the new chunk embedded at 06:10:12 and retrieval ran between; asked again it answered 1,400 (4.8 s). On the way back to 1,250, asked 32.8 s after the crawl started, it answered 1,250. The script's total is 10:00, with the spoken parts estimated at 150 words a minute.
+
+**Checks:** the full scenario run on a throwaway project with the fake models (101 passed, 2 deselected, no error, 9 min 9 s); every `lr-dev` image rebuilt together, the UI recreated, the database container unchanged; `pytest tests/unit` 683 passed; `npm run check` (tokens; i18n 662 keys; 13 and 56 tests; typecheck); `npm run build`; link check of the README, the report, the release notes and the video script (55 relative links, none missing); `scripts/find_real_numbers.py` over the repository (466 matches, all look-alikes: URL property numbers, hashes, dates, drawing coordinates and the invented numbers of the tests; one e-mail, the invented example in `tests/unit/test_contacts.py`); the submission dump `backups/lr-dev-submission-20261211-2022.dump` scanned field by field (no e-mail, 1,715 phone-shaped look-alikes as on 2026-12-11, no data of `raw_bodies` or `users`).
+
+**Bundle:** before (`main` at `3cf9080`), main JS 355.43 kB (111.05 kB gzip), CSS 58.57 kB, Results 124.58 kB; after, main JS 353.63 kB (110.48 kB gzip), CSS 58.62 kB (9.45 kB gzip), Results 124.61 kB (18.22 kB gzip), graph drawing 454.16 kB.
+
+**What went wrong:**
+- Docker Desktop had stopped; the database queries failed until Mariam restarted it.
+- A key I removed (`pages.document`) was still listed in a UI test; removed from the test.
+- A first draft of the report's time paragraph said the 47-minute queue wait was in the stored job time; it is not (the difference is 0.9 s). Corrected before committing.
+- The language is kept in the tab's session storage, not in local storage, which I had assumed.
+- The test site had reset "Apartment 1" to USD 900 when Docker restarted; set back to 1,250.
+- The second ask of step 6 was refused in the rehearsal (the gap above); the script now waits 30 s.
+- Removing my temporary files from the API container needed root; removed.
+
+**Not checked:** 1024 and 1440 px are emulated in a pane about 550 to 800 px wide and measured, not seen at full size; Tab order was checked by the measure (no control without focus), not by walking every page with the keyboard; the video steps were timed through the API and the waits, not spoken and clicked in one take.
+
+**Questions and answers:** none new. Docker had stopped, and Mariam restarted it herself before an answer was needed.
+
+**Outcome:** step 5 is built, checked and rehearsed; the pull request is open for review.
+
+**Files changed:** `ui/src/i18n/locales/{en,ar}.json`, `ui/scripts/ask.test.mjs`, `ui/src/views/{Dashboard,Results}.tsx`, `ui/src/ui/parts.tsx`, `ui/src/App.tsx`, `ui/src/styles/app.css`, `README.md`, `docs/screenshots/40-home.jpg`, `docs/screenshots/41-graph-edge-sources.jpg`, `docs/report/{report,release-v2.0.0,video-script-phase2}.md`, `docs/evidence/evaluation.md`, `tests/unit/test_results_data.py`, `docs/ai-log/{PROGRESS,PROMPT_LOG}.md`.
+
+**Commits and pull requests:** the commits of `docs/release-polish` up to this entry's commit; the pull request is linked in the reply.
+
+**Next step:** Mariam reviews the pull request, records the video, fills `VIDEO-LINK-PLACEHOLDER`, and makes the `v2.0.0` release with the dump attached.

@@ -171,7 +171,8 @@ AUTOSCALE_ENABLED=false docker compose up -d --scale worker=4   # fixed counts
 The three real websites are configured: `isold` (iSOLD Real Estate,
 static), `pbm` (PBM Real Estate, static) and `confidence` (Confidence
 Real Estate, a JavaScript application loaded in a browser). Crawls
-are started through the API (next section) or from the command line:
+are started from the Dashboard (for admins), through the API or from
+the command line:
 
 ```sh
 docker compose exec api python -m crawler.cli crawl start isold --max-pages 60
@@ -217,32 +218,78 @@ docker compose exec api python -m crawler.cli contacts clean-versions    # once,
 ## Use the web UI
 
 Open http://localhost:8080 and sign in as `admin` or `viewer` (the
-development-only passwords are in [`.env.example`](.env.example)).
+development-only passwords are in [`.env.example`](.env.example)). The
+side bar leads to every page; at its foot are the switch between
+English and Arabic (Arabic turns the layout right to left), the
+signed-in user and Sign out. On a narrow screen the side bar becomes a
+top bar with a menu button.
 
-- **Dashboard:** health, queue length and workers; the latest crawls
-  with their progress and failed requests; for admins, a form to
-  start a crawl and the list of dead letters with a retry button. It
-  refreshes every five seconds.
-- **Search:** words in English or Arabic give results with the found
-  words marked; without words, the filters (site, place, type, rent,
-  bedrooms) list the listings. Below, the median monthly rent per
-  place and property type.
-- **Document page:** the cleaned content, the source URL, every field
-  with where it comes from (stated, calculated or inferred), and the
-  version history with what changed, and the raw page as the site
-  served it, with contact details masked.
-- **Ask** (Phase 2): a question in English or Arabic gets an answer
-  written by the language model from the listings found, with a
-  citation after every statement, or a refusal when the listings do
-  not hold the answer. The sources come from the text search or from
-  the knowledge graph; in graph mode the answer shows which edges led
-  to each listing.
+- **Home:** one question box with the choice RAG | GraphRAG | Both,
+  example questions in both languages, what is stored (listings,
+  sites, passages, graph nodes and edges, landmarks and projects, the
+  last crawl), charts of listings per site and per district and of the
+  median monthly rent, the newest listings, a small drawn neighbourhood
+  of one landmark, and three figures of the evaluation.
+- **Ask** (Phase 2): a question in English or Arabic, answered by the
+  language model from the listings found, with a numbered citation
+  after every statement, or refused when the listings do not hold the
+  answer. RAG takes its sources from the text search, GraphRAG from the
+  knowledge graph; **Both** asks once in each mode and shows the two
+  answers side by side, with a strip that compares them (answered or
+  refused, seconds, sources, the listings cited by both or by one). A
+  citation opens a side panel with the passage and the listing; the
+  source page opens from "Open on the site". In graph mode the path the
+  answer took is drawn. The page's address keeps the job numbers, so an
+  answer can be opened again without asking again.
+- **Search:** words in English or Arabic, by words or by words and
+  meaning; results as cards or as a compact table; filters (site,
+  place, type, rent, bedrooms) in a side column, shown as removable
+  chips; everything kept in the address.
+- **Listing page:** the title, the price as the site gives it and the
+  facts; the cleaned text; what the graph holds about it (landmarks
+  near it, its project, amenities, "probably the same property on
+  another site", each with the words it rests on); the versions as a
+  timeline that says what changed; similar listings; and, folded, every
+  field with where it comes from and the raw page with contact details
+  masked.
 - **Graph** (Phase 2): find a place, landmark, project or amenity by
-  its name, see its neighbours at one or two steps, and open an edge to
-  read the words of the listing it was taken from.
+  name and see its neighbourhood drawn, one to three steps deep, with
+  nodes coloured by type. Clicking an edge shows its type, its passages
+  and the pages they were taken from; clicking a listing opens it. The
+  same neighbourhood is also given as a list.
+- **Dashboard:** the health of each service, the crawl running now
+  with its pages by state, the last ten crawls with a chart of their
+  requests, a form for admins to start a crawl (on a test site or a
+  real one, at the site's own rate), the dead letters with a retry
+  button, and a card per site. It refreshes every five seconds.
+- **Results** (Phase 2): the evaluation of RAG against GraphRAG from
+  the runs committed in [`eval/results/`](eval/results/): the judge's
+  score by question type, Recall@5, refusals, seconds, the hand checks,
+  the two bonuses, and each of the 30 questions with its stored answers.
 
-The button in the top bar switches between English and Arabic; Arabic
-turns the layout right to left.
+**The dead letters on `lr-dev`.** Sixteen are open, none of them
+retried or deleted:
+
+- ten come from the test sites, which fail on purpose: eight from
+  `testsite_fail` (two in each of crawls 75, 76, 77 and 92: a page
+  answering HTTP 500 five times, and one answering HTTP 403, which is
+  never retried), one from `testsite_js` (crawl 91, a page that never
+  shows its price) and one from crawl 41, which a scenario test made on
+  1 December (`test_a_task_that_keeps_stopping_workers_goes_to_the_dead_letter_list`
+  in `tests/scenarios/test_claims.py`, run once against `lr-dev`'s
+  database): a made-up address, `claims.scenario`, whose task stopped
+  its worker three times;
+- six come from Confidence Real Estate (crawls 83 and 86, on 2 and 3
+  December): listing and list pages that were not rendered in a browser
+  within 30 seconds after five attempts. Two of the listings failed in
+  both crawls.
+
+| | |
+|---|---|
+| ![Home](docs/screenshots/40-home.jpg) Home | ![Ask in Both](docs/screenshots/27-ask-compare.jpg) Ask, in Both |
+| ![Search](docs/screenshots/31-search-cards.jpg) Search | ![Listing page](docs/screenshots/32-listing-page.jpg) A listing |
+| ![Graph](docs/screenshots/41-graph-edge-sources.jpg) Graph, an edge and its sources | ![Dashboard](docs/screenshots/36-dashboard.jpg) Dashboard |
+| ![Results](docs/screenshots/37-results.jpg) Results | ![Ask in Arabic](docs/screenshots/29-arabic-ask-compare.jpg) Ask in Arabic, in Both |
 
 ## Use the API
 
@@ -409,8 +456,9 @@ uv run pytest
   the export checks every text for contact details and writes nothing
   if it finds one.
 - [`docs/screenshots/`](docs/screenshots/): the views of the UI, in English
-  and Arabic (the drawn graph: `21-graph-drawn-edge.jpg`,
-  `22-arabic-graph-drawn.jpg`; 17 to 19 show its list tab).
+  and Arabic. 23 to 41 show the pages as they are now (the eight above
+  among them); 01 to 22 show the pages before the redesign and are
+  kept for the record.
 - [`docs/evidence/evaluation.md`](docs/evidence/evaluation.md)
   (Phase 2): 30 questions, answered with the text search and with the
   graph, by question type.

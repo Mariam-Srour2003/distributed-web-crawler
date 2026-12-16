@@ -94,7 +94,7 @@ function Measured() {
                 <td>
                   <Folder run={run} />
                 </td>
-                <td>
+                <td className="results-date">
                   <bdi>{run.date}</bdi>
                 </td>
                 <td>

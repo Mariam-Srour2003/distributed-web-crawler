@@ -70,8 +70,8 @@ Graph 2 is `graph-large-3e8f4b8104` (2026-12-10):
   - Recall@5 85% → 88%;
   - judge's score 60% → 63%;
   - the same 4 questions wrongly refused;
-  - job time 38.2 s → 61.4 s per question, of which 41.6 s is
-    re-ranking on the CPU.
+  - time of the job's steps 38.2 s → 61.4 s per question, of which
+    41.6 s is re-ranking on the CPU.
 
   Neither run was hand-checked.
 - **Link-table edges:** 2,976 `CO_LISTED` edges. Recall@5 is 96% with
@@ -97,7 +97,7 @@ Graph 2 is `graph-large-3e8f4b8104` (2026-12-10):
 | Ontology | `graph/ontology.md` |
 | Prompt templates | `prompts/` (`answer_rag.v2`, `answer_graph.v3`, `extract.v1`, `judge.v1`) |
 | How to run Phase 2 | `README.md`, section "Run Phase 2" |
-| AI log and decisions | `docs/ai-log/PROMPT_LOG.md` (Phase 2: entries 70 to 90), `docs/ai-log/DECISIONS.md` (D-075 to D-129) |
+| AI log and decisions | `docs/ai-log/PROMPT_LOG.md` (Phase 2: entries 70 to 95), `docs/ai-log/DECISIONS.md` (D-075 to D-133) |
 | Database dump | attached to this release as an asset (D-129), not in the repository. It is made with `pg_dump -Fc`, without the raw HTML and the accounts (D-127) |
 
 ## Named limits
@@ -120,9 +120,12 @@ Graph 2 is `graph-large-3e8f4b8104` (2026-12-10):
 - **Arabic questions** reach English-only pages only through a list of
   277 place names.
 - **Speed:** an answer takes about 20 to 60 seconds on this laptop, and
-  about 40 seconds more when re-ranked.
+  re-ranking adds 41.6 seconds of CPU time.
 - **A changed page** is shown on the test site, because the real sites
   cannot be changed on demand.
+- **A changed page is briefly not found** while it is indexed again:
+  13 seconds in the video rehearsal, between its old passages being
+  retired and the new ones being embedded.
 - **Next steps, not built:**
   - re-rank 10 candidates instead of 20;
   - skip re-ranking when retrieval already refuses.

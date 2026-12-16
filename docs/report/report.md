@@ -567,6 +567,37 @@ changes; steps 13 to 24 run when a question is asked.*
      them (D-096). An answer that says the sources do not hold the
      answer is stored as a refusal (`said_not_found`, P17).
 
+### The web UI
+
+The pages are a React application served by nginx; they read only the
+API, and every text is in English and Arabic (right to left). Since
+Phase 1 they were rebuilt around the question:
+
+- **Home** asks the question and shows what is stored, in figures and
+  hand-drawn charts.
+- **Ask** answers in RAG, GraphRAG or **Both** (figure 8): the two
+  answers side by side with a strip that compares them, a numbered
+  citation that opens the passage beside the answer, and in graph mode
+  the path the answer took, drawn.
+- **Search** and the **listing page** show the stored data: cards,
+  filters, the price as the site gives it, the versions as a timeline,
+  and what the graph holds about a listing with the words it rests on.
+- **Graph** draws a node's neighbourhood with Cytoscape.js; an edge
+  opens its passages and source pages (figure 9).
+- **Dashboard** shows the services, the crawls and the dead letters;
+  **Results** shows section 14's evaluation from the committed runs
+  (its figures are checked against them by a unit test).
+
+![Ask in Both](../screenshots/27-ask-compare.jpg)
+
+*Figure 8. One question in Both: RAG and GraphRAG side by side, with
+the comparison strip above them.*
+
+![An edge and its sources](../screenshots/41-graph-edge-sources.jpg)
+
+*Figure 9. The neighbourhood of NDU, drawn; the selected `NEAR` edge
+shows the passage it was read from and links to the listing.*
+
 ## 11. Chunking and the two settings
 
 **Choice: structure-aware chunks** (`crawler/pipeline/chunker.py`,
@@ -1104,8 +1135,16 @@ hand-checked.
 
 | | Off | On |
 |---|---|---|
-| Job time per question, mean | 38.2 s | 61.4 s |
+| Time of the job's steps per question, mean | 38.2 s | 61.4 s |
 | Of which re-ranking, mean / max | – | 41.6 s / 110.8 s (CPU) |
+| Of which the model's answer, mean | 33.4 s | 17.4 s |
+
+The time of the job's steps is the sum of the timings each job stores
+(embedding the question, retrieval, re-ranking, the model's answer).
+The stored job time of the run without the re-ranker is 39.1 s; it
+also counts the job's own work around the steps (0.9 s a question on
+average). The step sum is used for both runs, so that the two are
+measured the same way and the re-ranking share is part of the total.
 
 **Reading.**
 
@@ -1116,8 +1155,10 @@ hand-checked.
   worse: H06 and L02 by their verdicts, M05 by its Recall@5.
 - By section 14's measure, a change of one or two verdicts is noise;
   the gain in Recall@5 is the firmer result.
-- It costs about 40 seconds a question on this laptop, so it stays
-  **off by default**.
+- Re-ranking takes 41.6 seconds a question on this laptop's CPU. The
+  time of the job's steps rose by 23.2 s, because the model's answer
+  was 16 s shorter in the run with the re-ranker; with one run each,
+  the cause of that is not known. It stays **off by default**.
 
 **Next steps, not built** (Mariam's decision: no tuning after seeing
 the results):
@@ -1196,13 +1237,18 @@ string. What was missing, and what was done:
   hand-written list of Arabic place names (277 localities, D-112); a
   name not in the list is not expanded.
 - **Speed.** On this laptop an answer takes about 20 to 60 seconds, and
-  a re-ranked one about 40 seconds more. Extracting the graph from
+  re-ranking adds 41.6 seconds of CPU time. Extracting the graph from
   every chunk would take more than a day of the GPU.
 - **The second graph run** used the graph without the second seed
   check (section 14), and was not hand-checked.
 - **A changed page is shown on the test site.** The real sites cannot
   be changed on demand. Their changes go through the same code path
   (the Phase 1 re-crawls found six real price changes).
+- **A changed page is briefly not found.** The index job retires the
+  old version's chunks before the new ones have their vectors. In the
+  video rehearsal on 2026-12-15 the gap was 13 seconds (06:09:59 to
+  06:10:12), and a question asked inside it was refused; asked 30
+  seconds after the crawl started, it was answered with the new rent.
 
 ### How Phase 2 was done
 
@@ -1214,9 +1260,9 @@ As in Phase 1, except that the merges had standing permission:
   and ran the tests, the contact scan and CI. It then merged the pull
   request from Mariam's GitHub account, as she had asked, once its
   review passed. Mariam decided each step and read its reports;
-- every prompt in `docs/ai-log/PROMPT_LOG.md` (entries 70 to 90);
-- every decision with its options in `DECISIONS.md` (D-075 to D-129).
+- every prompt in `docs/ai-log/PROMPT_LOG.md` (entries 70 to 95);
+- every decision with its options in `DECISIONS.md` (D-075 to D-133).
 
-CI runs the linter, 679 unit tests, the UI checks, the container
+CI runs the linter, 683 unit tests, the UI checks, the container
 builds and the scenario suite, with a fake model
 provider and no key.
